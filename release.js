@@ -18,18 +18,19 @@
     signOff: '想把这里布置成什么样，可以慢慢告诉我。'
   };
   const release = {
-    id: '2026.11.26-daily-corner',
-    version: '2026.11.26 · 每日打卡与提醒',
-    date: '2026年11月26日',
-    title: 'Lynn，今天也来拆一张小图吧',
-    message: '打卡和背词是两件事。不管今天学多少，都可以收下一张图片。',
+    id: '2026.11.29-shared-mood-calendar',
+    version: '2026.11.29 · 两个人的心情日历',
+    date: '2026年11月29日',
+    title: 'Lynn，有些日子，我们可以一起记下来',
+    message: '有话就留一句，没话就让那一天空着。不是打卡，也不用每天写。',
     items: [
-      {icon:'🪻',title:'每天一张小图',text:'点「今日打卡」就能打开今天的图片。'},
-      {icon:'🖼️',title:'想分享一张记忆',text:'你挂上新照片，对方的信箱会收到提醒，点开就能看。'},
-      {icon:'⏰',title:'给自己留个提醒',text:'可以按北京时间设置每天几点提醒什么。'},
-      {icon:'🌱',title:'老地方照常开放',text:'原来的开放倒计时已经收起，照常背词、看房间。'}
+      {icon:'🟣',title:'看一眼 David 在不在',text:'首页会显示 David 的 Care 在线状态和最近出现时间，时间按北京算。'},
+      {icon:'💌',title:'随手写一句，分享以后才看得见',text:'David 在关心面板写下并分享的心情，会出现在你的小词窝；你原来写心情的位置不变。'},
+      {icon:'🗓️',title:'你们看到的是同一份日历',text:'从首页打开，或到「学习周报」找心情日历。可以翻以前的月份，点有颜色的小点那天，看你和 David 各自留下的话。'},
+      {icon:'🪻',title:'上次更新：每天一张图，也能给自己留提醒',text:'点「今日打卡」收下当天的图片；也可以按北京时间设置每天的小提醒。'},
+      {icon:'🖼️',title:'新照片会在信箱里打个招呼',text:'挂上新的记忆照片，对方会收到提醒，可以直接点开看。上次的开放倒计时已收起，背词和看房间照常。'},
     ],
-    signOff:'今天也照自己的步调来。'
+    signOff:'想写的日子就写，空白的日子也一样算数。'
   };
   Object.defineProperty(root,'LYNN_RELEASE',{configurable:true,get(){
     if(root.location?.pathname?.endsWith('/room-preview.html'))return previewRelease;

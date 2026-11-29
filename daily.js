@@ -99,7 +99,99 @@
   const davidPath=care?'/care/daily/david':'/daily/david';
   const beijingTime=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const moodText=text=>{const p=node('p',text);p.style.whiteSpace='pre-wrap';p.style.overflowWrap='anywhere';return p;};
+  const moodLevels={tired:'今天有点累',okay:'今天还可以',good:'今天状态很好'};
+  const weekdayNames=['一','二','三','四','五','六','日'];
+  const monthStep=(key,n)=>{
+    const [year,month]=key.split('-').map(Number), i=year*12+month-1+n;
+    return String(Math.floor(i/12)).padStart(4,'0')+'-'+String(i%12+1).padStart(2,'0');
+  };
+  function makeMoodCalendar(){
+    const section=node('section');section.className='daily-card mood-calendar';
+    section.id='mood-calendar';
+    section.innerHTML='<div class="daily-eyebrow">OUR LITTLE DAYS</div><h2>心情日历</h2><p>点一天，看看两个人那天留下了什么。空白只是没写。</p><div class="mood-cal-head"><button type="button" data-move="-1" aria-label="上个月">‹</button><strong data-month aria-live="polite">心情日历</strong><button type="button" data-move="1" aria-label="下个月">›</button></div><div class="mood-cal-days" aria-hidden="true"></div><div class="mood-cal-grid" role="group" aria-label="选择日期"></div><div class="mood-cal-legend"><span><i class="david-dot"></i>David</span><span><i class="lynn-dot"></i>Lynn</span><button type="button" data-today>回到今天</button></div><p class="daily-status" data-calendar-status role="status"></p><button type="button" data-calendar-retry hidden>重试</button><div class="mood-cal-read" aria-live="polite"></div>';
+    const find=s=>section.querySelector(s),grid=find('.mood-cal-grid'),display=find('.mood-cal-read'),feedback=find('[data-calendar-status]'),retry=find('[data-calendar-retry]');
+    let today='',month='',selected='',index={david:[],lynn:[]},desired='current',monthGeneration=0,dayGeneration=0,mode=null,retryAction=null;
+    let loadedMonth='',shownDetail='';
+    for(const btn of section.querySelectorAll('[data-move]'))btn.disabled=true;
+    find('.mood-cal-days').append(...weekdayNames.map(d=>node('span',d)));
+    function paint(){
+      if(!month)return;
+      const [year,num]=month.split('-').map(Number);
+      find('[data-month]').textContent=year+' 年 '+num+' 月';
+      find('[data-move="1"]').disabled=month>=today.slice(0,7);
+      find('[data-move="-1"]').disabled=month==='0001-01';
+      if(loadedMonth!==month){
+        const first=(new Date(month+'-01T12:00:00Z').getUTCDay()+6)%7;
+        const length=(Date.parse(monthStep(month,1)+'-01T12:00:00Z')-Date.parse(month+'-01T12:00:00Z'))/86400000;
+        const blanks=Array.from({length:first},()=>node('span'));
+        const cells=Array.from({length},(_,i)=>{
+          const key=month+'-'+String(i+1).padStart(2,'0'),btn=node('button');
+          btn.type='button';btn.dataset.date=key;
+          const dots=node('span');dots.className='mood-cal-dots';dots.setAttribute('aria-hidden','true');
+          for(const role of ['david','lynn']){const dot=node('i');dot.className=role+'-dot';dots.append(dot);}
+          btn.append(node('span',String(i+1)),dots);return btn;
+        });
+        grid.replaceChildren(...blanks,...cells);loadedMonth=month;
+      }
+      for(const btn of grid.querySelectorAll('button')){
+        const key=btn.dataset.date,d=index.david.includes(key),l=index.lynn.includes(key);
+        btn.classList.toggle('is-david',d);btn.classList.toggle('is-lynn',l);
+        btn.setAttribute('aria-label',key+(d||l?'，'+[d&&'David',l&&'Lynn'].filter(Boolean).join('和')+'有记录':''));
+        btn.setAttribute('aria-pressed',String(key===selected));
+        if(key===today)btn.setAttribute('aria-current','date');else btn.removeAttribute('aria-current');
+        btn.disabled=key>today;
+      }
+    }
+    function error(message,again){feedback.textContent=message;retryAction=again;retry.hidden=false;}
+    async function choose(date,{quiet=false}={}){
+      const turn=++dayGeneration;selected=date;paint();
+      if(!quiet)display.replaceChildren(node('p','正在打开 '+date+'…'));
+      try{
+        const result=await api(davidPath+'?day='+date);
+        if(turn!==dayGeneration||!section.isConnected)return;
+        const signature=JSON.stringify([date,result.entries]);
+        if(quiet&&signature===shownDetail)return;
+        shownDetail=signature;
+        const entries=['david','lynn'].map(role=>{
+          const title=role==='david'?'David':'Lynn', value=result.entries[role], article=node('article');article.className='mood-cal-entry '+role;
+          article.append(node('h3',title));
+          if(value?.level)article.append(node('small',moodLevels[value.level]||'记下了心情'));
+          article.append(moodText(value?.note||(value?'只选择了心情，没有留下文字。':title+' 这天没有留记录。')));
+          return article;
+        });
+        display.replaceChildren(node('h3',date.replaceAll('-',' / ')),...entries);
+        if(!quiet){retry.hidden=true;feedback.textContent='';}
+      }catch(_){
+        if(turn!==dayGeneration||!section.isConnected||quiet)return;
+        display.replaceChildren();error('这天的心情没读到，请重试。',()=>choose(date));
+      }
+    }
+    async function load(target='current',{quiet=false,jump=false}={}){
+      const turn=++monthGeneration;desired=target;mode=true;
+      if(!quiet){++dayGeneration;retry.hidden=true;feedback.textContent='正在翻日历…';}
+      try{
+        const next=await api(davidPath+'?month='+encodeURIComponent(target));
+        if(turn!==monthGeneration||!section.isConnected)return;
+        const oldMonth=month,previous=selected;today=next.today;month=next.month;index=next.days;
+        selected=jump?today:previous.startsWith(month+'-')&&previous<=today?previous:today.startsWith(month+'-')?today:
+          [...new Set([...index.david,...index.lynn])].sort().at(-1)||month+'-01';
+        if(!quiet){feedback.textContent='';retry.hidden=true;}
+        paint();
+        await choose(selected,{quiet:quiet&&oldMonth===month&&previous===selected});
+      }catch(_){
+        if(turn===monthGeneration&&section.isConnected&&!quiet)error('日历暂时没连上，请重试。',()=>load(target,{jump}));
+      }finally{if(turn===monthGeneration)mode=null;}
+    }
+    grid.onclick=e=>{const btn=e.target.closest('button[data-date]');if(btn){retry.hidden=true;feedback.textContent='';choose(btn.dataset.date);}};
+    for(const btn of section.querySelectorAll('[data-move]'))btn.onclick=()=>{if(month)load(monthStep(month,Number(btn.dataset.move)));};
+    find('[data-today]').onclick=()=>load('current',{jump:true});
+    retry.onclick=()=>retryAction?.();
+    return {section,ensure(){if(!mode&&!month)load(desired);},refresh(force=false){
+      if(force||(!mode&&month&&!document.hidden&&section.isConnected))load(month===today.slice(0,7)||!month?'current':month,{quiet:!force});
+    },suspend(){++monthGeneration;++dayGeneration;mode=null;}};
+  }
   if (care) {
+    let davidCalendar;
     let davidPanel,davidAuth,davidDay='',davidSaved='',lastTouch=-Infinity,beatBusy=false;
     function touchCare(){
       if(document.hidden||!token()||!document.querySelector('.care-content')||beatBusy||performance.now()-lastTouch<52_000)return;
@@ -114,6 +206,8 @@
         const box=node('section');box.className='paper-panel daily-card daily-care';
         box.innerHTML='<div class="daily-eyebrow">A LITTLE NOTE FROM DAVID</div><h2>David 的每日心情</h2><p>Care 在前台时，Lynn 能看到你在线和最近出现时间。心情只有点保存后才会分享。</p><form class="care-soft-form"><label>今天想和 Lynn 说什么？<textarea name="note" rows="4" placeholder="今天忙完以后，路过了那家小店…"></textarea></label><div class="daily-actions"><button type="submit" disabled>保存并分享给 Lynn</button><button type="button" data-david-clear hidden>撤下今天的分享</button><button type="button" data-david-load hidden>重试读取</button></div></form><p role="status"></p>';
         const form=box.querySelector('form'),field=form.elements.note,save=form.querySelector('[type=submit]'),clear=box.querySelector('[data-david-clear]'),retry=box.querySelector('[data-david-load]'),status=box.querySelector('[role=status]');
+        davidCalendar=makeMoodCalendar();
+        box.append(davidCalendar.section);
         let busy=false;
         const current=()=>davidPanel===box&&token()===auth;
         const update=()=>{save.disabled=busy||!davidDay||!field.value.trim()||field.value.trim()===davidSaved;clear.hidden=!davidSaved;clear.disabled=busy;};
@@ -138,7 +232,8 @@
             const next=await response.json();if(!current())return;
             davidDay=next.day;davidSaved=next.mood?.note||'';
             if(field.value===input)field.value=removing?'':davidSaved;
-            status.textContent=removing?'今天的分享已撤下。':'已保存，Lynn 打开首页就能看到。';
+            status.textContent=removing?'今天的分享已撤下。':'已保存，Lynn 的首页和心情日历都会更新。';
+            davidCalendar.refresh(true);
           }catch(error){
             if(current()){status.textContent=error.message;retry.hidden=false;}
           }finally{busy=false;if(current())update();}
@@ -148,13 +243,14 @@
         clear.onclick=()=>publish(true);retry.onclick=load;davidPanel=box;load();
       }
       if(!area.contains(davidPanel))area.prepend(davidPanel);
+      davidCalendar.ensure();
       touchCare();
     }
     window.addEventListener('lynn-care-rendered',mountDavidCare);
-    document.addEventListener('visibilitychange',touchCare);
+    document.addEventListener('visibilitychange',()=>{touchCare();davidCalendar?.refresh();});
     window.addEventListener('pageshow',touchCare);
     window.addEventListener('online',()=>{lastTouch=-Infinity;touchCare();});
-    setInterval(touchCare,60_000);
+    setInterval(()=>{touchCare();davidCalendar?.refresh();},60_000);
     let panel, activeToken, card, running=false;
     function mountCare() {
       const area=document.querySelector('.care-content'), auth=token();
@@ -217,10 +313,11 @@
     return;
   }
 
-  let davidLynn,davidLoading=false,lastDavidLoad=-Infinity,davidRoute='';
+  let davidLynn,lynnCalendar,scrollToMood=false,davidLoading=false,lastDavidLoad=-Infinity,davidRoute='';
   function davidCard(){
     const box=node('section');box.className='companion-card daily-card';
-    box.innerHTML='<div class="daily-eyebrow">A LITTLE NOTE FROM DAVID</div><h2>David 的今日心情</h2><p data-david-state></p><div data-david-today></div><details hidden><summary>翻看最近七天</summary><div data-david-history></div></details>';
+    box.innerHTML='<div class="daily-eyebrow">A LITTLE NOTE FROM DAVID</div><h2>David 的今日心情</h2><p data-david-state></p><div data-david-today></div><button type="button" data-action="nav" data-page="report" data-open-mood>打开两人的心情日历</button><details hidden><summary>翻看最近七天</summary><div data-david-history></div></details>';
+    box.querySelector('[data-open-mood]').onclick=()=>{scrollToMood=true;};
     return box;
   }
   async function refreshDavid(){
@@ -244,15 +341,28 @@
   }
   function renderDavid(route){
     davidRoute=route;
+    if(!connected()){lynnCalendar?.suspend();lynnCalendar?.section.remove();lynnCalendar=null;}
+    if(route==='report'&&connected()){
+      const studyCalendar=document.querySelector('#app .activity-panel');
+      if(studyCalendar){
+        lynnCalendar||=makeMoodCalendar();
+        if(!lynnCalendar.section.isConnected){studyCalendar.after(lynnCalendar.section);lynnCalendar.refresh();}
+        lynnCalendar.ensure();
+        if(scrollToMood){scrollToMood=false;requestAnimationFrame(()=>lynnCalendar?.section.scrollIntoView({block:'start'}));}
+      }
+    }else if(lynnCalendar){
+      lynnCalendar.suspend();lynnCalendar.section.remove();
+    }
     if(route!=='home'||!connected()){davidLynn?.remove();davidLynn=null;lastDavidLoad=-Infinity;return;}
     const hero=document.querySelector('#app .hero');if(!hero)return;
     if(!davidLynn){davidLynn=davidCard();davidLynn.querySelector('[data-david-state]').textContent='正在看 David 有没有来过…';}
     if(!davidLynn.isConnected)hero.after(davidLynn);
     if(performance.now()-lastDavidLoad>=25_000)refreshDavid();
   }
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDavid();});
-  window.addEventListener('online',refreshDavid);
-  setInterval(refreshDavid,45_000);
+  const refreshMoods=()=>{if(!document.hidden){refreshDavid();lynnCalendar?.refresh();}};
+  document.addEventListener('visibilitychange',refreshMoods);
+  window.addEventListener('online',refreshMoods);
+  setInterval(refreshMoods,45_000);
   let panel, notice, data, clockAt=performance.now(), run=0, saving=false, fetching=false, lastError='', artKey='', dueKey='';
   let showArt;
   const connected=()=>window.LynnSync?.connected?.();

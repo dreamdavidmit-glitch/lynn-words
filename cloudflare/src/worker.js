@@ -642,7 +642,7 @@ async function dailyCard(env,day) {
   const row=await env.DB.prepare('SELECT template,content_type FROM daily_cards WHERE day=?').bind(day).first();
   return {day, template:row?.template ?? fallbackDailyTemplate(day), custom:!!row?.content_type, configured:!!row};
 }
-async function davidDaily(request,env,care,clock){
+async function davidDaily(request,env,care,clock,query){
   const reply=(body,status=200)=>json(request,env,body,status);
   const db=env.DB;
   if(care&&request.method==='POST'){
@@ -664,6 +664,25 @@ async function davidDaily(request,env,care,clock){
     return reply({day:clock.day,mood:{day:clock.day,note,updatedAt}});
   }
   if(request.method!=='GET')return reply({error:'不支持此操作。'},405);
+  const monthQuery=query.get('month'), month=monthQuery==='current'?clock.day.slice(0,7):monthQuery, selected=query.get('day');
+  if(month!==null&&selected!==null)return reply({error:'请只查询月份或日期。'},400);
+  if(month!==null){
+    if(!/^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(month)||month>clock.day.slice(0,7))return reply({error:'要查看的月份无效。'},400);
+    const lower=month+'-01',upper=month+'-31';
+    const [david,lynn]=await Promise.all([
+      db.prepare('SELECT day FROM david_daily_moods WHERE day BETWEEN ? AND ?').bind(lower,upper).all(),
+      db.prepare('SELECT DISTINCT mood_date AS day FROM moods WHERE mood_date BETWEEN ? AND ?').bind(lower,upper).all(),
+    ]);
+    return reply({today:clock.day,month,days:{david:david.results.map(row=>row.day),lynn:lynn.results.map(row=>row.day)}});
+  }
+  if(selected!==null){
+    if(!validDay(selected)||new Date(selected+'T12:00:00Z').toISOString().slice(0,10)!==selected||selected>clock.day)return reply({error:'要查看的日期无效。'},400);
+    const [david,lynn]=await Promise.all([
+      db.prepare('SELECT note,updated_at AS updatedAt FROM david_daily_moods WHERE day=?').bind(selected).first(),
+      db.prepare('SELECT level,note,created_at AS updatedAt FROM moods WHERE mood_date=? ORDER BY id DESC LIMIT 1').bind(selected).first(),
+    ]);
+    return reply({today:clock.day,day:selected,entries:{david:david||null,lynn:lynn||null}});
+  }
   if(care){
     const row=await db.prepare('SELECT day,note,updated_at AS updatedAt FROM david_daily_moods WHERE day=?').bind(clock.day).first();
     return reply({day:clock.day,mood:row||null});
@@ -683,7 +702,7 @@ async function dailyRoute(request,env,url,care=false) {
     return reply({error:care?'请先登录关心面板。':'请先登录小词窝。'},401);
   }
   const clock=dailyClock(), {method}=request, path=url.pathname;
-  if(path===(care?'/care/daily/david':'/daily/david'))return await davidDaily(request,env,care,clock);
+  if(path===(care?'/care/daily/david':'/daily/david'))return await davidDaily(request,env,care,clock,url.searchParams);
   if (path.endsWith('/image') && method==='GET') {
     const day=care ? clock.tomorrow : clock.day;
     if (url.searchParams.get('date')!==day) return reply({error:'日期已经变化，请刷新。'},409);
