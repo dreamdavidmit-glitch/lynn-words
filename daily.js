@@ -96,7 +96,65 @@
     };
   }
 
+  const davidPath=care?'/care/daily/david':'/daily/david';
+  const beijingTime=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const moodText=text=>{const p=node('p',text);p.style.whiteSpace='pre-wrap';p.style.overflowWrap='anywhere';return p;};
   if (care) {
+    let davidPanel,davidAuth,davidDay='',davidSaved='',lastTouch=-Infinity,beatBusy=false;
+    function touchCare(){
+      if(document.hidden||!token()||!document.querySelector('.care-content')||beatBusy||performance.now()-lastTouch<52_000)return;
+      beatBusy=true;lastTouch=performance.now();
+      api(davidPath,{method:'POST'}).catch(()=>{}).finally(()=>{beatBusy=false;});
+    }
+    function mountDavidCare(){
+      const area=document.querySelector('.care-content'),auth=token();
+      if(!area||!auth)return;
+      if(!davidPanel||davidAuth!==auth){
+        davidPanel?.remove();davidAuth=auth;davidDay='';davidSaved='';lastTouch=-Infinity;
+        const box=node('section');box.className='paper-panel daily-card daily-care';
+        box.innerHTML='<div class="daily-eyebrow">A LITTLE NOTE FROM DAVID</div><h2>David 的每日心情</h2><p>Care 在前台时，Lynn 能看到你在线和最近出现时间。心情只有点保存后才会分享。</p><form class="care-soft-form"><label>今天想和 Lynn 说什么？<textarea name="note" rows="4" placeholder="今天忙完以后，路过了那家小店…"></textarea></label><div class="daily-actions"><button type="submit" disabled>保存并分享给 Lynn</button><button type="button" data-david-clear hidden>撤下今天的分享</button><button type="button" data-david-load hidden>重试读取</button></div></form><p role="status"></p>';
+        const form=box.querySelector('form'),field=form.elements.note,save=form.querySelector('[type=submit]'),clear=box.querySelector('[data-david-clear]'),retry=box.querySelector('[data-david-load]'),status=box.querySelector('[role=status]');
+        let busy=false;
+        const current=()=>davidPanel===box&&token()===auth;
+        const update=()=>{save.disabled=busy||!davidDay||!field.value.trim()||field.value.trim()===davidSaved;clear.hidden=!davidSaved;clear.disabled=busy;};
+        const load=async()=>{
+          if(busy)return;
+          const previous=field.value;save.disabled=true;retry.hidden=true;status.textContent='正在读取今天的心情…';
+          try{
+            const info=await api(davidPath);
+            if(!current())return;
+            davidDay=info.day;davidSaved=info.mood?.note||'';
+            if(field.value===previous&&!previous)field.value=davidSaved;
+            status.textContent='北京时间 '+davidDay+(davidSaved?' · 今天已分享':' · 今天还没有分享');
+          }catch(error){if(current()){status.textContent=error.message;retry.hidden=false;}}
+          finally{if(current())update();}
+        };
+        async function publish(removing=false){
+          if(busy||!davidDay||!current())return;
+          const input=field.value,desired=removing?'':input.trim();if(!removing&&!desired)return;
+          busy=true;update();status.textContent=removing?'正在撤下…':'正在保存…';
+          try{
+            const response=await request(davidPath,{method:'PUT',...jsonBody({day:davidDay,note:desired})});
+            const next=await response.json();if(!current())return;
+            davidDay=next.day;davidSaved=next.mood?.note||'';
+            if(field.value===input)field.value=removing?'':davidSaved;
+            status.textContent=removing?'今天的分享已撤下。':'已保存，Lynn 打开首页就能看到。';
+          }catch(error){
+            if(current()){status.textContent=error.message;retry.hidden=false;}
+          }finally{busy=false;if(current())update();}
+        }
+        field.addEventListener('input',update);
+        form.onsubmit=e=>{e.preventDefault();publish();};
+        clear.onclick=()=>publish(true);retry.onclick=load;davidPanel=box;load();
+      }
+      if(!area.contains(davidPanel))area.prepend(davidPanel);
+      touchCare();
+    }
+    window.addEventListener('lynn-care-rendered',mountDavidCare);
+    document.addEventListener('visibilitychange',touchCare);
+    window.addEventListener('pageshow',touchCare);
+    window.addEventListener('online',()=>{lastTouch=-Infinity;touchCare();});
+    setInterval(touchCare,60_000);
     let panel, activeToken, card, running=false;
     function mountCare() {
       const area=document.querySelector('.care-content'), auth=token();
@@ -159,6 +217,42 @@
     return;
   }
 
+  let davidLynn,davidLoading=false,lastDavidLoad=-Infinity,davidRoute='';
+  function davidCard(){
+    const box=node('section');box.className='companion-card daily-card';
+    box.innerHTML='<div class="daily-eyebrow">A LITTLE NOTE FROM DAVID</div><h2>David 的今日心情</h2><p data-david-state></p><div data-david-today></div><details hidden><summary>翻看最近七天</summary><div data-david-history></div></details>';
+    return box;
+  }
+  async function refreshDavid(){
+    const card=davidLynn;
+    if(davidLoading||document.hidden||!card?.isConnected||!connected())return;
+    davidLoading=true;lastDavidLoad=performance.now();
+    const status=card.querySelector('[data-david-state]');
+    try{
+      const info=await api(davidPath);
+      if(card!==davidLynn||!card.isConnected||!connected())return;
+      const when=info.lastSeenAt?' · 上次出现：'+beijingTime.format(new Date(info.lastSeenAt))+'（北京）':'';
+      status.textContent=(info.online?'● David 在线 · Care 页面开着':info.lastSeenAt?'○ David 暂时不在线':'○ 还没有 Care 在线记录')+when;
+      const current=info.moods.find(m=>m.day===info.day), past=info.moods.filter(m=>m.day!==info.day);
+      card.querySelector('[data-david-today]').replaceChildren(moodText(current?.note||'David 今天还没分享心情。'));
+      const history=card.querySelector('[data-david-history]');
+      history.replaceChildren(...past.map(item=>{const row=node('article');row.append(node('strong',item.day),moodText(item.note));return row;}));
+      card.querySelector('details').hidden=!past.length;
+    }catch(_){
+      if(card===davidLynn){status.textContent='现在读不到 David 的在线状态，联网后会重试。';}
+    }finally{davidLoading=false;}
+  }
+  function renderDavid(route){
+    davidRoute=route;
+    if(route!=='home'||!connected()){davidLynn?.remove();davidLynn=null;lastDavidLoad=-Infinity;return;}
+    const hero=document.querySelector('#app .hero');if(!hero)return;
+    if(!davidLynn){davidLynn=davidCard();davidLynn.querySelector('[data-david-state]').textContent='正在看 David 有没有来过…';}
+    if(!davidLynn.isConnected)hero.after(davidLynn);
+    if(performance.now()-lastDavidLoad>=25_000)refreshDavid();
+  }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDavid();});
+  window.addEventListener('online',refreshDavid);
+  setInterval(refreshDavid,45_000);
   let panel, notice, data, clockAt=performance.now(), run=0, saving=false, fetching=false, lastError='', artKey='', dueKey='';
   let showArt;
   const connected=()=>window.LynnSync?.connected?.();
@@ -292,6 +386,7 @@
     return section;
   }
   function render(route) {
+    renderDavid(route);
     if (route!=='home' || !connected()) {panel?.remove();return;}
     const target=document.querySelector('#app .hero');
     if (!target) return;
@@ -302,6 +397,7 @@
   }
   window.LynnDaily={render};
   window.addEventListener('lynn-sync-status',()=>{
+    renderDavid(davidRoute);
     if (!connected()) {run++;data=null;lastError='';panel?.remove();hint();return;}
     if (!data) load();
   });

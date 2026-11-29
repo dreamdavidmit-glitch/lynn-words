@@ -642,12 +642,48 @@ async function dailyCard(env,day) {
   const row=await env.DB.prepare('SELECT template,content_type FROM daily_cards WHERE day=?').bind(day).first();
   return {day, template:row?.template ?? fallbackDailyTemplate(day), custom:!!row?.content_type, configured:!!row};
 }
+async function davidDaily(request,env,care,clock){
+  const reply=(body,status=200)=>json(request,env,body,status);
+  const db=env.DB;
+  if(care&&request.method==='POST'){
+    await db.prepare('INSERT INTO david_care_presence (id,last_seen_ms) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET last_seen_ms=MAX(last_seen_ms,excluded.last_seen_ms)').bind(clock.now).run();
+    return reply({ok:true});
+  }
+  if(care&&request.method==='PUT'){
+    const body=await writtenTextJSON(request);
+    if(body?.day!==clock.day)return reply({error:'已经跨到新的一天。下面的草稿还在，请确认后再保存。',day:clock.day},409);
+    if(typeof body.note!=='string')return reply({error:'请填写有效的心情文字。'},400);
+    const note=body.note.trim();
+    if(new TextEncoder().encode(note).byteLength>512*1024)return reply({error:'这次记录太长，超出了单条存储容量。'},413);
+    if(!note){
+      await db.prepare('DELETE FROM david_daily_moods WHERE day=?').bind(clock.day).run();
+      return reply({day:clock.day,mood:null});
+    }
+    const updatedAt=new Date(clock.now).toISOString();
+    await db.prepare('INSERT INTO david_daily_moods(day,note,updated_at) VALUES(?,?,?) ON CONFLICT(day) DO UPDATE SET note=excluded.note,updated_at=excluded.updated_at').bind(clock.day,note,updatedAt).run();
+    return reply({day:clock.day,mood:{day:clock.day,note,updatedAt}});
+  }
+  if(request.method!=='GET')return reply({error:'不支持此操作。'},405);
+  if(care){
+    const row=await db.prepare('SELECT day,note,updated_at AS updatedAt FROM david_daily_moods WHERE day=?').bind(clock.day).first();
+    return reply({day:clock.day,mood:row||null});
+  }
+  const from=new Date(clock.now+dailyOffset-6*dailyMs).toISOString().slice(0,10);
+  const [presence,history]=await Promise.all([
+    db.prepare('SELECT last_seen_ms FROM david_care_presence WHERE id=1').first(),
+    db.prepare('SELECT day,note,updated_at AS updatedAt FROM david_daily_moods WHERE day BETWEEN ? AND ? ORDER BY day DESC').bind(from,clock.day).all()
+  ]);
+  const last=presence?.last_seen_ms;
+  return reply({day:clock.day,online:!!last&&clock.now-last<145000,lastSeenAt:last?new Date(last).toISOString():null,moods:history.results});
+}
+
 async function dailyRoute(request,env,url,care=false) {
   const reply=(body,status=200)=>json(request,env,body,status);
   if (!(care ? await careAuthorized(request,env) : await userAuthorized(request,env))) {
     return reply({error:care?'请先登录关心面板。':'请先登录小词窝。'},401);
   }
   const clock=dailyClock(), {method}=request, path=url.pathname;
+  if(path===(care?'/care/daily/david':'/daily/david'))return await davidDaily(request,env,care,clock);
   if (path.endsWith('/image') && method==='GET') {
     const day=care ? clock.tomorrow : clock.day;
     if (url.searchParams.get('date')!==day) return reply({error:'日期已经变化，请刷新。'},409);
