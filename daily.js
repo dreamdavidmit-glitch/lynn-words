@@ -99,7 +99,12 @@
   const davidPath=care?'/care/daily/david':'/daily/david';
   const beijingTime=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const moodText=text=>{const p=node('p',text);p.style.whiteSpace='pre-wrap';p.style.overflowWrap='anywhere';return p;};
-  const moodLevels={tired:'今天有点累',okay:'今天还可以',good:'今天状态很好'};
+  const moodChoices={exhausted:['😴','超级累'],tired:['🌙','有点累'],low:['🌧️','心情低落'],okay:['☁️','还可以'],good:['✨','状态很好'],excited:['🌈','超开心']};
+  const moodBadge=level=>{
+    const [icon,title]=moodChoices[level],item=node('strong',icon+' '+title);
+    item.className='daily-mood-badge';return item;
+  };
+  const moodOptions=()=>Object.entries(moodChoices).map(([id,[icon,title]])=>'<label><input type="radio" name="level" value="'+id+'"><span><i aria-hidden="true">'+icon+'</i><b>'+title+'</b></span></label>').join('');
   const weekdayNames=['一','二','三','四','五','六','日'];
   const monthStep=(key,n)=>{
     const [year,month]=key.split('-').map(Number), i=year*12+month-1+n;
@@ -155,7 +160,7 @@
         const entries=['david','lynn'].map(role=>{
           const title=role==='david'?'David':'Lynn', value=result.entries[role], article=node('article');article.className='mood-cal-entry '+role;
           article.append(node('h3',title));
-          if(value?.level)article.append(node('small',moodLevels[value.level]||'记下了心情'));
+          if(Object.hasOwn(moodChoices,value?.level))article.append(moodBadge(value.level));
           article.append(moodText(value?.note||(value?'只选择了心情，没有留下文字。':title+' 这天没有留记录。')));
           return article;
         });
@@ -192,7 +197,7 @@
   }
   if (care) {
     let davidCalendar;
-    let davidPanel,davidAuth,davidDay='',davidSaved='',lastTouch=-Infinity,beatBusy=false;
+    let davidPanel,davidAuth,davidDay='',davidSaved=null,lastTouch=-Infinity,beatBusy=false;
     function touchCare(){
       if(document.hidden||!token()||!document.querySelector('.care-content')||beatBusy||performance.now()-lastTouch<52_000)return;
       beatBusy=true;lastTouch=performance.now();
@@ -202,43 +207,52 @@
       const area=document.querySelector('.care-content'),auth=token();
       if(!area||!auth)return;
       if(!davidPanel||davidAuth!==auth){
-        davidPanel?.remove();davidAuth=auth;davidDay='';davidSaved='';lastTouch=-Infinity;
+        davidPanel?.remove();davidAuth=auth;davidDay='';davidSaved=null;lastTouch=-Infinity;
         const box=node('section');box.className='paper-panel daily-card daily-care';
-        box.innerHTML='<div class="daily-eyebrow">A LITTLE NOTE FROM DAVID</div><h2>David 的每日心情</h2><p>Care 在前台时，Lynn 能看到你在线和最近出现时间。心情只有点保存后才会分享。</p><form class="care-soft-form"><label>今天想和 Lynn 说什么？<textarea name="note" rows="4" placeholder="今天忙完以后，路过了那家小店…"></textarea></label><div class="daily-actions"><button type="submit" disabled>保存并分享给 Lynn</button><button type="button" data-david-clear hidden>撤下今天的分享</button><button type="button" data-david-load hidden>重试读取</button></div></form><p role="status"></p>';
+        box.innerHTML='<div class="daily-eyebrow">A LITTLE NOTE FROM DAVID</div><h2>David 的每日心情</h2><p>Care 在前台时，Lynn 能看到你在线和最近出现时间。心情只有点保存后才会分享。</p><form class="care-soft-form"><fieldset class="david-mood-picker"><legend>今天心里是什么天气？</legend><div class="david-mood-options"></div></fieldset><label>想跟 Lynn 说的话（可不填）<textarea name="note" rows="4" placeholder="今天忙完以后，路过了那家小店…"></textarea></label><div class="daily-actions"><button type="submit" disabled>保存并分享给 Lynn</button><button type="button" data-david-clear hidden>撤下今天的分享</button><button type="button" data-david-load hidden>重试读取</button></div></form><p role="status"></p>';
+        box.querySelector('.david-mood-options').innerHTML=moodOptions();
         const form=box.querySelector('form'),field=form.elements.note,save=form.querySelector('[type=submit]'),clear=box.querySelector('[data-david-clear]'),retry=box.querySelector('[data-david-load]'),status=box.querySelector('[role=status]');
         davidCalendar=makeMoodCalendar();
         box.append(davidCalendar.section);
-        let busy=false;
+        let busy=false,loading=false,edits=0;
         const current=()=>davidPanel===box&&token()===auth;
-        const update=()=>{save.disabled=busy||!davidDay||!field.value.trim()||field.value.trim()===davidSaved;clear.hidden=!davidSaved;clear.disabled=busy;};
+        const level=()=>form.elements.level.value||null;
+        const apply=mood=>{for(const radio of form.elements.level)radio.checked=radio.value===mood?.level;field.value=mood?.note||'';};
+        const update=()=>{
+          const value=field.value.trim(),pick=level();
+          save.disabled=busy||loading||!davidDay||(!pick&&!value)||(value===(davidSaved?.note||'')&&pick===(davidSaved?.level||null));
+          clear.hidden=!davidSaved;clear.disabled=busy||loading;
+        };
         const load=async()=>{
-          if(busy)return;
-          const previous=field.value;save.disabled=true;retry.hidden=true;status.textContent='正在读取今天的心情…';
+          if(busy||loading)return;
+          const previous=edits,clean=field.value.trim()===(davidSaved?.note||'')&&level()===(davidSaved?.level||null);
+          loading=true;update();retry.hidden=true;status.textContent='正在读取今天的心情…';
           try{
             const info=await api(davidPath);
             if(!current())return;
-            davidDay=info.day;davidSaved=info.mood?.note||'';
-            if(field.value===previous&&!previous)field.value=davidSaved;
+            davidDay=info.day;davidSaved=info.mood;
+            if(clean&&edits===previous)apply(davidSaved);
             status.textContent='北京时间 '+davidDay+(davidSaved?' · 今天已分享':' · 今天还没有分享');
           }catch(error){if(current()){status.textContent=error.message;retry.hidden=false;}}
-          finally{if(current())update();}
+          finally{loading=false;if(current())update();}
         };
         async function publish(removing=false){
-          if(busy||!davidDay||!current())return;
-          const input=field.value,desired=removing?'':input.trim();if(!removing&&!desired)return;
+          if(busy||loading||!davidDay||!current())return;
+          const before=edits,note=removing?'':field.value.trim(),pick=removing?null:level();
+          if(!removing&&!pick&&!note)return;
           busy=true;update();status.textContent=removing?'正在撤下…':'正在保存…';
           try{
-            const response=await request(davidPath,{method:'PUT',...jsonBody({day:davidDay,note:desired})});
+            const response=await request(davidPath,{method:'PUT',...jsonBody({day:davidDay,note,level:pick})});
             const next=await response.json();if(!current())return;
-            davidDay=next.day;davidSaved=next.mood?.note||'';
-            if(field.value===input)field.value=removing?'':davidSaved;
+            davidDay=next.day;davidSaved=next.mood;
+            if(edits===before)apply(davidSaved);
             status.textContent=removing?'今天的分享已撤下。':'已保存，Lynn 的首页和心情日历都会更新。';
             davidCalendar.refresh(true);
           }catch(error){
             if(current()){status.textContent=error.message;retry.hidden=false;}
           }finally{busy=false;if(current())update();}
         }
-        field.addEventListener('input',update);
+        form.addEventListener('input',()=>{edits++;update();});
         form.onsubmit=e=>{e.preventDefault();publish();};
         clear.onclick=()=>publish(true);retry.onclick=load;davidPanel=box;load();
       }
@@ -315,28 +329,47 @@
 
   let davidLynn,lynnCalendar,scrollToMood=false,davidLoading=false,lastDavidLoad=-Infinity,davidRoute='';
   function davidCard(){
-    const box=node('section');box.className='companion-card daily-card';
-    box.innerHTML='<div class="daily-eyebrow">A LITTLE NOTE FROM DAVID</div><h2>David 的今日心情</h2><p data-david-state></p><div data-david-today></div><button type="button" data-action="nav" data-page="report" data-open-mood>打开两人的心情日历</button><details hidden><summary>翻看最近七天</summary><div data-david-history></div></details>';
+    const box=node('div');box.className='david-home-overview';
+    box.innerHTML='<section class="daily-card david-presence-card" aria-label="David 的在线状态" data-david-presence="loading"><div class="david-presence-copy"><span class="david-presence-kicker"><i aria-hidden="true"></i><span data-david-kicker>DAVID · CARE</span></span><h2 data-david-state role="status">正在查看 David 的在线状态</h2><p data-david-presence-note>这里显示 David 有没有打开关心面板。</p><span class="david-last-seen" data-david-last hidden></span></div><div class="david-presence-friend" aria-hidden="true"><span data-david-message>等一小会儿</span><img src="mascot.svg" alt="" width="110" height="110" loading="lazy"></div></section><section class="companion-card daily-card david-mood-home"><div class="daily-eyebrow">A LITTLE NOTE FROM DAVID</div><h2>David 的今日心情</h2><div data-david-today></div><button type="button" data-action="nav" data-page="report" data-open-mood>打开两人的心情日历</button><details hidden><summary>翻看最近七天</summary><div data-david-history></div></details></section>';
     box.querySelector('[data-open-mood]').onclick=()=>{scrollToMood=true;};
     return box;
+  }
+  function showDavidPresence(card,info){
+    const state=info?.online?'online':!info?'unknown':info.lastSeenAt?'offline':'first';
+    const content={
+      online:['ONLINE NOW','David 正在线','Care 关心面板现在开着。','他在这儿'],
+      offline:['OFFLINE','David 暂时不在线','Care 页面暂时没有新的在线信号。','等他回来'],
+      first:['NO ACTIVITY YET','David 还没有在线记录','他打开 Care 关心面板后，这里会更新。','还没来过。'],
+      unknown:['STATUS UNAVAILABLE','暂时读不到 David 的在线状态','网络恢复后会自动重试。','稍后再看看。'],
+    }[state];
+    card.querySelector('.david-presence-card').dataset.davidPresence=state;
+    ['kicker','state','presence-note','message'].forEach((name,i)=>{
+      const el=card.querySelector('[data-david-'+name+']');if(el.textContent!==content[i])el.textContent=content[i];
+    });
+    const stamp=card.querySelector('[data-david-last]');
+    stamp.hidden=!info?.lastSeenAt;
+    if(!stamp.hidden)stamp.textContent='最近出现 · '+beijingTime.format(new Date(info.lastSeenAt))+'（北京时间）';
+  }
+  function appendMood(where,item,empty){
+    if(Object.hasOwn(moodChoices,item?.level))where.append(moodBadge(item.level));
+    if(item?.note||empty)where.append(moodText(item?.note||empty));
   }
   async function refreshDavid(){
     const card=davidLynn;
     if(davidLoading||document.hidden||!card?.isConnected||!connected())return;
     davidLoading=true;lastDavidLoad=performance.now();
-    const status=card.querySelector('[data-david-state]');
     try{
       const info=await api(davidPath);
       if(card!==davidLynn||!card.isConnected||!connected())return;
-      const when=info.lastSeenAt?' · 上次出现：'+beijingTime.format(new Date(info.lastSeenAt))+'（北京）':'';
-      status.textContent=(info.online?'● David 在线 · Care 页面开着':info.lastSeenAt?'○ David 暂时不在线':'○ 还没有 Care 在线记录')+when;
+      showDavidPresence(card,info);
       const current=info.moods.find(m=>m.day===info.day), past=info.moods.filter(m=>m.day!==info.day);
-      card.querySelector('[data-david-today]').replaceChildren(moodText(current?.note||'David 今天还没分享心情。'));
+      const mood=card.querySelector('[data-david-today]');
+      mood.replaceChildren();appendMood(mood,current,current?'':'David 今天还没分享心情。');
       const history=card.querySelector('[data-david-history]');
-      history.replaceChildren(...past.map(item=>{const row=node('article');row.append(node('strong',item.day),moodText(item.note));return row;}));
+      history.replaceChildren(...past.map(item=>{const row=node('article');row.append(node('strong',item.day));appendMood(row,item,'');return row;}));
       card.querySelector('details').hidden=!past.length;
     }catch(_){
-      if(card===davidLynn){status.textContent='现在读不到 David 的在线状态，联网后会重试。';}
+      if(card===davidLynn)showDavidPresence(card,null);
     }finally{davidLoading=false;}
   }
   function renderDavid(route){
@@ -355,7 +388,7 @@
     }
     if(route!=='home'||!connected()){davidLynn?.remove();davidLynn=null;lastDavidLoad=-Infinity;return;}
     const hero=document.querySelector('#app .hero');if(!hero)return;
-    if(!davidLynn){davidLynn=davidCard();davidLynn.querySelector('[data-david-state]').textContent='正在看 David 有没有来过…';}
+    if(!davidLynn)davidLynn=davidCard();
     if(!davidLynn.isConnected)hero.after(davidLynn);
     if(performance.now()-lastDavidLoad>=25_000)refreshDavid();
   }

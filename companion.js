@@ -13,7 +13,7 @@
   let roomPhotosKey = '';
   const photoURLs = new Map();
   const photoLoads = new Map();
-  const moodNames = {tired:'今天有点累', okay:'今天还可以', good:'今天状态很好'};
+  const moodChoices={exhausted:['😴','超级累','轻松一点'],tired:['🌙','有点累','今天变轻'],low:['🌧️','心情低落','慢慢来'],okay:['☁️','还可以','舒服就好'],good:['✨','状态很好','多走一点'],excited:['🌈','超开心','跟着好心情走']};
   const roomSlots = ['正墙中下','正墙左下','正墙右下','正墙左上','正墙中左上','正墙中右上','正墙右上','左墙前','左墙后','右墙前','右墙中','右墙后'];
   const roomFrames = {walnut:'胡桃木框', champagne:'香槟金框', black:'黑色细框'};
   const roomFurniture = ['bed','lamp','rug','plant','outfit'];
@@ -59,9 +59,9 @@
   }
 
   function moodHTML() {
-    const mood = context?.mood;
-    if (mood) return `<section class="companion-card mood-saved"><span class="companion-label">TODAY'S FEELING</span><div class="saved-mood"><i>${mood.level === 'tired' ? '🌙' : mood.level === 'good' ? '✨' : '☁️'}</i><div><h3>${moodNames[mood.level]}</h3><p>${mood.note ? escape(mood.note) : '今天不用解释太多，照顾好自己的节奏就好。'}</p><small>小紫怪已经按这个心情调整了今天的任务。</small></div></div></section>`;
-    return `<section class="companion-card mood-card"><span class="companion-label">A SOFT CHECK-IN</span><h2>今天心里是什么天气？</h2><p>选个心情，今天的任务会跟着调整。想写几句也可以，只有你和管理员能看到。</p><form class="mood-form"><div class="mood-options"><label><input type="radio" name="level" value="tired" required><span>🌙<b>有点累</b><small>今天变轻</small></span></label><label><input type="radio" name="level" value="okay"><span>☁️<b>还可以</b><small>舒服就好</small></span></label><label><input type="radio" name="level" value="good"><span>✨<b>状态很好</b><small>多走一点</small></span></label></div><textarea name="note" rows="2" placeholder="想写的话就留在这里…" aria-label="写下今天的情绪"></textarea><button type="submit">收好今天的心情</button></form></section>`;
+    const mood = context?.mood, selected=moodChoices[mood?.feeling||mood?.level]||moodChoices.okay;
+    if (mood) return `<section class="companion-card mood-saved"><span class="companion-label">TODAY'S FEELING</span><div class="saved-mood"><i>${selected[0]}</i><div><h3>${selected[1]}</h3><p>${mood.note ? escape(mood.note) : '今天不用解释太多，照顾好自己的节奏就好。'}</p><small>小紫怪已经按这个心情调整了今天的任务。</small></div></div></section>`;
+    return `<section class="companion-card mood-card"><span class="companion-label">A SOFT CHECK-IN</span><h2>今天心里是什么天气？</h2><p>选个心情，今天的任务会跟着调整。想写几句也可以，只有你和管理员能看到。</p><form class="mood-form"><div class="mood-options">${Object.entries(moodChoices).map(([id,[icon,title,hint]])=>`<label><input type="radio" name="level" value="${id}" required><span>${icon}<b>${title}</b><small>${hint}</small></span></label>`).join('')}</div><textarea name="note" rows="2" placeholder="想写的话就留在这里…" aria-label="写下今天的情绪"></textarea><button type="submit">收好今天的心情</button></form></section>`;
   }
 
   function companionHTML() {

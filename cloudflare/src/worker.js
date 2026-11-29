@@ -238,15 +238,18 @@ async function syncMilestones(env, state, achievedAt = new Date().toISOString())
   await env.DB.batch(candidates.map(([, code, title, detail]) => env.DB.prepare('INSERT OR IGNORE INTO milestones (code, title, detail, achieved_at) VALUES (?, ?, ?, ?)').bind(code, title, detail, achievedAt)));
 }
 
+const moodBuckets={exhausted:'tired',tired:'tired',low:'tired',okay:'okay',good:'good',excited:'good'};
+const moodBucket=value=>Object.hasOwn(moodBuckets,value)?moodBuckets[value]:null;
 async function syncLatestMood(env, state) {
   const entries = Object.entries(state?.moodLog || {}).filter(([date, entry]) => validDay(date) && entry && ['tired', 'okay', 'good'].includes(entry.level));
   if (!entries.length) return;
   entries.sort(([left], [right]) => left.localeCompare(right));
   const [moodDate, mood] = entries.at(-1), note = typeof mood.note === 'string' ? mood.note.trim() : '';
-  const latest = await env.DB.prepare('SELECT level, note FROM moods WHERE mood_date = ? ORDER BY id DESC LIMIT 1').bind(moodDate).first();
-  if (latest?.level === mood.level && latest?.note === note) return;
+  const feeling=mood.feeling!==mood.level&&moodBucket(mood.feeling)===mood.level?mood.feeling:null;
+  const latest = await env.DB.prepare('SELECT level, note, feeling FROM moods WHERE mood_date = ? ORDER BY id DESC LIMIT 1').bind(moodDate).first();
+  if (latest?.level === mood.level && latest?.note === note && (!feeling||latest.feeling===feeling)) return;
   const createdAt = Number.isFinite(Number(mood.createdAt)) ? new Date(Number(mood.createdAt)).toISOString() : new Date().toISOString();
-  await env.DB.prepare('INSERT INTO moods (mood_date, level, note, created_at) VALUES (?, ?, ?, ?)').bind(moodDate, mood.level, note, createdAt).run();
+  await env.DB.prepare('INSERT INTO moods (mood_date, level, note, created_at, feeling) VALUES (?, ?, ?, ?, ?)').bind(moodDate, mood.level, note, createdAt, feeling).run();
   await env.DB.prepare('DELETE FROM moods WHERE id NOT IN (SELECT id FROM moods ORDER BY id DESC LIMIT 400)').run();
 }
 
@@ -653,15 +656,16 @@ async function davidDaily(request,env,care,clock,query){
     const body=await writtenTextJSON(request);
     if(body?.day!==clock.day)return reply({error:'已经跨到新的一天。下面的草稿还在，请确认后再保存。',day:clock.day},409);
     if(typeof body.note!=='string')return reply({error:'请填写有效的心情文字。'},400);
-    const note=body.note.trim();
+    const note=body.note.trim(),level=body.level??null;
+    if(level!==null&&(!moodBucket(level)||typeof level!=='string'))return reply({error:'请选择有效的心情。'},400);
     if(new TextEncoder().encode(note).byteLength>512*1024)return reply({error:'这次记录太长，超出了单条存储容量。'},413);
-    if(!note){
+    if(!note&&level===null){
       await db.prepare('DELETE FROM david_daily_moods WHERE day=?').bind(clock.day).run();
       return reply({day:clock.day,mood:null});
     }
     const updatedAt=new Date(clock.now).toISOString();
-    await db.prepare('INSERT INTO david_daily_moods(day,note,updated_at) VALUES(?,?,?) ON CONFLICT(day) DO UPDATE SET note=excluded.note,updated_at=excluded.updated_at').bind(clock.day,note,updatedAt).run();
-    return reply({day:clock.day,mood:{day:clock.day,note,updatedAt}});
+    const row=await db.prepare('INSERT INTO david_daily_moods(day,note,updated_at,level) VALUES(?,?,?,?) ON CONFLICT(day) DO UPDATE SET note=excluded.note,updated_at=excluded.updated_at,level=CASE WHEN ? THEN excluded.level ELSE david_daily_moods.level END RETURNING day,note,updated_at AS updatedAt,level').bind(clock.day,note,updatedAt,level,Object.hasOwn(body,'level')?1:0).first();
+    return reply({day:clock.day,mood:row});
   }
   if(request.method!=='GET')return reply({error:'不支持此操作。'},405);
   const monthQuery=query.get('month'), month=monthQuery==='current'?clock.day.slice(0,7):monthQuery, selected=query.get('day');
@@ -678,19 +682,19 @@ async function davidDaily(request,env,care,clock,query){
   if(selected!==null){
     if(!validDay(selected)||new Date(selected+'T12:00:00Z').toISOString().slice(0,10)!==selected||selected>clock.day)return reply({error:'要查看的日期无效。'},400);
     const [david,lynn]=await Promise.all([
-      db.prepare('SELECT note,updated_at AS updatedAt FROM david_daily_moods WHERE day=?').bind(selected).first(),
-      db.prepare('SELECT level,note,created_at AS updatedAt FROM moods WHERE mood_date=? ORDER BY id DESC LIMIT 1').bind(selected).first(),
+      db.prepare('SELECT level,note,updated_at AS updatedAt FROM david_daily_moods WHERE day=?').bind(selected).first(),
+      db.prepare('SELECT COALESCE(feeling,level) AS level,note,created_at AS updatedAt FROM moods WHERE mood_date=? ORDER BY id DESC LIMIT 1').bind(selected).first(),
     ]);
     return reply({today:clock.day,day:selected,entries:{david:david||null,lynn:lynn||null}});
   }
   if(care){
-    const row=await db.prepare('SELECT day,note,updated_at AS updatedAt FROM david_daily_moods WHERE day=?').bind(clock.day).first();
+    const row=await db.prepare('SELECT day,level,note,updated_at AS updatedAt FROM david_daily_moods WHERE day=?').bind(clock.day).first();
     return reply({day:clock.day,mood:row||null});
   }
   const from=new Date(clock.now+dailyOffset-6*dailyMs).toISOString().slice(0,10);
   const [presence,history]=await Promise.all([
     db.prepare('SELECT last_seen_ms FROM david_care_presence WHERE id=1').first(),
-    db.prepare('SELECT day,note,updated_at AS updatedAt FROM david_daily_moods WHERE day BETWEEN ? AND ? ORDER BY day DESC').bind(from,clock.day).all()
+    db.prepare('SELECT day,level,note,updated_at AS updatedAt FROM david_daily_moods WHERE day BETWEEN ? AND ? ORDER BY day DESC').bind(from,clock.day).all()
   ]);
   const last=presence?.last_seen_ms;
   return reply({day:clock.day,online:!!last&&clock.now-last<145000,lastSeenAt:last?new Date(last).toISOString():null,moods:history.results});
@@ -934,12 +938,13 @@ async function companionHome(request, env) {
 
 async function recordMood(request, env) {
   if (!await userAuthorized(request, env)) return json(request, env, {error:'请先连接云端进度。'}, 401);
-  const body = await writtenTextJSON(request), level = String(body.level || ''), note = typeof body.note === 'string' ? body.note.trim() : '', moodDate = String(body.date || '');
-  if (!['tired', 'okay', 'good'].includes(level) || !validDay(moodDate)) return json(request, env, {error:'今天的心情格式不正确。'}, 400);
+  const body = await writtenTextJSON(request), choice = String(body?.level || ''), note = typeof body?.note === 'string' ? body.note.trim() : '', moodDate = String(body?.date || '');
+  const level=moodBucket(choice),feeling=choice!==level?choice:null;
+  if (!level || !validDay(moodDate)) return json(request, env, {error:'今天的心情格式不正确。'}, 400);
   const createdAt = new Date().toISOString();
-  await env.DB.prepare('INSERT INTO moods (mood_date, level, note, created_at) VALUES (?, ?, ?, ?)').bind(moodDate, level, note, createdAt).run();
+  await env.DB.prepare('INSERT INTO moods (mood_date, level, note, created_at, feeling) VALUES (?, ?, ?, ?, ?)').bind(moodDate, level, note, createdAt, feeling).run();
   await env.DB.prepare('DELETE FROM moods WHERE id NOT IN (SELECT id FROM moods ORDER BY id DESC LIMIT 400)').run();
-  return json(request, env, {ok:true, mood:{date:moodDate, level, note, createdAt}}, 201);
+  return json(request, env, {ok:true, mood:{date:moodDate, level, note, createdAt,...(feeling?{feeling}:{})}}, 201);
 }
 
 async function openSurprise(request, env, id) {
@@ -1153,7 +1158,7 @@ async function learningOverview(request, env) {
   const [row, presence, mood, milestones, companion] = await Promise.all([
     env.DB.prepare('SELECT revision, updated_at, encoding, payload FROM sync_state WHERE id = 1').first(),
     env.DB.prepare('SELECT status, studying, active, last_seen_at FROM presence WHERE id = 1').first(),
-    env.DB.prepare('SELECT mood_date, level, note, created_at FROM moods ORDER BY id DESC LIMIT 1').first(),
+    env.DB.prepare('SELECT mood_date, level, feeling, note, created_at FROM moods ORDER BY id DESC LIMIT 1').first(),
     env.DB.prepare('SELECT code, title, detail, achieved_at FROM milestones ORDER BY achieved_at DESC LIMIT 30').all(),
     env.DB.prepare('SELECT active_until, updated_at FROM companionship WHERE id = 1').first()
   ]);
@@ -1164,7 +1169,7 @@ async function learningOverview(request, env) {
   return json(request, env, {
     ...overviewFromState(state, row.revision, row.updated_at),
     presence: presenceFromRow(presence),
-    mood:mood ? {date:mood.mood_date, level:mood.level, note:mood.note, createdAt:mood.created_at} : null,
+    mood:mood ? {date:mood.mood_date, level:mood.level, feeling:mood.feeling, note:mood.note, createdAt:mood.created_at} : null,
     milestones:(currentMilestones.results || milestones.results || []).map(item => ({code:item.code, title:item.title, detail:item.detail, achievedAt:item.achieved_at})),
     companion:companionFromRow(companion)
   });

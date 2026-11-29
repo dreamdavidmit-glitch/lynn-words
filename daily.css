@@ -58,3 +58,26 @@
 .mood-cal-entry small{display:block;margin-top:4px;opacity:.9}
 .mood-cal-entry p{margin:5px 0 0;line-height:1.55}
 @media(max-width:440px){.mood-cal-read{grid-template-columns:minmax(0,1fr)}}
+
+.david-presence-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,190px);align-items:center;gap:18px;background:linear-gradient(120deg,var(--daily-bg),color-mix(in srgb,var(--daily-bg),#c491db 17%));min-height:182px}
+.david-presence-card h2{font-size:clamp(24px,4vw,35px);margin-top:10px}
+.david-presence-kicker,.david-last-seen{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:750}
+.david-presence-kicker{letter-spacing:.10em}
+.david-presence-kicker i{width:9px;height:9px;border-radius:50%;background:#a096a7;box-shadow:0 0 0 5px #a096a728}
+[data-david-presence=online] .david-presence-kicker i{background:#46a476;box-shadow:0 0 0 5px #46a47632}
+.david-last-seen{display:inline-block;margin-top:8px;padding:5px 10px;border:1px solid var(--daily-border);border-radius:999px}
+.david-presence-friend{position:relative;display:grid;justify-items:center;gap:4px;text-align:center;font-size:12px;font-weight:650}
+.david-presence-friend img{object-fit:contain}
+.daily-mood-badge{display:inline-block;padding:4px 9px;margin:4px 0;border:1px solid var(--daily-border);border-radius:999px;font-size:13px}
+[data-david-history] article{padding:8px 0}
+[data-david-history] article>strong:first-child{margin-right:8px;font-size:13px}
+.daily-card .david-mood-picker{display:block;margin:12px 0 14px}
+.david-mood-picker legend{padding:0;margin-bottom:8px;font-size:14px;font-weight:750}
+.david-mood-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.daily-card .david-mood-options label{position:relative;cursor:pointer;color:var(--daily-color)}
+.david-mood-options input{position:absolute;opacity:0;width:1px;height:1px}
+.david-mood-options label>span{display:grid;place-items:center;align-content:center;gap:4px;padding:8px 3px;min-height:64px;border-radius:13px;border:1px solid var(--daily-border);cursor:pointer;text-align:center}
+.david-mood-options i{font-style:normal;font-size:22px}
+.david-mood-options input:checked+span{background:color-mix(in srgb,var(--daily-bg),#a772c7 18%);border-color:var(--daily-accent);box-shadow:inset 0 0 0 1px var(--daily-accent)}
+.david-mood-options input:focus-visible+span,.mood-options input:focus-visible+span{outline:2px solid var(--daily-accent,#8656a4);outline-offset:2px}
+@media(max-width:425px){.david-presence-card{grid-template-columns:minmax(0,1fr) 69px;gap:8px;min-height:156px}.david-presence-friend img{width:64px;height:64px}}

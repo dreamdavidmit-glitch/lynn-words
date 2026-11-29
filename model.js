@@ -6,6 +6,9 @@
   const STORE_NAME = 'records';
   const LONG_TERM_GAP_MS = 8 * 60 * 60 * 1000;
   const DEFAULT_SETTINGS = Object.freeze({dailyTarget: 30, batchSize: 10, delayMinutes: 20, rate: 1, accent: 'en-US', voiceURI: '', autoPlay: true, autoAdvance: false});
+  const MOOD_BUCKETS=Object.freeze({exhausted:'tired',tired:'tired',low:'tired',okay:'okay',good:'good',excited:'good'});
+  const moodBucket=key=>own(MOOD_BUCKETS,key)?MOOD_BUCKETS[key]:null;
+  const moodMode=key=>({tired:'light',okay:'normal',good:'sprint'})[moodBucket(key)]||'normal';
   const SLOW_RESPONSE_MS = 8000;
   const MAX_WORDS = 50000, MAX_DECK_WORDS = 20000, MAX_DECKS = 100;
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -42,11 +45,12 @@
   }
   function recordMood(state, level, note = '', now = Date.now()) {
     checkStamp(now);
-    if (!['tired', 'okay', 'good'].includes(level)) throw new Error('请选择今天的心情。');
+    const bucket=moodBucket(level);
+    if(!bucket)throw new Error('请选择今天的心情。');
     const text = cleanText(note, Infinity, '今日心情');
     if (!isRecord(state.moodLog)) state.moodLog = {};
     const date = day(now);
-    state.moodLog[date] = {level, note: text, createdAt: now};
+    state.moodLog[date] = {level:bucket, ...(bucket!==level?{feeling:level}:{}), note: text, createdAt: now};
     const keys = Object.keys(state.moodLog).filter(validDay).sort();
     if (keys.length > 400) for (const old of keys.slice(0, keys.length - 400)) delete state.moodLog[old];
     state.dailyPlan = null;
@@ -305,6 +309,8 @@
     if (todayMood?.level === 'tired') { recommended = 'light'; reason = '你说今天有点累，所以任务自动变轻。完成这些就可以安心休息。'; }
     else if (todayMood?.level === 'okay') { recommended = 'normal'; reason = '今天状态一般，按适中的节奏走，不赶时间也不硬撑。'; }
     else if (todayMood?.level === 'good') { recommended = 'sprint'; reason = '你说今天状态很好，可以多走一小段；中途累了随时切回轻松。'; }
+    if(todayMood?.feeling==='exhausted')reason='今天超级累，按轻松安排就好，早点休息也很好。';
+    if(todayMood?.feeling==='low')reason='今天心情有点低落，任务已经调轻一点，不用赶。';
     const names = {light: '轻松', normal: '适中', sprint: '冲刺'};
     const plans = Object.keys(targets).map(mode => ({mode, name: names[mode], target: targets[mode], estimatedMinutes: Math.max(5, Math.round((targets[mode] * 1.1 + Math.min(due, 30) * .3) / 5) * 5)}));
     return {date: today, recommended, reason, accuracy, attempts, averageMinutes: Math.round(averageMinutes), due, plans};
@@ -476,7 +482,8 @@
       state.moodLog = {};
       for (const [date, entry] of Object.entries(raw.moodLog)) {
         if (!validDay(date) || !isRecord(entry) || !['tired', 'okay', 'good'].includes(entry.level) || !validStamp(entry.createdAt)) throw new Error('心情记录格式不正确。');
-        state.moodLog[date] = {level: entry.level, note: cleanText(entry.note ?? '', Infinity, '心情记录'), createdAt: entry.createdAt};
+        const feeling=entry.feeling!==entry.level&&moodBucket(entry.feeling)===entry.level?entry.feeling:null;
+        state.moodLog[date] = {level: entry.level, ...(feeling?{feeling}:{}), note: cleanText(entry.note ?? '', Infinity, '心情记录'), createdAt: entry.createdAt};
       }
     }
     return state;
@@ -520,7 +527,7 @@
     });
     saveQueue = operation; return operation;
   }
-  const api = {VERSION, APP_ID, DB_NAME, DEFAULT_SETTINGS, LONG_TERM_GAP_MS, SLOW_RESPONSE_MS, day, addDays, markStudyDay, streak, recordStudyTime, recordDailyAnswer, recordMood, recommendDailyPlans, dailyPlan, setDailyPlan, weeklyReport, activityCalendar, rescueWords, markRescueDone, mergeStates, validDay, daysBetween, fresh, createDeck, updateDeckWords, wordState, see, answer, reviewInfo, dueWords, reviewBatch, nextNewWords, stats, shuffle, overlap, chooseOptions, validate, validatedSettings, exportBackup, importBackup, load, save};
+  const api = {VERSION, APP_ID, DB_NAME, DEFAULT_SETTINGS, LONG_TERM_GAP_MS, SLOW_RESPONSE_MS, day, addDays, markStudyDay, streak, recordStudyTime, recordDailyAnswer, recordMood, moodMode, recommendDailyPlans, dailyPlan, setDailyPlan, weeklyReport, activityCalendar, rescueWords, markRescueDone, mergeStates, validDay, daysBetween, fresh, createDeck, updateDeckWords, wordState, see, answer, reviewInfo, dueWords, reviewBatch, nextNewWords, stats, shuffle, overlap, chooseOptions, validate, validatedSettings, exportBackup, importBackup, load, save};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.PublicModel = api;
 })(typeof window !== 'undefined' ? window : globalThis);
