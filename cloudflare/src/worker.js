@@ -1425,8 +1425,104 @@ async function roomLive(request, env, role) {
   } : null,doors,seat:own?.seat || null});
 }
 
+async function aiRead(request, env, url) {
+  // This interface is for server-side integrations; it does not inherit site CORS or session roles.
+  const reply = (data, status = 200, extra = {}) => new Response(JSON.stringify(data), {status, headers: {
+    'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex', ...extra
+  }});
+  const tokenPattern = /^[a-f0-9]{64}$/;
+  if (!tokenPattern.test(env.AI_READ_TOKEN || '')) return reply({error:'not_found'}, 404);
+  const key = bearer(request);
+  if (!tokenPattern.test(key) || !constantTimeEqual(key, env.AI_READ_TOKEN)) {
+    return reply({error:'unauthorized'}, 401, {'WWW-Authenticate':'Bearer realm="lynn-ai-read"'});
+  }
+  if (request.method !== 'GET') return reply({error:'method_not_allowed'}, 405, {'Allow':'GET'});
+  const section = url.searchParams.get('section') ?? 'all';
+  if (![...url.searchParams.keys()].every(k=>k==='section') || url.searchParams.getAll('section').length > 1 ||
+      !['all','status','learning','milestones','checkins'].includes(section)) return reply({error:'invalid_section'}, 400);
+  const wants = name => section === 'all' || section === name;
+  const result = {schemaVersion:1, generatedAt:new Date().toISOString()};
+  if (wants('status')) {
+    result.status = {service:'lynn-words-sync', ok:Number((await env.DB.prepare('SELECT 1 AS ready').first())?.ready) === 1};
+  }
+  if (wants('learning')) {
+    const row = await env.DB.prepare('SELECT revision, updated_at, encoding, payload FROM sync_state WHERE id = 1').first();
+    result.learning = null;
+    if (row) {
+      const o = overviewFromState(await stateFromPayload(row.payload, row.encoding), row.revision, row.updated_at);
+      result.learning = {revision:o.revision, updatedAt:o.updatedAt, totals:o.totals, latestStudyDate:o.latestStudyDate,
+        days:o.days, decks:o.decks.map(({words,seen,remembered,active})=>({words,seen,remembered,active}))};
+    }
+  }
+  if (wants('milestones')) {
+    const rows = await env.DB.prepare('SELECT code, achieved_at FROM milestones ORDER BY achieved_at DESC, code LIMIT 100').all();
+    result.milestones = rows.results.map(r=>({code:r.code, achievedAt:r.achieved_at}));
+  }
+  if (wants('checkins')) {
+    const rows = await env.DB.prepare('SELECT day FROM daily_checkins ORDER BY day DESC LIMIT 100').all();
+    result.checkins = rows.results.map(r=>r.day);
+  }
+  return reply(result);
+}
+
+// Explicit business-content allow-list. Never allow a caller to select a table or run SQL.
+const AI_CONTENT = Object.freeze({
+  messages: ['messages','id','id,sender,body,created_at AS createdAt,read_at AS readAt,photo_id AS photoId'],
+  board: ['room_hall_board','seq','seq,client_id AS eventId,author,kind,data'],
+  'lynn-moods': ['moods','id','id,mood_date AS day,COALESCE(feeling,level) AS feeling,note,created_at AS createdAt'],
+  'david-moods': ['david_daily_moods','rowid','day,level AS feeling,note,updated_at AS updatedAt'],
+  photos: ['room_photos','id','id,owner,caption,content_type AS contentType,created_at AS createdAt,taken_at AS takenAt,wall_slot AS wallSlot,frame_style AS frameStyle'],
+  'photo-notes': ['room_photo_notes','id','id,photo_id AS photoId,author,body,created_at AS createdAt'],
+  wishes: ['room_wishes','id','id,body,status,cost,created_at AS createdAt,decided_at AS decidedAt'],
+  'glass-marks': ['room_glass_marks','seq','seq,room,mark,points'],
+  exhibits: ['room_corners','rowid','author,photo_id AS photoId,exhibit_note AS note']
+});
+
+async function aiPrivateRead(request, env, url) {
+  const h = {'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex'};
+  const reply=(body,status=200,more={})=>new Response(JSON.stringify(body),{status,headers:{...h,'Content-Type':'application/json; charset=utf-8',...more}});
+  const pattern=/^[a-f0-9]{64}$/;
+  const token=env.AI_CONTENT_TOKEN;
+  if(!pattern.test(token||'')||constantTimeEqual(token,env.AI_READ_TOKEN||''))return reply({error:'not_found'},404);
+  const key=bearer(request);
+  if(!pattern.test(key)||!constantTimeEqual(key,token))return reply({error:'unauthorized'},401,{'WWW-Authenticate':'Bearer realm="lynn-ai-content"'});
+  if(request.method!=='GET')return reply({error:'method_not_allowed'},405,{'Allow':'GET'});
+  const path=url.pathname.slice('/ai/v1/content'.length);
+  if(path===''&&!url.search)return reply({schemaVersion:1,collections:Object.keys(AI_CONTENT),photoFile:'/ai/v1/content/photos/{id}'});
+  const file=path.match(/^\/photos\/([1-9][0-9]{0,15})$/);
+  if(file&&!url.search&&Number.isSafeInteger(Number(file[1]))){
+    const photo=await env.DB.prepare('SELECT content_type,blob_data FROM room_photos WHERE id=?').bind(Number(file[1])).first();
+    if(!photo?.blob_data||!['image/jpeg','image/png','image/webp'].includes(photo.content_type))return reply({error:'not_found'},404);
+    return new Response(blobValue(photo.blob_data),{headers:{...h,'Content-Type':photo.content_type}});
+  }
+  const section=path.slice(1);
+  if(!Object.hasOwn(AI_CONTENT,section))return reply({error:'not_found'},404);
+  const q=url.searchParams, valid=(k,max)=>q.getAll(k).length<=1&&(!q.has(k)||/^[1-9][0-9]*$/.test(q.get(k))&&Number.isSafeInteger(Number(q.get(k)))&&Number(q.get(k))<=max);
+  if(![...q.keys()].every(k=>k==='before'||k==='limit')||!valid('before',Number.MAX_SAFE_INTEGER)||!valid('limit',50))return reply({error:'invalid_pagination'},400);
+  const limit=Number(q.get('limit')??20),before=q.has('before')?Number(q.get('before')):null;
+  const [table,order,fields]=AI_CONTENT[section];
+  const statement=env.DB.prepare('SELECT '+order+' AS page_cursor,'+fields+' FROM '+table+(before===null?'':' WHERE '+order+' < ?')+' ORDER BY '+order+' DESC LIMIT ?');
+  const rows=(await (before===null?statement.bind(limit+1):statement.bind(before,limit+1)).all()).results;
+  const entries=rows.slice(0,limit).map(({page_cursor,...r})=>{
+    if(section==='board')r.data=JSON.parse(r.data);
+    if(section==='glass-marks')r.points=JSON.parse(r.points);
+    return r;
+  });
+  return reply({schemaVersion:1,section,entries,nextBefore:rows.length>limit?rows[limit-1].page_cursor:null});
+}
+
 export default {
   async fetch(request, env) {
+    const aiURL = new URL(request.url);
+    if (aiURL.pathname === '/ai/v1/content' || aiURL.pathname.startsWith('/ai/v1/content/')) {
+      try { return await aiPrivateRead(request, env, aiURL); }
+      catch { return new Response('{"error":"data_unavailable"}', {status:503,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}}); }
+    }
+    if (new URL(request.url).pathname === '/ai/v1/context') {
+      try { return await aiRead(request, env, new URL(request.url)); }
+      catch { return new Response('{"error":"data_unavailable"}', {status:503,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}}); }
+    }
     if (request.method === 'OPTIONS') return new Response(null, {status: 204, headers: headers(request, env)});
     const url = new URL(request.url);
     try {
