@@ -203,17 +203,47 @@
       beatBusy=true;lastTouch=performance.now();
       api(davidPath,{method:'POST'}).catch(()=>{}).finally(()=>{beatBusy=false;});
     }
+    let wordsEntry,wordsEntryAuth=null;
     function mountDavidCare(){
       const area=document.querySelector('.care-content'),auth=token();
       if(!area||!auth)return;
-      const header=document.querySelector('.care-header .header-actions');
-      if(header&&!header.querySelector('[data-my-words]')){
-        const link=node('a','我的背词');link.className='text-button';link.dataset.myWords='';link.hidden=true;
-        header.prepend(link);
+      if(!wordsEntry||wordsEntryAuth!==auth){
+        wordsEntryAuth=auth;
+        const link=node('a');wordsEntry=link;link.className='words-entry';link.dataset.myWords='';
+        const defaultTarget='https://david-cixu.pages.dev/?from=care';
+        link.setAttribute('aria-label','我的背词，打开词序');
+        link.href=defaultTarget;
+        link.innerHTML='<span class="words-entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C9 4 5 4 3 4.8v13.4c2-.8 6-.8 9 1.5 3-2.3 7-2.3 9-1.5V4.8C19 4 15 4 12 6.5Zm0 0v13.2M6 8.7c1.4-.2 2.7.1 3.6.6m4.8 0c.9-.5 2.2-.8 3.6-.6M6 12.4c1.4-.2 2.7.1 3.6.6"/></svg></span><span class="words-entry-copy"><small>词序 · 雅思词汇</small><strong>我的背词</strong><span>阅读、听力和上次进度都在这里</span></span><span class="words-entry-action">打开词序 <span aria-hidden="true">↗</span></span>';
         api('/care/david/words-link').then(({url})=>{
-          if(url&&token()===auth&&link.isConnected){link.href=url;link.hidden=false;}
+          if(!url||token()!==auth||link!==wordsEntry)return;
+          const target=new URL(url);
+          if(target.protocol!=='https:'||target.username||target.password)return;
+          const entry=new URL(target);entry.searchParams.set('from','care');
+          link.href=entry.href;
+          link.onclick=event=>{
+            if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||token()!==auth)return;
+            const tab=window.open(entry.href,'_blank');
+            if(!tab)return; // Popup blocked: open the normal password entry in this tab.
+            event.preventDefault();
+            let sent=false,timer;
+            const cleanup=()=>{clearTimeout(timer);window.removeEventListener('message',onReady);};
+            async function onReady(event){
+              if(sent||event.origin!==target.origin||event.source!==tab||event.data?.kind!=='cixu:ready'||
+                 !/^[a-f0-9-]{36}$/.test(event.data?.nonce||''))return;
+              sent=true;const {nonce}=event.data;
+              let reply={kind:'cixu:entry',nonce};
+              try{
+                const grant=await api('/care/david/words-link',{method:'POST'});
+                if(token()===auth&&grant.origin===target.origin&&typeof grant.token==='string')reply.token=grant.token;
+              }catch(_){}
+              if(!tab.closed)tab.postMessage(reply,target.origin);
+              cleanup();
+            }
+            window.addEventListener('message',onReady);timer=setTimeout(cleanup,15000);
+          };
         }).catch(()=>{});
       }
+      if(wordsEntry.nextElementSibling!==area)area.before(wordsEntry);
       if(!davidPanel||davidAuth!==auth){
         davidPanel?.remove();davidAuth=auth;davidDay='';davidSaved=null;lastTouch=-Infinity;
         const box=node('section');box.className='paper-panel daily-card daily-care';
@@ -340,29 +370,42 @@
     const box=node('div');box.className='david-home-overview';
     box.innerHTML='<section class="daily-card david-presence-card" aria-label="David 的在线状态" data-david-presence="loading"><div class="david-presence-copy"><span class="david-presence-kicker"><i aria-hidden="true"></i><span data-david-kicker>DAVID · CARE</span></span><h2 data-david-state role="status">正在查看 David 的在线状态</h2><p data-david-presence-note>这里显示 David 有没有打开关心面板。</p><span class="david-last-seen" data-david-last hidden></span></div><div class="david-presence-friend" aria-hidden="true"><span data-david-message>等一小会儿</span><img src="mascot.svg" alt="" width="110" height="110" loading="lazy"></div></section><section class="companion-card daily-card david-mood-home"><div class="daily-eyebrow">A LITTLE NOTE FROM DAVID</div><h2>David 的今日心情</h2><div data-david-today></div><button type="button" data-action="nav" data-page="report" data-open-mood>打开两人的心情日历</button><details hidden><summary>翻看最近七天</summary><div data-david-history></div></details></section>';
     box.querySelector('[data-open-mood]').onclick=()=>{scrollToMood=true;};
-    const study=node('section');study.className='companion-card daily-card';
-    const title=node('h2','David 的学习'),status=node('p','打开查看 David 的背词进度。');
-    const detail=node('details'),opener=node('summary','查看背词进度与学习日历'),days=node('div');
-    days.className='footprint-list';status.setAttribute('role','status');
-    detail.append(opener,status,days);study.append(title,detail);box.append(study);
-    box.updateWords=async()=>{
-      if(!detail.open||study.dataset.loading==='true')return;
-      study.dataset.loading='true';
+    const study=node('section');study.className='companion-card daily-card david-study';
+    study.innerHTML='<div class="david-study-title"><div><span class="daily-eyebrow">词序 · 学习记录</span><h2>David 的学习</h2></div><span class="david-study-status" role="status" data-study-status>正在读取</span></div><div class="david-study-stats" data-study-stats hidden><div><strong>—</strong><span>今天新词</span></div><div><strong>—</strong><span>累计练过</span></div><div><strong>—</strong><span>近 7 天学习</span></div></div><details><summary>查看学习日历 <span aria-hidden="true">＋</span></summary><ol class="david-study-week" aria-label="最近七天"></ol><details class="david-study-month"><summary>近 31 天明细</summary><ol class="david-study-history"></ol></details></details>';
+    const status=study.querySelector('[data-study-status]'),stats=study.querySelector('[data-study-stats]');
+    const detail=study.querySelector('details'),week=study.querySelector('.david-study-week');
+    const history=study.querySelector('.david-study-history'),numbers=stats.querySelectorAll('strong');
+    let loading=false,lastRead=-Infinity;
+    const showStatus=text=>{if(status.textContent!==text)status.textContent=text;};
+    box.updateWords=async(force=false)=>{
+      if(loading||(!force&&performance.now()-lastRead<35000))return;
+      loading=true;lastRead=performance.now();
       try{
         const info=await api('/daily/david/words');
         if(!study.isConnected||!connected())return;
-        const today=info.days.find(v=>v.date===info.day);
-        status.textContent=(info.online?'David 的背词页在线':info.lastSeenAt?'背词页最近打开 · '+beijingTime.format(new Date(info.lastSeenAt)):'背词页还没有在线记录')+
-          ' · '+(info.updatedAt?`今日新词 ${today?.newWords??0} 个 · 累计练过 ${info.total} 个`:'词序还没有同步进度');
-        days.replaceChildren(...info.days.slice().reverse().map(d=>{
-          const row=node('article');
-          row.append(node('time',d.date),node('span',d.actions||d.newWords?`${d.newWords} 个新词 · ${d.actions} 次学习操作`:'休息'));
+        const recent=info.days.slice(-7),today=recent.find(d=>d.date===info.day);
+        const active=d=>d.actions>0||d.newWords>0;
+        status.dataset.online=String(info.online);
+        showStatus(info.online?'词序在线':!info.updatedAt?'还没有同步进度':info.lastSeenAt?'最近打开 · '+beijingTime.format(new Date(info.lastSeenAt)):'词序未在线');
+        stats.hidden=!info.updatedAt;detail.hidden=!info.updatedAt;
+        [today?.newWords??0,info.total,recent.filter(active).length].forEach((n,i)=>{numbers[i].textContent=n;});
+        week.replaceChildren(...recent.map(d=>{
+          const row=node('li'),date=node('time',d.date.slice(5).replace('-','/')),mark=node('i');
+          date.dateTime=d.date;mark.setAttribute('aria-hidden','true');row.dataset.active=String(active(d));
+          if(d.date===info.day)row.setAttribute('aria-current','date');
+          row.setAttribute('aria-label',d.date+' · '+(active(d)?`${d.newWords} 个新词，${d.actions} 次学习操作`:'无学习记录'));
+          row.append(date,mark);return row;
+        }));
+        history.replaceChildren(...info.days.slice().reverse().map(d=>{
+          const row=node('li'),date=node('time',d.date);date.dateTime=d.date;
+          row.append(date,node('span',active(d)?`${d.newWords} 个新词 · ${d.actions} 次学习操作`:'无学习记录'));
           return row;
         }));
-      }catch(_){status.textContent='暂时读不到 David 的学习记录，重新打开可重试。';}
-      finally{delete study.dataset.loading;}
+      }catch(_){delete status.dataset.online;showStatus('暂时读不到，打开日历重试');detail.hidden=false;}
+      finally{loading=false;}
     };
-    detail.addEventListener('toggle',box.updateWords);
+    detail.addEventListener('toggle',()=>{if(detail.open)void box.updateWords(true);});
+    box.append(study);
     return box;
   }
   function showDavidPresence(card,info){
@@ -389,10 +432,10 @@
     const card=davidLynn;
     if(davidLoading||document.hidden||!card?.isConnected||!connected())return;
     davidLoading=true;lastDavidLoad=performance.now();
+    void card.updateWords();
     try{
       const info=await api(davidPath);
       if(card!==davidLynn||!card.isConnected||!connected())return;
-      void card.updateWords();
       showDavidPresence(card,info);
       const current=info.moods.find(m=>m.day===info.day), past=info.moods.filter(m=>m.day!==info.day);
       const mood=card.querySelector('[data-david-today]');

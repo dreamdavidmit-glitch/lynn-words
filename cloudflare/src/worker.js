@@ -1581,10 +1581,16 @@ export default {
     const url = new URL(request.url);
     try {
       if (url.pathname==='/david/word-session' && request.method==='POST') return await careSession(request,env,true);
-      if (url.pathname==='/care/david/words-link' && request.method==='GET') {
+      if (url.pathname==='/care/david/words-link' && ['GET','POST'].includes(request.method)) {
         if(!await careAuthorized(request,env))return json(request,env,{error:'请先登录关心面板。'},401);
         const origin=env.DAVID_WORDS_ORIGIN;
-        return json(request,env,{url:/^https:\/\/[a-z0-9.-]+$/i.test(origin||'') ? origin+'/' : null});
+        const target=/^https:\/\/[a-z0-9.-]+$/i.test(origin||'') ? origin : null;
+        if(request.method==='GET')return json(request,env,{url:target?target+'/':null});
+        if(!target)return json(request,env,{error:'词序入口尚未配置。'},503);
+        const session=await verifyToken(env.SESSION_SECRET,bearer(request));
+        const expiresIn=Math.min(CARE_TOKEN_LIFETIME_SECONDS,session.exp-Math.floor(Date.now()/1000));
+        if(expiresIn<=0)return json(request,env,{error:'请重新登录关心面板。'},401);
+        return json(request,env,{origin:target,token:await issueToken(env.SESSION_SECRET,{role:'david-words'},expiresIn)});
       }
       if (['/david/word-state','/david/word-presence','/daily/david/words'].includes(url.pathname)) return await davidWords(request,env,url.pathname);
       if (/^\/(?:care\/)?daily(?:\/|$)/.test(url.pathname)) return await dailyRoute(request,env,url,url.pathname.startsWith('/care/'));

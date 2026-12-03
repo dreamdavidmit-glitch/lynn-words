@@ -47,4 +47,17 @@ assert.deepEqual(result.days.at(-1),{date:day,newWords:1,actions:7});
 assert(!/secretVocabulary|privateDraft|PRIVATE/.test(JSON.stringify(result)));
 assert.deepEqual(await data('care','/care/david/words-link'),{url:'https://david.example/'});
 assert.equal((await request('user','/care/david/words-link'))[0],401);
+assert.equal((await request(null,'/care/david/words-link','POST'))[0],401);
+assert.equal((await request('user','/care/david/words-link','POST'))[0],401);
+const grant=await data('care','/care/david/words-link','POST');
+assert.equal(grant.origin,env.DAVID_WORDS_ORIGIN);
+const claims=JSON.parse(Buffer.from(grant.token.split('.')[0],'base64url'));
+assert.equal(claims.role,'david-words');
+assert(claims.exp-claims.iat<=600);
+async function usingGrant(path){
+  return worker.fetch(new Request('https://sync.example'+path,{headers:{Authorization:'Bearer '+grant.token,Origin:env.DAVID_WORDS_ORIGIN}}),env);
+}
+assert.equal((await usingGrant(full)).status,200);
+assert.equal((await usingGrant('/care/overview')).status,401);
+assert.equal((await usingGrant(summary)).status,401);
 console.log('PASS: isolated David storage, second-device load, stale-write 409, presence, summary privacy, Care link and origin boundaries');

@@ -28,6 +28,60 @@
 .daily-memory-dialog img{display:block;max-width:100%;max-height:65vh;object-fit:contain}
 .care-david-album{margin-bottom:20px}
 
+/* David's vocabulary entrance: visible above the dashboard on every screen. */
+.words-entry,.words-entry *{box-sizing:border-box}
+.words-entry{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:16px;
+  color:#473253;background:linear-gradient(110deg,#f9f1fc,#f5edf9 76%,#eee3f7);
+  border:1px solid #ddcce7;border-radius:22px;padding:16px 18px;
+  width:min(1180px,calc(100% - 42px));margin:0 auto 18px;
+  text-decoration:none;box-shadow:0 8px 24px #5a38630b;transition:background-color .18s,border-color .18s;
+  -webkit-tap-highlight-color:#8862a533}
+.words-entry:hover{border-color:#ac88c3;background:#f4e8fa}
+.words-entry:focus-visible,.david-study summary:focus-visible{outline:2px solid #8557a4;outline-offset:3px}
+.words-entry-icon{display:grid;place-items:center;width:52px;height:52px;border:1px solid #dfc9eb;border-radius:16px;background:#efe0f6;color:#75488f}
+.words-entry-icon svg{width:28px;height:28px}
+.words-entry-copy{display:grid;gap:3px;min-width:0}
+.words-entry-copy small{color:#74538a;font-size:11px;font-weight:750;letter-spacing:.08em}
+.words-entry-copy strong{font-size:clamp(18px,3vw,24px);line-height:1.2}
+.words-entry-copy>span{font-size:13px;color:#66536e;line-height:1.45;overflow-wrap:anywhere}
+.words-entry-action{min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:8px 14px;white-space:nowrap;font-size:14px;font-weight:750;background:#734d91;color:#fff;border-radius:13px}
+:root[data-theme=dark] .words-entry,.dark .words-entry{background:#30253b;color:#f1e0f5;border-color:#654b76}
+:root[data-theme=dark] .words-entry-copy small,.dark .words-entry-copy small,
+:root[data-theme=dark] .words-entry-copy>span,.dark .words-entry-copy>span{color:#dcc8e5}
+@media(max-width:470px){
+  .words-entry{grid-template-columns:44px minmax(0,1fr);gap:10px 12px;padding:14px;border-radius:18px;margin-bottom:16px}
+  .words-entry-icon{width:44px;height:44px;border-radius:13px}
+  .words-entry-icon svg{width:23px;height:23px}
+  .words-entry-action{grid-column:1/-1;min-height:44px}
+}
+@media(max-width:720px){.words-entry{width:calc(100% - 28px)}}
+@media(prefers-reduced-motion:reduce){.words-entry{transition:none}}
+
+.david-study-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px}
+.david-study-title h2{line-height:1.18}
+.david-study-status{max-width:100%;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--daily-border);
+  border-radius:100px;padding:5px 9px;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.david-study-status::before{content:"";width:7px;height:7px;border-radius:50%;background:#8c7596;flex:none}
+.david-study-status[data-online=true]::before{background:#36986e}
+.david-study-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}
+.david-study-stats>div{display:grid;gap:3px;min-width:0;padding:9px 7px;border-radius:12px;border:1px solid var(--daily-border)}
+.david-study-stats strong{font-size:clamp(19px,4vw,28px);line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.david-study-stats span{font-size:11px;line-height:1.4}
+.david-study details>summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none}
+.david-study details>summary::-webkit-details-marker{display:none}
+.david-study details>summary span{font-size:18px}
+.david-study details[open]>summary span{transform:rotate(45deg)}
+.david-study-week,.david-study-history{list-style:none;padding:0;margin:4px 0 0}
+.david-study-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.david-study-week li{min-width:0;display:grid;place-items:center;gap:5px;padding:7px 1px;
+  font-size:clamp(10px,2.6vw,13px);font-variant-numeric:tabular-nums;border:1px solid var(--daily-border);border-radius:8px}
+.david-study-week [aria-current=date]{outline:1px solid var(--daily-accent)}
+.david-study-week i{width:6px;height:6px;border-radius:50%;background:var(--daily-border)}
+.david-study-week [data-active=true] i{background:var(--daily-accent)}
+.david-study-history{max-height:18rem;overflow:auto}
+.david-study-history li{display:flex;justify-content:space-between;gap:5px 12px;flex-wrap:wrap;padding:8px 1px;border-top:1px solid var(--daily-border);font-size:12px;line-height:1.4}
+
 /* Shared mood calendar on both the dashboard and Lynn's weekly report. */
 .mood-calendar{--david-dot:#9b5fb9;--lynn-dot:#ca6b55;scroll-margin-top:20px}
 .mood-cal-head,.mood-cal-legend{display:flex;align-items:center;gap:10px}
