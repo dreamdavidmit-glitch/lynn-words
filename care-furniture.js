@@ -3,7 +3,7 @@
 
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-  function mount(panel, api) {
+  function mount(panel, api, path='/care/room/wishes') {
     panel.innerHTML = `<header class="wish-admin-head"><div><h2>家具愿望</h2><p data-wish-wallet>正在读取星光…</p></div><button type="button" data-wish-refresh>刷新</button></header>
       <p data-wish-notice role="status" hidden></p><div data-care-wishes></div>`;
     const list = panel.querySelector('[data-care-wishes]');
@@ -48,7 +48,7 @@
     async function refresh() {
       if (inFlight) return;
       inFlight = true;
-      try { render(await api('/care/room/wishes')); }
+      try { render(await api(path)); }
       catch (error) { show(error.message); }
       finally { inFlight = false; }
     }
@@ -69,11 +69,11 @@
       const buttons = [...form.querySelectorAll('button')];
       buttons.forEach(button => { button.disabled = true; });
       try {
-        await api('/care/room/wishes/' + form.dataset.wishId, {
+        await api(path+'/' + form.dataset.wishId, {
           method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({status,cost})
         });
         show(status === 'approved' ? `已确认，扣除 ${cost} 点星光。` : '已标记为暂不安排。');
-        const latest = await api('/care/room/wishes');
+        const latest = await api(path);
         render(latest);
       } catch (error) { show(error.message); }
       finally { inFlight = false; buttons.forEach(button => { button.disabled = false; }); }

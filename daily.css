@@ -82,6 +82,23 @@
 .david-study-history{max-height:18rem;overflow:auto}
 .david-study-history li{display:flex;justify-content:space-between;gap:5px 12px;flex-wrap:wrap;padding:8px 1px;border-top:1px solid var(--daily-border);font-size:12px;line-height:1.4}
 
+.shared-care-actions{display:flex;flex-wrap:wrap;gap:8px}
+.shared-care details>summary{min-height:44px;padding:9px 0}
+.shared-care-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.shared-care form,.shared-care [data-surprises] article,.shared-care [data-opened] article{min-width:0;padding:12px;border:1px solid var(--daily-border);border-radius:13px}
+.shared-care [data-surprises] article,.shared-care [data-opened] article{margin-top:8px}
+.shared-care form h3,.shared-care article h3{font-size:15px;margin:0 0 8px}
+.shared-care form label{display:grid;gap:4px;margin:8px 0;color:inherit;font-size:13px;min-width:0}
+.shared-care textarea,.shared-care input,.shared-care select{display:block;box-sizing:border-box;min-width:0;width:100%;font:inherit;color:inherit}
+.shared-care textarea{background:transparent;border:1px solid var(--daily-border);border-radius:9px;padding:8px;resize:vertical}
+.shared-care button{white-space:normal;min-height:44px}
+.shared-care ul{list-style:none;padding:0;margin:8px 0 0}
+.shared-care li{display:grid;gap:4px;border-top:1px solid var(--daily-border);padding:8px 0;overflow-wrap:anywhere}
+.shared-care li strong{font-size:13px;white-space:pre-wrap}
+.shared-care li button{justify-self:start}
+.shared-care [data-company-note]{padding:8px 10px;border-radius:10px;border:1px solid var(--daily-border);font-weight:700}
+@media(max-width:770px){.shared-care-tools{grid-template-columns:minmax(0,1fr)}}
+
 /* Shared mood calendar on both the dashboard and Lynn's weekly report. */
 .mood-calendar{--david-dot:#9b5fb9;--lynn-dot:#ca6b55;scroll-margin-top:20px}
 .mood-cal-head,.mood-cal-legend{display:flex;align-items:center;gap:10px}

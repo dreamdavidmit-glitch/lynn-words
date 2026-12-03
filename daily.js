@@ -99,6 +99,183 @@
   const davidPath=care?'/care/daily/david':'/daily/david';
   const beijingTime=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const moodText=text=>{const p=node('p',text);p.style.whiteSpace='pre-wrap';p.style.overflowWrap='anywhere';return p;};
+  const sharedCarePath=(care?'/care':'')+'/daily/david/care/';
+  async function prepareCarePicture(file){
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('请选择 JPG、PNG 或 WebP 图片。');
+    if(file.size<=1_450_000)return file;
+    const url=URL.createObjectURL(file);
+    try{
+      const img=new Image();img.src=url;await img.decode();
+      const scale=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight)),canvas=node('canvas');
+      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      const pen=canvas.getContext('2d');pen.fillStyle='#fff';pen.fillRect(0,0,canvas.width,canvas.height);pen.drawImage(img,0,0,canvas.width,canvas.height);
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.82));
+      if(!blob||blob.size>1_450_000)throw Error('图片太大，请换一张小一些的。');
+      return blob;
+    }finally{URL.revokeObjectURL(url);}
+  }
+  function davidCareComposer(){
+    const box=node('section');box.className='companion-card daily-card shared-care';
+    box.innerHTML='<div class="daily-eyebrow">互相关心</div><h2>关心 David</h2><p>让他知道你在，也可以把一封信留到合适的时间。</p><details><summary>陪伴、留言和打卡图</summary><div class="shared-care-actions"><button type="button" data-company>我在陪你</button><button type="button" data-mailbox>打开两人的信箱</button></div><p data-info role="status"></p><div class="shared-care-tools"><form data-kind="note"><h3>定时留言</h3><label>想说的话<textarea name="body" rows="3" required></textarea></label><label>投递时间（北京时间）<input name="date" type="datetime-local" required></label><button type="submit">安排投递</button><ul data-pending="note"></ul></form><form data-kind="surprise"><h3>学完才能拆的信</h3><label>惊喜信<textarea name="body" rows="3" required></textarea></label><label>生效日期<input name="date" type="date" required></label><label>小礼物<select name="gift"><option>💜</option><option>🎁</option><option>🍎</option><option>🌷</option><option>⭐</option><option>🧋</option></select></label><button type="submit">留下惊喜信</button><ul data-pending="surprise"></ul></form><form data-kind="card"><h3>明天的打卡图</h3><label>默认插画<select name="template"></select></label><label>或从相册上传<input name="image" type="file" accept="image/jpeg,image/png,image/webp"></label><div class="shared-care-actions"><button type="submit">设置明日图片</button><button type="button" data-clear-card>恢复默认轮换</button></div></form></div></details>';
+    const details=box.querySelector('details'),status=box.querySelector('[data-info]');
+    const wishes=node('details');wishes.innerHTML='<summary>看看他的家具愿望</summary><section class="wish-admin"></section>';
+    details.after(wishes);
+    let refreshWishes;
+    wishes.ontoggle=()=>{
+      if(!wishes.open)return;
+      if(refreshWishes)void refreshWishes();
+      else refreshWishes=window.LynnCareFurniture?.mount(wishes.querySelector('section'),api,sharedCarePath+'wishes');
+    };
+    const company=box.querySelector('[data-company]'),cardForm=box.querySelector('[data-kind="card"]');
+    const dateInputs=[...box.querySelectorAll('input[name="date"]')];
+    let state=null,card=null,busy=false;
+    names.forEach((name,i)=>{const option=node('option',name);option.value=String(i+1);cardForm.elements.template.append(option);});
+    for(const form of box.querySelectorAll('[data-kind="note"],[data-kind="surprise"]'))window.LynnLetters?.mount(form,'david-'+form.dataset.kind);
+    box.querySelector('[data-mailbox]').onclick=()=>document.querySelector('.message-pill')?.click();
+    function paint(){
+      const active=!!state?.companion?.active;
+      company.textContent=active?'结束陪伴':'我在陪你';company.setAttribute('aria-pressed',String(active));
+      if(state){
+        dateInputs[0].value ||= shanghai(Date.now()+3600000).slice(0,16);
+        dateInputs[1].value ||= state.day;
+        dateInputs[1].min=state.day;
+      }
+      for(const [kind,items] of [['note',state?.notes||[]],['surprise',state?.letters||[]]]){
+        const list=box.querySelector('[data-pending="'+kind+'"]');
+        list.replaceChildren(...items.slice(0,12).map(item=>{
+          const li=node('li'),done=item.deliveredAt||item.openedAt;
+          const time=kind==='note'?beijingTime.format(new Date(item.scheduledFor)):item.unlockDate;
+          li.append(node('strong',item.body),node('small',time+' · '+(done?'已送达或打开':'等待中')));
+          if(!done){const cancel=node('button','撤回');cancel.type='button';cancel.onclick=()=>act(async()=>{
+            await api(sharedCarePath+kind+'/'+item.id,{method:'DELETE'});return '已撤回。';
+          });li.append(cancel);}
+          return li;
+        }));
+      }
+    }
+    async function refresh(){
+      state=await api(sharedCarePath+'overview');
+      paint();
+    }
+    async function init(){
+      const [overview,image]=await Promise.all([api(sharedCarePath+'overview'),api(sharedCarePath+'card')]);
+      state=overview;card=image.card;cardForm.elements.template.value=String(card.template);
+      paint();
+      return '已读取两人的关心设置。';
+    }
+    async function act(action,{reload=true}={}){
+      if(busy)return;
+      busy=true;const buttons=[...box.querySelectorAll('button')];buttons.forEach(b=>{b.disabled=true;});
+      try{const text=await action();if(reload)await refresh();status.textContent=text;}
+      catch(e){status.textContent=e.message||'暂时没有完成，请重试。';}
+      finally{busy=false;buttons.forEach(b=>{b.disabled=false;});}
+    }
+    details.ontoggle=()=>{if(details.open)void act(init,{reload:false});};
+    company.onclick=()=>act(async()=>{
+      await api(sharedCarePath+'company',{method:'POST',...jsonBody({active:!state?.companion?.active})});
+      return state?.companion?.active?'陪伴已结束。':'David 的 Care 会显示 45 分钟的陪伴提示。';
+    });
+    for(const form of box.querySelectorAll('[data-kind="note"],[data-kind="surprise"]')){
+      form.onsubmit=e=>{
+        e.preventDefault();const kind=form.dataset.kind,values=Object.fromEntries(new FormData(form)),draft=window.LynnLetters?.read('david-'+kind);
+        void act(async()=>{
+          const body=kind==='note'?{body:values.body,scheduledFor:values.date+':00+08:00'}:{body:values.body,unlockDate:values.date,gift:values.gift};
+          await api(sharedCarePath+kind,{method:'POST',...jsonBody(body)});
+          if(Object.entries(values).every(([key,value])=>form.elements.namedItem(key).value===value)){
+            form.elements.body.value='';window.LynnLetters?.clear('david-'+kind,draft);
+          }
+          return kind==='note'?'已安排，到点后会进入两人的信箱。':'已留下，David 完成词序阅读目标后才会看到正文。';
+        });
+      };
+    }
+    cardForm.onsubmit=e=>{
+      e.preventDefault();const selected=Number(cardForm.elements.template.value),file=cardForm.elements.image.files[0];
+      void act(async()=>{
+        if(!card)throw Error('还没拿到明天的日期，请重新展开卡片。');
+        const blob=file?await prepareCarePicture(file):null;
+        const opts=blob?{headers:{'Content-Type':blob.type},body:blob}:jsonBody({template:selected});
+        card=(await api(sharedCarePath+'card'+dateQuery(card.day),{method:'PUT',...opts})).card;
+        if(cardForm.elements.image.files[0]===file)cardForm.elements.image.value='';
+        return '已保存明天的打卡图 · '+card.day;
+      },{reload:false});
+    };
+    box.querySelector('[data-clear-card]').onclick=()=>act(async()=>{
+      if(!card)throw Error('还没拿到明天的日期，请重新展开卡片。');
+      card=(await api(sharedCarePath+'card'+dateQuery(card.day),{method:'DELETE'})).card;
+      cardForm.elements.template.value=String(card.template);return '已恢复默认轮换。';
+    },{reload:false});
+    return box;
+  }
+  function davidCareInbox(){
+    const box=node('section');box.className='paper-panel daily-card daily-care shared-care';
+    box.innerHTML='<div class="daily-eyebrow">来自 Lynn 的关心</div><h2>我的关心角</h2><p data-company-note hidden></p><details><summary>打卡和惊喜信</summary><div class="shared-care-actions"><button type="button" data-check>今日打卡</button></div><p data-info role="status"></p><img class="daily-art" alt="David 的今日打卡图" hidden><p data-image-status role="status"></p><div data-surprises></div><div data-opened></div></details>';
+    const detail=box.querySelector('details'),status=box.querySelector('[data-info]'),button=box.querySelector('[data-check]');
+    const notes=box.querySelector('[data-surprises]'),company=box.querySelector('[data-company-note]');
+    const wishlist=node('details');wishlist.innerHTML='<summary>我的家具愿望</summary><p data-wallet role="status"></p><form><label>想添什么家具？<textarea name="body" rows="2" maxlength="180" required></textarea></label><button type="submit">请 Lynn 看看</button></form><ul></ul>';
+    detail.after(wishlist);
+    const wishForm=wishlist.querySelector('form'),wallet=wishlist.querySelector('[data-wallet]'),wishList=wishlist.querySelector('ul');
+    let wishAttempt=null,submitting=false;
+    async function readWishes(){
+      const data=await api(sharedCarePath+'wishes');
+      wallet.textContent=`可用 ${data.available} 点星光 · 已扣 ${data.spent} 点`;
+      wishList.replaceChildren(...data.wishes.map(wish=>{
+        const row=node('li'),note=wish.status==='approved'?`已确认 · ${wish.cost} 点星光`:wish.status==='declined'?'暂不安排':'等待 Lynn';
+        row.append(node('strong',wish.body),node('small',note));return row;
+      }));
+    }
+    wishlist.ontoggle=()=>{if(wishlist.open)readWishes().catch(e=>{wallet.textContent=e.message;});};
+    wishForm.onsubmit=async event=>{
+      event.preventDefault();
+      if(submitting)return;
+      const field=wishForm.elements.body,body=field.value.trim();if(!body)return;
+      if(wishAttempt?.body!==body)wishAttempt={body,requestKey:crypto.randomUUID()};
+      const button=wishForm.querySelector('button');button.disabled=true;submitting=true;
+      try{
+        await api(sharedCarePath+'wishes',{method:'POST',...jsonBody(wishAttempt)});
+        wishAttempt=null;if(field.value.trim()===body)field.value='';
+        await readWishes();
+      }catch(e){wallet.textContent=e.message;}
+      finally{button.disabled=false;submitting=false;}
+    };
+    const show=imageViewer(box.querySelector('img'));let shown='',busy=false;
+    function pictureOf(card){
+      if(!card||shown===card.day)return;
+      shown=card.day;void show(card,sharedCarePath.slice(0,-1),box.querySelector('[data-image-status]'));
+    }
+    box.refreshShared=async()=>{
+      if(!box.isConnected||document.hidden)return;
+      try{
+        const s=await api(sharedCarePath+'inbox');
+        if(!box.isConnected)return;
+        company.hidden=!s.companion.active;
+        company.textContent=s.companion.active?'Lynn 正在远处陪你一起认真。':'';
+        if(!detail.open||busy)return;
+        button.textContent=s.checkedAt?'今天已打卡':'今日打卡';button.disabled=!!s.checkedAt;pictureOf(s.card);
+        notes.replaceChildren(...s.letters.map(letter=>{
+          const block=node('article');block.append(node('h3',letter.gift+' Lynn 留了一封信'));
+          const open=node('button',s.goalDone?'打开惊喜信':`阅读新词 ${Math.min(s.learned,s.goal)} / ${s.goal} · 完成后解锁`);
+          open.type='button';open.disabled=!s.goalDone;block.append(open);
+          open.onclick=async()=>{
+            if(busy)return;busy=true;open.disabled=true;
+            try{
+              const result=await api(sharedCarePath+'surprise/'+letter.id,{method:'POST'});
+              const area=box.querySelector('[data-opened]'),card=node('article');card.append(node('strong','Lynn 的惊喜信'),moodText(result.letter.body));area.append(card);block.remove();
+            }catch(e){status.textContent=e.message;open.disabled=false;}
+            finally{busy=false;}
+          };
+          return block;
+        }));
+      }catch(e){if(detail.open)status.textContent=e.message||'暂时读不到，展开后可以重试。';}
+    };
+    detail.ontoggle=()=>{if(detail.open)void box.refreshShared();};
+    button.onclick=async()=>{
+      if(busy)return;busy=true;button.disabled=true;
+      try{const s=await api(sharedCarePath+'check-in',{method:'POST'});pictureOf(s.card);button.textContent='今天已打卡';status.textContent='今日打卡已收好。';}
+      catch(e){status.textContent=e.message;button.disabled=false;}
+      finally{busy=false;}
+    };
+    return box;
+  }
   const moodChoices={exhausted:['😴','超级累'],tired:['🌙','有点累'],low:['🌧️','心情低落'],okay:['☁️','还可以'],good:['✨','状态很好'],excited:['🌈','超开心']};
   const moodBadge=level=>{
     const [icon,title]=moodChoices[level],item=node('strong',icon+' '+title);
@@ -203,7 +380,7 @@
       beatBusy=true;lastTouch=performance.now();
       api(davidPath,{method:'POST'}).catch(()=>{}).finally(()=>{beatBusy=false;});
     }
-    let wordsEntry,wordsEntryAuth=null;
+    let wordsEntry,wordsEntryAuth=null,sharedInbox,sharedInboxAuth;
     function mountDavidCare(){
       const area=document.querySelector('.care-content'),auth=token();
       if(!area||!auth)return;
@@ -244,6 +421,10 @@
         }).catch(()=>{});
       }
       if(wordsEntry.nextElementSibling!==area)area.before(wordsEntry);
+      if(!sharedInbox||sharedInboxAuth!==auth){
+        sharedInbox?.remove();sharedInbox=davidCareInbox();sharedInboxAuth=auth;
+      }
+      if(!sharedInbox.isConnected){area.append(sharedInbox);void sharedInbox.refreshShared();}
       if(!davidPanel||davidAuth!==auth){
         davidPanel?.remove();davidAuth=auth;davidDay='';davidSaved=null;lastTouch=-Infinity;
         const box=node('section');box.className='paper-panel daily-card daily-care';
@@ -302,7 +483,7 @@
     document.addEventListener('visibilitychange',()=>{touchCare();davidCalendar?.refresh();});
     window.addEventListener('pageshow',touchCare);
     window.addEventListener('online',()=>{lastTouch=-Infinity;touchCare();});
-    setInterval(()=>{touchCare();davidCalendar?.refresh();},60_000);
+    setInterval(()=>{touchCare();davidCalendar?.refresh();sharedInbox?.refreshShared();},60_000);
     let panel, activeToken, card, running=false;
     function mountCare() {
       const area=document.querySelector('.care-content'), auth=token();
@@ -405,7 +586,7 @@
       finally{loading=false;}
     };
     detail.addEventListener('toggle',()=>{if(detail.open)void box.updateWords(true);});
-    box.append(study);
+    box.append(study,davidCareComposer());
     return box;
   }
   function showDavidPresence(card,info){

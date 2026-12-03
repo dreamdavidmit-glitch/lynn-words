@@ -255,7 +255,7 @@ async function syncLatestMood(env, state) {
 }
 
 async function deliverScheduledMessages(env) {
-  const now = new Date().toISOString();
+  const now = new Date(Date.now()).toISOString();
   const due = await env.DB.prepare('SELECT id FROM scheduled_messages WHERE delivered_at IS NULL AND scheduled_for <= ? ORDER BY scheduled_for LIMIT 20').bind(now).all();
   let delivered = 0;
   for (const row of due.results || []) {
@@ -264,8 +264,17 @@ async function deliverScheduledMessages(env) {
     await env.DB.prepare('INSERT INTO messages (sender, body, created_at, read_at) VALUES (?, ?, ?, NULL)').bind('owner', claimed.body, claimed.scheduled_for).run();
     delivered++;
   }
+  const reverse=await deliverDavidScheduled(env,now);
+  delivered+=reverse;
   if (delivered) await env.DB.prepare('DELETE FROM messages WHERE id NOT IN (SELECT id FROM messages ORDER BY id DESC LIMIT 300)').run();
   return delivered;
+}
+
+async function deliverDavidScheduled(env,now=new Date().toISOString()) {
+  const result=await env.DB.prepare(`UPDATE david_scheduled_messages SET delivered_at=?
+    WHERE delivered_at IS NULL AND id IN (SELECT id FROM david_scheduled_messages
+      WHERE delivered_at IS NULL AND scheduled_for<=? ORDER BY scheduled_for,id LIMIT 20)`).bind(now,now).run();
+  return Number(result.meta?.changes)||0;
 }
 
 async function bodyJSON(request) {
@@ -642,8 +651,8 @@ function dailyClock(now=Date.now()) {
 function fallbackDailyTemplate(day) {
   return ((Math.floor(Date.parse(day+'T00:00:00Z')/dailyMs)%dailyTemplateCount+dailyTemplateCount)%dailyTemplateCount)+1;
 }
-async function dailyCard(env,day) {
-  const row=await env.DB.prepare('SELECT template,content_type FROM daily_cards WHERE day=?').bind(day).first();
+async function dailyCard(env,day,table='daily_cards') {
+  const row=await env.DB.prepare(`SELECT template,content_type FROM ${table} WHERE day=?`).bind(day).first();
   return {day, template:row?.template ?? fallbackDailyTemplate(day), custom:!!row?.content_type, configured:!!row};
 }
 async function davidDaily(request,env,care,clock,query){
@@ -754,30 +763,14 @@ async function davidWords(request,env,path) {
   return reply({revision:revision+1,updatedAt:at});
 }
 
-async function dailyRoute(request,env,url,care=false) {
-  const reply=(body,status=200)=>json(request,env,body,status);
-  if (!(care ? await careAuthorized(request,env) : await userAuthorized(request,env))) {
-    return reply({error:care?'请先登录关心面板。':'请先登录小词窝。'},401);
-  }
-  const clock=dailyClock(), {method}=request, path=url.pathname;
-  if(path===(care?'/care/daily/david':'/daily/david'))return await davidDaily(request,env,care,clock,url.searchParams);
-  if (path.endsWith('/image') && method==='GET') {
-    const day=care ? clock.tomorrow : clock.day;
-    if (url.searchParams.get('date')!==day) return reply({error:'日期已经变化，请刷新。'},409);
-    const row=await env.DB.prepare('SELECT content_type,blob_data FROM daily_cards WHERE day=?').bind(day).first();
-    if (!row?.blob_data) return reply({error:'暂时没有自定义打卡图。'},404);
-    const bytes=blobValue(row.blob_data);
-    if (!bytes.byteLength || bytes.byteLength>MAX_ROOM_PHOTO) return reply({error:'图片无法读取。'},422);
-    return new Response(bytes,{headers:headers(request,env,{'Content-Type':row.content_type,'Content-Length':String(bytes.byteLength)})});
-  }
-  if (care && path==='/care/daily/card') {
-    const day=clock.tomorrow;
-    if (method==='GET') return reply({card:await dailyCard(env,day)});
+async function manageDailyCard(request,env,url,day,table='daily_cards'){
+  const reply=(body,status=200)=>json(request,env,body,status),method=request.method;
+    if (method==='GET') return reply({card:await dailyCard(env,day,table)});
     if (!['PUT','DELETE'].includes(method)) return reply({error:'操作未找到。'},404);
     if (url.searchParams.get('date')!==day) return reply({error:'已跨天，请刷新明天的日期后重试。'},409);
     if (method==='DELETE') {
-      await env.DB.prepare('DELETE FROM daily_cards WHERE day=?').bind(day).run();
-      return reply({card:await dailyCard(env,day)});
+      await env.DB.prepare(`DELETE FROM ${table} WHERE day=?`).bind(day).run();
+      return reply({card:await dailyCard(env,day,table)});
     }
     const type=(request.headers.get('Content-Type') || '').split(';')[0].toLowerCase();
     let number=null, data=null;
@@ -791,10 +784,114 @@ async function dailyRoute(request,env,url,care=false) {
       data=new Uint8Array(await request.arrayBuffer());
       if (!data.length || data.length>MAX_ROOM_PHOTO) return reply({error:'压缩后的图片最多 1.5 MB。'},413);
     }
-    await env.DB.prepare('INSERT INTO daily_cards(day,template,content_type,blob_data) VALUES (?,?,?,?) ON CONFLICT(day) DO UPDATE SET template=excluded.template,content_type=excluded.content_type,blob_data=excluded.blob_data')
+    await env.DB.prepare(`INSERT INTO ${table}(day,template,content_type,blob_data) VALUES (?,?,?,?) ON CONFLICT(day) DO UPDATE SET template=excluded.template,content_type=excluded.content_type,blob_data=excluded.blob_data`)
       .bind(day,number,data ? type : null,data).run();
-    return reply({card:await dailyCard(env,day)});
+    return reply({card:await dailyCard(env,day,table)});
+}
+
+async function davidCareRoute(request,env,url,clock,care,action,id) {
+  const reply=(body,status=200)=>json(request,env,body,status),db=env.DB,method=request.method;
+  const now=new Date(clock.now).toISOString();
+  if(action==='wishes')return davidWishes(request,env,care,id);
+  if (action==='card' && !care) return manageDailyCard(request,env,url,clock.tomorrow,'david_daily_cards');
+  if(action==='image'&&method==='GET'){
+    const day=care ? clock.day : clock.tomorrow;
+    if(url.searchParams.get('date')!==day)return reply({error:'日期已经变化，请刷新。'},409);
+    if(care&&!await db.prepare('SELECT day FROM david_daily_checkins WHERE day=?').bind(day).first())
+      return reply({error:'先点今日打卡，再打开图片。'},409);
+    const item=await db.prepare('SELECT content_type,blob_data FROM david_daily_cards WHERE day=?').bind(day).first();
+    if(!item?.blob_data)return reply({error:'今天没有自定义打卡图。'},404);
+    const bytes=blobValue(item.blob_data);
+    if(!bytes.byteLength||bytes.byteLength>MAX_ROOM_PHOTO)return reply({error:'图片无法读取。'},422);
+    return new Response(bytes,{headers:headers(request,env,{'Content-Type':item.content_type,'Content-Length':String(bytes.byteLength)})});
   }
+  if(care){
+    if(action==='check-in'&&method==='POST'){
+      await db.prepare('INSERT OR IGNORE INTO david_daily_checkins(day,checked_at) VALUES (?,?)').bind(clock.day,now).run();
+      const item=await db.prepare('SELECT checked_at FROM david_daily_checkins WHERE day=?').bind(clock.day).first();
+      return reply({checkedAt:item.checked_at,card:await dailyCard(env,clock.day,'david_daily_cards')});
+    }
+    if(action==='inbox'&&method==='GET'||action==='surprise'&&method==='POST'&&id){
+      const saved=await db.prepare('SELECT payload FROM david_word_progress WHERE id=1').first();
+      const words=saved ? JSON.parse(saved.payload).state.words : {};
+      // The Cixu reading plan sets a fixed goal of 100 independently recalled new reading words.
+      const goal=100,learned=Object.values(words).filter(w=>w?.firstLearnedOn===clock.day&&w?.correct>0).length;
+      const goalDone=learned>=goal;
+      if(action==='surprise'){
+        if(!goalDone)return reply({error:'完成今天的词序阅读目标后，才可以打开这封信。'},409);
+        const letter=await db.prepare(`UPDATE david_surprise_letters SET opened_at=?
+          WHERE id=? AND opened_at IS NULL AND unlock_date<=? RETURNING id,body,gift,opened_at AS openedAt`).bind(now,id,clock.day).first();
+        if(letter)return reply({letter});
+        const opened=await db.prepare('SELECT id,body,gift,opened_at AS openedAt FROM david_surprise_letters WHERE id=? AND opened_at IS NOT NULL').bind(id).first();
+        return opened ? reply({letter:opened}) : reply({error:'这封信还未到开启日期，或已经撤回。'},404);
+      }
+      const [company,letters,checked]=await Promise.all([
+        db.prepare('SELECT active_until,updated_at FROM david_companionship WHERE id=1').first(),
+        db.prepare('SELECT id,gift,unlock_date AS unlockDate FROM david_surprise_letters WHERE opened_at IS NULL AND unlock_date<=? ORDER BY unlock_date,id LIMIT 10').bind(clock.day).all(),
+        db.prepare('SELECT checked_at AS checkedAt FROM david_daily_checkins WHERE day=?').bind(clock.day).first()
+      ]);
+      return reply({companion:companionFromRow(company,clock.now),letters:letters.results,goal,learned,goalDone,
+        checkedAt:checked?.checkedAt??null,card:checked?await dailyCard(env,clock.day,'david_daily_cards'):null});
+    }
+    return reply({error:'操作不支持。'},405);
+  }
+  if(action==='overview'&&method==='GET'){
+    await deliverDavidScheduled(env,now);
+    const [company,notes,letters]=await Promise.all([
+      db.prepare('SELECT active_until,updated_at FROM david_companionship WHERE id=1').first(),
+      db.prepare('SELECT id,body,scheduled_for AS scheduledFor,delivered_at AS deliveredAt FROM david_scheduled_messages ORDER BY id DESC LIMIT 50').all(),
+      db.prepare('SELECT id,body,gift,unlock_date AS unlockDate,opened_at AS openedAt FROM david_surprise_letters ORDER BY id DESC LIMIT 50').all()
+    ]);
+    return reply({companion:companionFromRow(company,clock.now),notes:notes.results,letters:letters.results,day:clock.day,time:clock.time});
+  }
+  if(method==='DELETE'&&id&&(action==='note'||action==='surprise')){
+    const [table,done]=action==='note' ? ['david_scheduled_messages','delivered_at'] : ['david_surprise_letters','opened_at'];
+    const result=await db.prepare(`DELETE FROM ${table} WHERE id=? AND ${done} IS NULL`).bind(id).run();
+    return Number(result.meta?.changes) ? reply({ok:true}) : reply({error:'已送达、已打开或不存在。'},409);
+  }
+  if(method!=='POST'||!['company','note','surprise'].includes(action)||id)return reply({error:'操作不支持。'},405);
+  const body=await writtenTextJSON(request);
+  if(action==='company'){
+    if(typeof body.active!=='boolean')return reply({error:'陪伴状态无效。'},400);
+    const until=body.active?new Date(clock.now+45*60000).toISOString():null;
+    await db.prepare(`INSERT INTO david_companionship(id,active_until,updated_at) VALUES (1,?,?)
+      ON CONFLICT(id) DO UPDATE SET active_until=excluded.active_until,updated_at=excluded.updated_at`).bind(until,now).run();
+    return reply({ok:true});
+  }
+  const text=typeof body.body==='string'?body.body.trim():'';
+  if(!text)return reply({error:'请填写留言或信件正文。'},400);
+  if(action==='note'){
+    const t=typeof body.scheduledFor==='string'?Date.parse(body.scheduledFor):NaN;
+    if(!Number.isFinite(t)||t<clock.now||t>clock.now+366*dailyMs)return reply({error:'请选择未来一年内的有效投递时间。'},400);
+    await db.prepare('INSERT INTO david_scheduled_messages(body,scheduled_for,created_at) VALUES (?,?,?)').bind(text,new Date(t).toISOString(),now).run();
+  }else{
+    const {unlockDate,gift}=body;
+    if(!validDay(unlockDate)||unlockDate<clock.day||typeof gift!=='string'||!['💜','🎁','🍎','🌷','⭐','🧋'].includes(gift))
+      return reply({error:'请选择小礼物和今天之后的日期。'},400);
+    await db.prepare('INSERT INTO david_surprise_letters(body,gift,unlock_date,created_at) VALUES (?,?,?,?)').bind(text,gift,unlockDate,now).run();
+  }
+  return reply({ok:true},201);
+}
+
+async function dailyRoute(request,env,url,care=false) {
+  const reply=(body,status=200)=>json(request,env,body,status);
+  if (!(care ? await careAuthorized(request,env) : await userAuthorized(request,env))) {
+    return reply({error:care?'请先登录关心面板。':'请先登录小词窝。'},401);
+  }
+  const clock=dailyClock(), {method}=request, path=url.pathname;
+  if(path===(care?'/care/daily/david':'/daily/david'))return await davidDaily(request,env,care,clock,url.searchParams);
+  const reverse=path.match(/^\/(?:care\/)?daily\/david\/care\/(overview|inbox|company|note|surprise|card|image|check-in|wishes)(?:\/(\d+))?$/);
+  if(reverse)return davidCareRoute(request,env,url,clock,care,reverse[1],Number(reverse[2])||null);
+  if (path.endsWith('/image') && method==='GET') {
+    const day=care ? clock.tomorrow : clock.day;
+    if (url.searchParams.get('date')!==day) return reply({error:'日期已经变化，请刷新。'},409);
+    const row=await env.DB.prepare('SELECT content_type,blob_data FROM daily_cards WHERE day=?').bind(day).first();
+    if (!row?.blob_data) return reply({error:'暂时没有自定义打卡图。'},404);
+    const bytes=blobValue(row.blob_data);
+    if (!bytes.byteLength || bytes.byteLength>MAX_ROOM_PHOTO) return reply({error:'图片无法读取。'},422);
+    return new Response(bytes,{headers:headers(request,env,{'Content-Type':row.content_type,'Content-Length':String(bytes.byteLength)})});
+  }
+  if (care && path==='/care/daily/card') return await manageDailyCard(request,env,url,clock.tomorrow);
   if (!care && path==='/daily' && method==='GET') {
     const [card,checked,reminders]=await Promise.all([
       dailyCard(env,clock.day),
@@ -896,6 +993,49 @@ async function removeSurprise(request, env, id) {
 
 function roomWishInfo(row) {
   return {id:Number(row.id), body:row.body, status:row.status, cost:row.cost, createdAt:row.created_at, decidedAt:row.decided_at};
+}
+
+async function davidWishes(request,env,care,id){
+  const db=env.DB,reply=(body,status=200)=>json(request,env,body,status);
+  const at=new Date(Date.now()).toISOString(),table='david_room_wishes';
+  const getCredit=async()=>{
+    const cloud=await db.prepare('SELECT revision,payload FROM david_word_progress WHERE id=1').first();
+    const state=cloud?JSON.parse(cloud.payload).state:{};
+    const words=Object.values(state.words||{});
+    const learned=words.filter(w=>w?.attempts>0).length,longTerm=words.filter(w=>w?.longTermSuccesses>0).length;
+    const days=Object.entries(state.activity||{}).filter(([d,n])=>validDay(d)&&Number.isSafeInteger(n)&&n>0).length;
+    return {revision:cloud?.revision??0,earned:learned+2*longTerm+5*days};
+  };
+  if(request.method==='GET'&&!id){
+    const [rows,credit,spent]=await Promise.all([
+      db.prepare(`SELECT * FROM ${table} ORDER BY (status='pending') DESC,id DESC LIMIT 100`).all(),
+      getCredit(),db.prepare(`SELECT COALESCE(SUM(cost),0) AS points FROM ${table} WHERE status='approved'`).first()
+    ]);
+    return reply({wishes:rows.results.map(roomWishInfo),earned:credit.earned,spent:spent.points,available:Math.max(0,credit.earned-spent.points)});
+  }
+  if(request.method!=='POST'||(care?!!id:!id))return reply({error:'操作不支持。'},405);
+  const body=await writtenTextJSON(request);
+  if(care){
+    const text=typeof body.body==='string'?body.body.trim():'';
+    if(!text||text.length>180||typeof body.requestKey!=='string'||!/^[-0-9a-f]{36}$/i.test(body.requestKey))
+      return reply({error:'请填写不超过 180 字的家具愿望。'},400);
+    await db.prepare(`INSERT OR IGNORE INTO ${table}(request_key,body,created_at) VALUES (?,?,?)`).bind(body.requestKey,text,at).run();
+    const row=await db.prepare(`SELECT * FROM ${table} WHERE request_key=?`).bind(body.requestKey).first();
+    if(row.body!==text)return reply({error:'内容已改变，请重新提交。'},409);
+    return reply({wish:roomWishInfo(row)},201);
+  }
+  const {status,cost}=body,approve=status==='approved';
+  if(!Number.isSafeInteger(id)||id<=0||(!approve&&status!=='declined')||(approve&&(!Number.isSafeInteger(cost)||cost<0)))
+    return reply({error:'请填写有效的处理方式和星光数量。'},400);
+  const credit=await getCredit();
+  const updated=await db.prepare(`UPDATE ${table} SET status=?,cost=?,decided_at=? WHERE id=? AND status='pending'
+    AND (?=0 OR (COALESCE((SELECT revision FROM david_word_progress WHERE id=1),0)=?
+      AND (SELECT COALESCE(SUM(cost),0) FROM ${table} WHERE status='approved')+?<=?))
+    RETURNING *`).bind(status,approve?cost:null,at,id,approve?1:0,credit.revision,approve?cost:0,credit.earned).first();
+  if(updated)return reply({wish:roomWishInfo(updated)});
+  const prior=await db.prepare(`SELECT * FROM ${table} WHERE id=?`).bind(id).first();
+  if(prior?.status===status&&(!approve||prior.cost===cost))return reply({wish:roomWishInfo(prior)});
+  return reply({error:prior?'已经处理过，或可用星光不足。':'这条愿望不存在。'},prior?409:404);
 }
 
 async function listRoomWishes(env) {
