@@ -80,6 +80,7 @@ async function verifyToken(secret, token) {
 function allowedOrigin(request, env) {
   const origin = request.headers.get('Origin') || '';
   if (origin === env.ALLOWED_ORIGIN || /^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?$/.test(origin)) return origin;
+  if (origin && origin===env.DAVID_WORDS_ORIGIN && ['/david/word-session','/david/word-state','/david/word-presence'].includes(new URL(request.url).pathname)) return origin;
   return env.ALLOWED_ORIGIN;
 }
 
@@ -401,7 +402,7 @@ async function adminSession(request, env) {
   return json(request, env, {token: await issueToken(env.SESSION_SECRET, {role: 'admin'}, ADMIN_TOKEN_LIFETIME_SECONDS), expiresIn: ADMIN_TOKEN_LIFETIME_SECONDS});
 }
 
-async function careSession(request, env) {
+async function careSession(request, env, wordsOnly=false) {
   const body = await bodyJSON(request), password = typeof body.password === 'string' ? body.password : '';
   const statuses = await rateStatuses(request, env, 'care', password);
   const row = await env.DB.prepare('SELECT salt, password_hash, iterations FROM care_auth WHERE id = 1').first();
@@ -419,7 +420,7 @@ async function careSession(request, env) {
     await env.DB.prepare('UPDATE care_auth SET salt = ?, password_hash = ?, iterations = ?, updated_at = ? WHERE id = 1')
       .bind(bytesToBase64Url(salt), bytesToBase64Url(hash), PASSWORD_ITERATIONS, new Date().toISOString()).run();
   }
-  return json(request, env, {token: await issueToken(env.SESSION_SECRET, {role: 'care'}, CARE_TOKEN_LIFETIME_SECONDS), expiresIn: CARE_TOKEN_LIFETIME_SECONDS, usingAdminPassword: !row});
+  return json(request, env, {token: await issueToken(env.SESSION_SECRET, {role: wordsOnly?'david-words':'care'}, CARE_TOKEN_LIFETIME_SECONDS), expiresIn: CARE_TOKEN_LIFETIME_SECONDS, usingAdminPassword: !row});
 }
 
 async function setCarePassword(request, env) {
@@ -698,6 +699,59 @@ async function davidDaily(request,env,care,clock,query){
   ]);
   const last=presence?.last_seen_ms;
   return reply({day:clock.day,online:!!last&&clock.now-last<145000,lastSeenAt:last?new Date(last).toISOString():null,moods:history.results});
+}
+
+async function davidWords(request,env,path) {
+  const reply=(body,status=200)=>json(request,env,body,status);
+  const token=await verifyToken(env.SESSION_SECRET,bearer(request));
+  const owner=['david-words','care','admin'].includes(token?.role);
+  const summary=path==='/daily/david/words';
+  const activity=path==='/david/word-presence';
+  if (!(summary ? await userAuthorized(request,env) : owner)) return reply({error:'请先登录。'},401);
+  if (summary && request.method!=='GET' || activity && request.method!=='POST' ||
+      !summary && !activity && !['GET','PUT'].includes(request.method)) return reply({error:'操作不支持。'},405);
+  const db=env.DB, clock=dailyClock();
+  if(activity){
+    await db.prepare('INSERT INTO david_word_presence(id,last_seen) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET last_seen=MAX(last_seen,excluded.last_seen)').bind(clock.now).run();
+    return reply({ok:true});
+  }
+  const read=()=>db.prepare('SELECT revision,updated_at,payload FROM david_word_progress WHERE id=1').first();
+  if (summary) {
+    const [row,presence]=await Promise.all([read(),db.prepare('SELECT last_seen FROM david_word_presence WHERE id=1').first()]);
+    const state=row ? JSON.parse(row.payload).state : null;
+    const counts=new Map(),from=new Date(clock.now+dailyOffset-30*dailyMs).toISOString().slice(0,10);
+    let total=0;
+    for(const word of Object.values(state?.words||{})){
+      if(!word || !(word.attempts>0))continue;
+      total++;
+      if(typeof word.firstLearnedOn==='string'&&word.firstLearnedOn>=from&&word.firstLearnedOn<=clock.day)
+        counts.set(word.firstLearnedOn,(counts.get(word.firstLearnedOn)||0)+1);
+    }
+    const days=Array.from({length:31},(_,i)=>{
+      const date=new Date(clock.now+dailyOffset-(30-i)*dailyMs).toISOString().slice(0,10);
+      const actions=Number.isSafeInteger(state?.activity?.[date])?Math.max(0,state.activity[date]):0;
+      return {date,newWords:counts.get(date)||0,actions};
+    });
+    const last=presence?.last_seen;
+    return reply({day:clock.day,online:!!last&&clock.now-last<145000,lastSeenAt:last?new Date(last).toISOString():null,
+      updatedAt:row?.updated_at??null,total,days});
+  }
+  if(request.method==='GET'){
+    const row=await read();
+    return reply({revision:row?.revision??0,progress:row?JSON.parse(row.payload):null});
+  }
+  const {revision,progress}=await writtenTextJSON(request), s=progress?.state;
+  const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+  if(!Number.isSafeInteger(revision)||revision<0||progress?.app!=='reading30'||![1,2].includes(s?.version)||
+     !object(s.words)||!object(s.lists)||!object(s.activity)||!/^\d{4}-\d{2}-\d{2}$/.test(s.startDate))
+    return reply({error:'进度格式不正确。'},400);
+  const payload=JSON.stringify({app:'reading30',version:s.version,state:s}), at=new Date(clock.now).toISOString();
+  const write=revision===0
+    ? db.prepare('INSERT OR IGNORE INTO david_word_progress(id,revision,updated_at,payload) VALUES (1,1,?,?)').bind(at,payload)
+    : db.prepare('UPDATE david_word_progress SET revision=revision+1,updated_at=?,payload=? WHERE id=1 AND revision=?').bind(at,payload,revision);
+  const result=await write.run();
+  if(!result.meta.changes)return reply({error:'另一台设备有更新，请先导出这台设备的进度，再手动读取云端。'},409);
+  return reply({revision:revision+1,updatedAt:at});
 }
 
 async function dailyRoute(request,env,url,care=false) {
@@ -1526,6 +1580,13 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, {status: 204, headers: headers(request, env)});
     const url = new URL(request.url);
     try {
+      if (url.pathname==='/david/word-session' && request.method==='POST') return await careSession(request,env,true);
+      if (url.pathname==='/care/david/words-link' && request.method==='GET') {
+        if(!await careAuthorized(request,env))return json(request,env,{error:'请先登录关心面板。'},401);
+        const origin=env.DAVID_WORDS_ORIGIN;
+        return json(request,env,{url:/^https:\/\/[a-z0-9.-]+$/i.test(origin||'') ? origin+'/' : null});
+      }
+      if (['/david/word-state','/david/word-presence','/daily/david/words'].includes(url.pathname)) return await davidWords(request,env,url.pathname);
       if (/^\/(?:care\/)?daily(?:\/|$)/.test(url.pathname)) return await dailyRoute(request,env,url,url.pathname.startsWith('/care/'));
       if (url.pathname === '/release/opening' && request.method === 'GET') {
         return json(request,env,{now:Date.now(),opensAt:Date.parse('2026-11-25T00:00:00+08:00')});

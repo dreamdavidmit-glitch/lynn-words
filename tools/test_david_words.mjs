@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import {createHmac} from 'node:crypto';
+import {readFileSync,readdirSync} from 'node:fs';
+import {DatabaseSync} from 'node:sqlite';
+import worker from '../cloudflare/src/worker.js';
+
+const db=new DatabaseSync(':memory:');
+const migrations=new URL('../cloudflare/migrations/',import.meta.url);
+for(const file of readdirSync(migrations).filter(f=>f.endsWith('.sql')).sort())db.exec(readFileSync(new URL(file,migrations),'utf8'));
+const DB={prepare(sql){
+  const stmt=db.prepare(sql);
+  const bind=(...args)=>({first:async()=>stmt.get(...args)??null,run:async()=>({meta:{changes:stmt.run(...args).changes}})});
+  return Object.assign(bind(),bind(),{bind});
+}};
+const env={DB,SESSION_SECRET:'isolated-david-word-test',ALLOWED_ORIGIN:'https://lynn.example',DAVID_WORDS_ORIGIN:'https://david.example'};
+const day=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+function token(role){
+  const now=Math.floor(Date.now()/1000);
+  const data=Buffer.from(JSON.stringify({role,generation:1,iat:now,exp:now+600})).toString('base64url');
+  return data+'.'+createHmac('sha256',env.SESSION_SECRET).update(data).digest('base64url');
+}
+const full='/david/word-state', summary='/daily/david/words';
+async function request(role,path,method='GET',body,origin=env.ALLOWED_ORIGIN){
+  const response=await worker.fetch(new Request('https://sync.example'+path,{method,headers:{Origin:origin,...(role?{Authorization:'Bearer '+token(role)}:{})},...(body?{body:JSON.stringify(body)}:{})}),env);
+  return [response.status,response.headers.get('Access-Control-Allow-Origin'),response.status===204?null:await response.json()];
+}
+const data=async(...args)=>(await request(...args))[2];
+const progress={app:'reading30',version:2,state:{version:2,startDate:day,words:{secretVocabulary:{attempts:2,firstLearnedOn:day}},lists:{demo:{done:1}},activity:{[day]:7},custom:{privateDraft:'PRIVATE'}}};
+assert.equal((await request(null,summary))[0],401);
+assert.equal((await request('user',full))[0],401);
+assert.equal((await request('user',full,'PUT',{revision:0,progress}))[0],401);
+assert.equal((await request('user',summary,'PUT',{}))[0],405);
+assert.equal((await request('david-words','/care/overview'))[0],401);
+assert.equal((await request('david-words','/state'))[0],401);
+assert.equal((await request(null,full,'OPTIONS',null,env.DAVID_WORDS_ORIGIN))[1],env.DAVID_WORDS_ORIGIN);
+assert.equal((await request(null,'/care/overview','OPTIONS',null,env.DAVID_WORDS_ORIGIN))[1],env.ALLOWED_ORIGIN);
+assert.deepEqual(await data('david-words',full),{revision:0,progress:null});
+assert.equal((await request('david-words',full,'PUT',{revision:0,progress:{app:'not-reading30'}}))[0],400);
+assert.equal((await data('david-words',full,'PUT',{revision:0,progress})).revision,1);
+assert.deepEqual(await data('david-words',full),{revision:1,progress});
+assert.equal((await request('david-words',full,'PUT',{revision:0,progress}))[0],409);
+assert.equal((await data('david-words',full,'PUT',{revision:1,progress})).revision,2);
+assert.equal((await request('david-words','/david/word-presence','POST'))[0],200);
+const result=await data('user',summary);
+assert.equal(result.total,1); assert.equal(result.online,true);
+assert.deepEqual(result.days.at(-1),{date:day,newWords:1,actions:7});
+assert(!/secretVocabulary|privateDraft|PRIVATE/.test(JSON.stringify(result)));
+assert.deepEqual(await data('care','/care/david/words-link'),{url:'https://david.example/'});
+assert.equal((await request('user','/care/david/words-link'))[0],401);
+console.log('PASS: isolated David storage, second-device load, stale-write 409, presence, summary privacy, Care link and origin boundaries');

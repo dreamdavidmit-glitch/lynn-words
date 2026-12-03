@@ -206,6 +206,14 @@
     function mountDavidCare(){
       const area=document.querySelector('.care-content'),auth=token();
       if(!area||!auth)return;
+      const header=document.querySelector('.care-header .header-actions');
+      if(header&&!header.querySelector('[data-my-words]')){
+        const link=node('a','我的背词');link.className='text-button';link.dataset.myWords='';link.hidden=true;
+        header.prepend(link);
+        api('/care/david/words-link').then(({url})=>{
+          if(url&&token()===auth&&link.isConnected){link.href=url;link.hidden=false;}
+        }).catch(()=>{});
+      }
       if(!davidPanel||davidAuth!==auth){
         davidPanel?.remove();davidAuth=auth;davidDay='';davidSaved=null;lastTouch=-Infinity;
         const box=node('section');box.className='paper-panel daily-card daily-care';
@@ -332,6 +340,29 @@
     const box=node('div');box.className='david-home-overview';
     box.innerHTML='<section class="daily-card david-presence-card" aria-label="David 的在线状态" data-david-presence="loading"><div class="david-presence-copy"><span class="david-presence-kicker"><i aria-hidden="true"></i><span data-david-kicker>DAVID · CARE</span></span><h2 data-david-state role="status">正在查看 David 的在线状态</h2><p data-david-presence-note>这里显示 David 有没有打开关心面板。</p><span class="david-last-seen" data-david-last hidden></span></div><div class="david-presence-friend" aria-hidden="true"><span data-david-message>等一小会儿</span><img src="mascot.svg" alt="" width="110" height="110" loading="lazy"></div></section><section class="companion-card daily-card david-mood-home"><div class="daily-eyebrow">A LITTLE NOTE FROM DAVID</div><h2>David 的今日心情</h2><div data-david-today></div><button type="button" data-action="nav" data-page="report" data-open-mood>打开两人的心情日历</button><details hidden><summary>翻看最近七天</summary><div data-david-history></div></details></section>';
     box.querySelector('[data-open-mood]').onclick=()=>{scrollToMood=true;};
+    const study=node('section');study.className='companion-card daily-card';
+    const title=node('h2','David 的学习'),status=node('p','打开查看 David 的背词进度。');
+    const detail=node('details'),opener=node('summary','查看背词进度与学习日历'),days=node('div');
+    days.className='footprint-list';status.setAttribute('role','status');
+    detail.append(opener,status,days);study.append(title,detail);box.append(study);
+    box.updateWords=async()=>{
+      if(!detail.open||study.dataset.loading==='true')return;
+      study.dataset.loading='true';
+      try{
+        const info=await api('/daily/david/words');
+        if(!study.isConnected||!connected())return;
+        const today=info.days.find(v=>v.date===info.day);
+        status.textContent=(info.online?'David 的背词页在线':info.lastSeenAt?'背词页最近打开 · '+beijingTime.format(new Date(info.lastSeenAt)):'背词页还没有在线记录')+
+          ' · '+(info.updatedAt?`今日新词 ${today?.newWords??0} 个 · 累计练过 ${info.total} 个`:'词序还没有同步进度');
+        days.replaceChildren(...info.days.slice().reverse().map(d=>{
+          const row=node('article');
+          row.append(node('time',d.date),node('span',d.actions||d.newWords?`${d.newWords} 个新词 · ${d.actions} 次学习操作`:'休息'));
+          return row;
+        }));
+      }catch(_){status.textContent='暂时读不到 David 的学习记录，重新打开可重试。';}
+      finally{delete study.dataset.loading;}
+    };
+    detail.addEventListener('toggle',box.updateWords);
     return box;
   }
   function showDavidPresence(card,info){
@@ -361,6 +392,7 @@
     try{
       const info=await api(davidPath);
       if(card!==davidLynn||!card.isConnected||!connected())return;
+      void card.updateWords();
       showDavidPresence(card,info);
       const current=info.moods.find(m=>m.day===info.day), past=info.moods.filter(m=>m.day!==info.day);
       const mood=card.querySelector('[data-david-today]');
