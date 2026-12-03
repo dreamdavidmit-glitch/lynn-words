@@ -60,4 +60,17 @@ async function usingGrant(path){
 assert.equal((await usingGrant(full)).status,200);
 assert.equal((await usingGrant('/care/overview')).status,401);
 assert.equal((await usingGrant(summary)).status,401);
+const studyProgress=structuredClone(progress);
+studyProgress.state.words['1-A4']={attempts:4,longTermSuccesses:1};
+studyProgress.state.words['A2-001']={attempts:2};
+studyProgress.state.lists['1']={groups:[0,0,1]};
+studyProgress.state.studyLog={[day]:{attempts:8,correct:6,activeMs:181500}};
+assert.equal((await data('david-words',full,'PUT',{revision:2,progress:studyProgress})).revision,3);
+const report=await data('user',summary);
+assert.deepEqual(report.days.at(-1).study,{attempts:8,correct:6,seconds:181});
+assert.equal(report.days.at(-2).study,undefined); // Old dates never get fabricated metrics.
+assert.equal(report.remembered,1);
+assert.deepEqual(report.tracks.reading,{practiced:1,remembered:1,groups:2});
+assert.equal(report.tracks.listening.practiced,1);
+assert(!/secretVocabulary|1-A4|A2-001|privateDraft/.test(JSON.stringify(report)));
 console.log('PASS: isolated David storage, second-device load, stale-write 409, presence, summary privacy, Care link and origin boundaries');

@@ -552,10 +552,13 @@
     box.innerHTML='<section class="daily-card david-presence-card" aria-label="David 的在线状态" data-david-presence="loading"><div class="david-presence-copy"><span class="david-presence-kicker"><i aria-hidden="true"></i><span data-david-kicker>DAVID · CARE</span></span><h2 data-david-state role="status">正在查看 David 的在线状态</h2><p data-david-presence-note>这里显示 David 有没有打开关心面板。</p><span class="david-last-seen" data-david-last hidden></span></div><div class="david-presence-friend" aria-hidden="true"><span data-david-message>等一小会儿</span><img src="mascot.svg" alt="" width="110" height="110" loading="lazy"></div></section><section class="companion-card daily-card david-mood-home"><div class="daily-eyebrow">A LITTLE NOTE FROM DAVID</div><h2>David 的今日心情</h2><div data-david-today></div><button type="button" data-action="nav" data-page="report" data-open-mood>打开两人的心情日历</button><details hidden><summary>翻看最近七天</summary><div data-david-history></div></details></section>';
     box.querySelector('[data-open-mood]').onclick=()=>{scrollToMood=true;};
     const study=node('section');study.className='companion-card daily-card david-study';
-    study.innerHTML='<div class="david-study-title"><div><span class="daily-eyebrow">词序 · 学习记录</span><h2>David 的学习</h2></div><span class="david-study-status" role="status" data-study-status>正在读取</span></div><div class="david-study-stats" data-study-stats hidden><div><strong>—</strong><span>今天新词</span></div><div><strong>—</strong><span>累计练过</span></div><div><strong>—</strong><span>近 7 天学习</span></div></div><details><summary>查看学习日历 <span aria-hidden="true">＋</span></summary><ol class="david-study-week" aria-label="最近七天"></ol><details class="david-study-month"><summary>近 31 天明细</summary><ol class="david-study-history"></ol></details></details>';
+    study.innerHTML='<div class="david-study-title"><div><span class="daily-eyebrow">词序 · 学习记录</span><h2>David 的学习</h2></div><span class="david-study-status" role="status" data-study-status>正在读取</span></div><div class="david-study-stats" data-study-stats hidden><div><strong>—</strong><span>今日阅读新词</span></div><div><strong>—</strong><span>累计练过</span></div><div><strong>—</strong><span>近 7 天学习</span></div><div><strong>—</strong><span>今日答题</span></div><div><strong>—</strong><span>今日正确率</span></div><div><strong>—</strong><span>今日有效学习</span></div></div><p data-study-tracks hidden></p><small data-study-last></small><details><summary>查看学习日历 <span aria-hidden="true">＋</span></summary><ol class="david-study-week" aria-label="最近七天"></ol><details class="david-study-month"><summary>近 31 天明细</summary><ol class="david-study-history"></ol></details></details>';
     const status=study.querySelector('[data-study-status]'),stats=study.querySelector('[data-study-stats]');
     const detail=study.querySelector('details'),week=study.querySelector('.david-study-week');
     const history=study.querySelector('.david-study-history'),numbers=stats.querySelectorAll('strong');
+    const tracks=study.querySelector('[data-study-tracks]'),lastSync=study.querySelector('[data-study-last]');
+    const duration=seconds=>seconds>0&&seconds<60?'不到 1 分钟':Math.floor((seconds||0)/60)+' 分钟';
+    const accuracy=part=>part?.attempts?Math.round(part.correct*100/part.attempts)+'%':'—';
     let loading=false,lastRead=-Infinity;
     const showStatus=text=>{if(status.textContent!==text)status.textContent=text;};
     box.updateWords=async(force=false)=>{
@@ -565,11 +568,15 @@
         const info=await api('/daily/david/words');
         if(!study.isConnected||!connected())return;
         const recent=info.days.slice(-7),today=recent.find(d=>d.date===info.day);
-        const active=d=>d.actions>0||d.newWords>0;
+        const active=d=>d.actions>0||d.newWords>0||d.study?.attempts>0||d.study?.seconds>0;
+        const todayStudy=today?.study;
         status.dataset.online=String(info.online);
         showStatus(info.online?'词序在线':!info.updatedAt?'还没有同步进度':info.lastSeenAt?'最近打开 · '+beijingTime.format(new Date(info.lastSeenAt)):'词序未在线');
         stats.hidden=!info.updatedAt;detail.hidden=!info.updatedAt;
-        [today?.newWords??0,info.total,recent.filter(active).length].forEach((n,i)=>{numbers[i].textContent=n;});
+        [today?.newWords??0,info.total,recent.filter(active).length+' 天',todayStudy?.attempts??'—',accuracy(todayStudy),todayStudy?duration(todayStudy.seconds):'—'].forEach((n,i)=>{numbers[i].textContent=n;});
+        tracks.hidden=!info.updatedAt||!info.tracks;
+        tracks.textContent=info.tracks ? `阅读 ${info.tracks.reading.practiced} 个 · 听力 ${info.tracks.listening.practiced} 项 · 跨日记住 ${info.remembered} 项`:'';
+        lastSync.textContent=info.updatedAt?'进度同步于 '+beijingTime.format(new Date(info.updatedAt))+'（北京时间）':'';
         week.replaceChildren(...recent.map(d=>{
           const row=node('li'),date=node('time',d.date.slice(5).replace('-','/')),mark=node('i');
           date.dateTime=d.date;mark.setAttribute('aria-hidden','true');row.dataset.active=String(active(d));
@@ -579,7 +586,9 @@
         }));
         history.replaceChildren(...info.days.slice().reverse().map(d=>{
           const row=node('li'),date=node('time',d.date);date.dateTime=d.date;
-          row.append(date,node('span',active(d)?`${d.newWords} 个新词 · ${d.actions} 次学习操作`:'无学习记录'));
+          const text=d.study ? `阅读新词 ${d.newWords} · ${d.study.attempts} 题 · 正确率 ${accuracy(d.study)} · ${duration(d.study.seconds)}`
+            : active(d)?`阅读新词 ${d.newWords} · 未记录当日答题与时长`:'无学习记录';
+          row.append(date,node('span',text));
           return row;
         }));
       }catch(_){delete status.dataset.online;showStatus('暂时读不到，打开日历重试');detail.hidden=false;}

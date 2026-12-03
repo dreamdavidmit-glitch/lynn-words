@@ -729,21 +729,40 @@ async function davidWords(request,env,path) {
     const [row,presence]=await Promise.all([read(),db.prepare('SELECT last_seen FROM david_word_presence WHERE id=1').first()]);
     const state=row ? JSON.parse(row.payload).state : null;
     const counts=new Map(),from=new Date(clock.now+dailyOffset-30*dailyMs).toISOString().slice(0,10);
-    let total=0;
-    for(const word of Object.values(state?.words||{})){
+    const tracks={reading:{practiced:0,remembered:0,groups:0},listening:{practiced:0,remembered:0,groups:0}};
+    let total=0,remembered=0;
+    for(const [id,word] of Object.entries(state?.words||{})){
       if(!word || !(word.attempts>0))continue;
       total++;
+      const track=state?.custom?.[id]?.track || (/^\d+-/.test(id)?'reading':/^[AB]\d+-/.test(id)?'listening':null);
+      const kept=word.longTermSuccesses>0;
+      if(kept)remembered++;
+      if(track==='reading'||track==='listening'){
+        tracks[track].practiced++;
+        if(kept)tracks[track].remembered++;
+      }
       if(typeof word.firstLearnedOn==='string'&&word.firstLearnedOn>=from&&word.firstLearnedOn<=clock.day)
         counts.set(word.firstLearnedOn,(counts.get(word.firstLearnedOn)||0)+1);
     }
+    for(const [id,part] of Object.entries(state?.lists||{})){
+      const track=/^\d+$/.test(id)?'reading':/^[AB]\d+$/.test(id)?'listening':null;
+      if(track&&Array.isArray(part?.groups))tracks[track].groups+=new Set(part.groups.filter(n=>Number.isInteger(n)&&n>=0&&n<100)).size;
+    }
+    const count=(n,max)=>Number.isSafeInteger(n)&&n>=0?Math.min(max,n):0;
     const days=Array.from({length:31},(_,i)=>{
       const date=new Date(clock.now+dailyOffset-(30-i)*dailyMs).toISOString().slice(0,10);
       const actions=Number.isSafeInteger(state?.activity?.[date])?Math.max(0,state.activity[date]):0;
-      return {date,newWords:counts.get(date)||0,actions};
+      const row={date,newWords:counts.get(date)||0,actions};
+      const entry=state?.studyLog?.[date];
+      if(entry&&typeof entry==='object'){
+        const attempts=count(entry.attempts,20000),correct=count(entry.correct,attempts),activeMs=count(entry.activeMs,86400000);
+        if(attempts||activeMs)row.study={attempts,correct,seconds:Math.floor(activeMs/1000)};
+      }
+      return row;
     });
     const last=presence?.last_seen;
     return reply({day:clock.day,online:!!last&&clock.now-last<145000,lastSeenAt:last?new Date(last).toISOString():null,
-      updatedAt:row?.updated_at??null,total,days});
+      updatedAt:row?.updated_at??null,total,remembered,tracks,days});
   }
   if(request.method==='GET'){
     const row=await read();
