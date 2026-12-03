@@ -335,7 +335,7 @@
     const path = claiming ? '/claim' : '/session';
     const authorization = claiming ? (setupToken() || adminToken()) : '';
     const response = await api(path, {method: 'POST', auth: !claiming, tokenOverride: authorization, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(claiming ? {password, claimToken} : {password})});
-    if (!response.ok) throw new Error(await errorMessage(response));
+    if (!response.ok) throw Object.assign(new Error(await errorMessage(response)), {status:response.status});
     const result = await response.json(); accessToken = result.token; ready = true;
     return result;
   }
@@ -412,15 +412,52 @@
       const resetting = !!setupToken();
       return `<form class="sync-dialog" data-sync-form="claim" role="dialog" aria-modal="true" aria-labelledby="sync-title"><button type="button" class="sync-close" data-sync-action="close" aria-label="关闭">×</button><div class="sync-cloud">☁️</div><span class="tag">${resetting ? '重新设置' : '第二步 · Lynn 设置'}</span><h2 id="sync-title">${resetting ? '设置新的同步密码' : '开启 Lynn 的云端进度'}</h2><p>请由 Lynn 设置一个至少 8 位的同步密码。以后换设备时，用它就能接着学习。</p><label class="field">设置同步密码<input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label><label class="field">再输入一次<input name="confirm" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label><button class="btn" type="submit">保存密码并同步这台设备的进度</button><small>管理员验证已经通过；两个密码彼此独立。</small></form>`;
     }
-    if (!token()) return `<form class="sync-dialog sync-required" data-sync-form="login" role="dialog" aria-modal="true" aria-labelledby="sync-title">${accessRequired ? '' : '<button type="button" class="sync-close" data-sync-action="close" aria-label="关闭">×</button>'}<div class="sync-cloud">🔒</div><span class="tag">进入 Lynn 的小词窝</span><h2 id="sync-title">先输入同步密码</h2><p>密码验证成功后，才会打开学习页面并读取上次的学习进度。</p><label class="field">同步密码<input name="password" type="password" minlength="8" maxlength="128" autocomplete="current-password" required autofocus></label><button class="btn" type="submit">验证密码并进入</button><button class="sync-admin-link" type="button" data-sync-action="admin-history-open">管理员恢复历史进度</button><button class="sync-admin-link" type="button" data-sync-action="admin-reset-open">管理员重置同步密码</button><small>为了保护 Lynn 的进度，每次重新打开网站都要验证；密码不会保存在这台设备上。</small></form>`;
+    if (!token()) return `<section class="sync-dialog sync-required" role="dialog" aria-modal="true" aria-labelledby="sync-title" aria-describedby="sync-login-description">${accessRequired ? '' : '<button type="button" class="sync-close" data-sync-action="close" aria-label="关闭">×</button>'}<div class="sync-entry-brand"><span aria-hidden="true">L</span> Lynn 的小词窝</div><h2 id="sync-title">回来继续背词吧</h2><p id="sync-login-description">输入同步密码后，就能接着上次的进度。每次打开都要验证，密码不会保存在这台设备上。</p><form class="sync-login-form" data-sync-form="login"><label class="field">同步密码<input name="password" type="password" minlength="8" maxlength="128" autocomplete="current-password" aria-describedby="sync-login-error" enterkeyhint="go" required autofocus></label><button class="btn sync-login-main" type="submit">验证并进入小词窝</button><p class="sync-login-status" data-sync-login-status role="status">等待验证</p><p class="sync-login-error" id="sync-login-error" data-sync-login-error role="alert"></p></form><details class="sync-login-help"><summary>遇到问题？管理员帮助</summary><p>下面的操作仍需验证管理员身份。</p><div><button class="sync-admin-link" type="button" data-sync-action="admin-history-open">管理员恢复历史进度</button><button class="sync-admin-link" type="button" data-sync-action="admin-reset-open">管理员重置同步密码</button></div></details></section>`;
     const old = meta();
     return `<div class="sync-dialog" role="dialog" aria-modal="true" aria-labelledby="sync-title"><button class="sync-close" data-sync-action="close" aria-label="关闭">×</button><div class="sync-cloud">${status.kind === 'synced' ? '☁️✓' : '☁️'}</div><h2 id="sync-title">云端进度已连接</h2><p>${escapeHTML(status.text)}${old.revision ? ` · 云端版本 ${old.revision}` : ''}</p><div class="sync-choice"><button class="btn" data-sync-action="sync-now">立即同步</button><button class="btn secondary" data-sync-action="restore">从云端恢复</button></div><button class="sync-admin-link" data-sync-action="admin-history-open">管理员恢复最近 7 次进度</button><button class="sync-admin-link" data-sync-action="admin-reset-open">管理员重置同步密码</button><button class="sync-disconnect" data-sync-action="disconnect">断开这台设备</button><small>本地记录始终保留；断网时会等网络恢复后再上传。</small></div>`;
   }
 
+  let detachLoginViewport;
   function open() {
     if (!root.document?.body) return;
     close(); const layer = root.document.createElement('div'); layer.className = 'sync-modal'; layer.innerHTML = modalHTML();
     root.document.body.appendChild(layer); root.document.body.classList.add('sync-open');
+    if(layer.querySelector('.sync-required')){
+      layer.classList.add('sync-entry-layer');
+      const dialog=layer.querySelector('.sync-required');
+      const viewport=root.visualViewport;
+      const keepVisible=el=>root.requestAnimationFrame(()=>{
+        if(!el||!dialog.contains(el)||!el.isConnected)return;
+        const control=el.getBoundingClientRect(),box=dialog.getBoundingClientRect();
+        const bottom=Math.min(box.bottom,viewport?viewport.offsetTop+viewport.height:root.innerHeight)-8;
+        if(control.bottom>bottom)dialog.scrollTop+=control.bottom-bottom;
+        else if(control.top<box.top+8)dialog.scrollTop-=box.top+8-control.top;
+      });
+      layer.addEventListener('focusin',event=>keepVisible(event.target));
+      const app=root.document.getElementById('app'),wasInert=app?.inert;
+      if(app)app.inert=true;
+      layer.addEventListener('keydown',event=>{
+        if(event.key!=='Tab'||event.altKey||event.ctrlKey||event.metaKey)return;
+        const controls=[...layer.querySelectorAll('input:not(:disabled),button:not(:disabled),summary')]
+          .filter(el=>el.getClientRects().length);
+        if(!controls.length)return;
+        const current=controls.indexOf(root.document.activeElement);
+        const next=controls[current<0?(event.shiftKey?controls.length-1:0):(current+(event.shiftKey?-1:1)+controls.length)%controls.length];
+        event.preventDefault();next.focus();
+      });
+      let clearViewport;
+      if(viewport){
+        const fit=()=>{
+          layer.style.setProperty('--sync-view-top',viewport.offsetTop+'px');
+          layer.style.setProperty('--sync-view-height',viewport.height+'px');
+          layer.classList.toggle('has-small-viewport',viewport.height<490);
+          keepVisible(root.document.activeElement);
+        };
+        fit();viewport.addEventListener('resize',fit);viewport.addEventListener('scroll',fit);
+        clearViewport=()=>{viewport.removeEventListener('resize',fit);viewport.removeEventListener('scroll',fit);};
+      }
+      detachLoginViewport=()=>{clearViewport?.();if(app)app.inert=wasInert;};
+    }
     root.requestAnimationFrame(() => layer.classList.add('is-ready'));
     layer.querySelector('input')?.focus({preventScroll: true});
   }
@@ -438,7 +475,7 @@
     claimOpenTimer = setTimeout(showWhenClear, 350);
   }
 
-  function close() { root.document?.querySelector('.sync-modal')?.remove(); root.document?.body?.classList.remove('sync-open'); }
+  function close() { detachLoginViewport?.();detachLoginViewport=null;root.document?.querySelector('.sync-modal')?.remove(); root.document?.body?.classList.remove('sync-open'); }
 
   function schedule(_state, immediate = false) {
     if (!token() || !ready || pendingRemote) return;
@@ -522,11 +559,19 @@
       const data = new FormData(form), password = String(data.get('password') || ''), mode = form.dataset.syncForm;
       if (mode === 'claim' && password !== String(data.get('confirm') || '')) { notify('两次输入的密码不一样。'); return; }
       const submit = form.querySelector('[type="submit"]'); submit.disabled = true; submit.textContent = '正在连接…';
+      const loginStatus=form.querySelector('[data-sync-login-status]'),loginError=form.querySelector('[data-sync-login-error]'),loginField=form.querySelector('[name="password"]');
+      let passwordVerified=false;
+      if(loginStatus){
+        loginStatus.textContent='正在验证密码…';loginError.textContent='';loginField.removeAttribute('aria-invalid');
+        submit.textContent='正在验证…';
+      }
       if (mode === 'admin-auth') {
         authenticateAdmin(password).then(async () => { if (adminMode === 'history') await loadAdminSnapshots(); open(); notify(adminMode === 'reset' ? '管理员身份已确认 ✓' : adminMode === 'history' ? '最近 7 次进度已经读取 ✓' : '管理员确认完成，请交给 Lynn 设置密码 ✓'); }).catch(error => { notify(error.message); submit.disabled = false; submit.textContent = adminMode === 'reset' ? '验证管理员身份' : adminMode === 'history' ? '验证并查看历史' : '管理员确认并继续'; });
         return;
       }
       authenticate(password, mode === 'claim' ? claimTokenFromURL() : '').then(async () => {
+        passwordVerified=true;
+        if(loginStatus){loginStatus.textContent='密码已通过，正在读取学习进度…';submit.textContent='正在读取进度…';}
         if (mode === 'claim') {
           session.remove(ADMIN_TOKEN_KEY); session.remove(SETUP_TOKEN_KEY);
           session.remove(CLAIM_TOKEN_KEY);
@@ -543,7 +588,21 @@
         }
         reportPresence('online');
         notify(mode === 'claim' ? '云端同步已经开启 ✓' : '密码正确，欢迎回来 ✓');
-      }).catch(error => { notify(error.message); submit.disabled = false; submit.textContent = mode === 'claim' ? '保存密码并同步这台设备的进度' : '验证密码并进入'; });
+      }).catch(error => {
+        submit.disabled=false;
+        if(!loginStatus){notify(error.message);submit.textContent='保存密码并同步这台设备的进度';return;}
+        // The existing 401 path rebuilds the locked dialog; write to the visible form.
+        const visibleForm=form.isConnected?form:root.document.querySelector('[data-sync-form="login"]');
+        if(!visibleForm)return;
+        const feedback=visibleForm.querySelector('[data-sync-login-error]'),progress=visibleForm.querySelector('[data-sync-login-status]');
+        const network=error?.name==='TypeError'||error?.name==='NetworkError'||error?.name==='AbortError'||error?.name==='TimeoutError';
+        const rejected=!passwordVerified&&[401,403].includes(error?.status);
+        progress.textContent='可以重新验证';
+        feedback.textContent=network?(passwordVerified?'密码已通过，但暂时连不上同步服务来读取进度。请检查网络后重试。':'暂时连不上同步服务，密码还没有验证。请检查网络后重试。'):
+          rejected?`密码验证未通过。${error.message}`:passwordVerified?`密码已通过，但进度暂时没有读到。${error.message}`:error.message;
+        if(rejected)visibleForm.querySelector('[name="password"]').setAttribute('aria-invalid','true');
+        visibleForm.querySelector('[type="submit"]').textContent='验证并进入小词窝';
+      });
     });
     root.addEventListener('online', () => { schedule(getState(), true); reportPresence('online'); });
     root.addEventListener('offline', () => setStatus('offline', '离线中，本机已保存'));

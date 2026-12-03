@@ -1,11 +1,18 @@
 (function(){
   'use strict';
   const INDEX_URL='audio/index.json?v=emma-1';
-  let player=null,seq=0,index=null;
+  let player=null,seq=0,index=null,loading=null,retryAfter=0;
   const warm=new Map();
   // 双击打开（file://）时由 LynnData 改读 audio/index.js 副本；mp3 本身用 <audio> 播放，双击打开也能放。
   const fileMode=!!(window.LynnData&&window.LynnData.fileMode);
-  const loading=(window.LynnData?window.LynnData.json(INDEX_URL):fetch(INDEX_URL).then(r=>r.ok?r.json():{})).then(j=>{index=j;return j;}).catch(()=>{index=null;return null;});
+  function loadIndex(){
+    if(index||Date.now()<retryAfter)return Promise.resolve(index);
+    if(!loading)loading=(window.LynnData?window.LynnData.json(INDEX_URL):fetch(INDEX_URL).then(r=>{
+      if(!r.ok)throw Error('读音索引暂时不可用');
+      return r.json();
+    })).then(j=>{index=j;return j;}).catch(()=>{retryAfter=Date.now()+10000;return null;}).finally(()=>{loading=null;});
+    return loading;
+  }
   const fileFor=word=>{if(!index)return null;const hit=index[String(word).toLowerCase()];return typeof hit==='string'?hit:hit?.file||null;};
   function warmAudio(word){
     const path=fileFor(word);if(!path)return null;
@@ -26,12 +33,12 @@
   const api={
     stop(){seq++;if(player){try{player.pause();}catch(_){}player=null;}try{window.speechSynthesis?.cancel();}catch(_){}},
     voices(){try{return window.speechSynthesis?.getVoices().filter(v=>/^en/i.test(v.lang))||[];}catch(_){return [];}},
-    async prefetch(words){if(fileMode||navigator.connection?.saveData)return;try{if(!index)await loading;(words||[]).slice(0,24).forEach(warmAudio);}catch(_){}},
+    async prefetch(words){if(fileMode||!words?.length||navigator.connection?.saveData||/2g$/.test(navigator.connection?.effectiveType||''))return;try{if(!index)await loadIndex();words.slice(0,2).forEach(warmAudio);}catch(_){}},
     cacheInfo(){return {indexReady:!!index,warmed:warm.size};},
     async speak(word,options={}){
       api.stop();const token=seq;
       try{
-        if(!index)await loading;
+        if(!index&&options.accent!=='en-GB')await loadIndex();
         const path=fileFor(word);
         if(token!==seq)return;
         if(path&&options.accent!=='en-GB'){
