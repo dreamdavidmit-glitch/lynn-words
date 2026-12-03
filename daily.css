@@ -64,6 +64,18 @@
   border-radius:100px;padding:5px 9px;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
 .david-study-status::before{content:"";width:7px;height:7px;border-radius:50%;background:#8c7596;flex:none}
 .david-study-status[data-online=true]::before{background:#36986e}
+.david-study-goal{display:grid;grid-template-columns:clamp(92px,24vw,128px) minmax(0,1fr);align-items:center;gap:clamp(10px,3vw,20px);margin-top:12px;padding:clamp(9px,2vw,15px);border:1px solid var(--daily-border);border-radius:16px;background:color-mix(in srgb,var(--daily-bg) 90%,var(--daily-accent))}
+.david-goal-dial{position:relative;display:grid;place-items:center;aspect-ratio:1;min-width:0}
+.david-goal-dial svg,.david-goal-count{grid-area:1/1}
+.david-goal-dial svg{display:block;width:100%;height:auto;transform:rotate(-90deg);fill:none;stroke-width:9}
+.david-goal-track{stroke:var(--daily-border)}
+.david-goal-fill{stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .35s ease}
+.david-goal-count{display:grid;justify-items:center;gap:2px;font-variant-numeric:tabular-nums;line-height:1.05}
+.david-goal-count strong{font-size:clamp(22px,5vw,34px)}
+.david-goal-count span,.david-goal-copy small{font-size:11px}
+.david-goal-copy{min-width:0;overflow-wrap:anywhere}
+.david-goal-copy p{margin:4px 0;font-size:clamp(12px,3vw,14px)}
+@media(prefers-reduced-motion:reduce){.david-goal-fill{transition:none}}
 .david-study-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}
 .david-study-stats>div{display:grid;gap:3px;min-width:0;padding:9px 7px;border-radius:12px;border:1px solid var(--daily-border)}
 .david-study-stats strong{font-size:clamp(19px,4vw,28px);line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}

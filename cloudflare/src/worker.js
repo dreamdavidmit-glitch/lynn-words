@@ -710,6 +710,12 @@ async function davidDaily(request,env,care,clock,query){
   return reply({day:clock.day,online:!!last&&clock.now-last<145000,lastSeenAt:last?new Date(last).toISOString():null,moods:history.results});
 }
 
+const DAVID_READING_GOAL=100;
+function davidReadingDay(word){
+  const date=/^\d{4}-\d{2}-\d{2}$/;
+  if(typeof word?.firstLearnedReportOn==='string'&&date.test(word.firstLearnedReportOn))return word.firstLearnedReportOn;
+  return typeof word?.firstLearnedOn==='string'&&date.test(word.firstLearnedOn)?word.firstLearnedOn:null;
+}
 async function davidWords(request,env,path) {
   const reply=(body,status=200)=>json(request,env,body,status);
   const token=await verifyToken(env.SESSION_SECRET,bearer(request));
@@ -741,8 +747,9 @@ async function davidWords(request,env,path) {
         tracks[track].practiced++;
         if(kept)tracks[track].remembered++;
       }
-      if(typeof word.firstLearnedOn==='string'&&word.firstLearnedOn>=from&&word.firstLearnedOn<=clock.day)
-        counts.set(word.firstLearnedOn,(counts.get(word.firstLearnedOn)||0)+1);
+      const learnedDay=track==='listening'?null:davidReadingDay(word);
+      if(learnedDay&&learnedDay>=from&&learnedDay<=clock.day)
+        counts.set(learnedDay,(counts.get(learnedDay)||0)+1);
     }
     for(const [id,part] of Object.entries(state?.lists||{})){
       const track=/^\d+$/.test(id)?'reading':/^[AB]\d+$/.test(id)?'listening':null;
@@ -762,7 +769,7 @@ async function davidWords(request,env,path) {
     });
     const last=presence?.last_seen;
     return reply({day:clock.day,online:!!last&&clock.now-last<145000,lastSeenAt:last?new Date(last).toISOString():null,
-      updatedAt:row?.updated_at??null,total,remembered,tracks,days});
+      updatedAt:row?.updated_at??null,readingGoal:DAVID_READING_GOAL,total,remembered,tracks,days});
   }
   if(request.method==='GET'){
     const row=await read();
@@ -834,7 +841,7 @@ async function davidCareRoute(request,env,url,clock,care,action,id) {
       const saved=await db.prepare('SELECT payload FROM david_word_progress WHERE id=1').first();
       const words=saved ? JSON.parse(saved.payload).state.words : {};
       // The Cixu reading plan sets a fixed goal of 100 independently recalled new reading words.
-      const goal=100,learned=Object.values(words).filter(w=>w?.firstLearnedOn===clock.day&&w?.correct>0).length;
+      const goal=DAVID_READING_GOAL,learned=Object.values(words).filter(w=>davidReadingDay(w)===clock.day&&w?.correct>0).length;
       const goalDone=learned>=goal;
       if(action==='surprise'){
         if(!goalDone)return reply({error:'完成今天的词序阅读目标后，才可以打开这封信。'},409);

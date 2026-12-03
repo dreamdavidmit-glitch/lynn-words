@@ -3,8 +3,8 @@
 // 词典分片和识别组件体积大、基本不变，用缓存优先。
 // 读音 mp3 不经过这里，交给浏览器自己处理（iPad Safari 播放音频需要分段请求）。
 // 如果以后改了 dictionary/ 或 vendor/ 里的文件，把下面的 VERSION 改一下即可清掉旧缓存。
-const VERSION = 'lynn-david-study-report-1';
-const CORE = ['./', 'index.html', 'daily.css?v=mutual-care-1', 'daily.js?v=david-study-report-1', 'care-furniture.js?v=mutual-care-1', 'app.css', 'lynn.css', 'dataload.js', 'model.js?v=mood-choice-1', 'sync.js', 'letter-drafts.js', 'messages.js', 'companion.js?v=mood-choice-1', 'room-photo-dates.js', 'room-album.js', 'extract.js', 'dictionary.js', 'speech.js', 'importer.js', 'christmas.js', 'festival.js', 'release.js?v=mood-calendar-recap-1', 'welcome.js', 'app.js?v=mood-choice-1', 'mascot.svg', 'mascot-bday.svg', 'cet4.json', 'audio/index.json?v=emma-1', 'manifest.webmanifest', 'apple-touch-icon.png'];
+const VERSION = 'lynn-david-study-ring-1';
+const CORE = ['./', 'index.html', 'daily.css?v=david-study-ring-1', 'daily.js?v=david-study-ring-1', 'care-furniture.js?v=mutual-care-1', 'app.css', 'lynn.css', 'dataload.js', 'model.js?v=mood-choice-1', 'sync.js', 'letter-drafts.js', 'messages.js', 'companion.js?v=mood-choice-1', 'room-photo-dates.js', 'room-album.js', 'extract.js', 'dictionary.js', 'speech.js', 'importer.js', 'christmas.js', 'festival.js', 'release.js?v=mood-calendar-recap-1', 'welcome.js', 'app.js?v=mood-choice-1', 'mascot.svg', 'mascot-bday.svg', 'cet4.json', 'audio/index.json?v=emma-1', 'manifest.webmanifest', 'apple-touch-icon.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(VERSION)

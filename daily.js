@@ -554,6 +554,23 @@
     const study=node('section');study.className='companion-card daily-card david-study';
     study.innerHTML='<div class="david-study-title"><div><span class="daily-eyebrow">词序 · 学习记录</span><h2>David 的学习</h2></div><span class="david-study-status" role="status" data-study-status>正在读取</span></div><div class="david-study-stats" data-study-stats hidden><div><strong>—</strong><span>今日阅读新词</span></div><div><strong>—</strong><span>累计练过</span></div><div><strong>—</strong><span>近 7 天学习</span></div><div><strong>—</strong><span>今日答题</span></div><div><strong>—</strong><span>今日正确率</span></div><div><strong>—</strong><span>今日有效学习</span></div></div><p data-study-tracks hidden></p><small data-study-last></small><details><summary>查看学习日历 <span aria-hidden="true">＋</span></summary><ol class="david-study-week" aria-label="最近七天"></ol><details class="david-study-month"><summary>近 31 天明细</summary><ol class="david-study-history"></ol></details></details>';
     const status=study.querySelector('[data-study-status]'),stats=study.querySelector('[data-study-stats]');
+    const target=node('div');
+    target.className='david-study-goal';
+    target.innerHTML='<div class="david-goal-dial"><svg viewBox="0 0 128 128" aria-hidden="true"><defs><linearGradient id="david-target-gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#76549d"/><stop offset=".55" stop-color="#a77aca"/><stop offset="1" stop-color="#e78bab"/></linearGradient></defs><circle class="david-goal-track" cx="64" cy="64" r="56"/><circle class="david-goal-fill" cx="64" cy="64" r="56" pathLength="100" stroke="url(#david-target-gradient)"/></svg><div class="david-goal-count"><strong>—</strong><span></span></div></div><div class="david-goal-copy"><strong>今日阅读目标</strong><p>等 David 同步后，这里会显示今天的进度。</p><small>按北京时间 · 每天更新</small></div>';
+    stats.before(target);
+    const dial=target.querySelector('.david-goal-dial'),fill=target.querySelector('.david-goal-fill');
+    const goalNumber=target.querySelector('.david-goal-count strong'),goalTotal=target.querySelector('.david-goal-count span'),goalNote=target.querySelector('p');
+    function showGoal(count,goal,note){
+      const ready=Number.isSafeInteger(goal)&&goal>0&&Number.isSafeInteger(count)&&count>=0;
+      goalNumber.textContent=ready?count:'—';
+      goalTotal.textContent=ready?'/ '+goal+' 词':'';
+      const pct=ready?100*Math.min(count,goal)/goal:0;
+      fill.style.strokeDashoffset=String(100-pct);
+      dial.setAttribute('role','img');
+      dial.setAttribute('aria-label',ready?`今日阅读新词 ${count} 个，目标 ${goal} 个，完成 ${Math.round(pct)}%`:'今日阅读进度暂无数据');
+      goalNote.textContent=ready?(count>=goal?'今天的阅读目标达成了。':`离今天的目标还差 ${goal-count} 个新词。`):note;
+    }
+    showGoal(null,null,'等 David 同步后，这里会显示今天的进度。');
     const detail=study.querySelector('details'),week=study.querySelector('.david-study-week');
     const history=study.querySelector('.david-study-history'),numbers=stats.querySelectorAll('strong');
     const tracks=study.querySelector('[data-study-tracks]'),lastSync=study.querySelector('[data-study-last]');
@@ -573,6 +590,7 @@
         status.dataset.online=String(info.online);
         showStatus(info.online?'词序在线':!info.updatedAt?'还没有同步进度':info.lastSeenAt?'最近打开 · '+beijingTime.format(new Date(info.lastSeenAt)):'词序未在线');
         stats.hidden=!info.updatedAt;detail.hidden=!info.updatedAt;
+        showGoal(info.updatedAt?today?.newWords:null,info.readingGoal,info.updatedAt?'暂未收到今日目标数据。':'等 David 同步后，这里会显示今天的进度。');
         [today?.newWords??0,info.total,recent.filter(active).length+' 天',todayStudy?.attempts??'—',accuracy(todayStudy),todayStudy?duration(todayStudy.seconds):'—'].forEach((n,i)=>{numbers[i].textContent=n;});
         tracks.hidden=!info.updatedAt||!info.tracks;
         tracks.textContent=info.tracks ? `阅读 ${info.tracks.reading.practiced} 个 · 听力 ${info.tracks.listening.practiced} 项 · 跨日记住 ${info.remembered} 项`:'';
@@ -591,7 +609,10 @@
           row.append(date,node('span',text));
           return row;
         }));
-      }catch(_){delete status.dataset.online;showStatus('暂时读不到，打开日历重试');detail.hidden=false;}
+      }catch(_){
+        delete status.dataset.online;showStatus('暂时读不到，打开日历重试');detail.hidden=false;
+        if(stats.hidden)showGoal(null,null,'暂时读不到进度，打开日历可重试。');
+      }
       finally{loading=false;}
     };
     detail.addEventListener('toggle',()=>{if(detail.open)void box.updateWords(true);});

@@ -70,7 +70,11 @@ try{
   assert.deepEqual(await req('care',david+'image?date=2026-12-04'),bytes);
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM daily_checkins').get().n,0);
   const progress={app:'reading30',state:{version:2,startDate:'2026-12-03',lists:{},activity:{},words:Object.fromEntries(Array.from({length:100},(_,i)=>['w'+i,{attempts:1,correct:1,firstLearnedOn:'2026-12-04'}]))}};
+  progress.state.words.w0.firstLearnedOn='2026-12-03';
+  progress.state.words.w0.firstLearnedReportOn='2026-12-04';
   await req('david-words',save,'PUT',{revision:0,progress});
+  const stats=await req('user','/daily/david/words');
+  assert.equal(stats.days.at(-1).newWords,stats.readingGoal);
   assert.equal((await req('care',david+'inbox')).goalDone,true);
   assert.equal((await req('care',david+'surprise/'+id,'POST')).letter.body,'打开以后才会出现的正文');
   await req('user',lynn+'surprise/'+id,'DELETE',null,409);
