@@ -1,6 +1,6 @@
 (() => {
   const status=document.getElementById('listen-status'),retry=document.getElementById('listen-retry');
-  const show=(message,action)=>{status.textContent=message;retry.hidden=!action;retry.onclick=action||null;};
+  const show=(message='',action=null)=>{status.textContent=message;status.hidden=!message;retry.hidden=!action;retry.onclick=action;};
   const request=(method,body)=>window.parent.LynnListeningGateway(window,method,body);
   const get=async url=>{
     const res=await fetch(url);
@@ -44,7 +44,12 @@
     });
     if(!lists.length)throw Error('该听力词表为空。');
     const prefix='lynn.listening.v2.'+pack.id;
-    const cached=JSON.parse(localStorage.getItem(prefix+'.sync')||'null');
+    let cached=JSON.parse(localStorage.getItem(prefix+'.sync')||'null');
+    // A monotonic empty revision marks an intentional reset, not a missing row.
+    if(remote.progress===null&&remote.revision>0&&cached&&cached.revision<remote.revision){
+      localStorage.removeItem(prefix+'.sync');localStorage.removeItem(prefix+'.state');
+      cached=null;
+    }
     const alreadySaved=cached?.dirty===true&&remote.progress&&cached.progress&&JSON.stringify(cached.progress.state)===JSON.stringify(remote.progress.state);
     let revision=remote.revision,dirty=cached?.dirty===true&&!alreadySaved,blocked=dirty&&cached.revision!==revision,writing=false,timer;
     let progress=dirty?cached.progress:remote.progress,signature=progress?JSON.stringify(progress.state):null;
@@ -66,7 +71,7 @@
         const data=await request('PUT',{packId:pack.id,revision,progress:sent});
         if(!Number.isSafeInteger(data.revision)||data.revision!==revision+1)throw Error('同步版本回执无效。');
         revision=data.revision;dirty=progress!==sent;remember();
-        show(dirty?'正在保存新的听力进度…':'听力进度已同步。');
+        show();
       }catch(e){
         // Revision conflict does not advance the local base and never overwrites remote.
         if(/另一台设备/.test(e.message)){blocked=true;conflict();return;}
@@ -92,7 +97,6 @@
         dirty=true;
         localStorage.setItem(prefix+'.sync',JSON.stringify({revision:blocked?(cached?.revision??revision):revision,dirty,progress}));
         if(blocked){conflict();return;}
-        show('正在保存听力进度…');
         clearTimeout(timer);timer=setTimeout(flush,500);
       },flush,
       async leave(){
@@ -107,11 +111,11 @@
     if(progress)localStorage.setItem(window.ListeningClient.key,JSON.stringify(progress.state));
     else localStorage.removeItem(window.ListeningClient.key);
     if(alreadySaved)remember();
-    if(blocked)conflict();else show(pack.demo===true?'隔离原创样本 · 非正式题库':'听力进度与四级分开保存。');
+    if(blocked)conflict();
     if(dirty&&!blocked)timer=setTimeout(flush,500);
     addEventListener('online',flush);
     addEventListener('pagehide',flush);
-    const engine=document.createElement('script');engine.src='engine.js?v=prod-audio-1';document.head.append(engine);
+    const engine=document.createElement('script');engine.src='engine.js?v=listen-layout-1';engine.onload=()=>{if(!blocked&&!retry.onclick)show();};document.head.append(engine);
   }
   start().catch(e=>{show(e.message,()=>location.reload());retry.textContent='重新打开';});
 })();

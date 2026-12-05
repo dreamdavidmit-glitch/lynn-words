@@ -57,3 +57,46 @@
 [data-listening-module] body{margin:0}
 [data-listening-module] #listen-retry{margin:.5rem 1rem}
 @media(max-width:540px){.presence-separated-rings{grid-template-columns:1fr}}
+
+/* Listening only: normal-flow navigation and a separate playback/form hierarchy. */
+[data-listening-module] {font-size:100%; --ink:#3d2a4d; --primary:#7451a0}
+[data-listening-module] body {min-inline-size:0}
+[data-listening-module] :is(.main-col,.main,.study-layout,.study-main,.word-card,.choices-wrap) {min-inline-size:0}
+[data-listening-module] .main {box-sizing:border-box;width:100%;max-inline-size:62rem;margin:0 auto;padding:clamp(.8rem,3.2vw,2.4rem)}
+[data-listening-module] .sidebar {padding:clamp(1rem,2vw,1.6rem);border-inline-end:1px solid var(--line);background:var(--white)}
+[data-listening-module] .sidebar nav {display:grid;gap:.38rem;margin-block:1.5rem}
+[data-listening-module] .nav-item {text-align:start;min-inline-size:0;min-block-size:44px;overflow-wrap:anywhere}
+[data-listening-module] .nav-short {display:none}
+[data-listening-module] .nav-long {display:inline}
+[data-listening-module] .nav-item.active {color:var(--primary-deep);background:var(--soft);font-weight:700}
+[data-listening-module] :is(h1,h2,h3,p,button,.meaning) {overflow-wrap:anywhere}
+[data-listening-module] h1 {font-size:clamp(1.45rem,3.2vw,2.1rem);line-height:1.18;margin-block:.35em}
+[data-listening-module] .word-card {padding:clamp(.85rem,4vw,1.85rem);box-shadow:0 6px 20px #563d7810}
+[data-listening-module] .word-card .word {font-size:clamp(1.6rem,5vw,3rem);line-height:1.18;margin-block:.35em}
+[data-listening-module] .dictation-audio {display:flex;flex-wrap:wrap;justify-content:center;gap:.65rem;margin:.9rem 0 1.25rem}
+[data-listening-module] .dictation-audio button {display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.72rem .95rem;font-size:1rem;line-height:1.2;min-block-size:48px}
+[data-listening-module] .dictation-audio .play-big {background:var(--primary);color:white;border:0}
+[data-listening-module] .spell-form {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.55rem;max-inline-size:32rem;margin-inline:auto;align-items:stretch}
+[data-listening-module] .spell-form .spell-input {box-sizing:border-box;width:100%;min-inline-size:0;min-height:48px}
+[data-listening-module] .spell-form [type=submit] {width:auto;min-inline-size:5rem;min-block-size:48px;white-space:normal;padding-inline:1rem}
+[data-listening-module] .dictation .hint {max-inline-size:38rem;margin:.75rem auto 0;font-size:.86rem;color:var(--muted)}
+[data-listening-module] :is(.word-row,.list-card,.group-tile) {min-inline-size:0}
+[data-listening-module] .word-row {display:flex;flex-wrap:wrap;gap:.5rem;justify-content:space-between;align-items:center}
+[data-listening-module] :is(.wr-main,.wr-meaning,.wr-word) {min-inline-size:0;overflow-wrap:anywhere}
+[data-listening-module] :is(button,a,input):focus-visible {outline:3px solid #835ebd;outline-offset:3px}
+[data-listening-module] #listen-status:not([hidden]) {max-inline-size:62rem;margin:.6rem auto;padding:.8rem 1rem;border:1px solid var(--line);border-radius:14px;color:var(--ink);background:var(--soft);font-size:.94rem}
+[data-listening-module] #listen-status[hidden],[data-listening-module] #listen-retry[hidden]{display:none!important}
+[data-listening-module] #listen-retry:not([hidden]){min-block-size:44px;padding:.55rem .9rem}
+@media(max-width:800px){
+ [data-listening-module] .app{padding-bottom:0}
+ [data-listening-module] .mobile-top{background:var(--white);padding:.45rem .8rem;border-bottom:1px solid var(--line)}
+ [data-listening-module] .tabbar{position:static;inset:auto;z-index:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.2rem;padding:.4rem .5rem;background:var(--white);border-block:0 1px solid var(--line);min-inline-size:0}
+ [data-listening-module] .tabbar button{min-inline-size:0;min-block-size:45px;padding:.3rem .15rem;white-space:normal;font-size:.75rem;line-height:1.15}
+ [data-listening-module] .tabbar .nav-long{display:none}
+ [data-listening-module] .tabbar .nav-short{display:block}
+ [data-listening-module] .app-footer {padding:.8rem}
+}
+@media(max-width:365px){
+ [data-listening-module] .spell-form {grid-template-columns:minmax(0,1fr)}
+ [data-listening-module] .dictation-audio {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+}

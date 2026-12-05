@@ -372,10 +372,10 @@
       <aside class="sidebar"><a class="brand" href="#" data-action="nav" data-page="home"><span class="brand-mark">L</span><span class="brand-text">Lynn 的听力<small>LISTEN & LEARN</small></span></a>${switcher}<nav class="nav" aria-label="主导航">${NAV.map(navItem).join('')}</nav>${foot}</aside>
       <div class="main-col">
         <header class="mobile-top"><a class="brand" href="#" data-action="nav" data-page="home"><span class="brand-mark">L</span><span class="brand-text">Lynn 的听力</span></a>${switcher}<button type="button" class="icon-btn" data-action="nav" data-page="settings" aria-label="设置">${icon('settings')}</button></header>
+        <nav class="tabbar" aria-label="听力导航">${NAV.slice(0, 5).map(navItem).join('')}</nav>
         <main class="main" id="main">${alerts}${content}</main>
         <footer class="app-footer"> ${window.ListeningClient.demo?'原创样本 · 非正式教材 · ':''}听力与四级分开同步 · <button type="button" class="text-link" data-action="nav" data-page="settings">备份与说明</button></footer>
       </div>
-      <nav class="tabbar" aria-label="底部导航">${NAV.slice(0, 5).map(navItem).join('')}</nav>
     </div>`;
     if (html === lastHtml) return;
     lastHtml = html; app.innerHTML = html;
@@ -820,8 +820,8 @@
     const id = esc(w.id);
     if (s.spellOk === null) {
       return `<article class="word-card dictation">${wordTags(s, w)}<span class="card-label">听音写词</span>
-        <button type="button" class="play-big" data-action="speak" data-id="${id}" aria-label="播放读音">${icon('sound')}</button>
-        <button type="button" class="text-link slow-link" data-action="speak-slow" data-id="${id}">${icon('slow')}慢速再听</button>
+        <div class="dictation-audio"><button type="button" class="play-big" data-action="speak" data-id="${id}">${icon('sound')}<span>播放读音</span></button>
+        <button type="button" class="text-link slow-link" data-action="speak-slow" data-id="${id}">${icon('slow')}<span>慢速 · 0.75×</span></button></div>
         <form class="spell-form" data-form="spell" autocomplete="off"><input id="spell-input" class="spell-input big" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" value="${esc(ui.draft)}" placeholder="写下听到的单词" aria-label="写下听到的单词"><button type="submit" class="btn primary">提交</button></form>
         <div class="card-actions">${btn('不会写，看答案', 'give-up', '', 'ghost')}</div>
         <p class="hint">${w.meaning ? '' : '只考拼写 · '}Enter 提交 · Shift+Enter 重播 · 不区分大小写${state.settings.acceptVariants ? ' · 英式 / 美式拼写均可' : ''}${state.settings.slowMs ? ` · 听到后 ${state.settings.slowMs / 1000} 秒内没开始写记为难点` : ''}</p></article>`;
