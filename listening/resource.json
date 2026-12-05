@@ -1,1 +1,8 @@
-{"pack":null}
+{
+  "pack": {
+    "id": "lynn-cixu-a-v1",
+    "audioBase": "https://lynn-listening-audio.lynn-words-work.workers.dev/assets/listening-public/lynn-cixu-a-v1/",
+    "audioFormat": "mp3",
+    "demo": false
+  }
+}
