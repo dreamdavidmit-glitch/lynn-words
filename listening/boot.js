@@ -7,9 +7,13 @@
     if(!res.ok)throw Error('资源暂时无法读取。');
     return res.json();
   };
-  function allowedAsset(path){
+  function publicAudioDirectory(path){
     const u=new URL(path,location.href),root=new URL('../',location.href);
-    if(u.origin!==root.origin||!u.pathname.startsWith(root.pathname+'assets/listening/')||u.search||u.hash)throw Error('听力资源配置无效。');
+    const host='https://lynn-listening-audio.lynn-words-work.workers.dev';
+    const local=u.origin===root.origin&&u.pathname.startsWith(root.pathname+'assets/listening-public/');
+    const hosted=u.origin===host&&u.pathname.startsWith('/assets/listening-public/');
+    if((!local&&!hosted)||u.search||u.hash||u.username||u.password)throw Error('听力资源配置无效。');
+    if(!u.pathname.endsWith('/'))throw Error('读音资源目录配置无效。');
     return u;
   }
   async function start(){
@@ -20,15 +24,17 @@
     const {pack}=await get('resource.json');
     if(!pack){show('听力资源尚未启用。');return;}
     if(!/^[a-z0-9-]{1,64}$/.test(pack.id)||!['mp3','wav','m4a','ogg'].includes(pack.audioFormat))throw Error('听力资源配置无效。');
-    const [remote,book]=await Promise.all([request('GET'),get(allowedAsset(pack.manifest))]);
+    const dir=publicAudioDirectory(pack.audioBase);
+    const [remote,book]=await Promise.all([request('GET'),request('CATALOG')]);
     if(remote.packId!==pack.id||book.packId!==pack.id||!Array.isArray(book.lists))throw Error('听力资源与账号配置不一致。');
-    const keys=new Set(),ids=new Set();
+    const keys=new Set(),ids=new Set(),audioKeys=new Map();
     const lists=book.lists.map(list=>{
       if(!/^A(?:[1-9]|[12]\d|3[0-4])$/.test(list.key)||keys.has(list.key)||!Array.isArray(list.words)||!list.words.length)throw Error('听力单元配置无效。');
       keys.add(list.key);
       const words=list.words.map(w=>{
         if(!/^A\d{1,2}-\d{3,4}[a-z]{0,3}$/.test(w.id)||!w.id.startsWith(list.key+'-')||ids.has(w.id)||w.pair||typeof w.word!=='string'||!w.word||typeof w.meaning!=='string')throw Error('听力词条配置无效。');
-        ids.add(w.id);
+        if(!/^[a-f0-9]{32}$/.test(w.audioKey||''))throw Error('听力录音映射无效。');
+        ids.add(w.id);audioKeys.set(w.id,w.audioKey);
         return {id:w.id,word:w.word.slice(0,120),meaning:w.meaning.slice(0,300),alts:Array.isArray(w.alts)?w.alts.filter(s=>typeof s==='string').slice(0,12):[],
           say:typeof w.say==='string'?w.say.slice(0,120):undefined,phonetic:typeof w.phonetic==='string'?w.phonetic.slice(0,100):undefined,
           note:typeof w.note==='string'?w.note.slice(0,300):undefined,detail:typeof w.detail==='string'?w.detail.slice(0,300):undefined,
@@ -39,7 +45,8 @@
     if(!lists.length)throw Error('该听力词表为空。');
     const prefix='lynn.listening.v2.'+pack.id;
     const cached=JSON.parse(localStorage.getItem(prefix+'.sync')||'null');
-    let revision=remote.revision,dirty=cached?.dirty===true,blocked=dirty&&cached.revision!==revision,writing=false,timer;
+    const alreadySaved=cached?.dirty===true&&remote.progress&&cached.progress&&JSON.stringify(cached.progress.state)===JSON.stringify(remote.progress.state);
+    let revision=remote.revision,dirty=cached?.dirty===true&&!alreadySaved,blocked=dirty&&cached.revision!==revision,writing=false,timer;
     let progress=dirty?cached.progress:remote.progress,signature=progress?JSON.stringify(progress.state):null;
     const remember=()=>localStorage.setItem(prefix+'.sync',JSON.stringify({revision:blocked?cached.revision:revision,dirty,progress}));
     function download(){
@@ -67,14 +74,13 @@
       }finally{writing=false;}
       if(dirty)timer=setTimeout(flush,300);
     }
-    const dir=allowedAsset(pack.audioBase.endsWith('/')?pack.audioBase:pack.audioBase+'/');
     window.VOCAB={lists:[]};window.LISTENING={lists,meta:{audio:pack.id}};
     window.ListeningClient={
       key:prefix+'.state',
       demo:pack.demo===true,
       readPdf:(file,options)=>window.parent.ImportEngine.read(file,options),
       lookups:words=>window.parent.Dictionary.lookupMany(words),
-      audio(id){return new URL(encodeURIComponent(id)+'.'+pack.audioFormat,dir).href},
+      audio(id){const key=audioKeys.get(id);if(!key)throw Error('找不到该词的读音。');return new URL(key+'.'+pack.audioFormat,dir).href},
       save(state,summary){
         const next=JSON.stringify(state);
         if(next===signature)return;
@@ -88,15 +94,24 @@
         if(blocked){conflict();return;}
         show('正在保存听力进度…');
         clearTimeout(timer);timer=setTimeout(flush,500);
-      },flush
+      },flush,
+      async leave(){
+        this.prepareClose?.();
+        const deadline=Date.now()+1400;
+        while(dirty&&!blocked&&Date.now()<deadline){
+          if(!writing){await flush();break;}
+          await new Promise(resolve=>setTimeout(resolve,80));
+        }
+      }
     };
     if(progress)localStorage.setItem(window.ListeningClient.key,JSON.stringify(progress.state));
     else localStorage.removeItem(window.ListeningClient.key);
+    if(alreadySaved)remember();
     if(blocked)conflict();else show(pack.demo===true?'隔离原创样本 · 非正式题库':'听力进度与四级分开保存。');
     if(dirty&&!blocked)timer=setTimeout(flush,500);
     addEventListener('online',flush);
     addEventListener('pagehide',flush);
-    const engine=document.createElement('script');engine.src='engine.js?v=2';document.head.append(engine);
+    const engine=document.createElement('script');engine.src='engine.js?v=prod-audio-1';document.head.append(engine);
   }
   start().catch(e=>{show(e.message,()=>location.reload());retry.textContent='重新打开';});
 })();

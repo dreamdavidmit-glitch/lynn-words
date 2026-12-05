@@ -74,7 +74,7 @@
   let audio = null, audioToken = 0, bilingual = null, toastTimer, lastHtml = '', memo = null, cloudReady = false;
   const app = document.getElementById('app');
   // Only foreground, recently-interactive study sessions count; ambient home time never does.
-  let studyMark=null,lastStudyInput=0;
+  let studyMark=null,lastStudyInput=0,closingModule=false;
   const studyVisible=()=>!document.hidden&&ui.page==='study'&&['learn','quiz','repair'].includes(state.session?.phase);
   function tickStudy(now=Date.now()){
     let changed=false;
@@ -1384,7 +1384,13 @@
   document.addEventListener('visibilitychange', () => {
     if(document.hidden){if(tickStudy())persist();studyMark=null;lastStudyInput=0;void Cloud?.flush({keepalive:true});if(bilingual)stopAudio();}
   });
-  window.addEventListener('pagehide', () => { tickStudy(); studyMark=null;lastStudyInput=0;recordVisible(); persist(); void Cloud?.flush({keepalive:true}); stopAudio(); });
+  function prepareClose(){
+    if(closingModule)return;
+    closingModule=true;
+    tickStudy();studyMark=null;lastStudyInput=0;recordVisible();persist();stopAudio();
+  }
+  window.ListeningClient.prepareClose=prepareClose;
+  window.addEventListener('pagehide', () => { prepareClose(); void Cloud?.flush({keepalive:true}); });
   setInterval(()=>{if(studyVisible()&&tickStudy())persist();},15000);
   setInterval(() => { if (!document.hidden && ['home', 'review'].includes(ui.page) && !['search', 'nb-search'].includes(document.activeElement?.id) && !document.querySelector('.modal-backdrop')) render(); }, 30000);
   window.addEventListener('storage', e => {

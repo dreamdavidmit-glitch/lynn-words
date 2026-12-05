@@ -64,3 +64,25 @@ export function cet4CareTrack(state,day){
   const total=plan?.date===day&&Number.isSafeInteger(plan.target)&&plan.target>0?plan.target:15;
   return {done,total,label:'今日新词'};
 }
+
+export async function lynnListeningCatalog(request,env,authorized,reply){
+  if(!await authorized(request,env))return reply({error:'请先登录 Lynn 的小词窝。'},401);
+  const packId=listeningPack(env);
+  if(!packId||(!env.LYNN_LISTENING_CATALOG&&env.LYNN_LISTENING_CATALOG_D1!=='1'))return reply({error:'听力资源尚未启用。'},404);
+  if(request.method!=='GET')return reply({error:'不支持此操作。'},405);
+  if(!env.LYNN_LISTENING_CATALOG){
+    const {results}=await env.DB.prepare(
+      'SELECT unit_key,payload FROM lynn_listening_catalog WHERE pack_id=? ORDER BY CAST(SUBSTR(unit_key,2) AS INTEGER)'
+    ).bind(packId).all();
+    if(!results?.length||results.length>34)return reply({error:'听力词表未配置。'},404);
+    if(results.reduce((n,row)=>n+row.payload.length,0)>4_000_000)return reply({error:'听力词表配置过大。'},503);
+    const lists=results.map(row=>JSON.parse(row.payload));
+    if(lists.some((l,i)=>!/^A(?:[1-9]|[12]\d|3[0-4])$/.test(l.key)||l.key!==results[i].unit_key||!Array.isArray(l.words)))return reply({error:'听力词表配置不匹配。'},503);
+    return reply({packId,lists});
+  }
+  const asset=await env.LYNN_LISTENING_CATALOG.get(packId+'/manifest.json');
+  if(!asset||asset.size<1||asset.size>4_000_000)return reply({error:'听力词表未配置。'},404);
+  const value=await asset.json();
+  if(value?.packId!==packId||!Array.isArray(value.lists))return reply({error:'听力词表配置不匹配。'},503);
+  return reply({packId,lists:value.lists});
+}

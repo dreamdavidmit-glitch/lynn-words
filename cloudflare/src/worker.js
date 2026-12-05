@@ -1,4 +1,4 @@
-import {lynnListeningState,listeningCareTrack,cet4CareTrack,listeningPack} from './listening-progress.js';
+import {lynnListeningState,lynnListeningCatalog,listeningCareTrack,cet4CareTrack,listeningPack} from './listening-progress.js';
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 const MAX_PAYLOAD = 1_900_000;
@@ -1767,6 +1767,7 @@ export default {
       if (url.pathname === '/release/opening' && request.method === 'GET') {
         return json(request,env,{now:Date.now(),opensAt:Date.parse('2026-11-25T00:00:00+08:00')});
       }
+      if (url.pathname === '/lynn/listening/catalog') return await lynnListeningCatalog(request,env,userAuthorized,(body,status)=>json(request,env,body,status));
       if (url.pathname === '/lynn/listening/state') return await lynnListeningState(request,env,userAuthorized,(body,status)=>json(request,env,body,status));
       if (url.pathname === '/health' && request.method === 'GET') return json(request, env, {ok: true, service: 'lynn-words-sync'});
       if (url.pathname === '/admin/session' && request.method === 'POST') return await adminSession(request, env);

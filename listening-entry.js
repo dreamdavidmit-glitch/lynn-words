@@ -1,24 +1,28 @@
 (() => {
   const base=new URL('.',document.currentScript.src), moduleUrl=new URL('listening/',base);
-  let overlay,frame,closeButton,opener,available=false;
-  const service='/lynn/listening/state';
+  let overlay,frame,closeButton,opener,available=false,closing=false;
+  const service='/lynn/listening/state',catalog='/lynn/listening/catalog';
   window.LynnListeningGateway=async (child,method,payload)=>{
     if(!overlay||!frame||child!==frame.contentWindow||!window.LynnSync?.connected())throw Error('请重新登录小词窝。');
-    if(!['GET','PUT'].includes(method))throw Error('同步请求无效。');
-    const options=method==='GET'?{}:{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)};
-    return (await window.LynnSync.dailyRequest(service,options)).json();
+    if(!['GET','PUT','CATALOG'].includes(method))throw Error('同步请求无效。');
+    const options=method!=='PUT'?{cache:'no-store'}:{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)};
+    return (await window.LynnSync.dailyRequest(method==='CATALOG'?catalog:service,options)).json();
   };
   function remember(open){
     const u=new URL(location.href);
     if(open)u.searchParams.set('module','listening');else u.searchParams.delete('module');
     history.replaceState(null,'',u);
   }
-  function close(){
-    if(!overlay)return;
+  async function close(){
+    if(!overlay||closing)return;
+    closing=true;
     const prior=overlay;
-    frame?.contentWindow?.ListeningClient?.flush?.();
+    closeButton.disabled=true;
+    try{
+      await Promise.race([frame?.contentWindow?.ListeningClient?.leave?.(),new Promise(resolve=>setTimeout(resolve,1500))]);
+    }catch{}
     prior.close();prior.remove();overlay=frame=null;
-    remember(false);opener?.focus({preventScroll:true});
+    closing=false;remember(false);opener?.focus({preventScroll:true});
   }
   function open(button){
     if(!available||overlay||!window.LynnSync?.connected()||document.querySelector('.daily-welcome,.sync-modal,[aria-modal="true"]'))return;
