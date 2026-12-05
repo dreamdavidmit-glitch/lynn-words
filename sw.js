@@ -3,8 +3,8 @@
 // 词典分片和识别组件体积大、基本不变，用缓存优先。
 // 读音 mp3 不经过这里，交给浏览器自己处理（iPad Safari 播放音频需要分段请求）。
 // 如果以后改了 dictionary/ 或 vendor/ 里的文件，把下面的 VERSION 改一下即可清掉旧缓存。
-const VERSION = 'lynn-study-entry-1';
-const CORE = ['./', 'index.html', 'daily.css?v=david-study-ring-1', 'daily.js?v=david-study-ring-1', 'care-furniture.js?v=mutual-care-1', 'app.css', 'lynn.css?v=study-entry-1', 'dataload.js', 'model.js?v=mood-choice-1', 'sync.js?v=study-entry-1', 'letter-drafts.js', 'messages.js', 'companion.js?v=mood-choice-1', 'room-photo-dates.js', 'room-album.js', 'extract.js', 'dictionary.js', 'speech.js?v=study-entry-1', 'importer.js', 'christmas.js', 'festival.js', 'release.js?v=mood-calendar-recap-1', 'welcome.js', 'app.js?v=study-entry-1', 'mascot.svg', 'mascot-bday.svg', 'cet4.json', 'audio/index.json?v=emma-1', 'manifest.webmanifest', 'apple-touch-icon.png'];
+const VERSION = 'lynn-listening-2';
+const CORE = ['./', 'index.html', 'daily.css?v=david-study-ring-1', 'daily.js?v=david-study-ring-1', 'care-furniture.js?v=mutual-care-1', 'app.css', 'lynn.css?v=study-entry-1', 'dataload.js', 'model.js?v=mood-choice-1', 'sync.js?v=study-entry-1', 'letter-drafts.js', 'messages.js', 'companion.js?v=mood-choice-1', 'room-photo-dates.js', 'room-album.js', 'extract.js', 'dictionary.js', 'speech.js?v=study-entry-1', 'importer.js', 'christmas.js', 'festival.js', 'release.js?v=mood-calendar-recap-1', 'welcome.js', 'app.js?v=study-entry-1', 'mascot.svg', 'mascot-bday.svg', 'cet4.json', 'audio/index.json?v=emma-1', 'manifest.webmanifest', 'apple-touch-icon.png', 'listening-entry.js?v=2', 'listening/', 'listening/module.css?v=2', 'listening/boot.js?v=2', 'listening/engine.js?v=2', 'listening/core.js?v=2', 'listening/importer.js?v=2'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(VERSION)
@@ -27,6 +27,7 @@ async function clean(response) {
 
 async function fromCache(cache, request) {
   return (await cache.match(request)) || (await cache.match(request, {ignoreSearch: true})) ||
+    (/\/listening\/(?:index\.html)?$/.test(new URL(request.url).pathname) ? await cache.match('listening/') : undefined) ||
     (request.mode === 'navigate' ? (await cache.match('index.html')) || (await cache.match('./')) : undefined);
 }
 
@@ -62,6 +63,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   const path = url.pathname;
+  if (/\/assets\/listening\/|\/listening\/resource\.json$|\/__backend\//.test(path)) return;
   if (/\/care(?:-[^/]+)?(?:\.html|\.css|\.js)?$/i.test(path)) return;
   if (/\/audio\/[^/]+\.mp3$/i.test(path) || /\/photo\.(?:jpe?g|png|webp)$/i.test(path) || /\/sw\.js$/.test(path)) return;
   if (/\/(?:dictionary|vendor|assets\/models\/room-character|assets\/room\/photo-valley)\//.test(path)) { event.respondWith(cacheFirst(request)); return; }

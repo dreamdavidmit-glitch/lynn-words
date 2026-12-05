@@ -1,3 +1,4 @@
+import {lynnListeningState,listeningCareTrack,cet4CareTrack,listeningPack} from './listening-progress.js';
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 const MAX_PAYLOAD = 1_900_000;
@@ -1382,12 +1383,15 @@ async function learningOverview(request, env) {
     env.DB.prepare('SELECT code, title, detail, achieved_at FROM milestones ORDER BY achieved_at DESC LIMIT 30').all(),
     env.DB.prepare('SELECT active_until, updated_at FROM companionship WHERE id = 1').first()
   ]);
-  if (!row) return json(request, env, {error: '云端还没有学习记录。'}, 404);
-  const state = await stateFromPayload(row.payload, row.encoding);
-  await syncMilestones(env, state);
+  const today=dailyClock().day;
+  const listening=listeningPack(env)?await listeningCareTrack(env,today).catch(()=>null):null;
+  if (!row && !listening) return json(request, env, {error: '云端还没有学习记录。'}, 404);
+  const state = row ? await stateFromPayload(row.payload, row.encoding) : {decks:[]};
+  if (row) await syncMilestones(env, state);
   const currentMilestones = await env.DB.prepare('SELECT code, title, detail, achieved_at FROM milestones ORDER BY achieved_at DESC LIMIT 30').all();
   return json(request, env, {
-    ...overviewFromState(state, row.revision, row.updated_at),
+    ...overviewFromState(state, row?.revision||0, row?.updated_at||null),
+    ...(listening?{studyTracks:{listening,cet4:cet4CareTrack(state,today)}}:{}),
     presence: presenceFromRow(presence),
     mood:mood ? {date:mood.mood_date, level:mood.level, feeling:mood.feeling, note:mood.note, createdAt:mood.created_at} : null,
     milestones:(currentMilestones.results || milestones.results || []).map(item => ({code:item.code, title:item.title, detail:item.detail, achievedAt:item.achieved_at})),
@@ -1763,6 +1767,7 @@ export default {
       if (url.pathname === '/release/opening' && request.method === 'GET') {
         return json(request,env,{now:Date.now(),opensAt:Date.parse('2026-11-25T00:00:00+08:00')});
       }
+      if (url.pathname === '/lynn/listening/state') return await lynnListeningState(request,env,userAuthorized,(body,status)=>json(request,env,body,status));
       if (url.pathname === '/health' && request.method === 'GET') return json(request, env, {ok: true, service: 'lynn-words-sync'});
       if (url.pathname === '/admin/session' && request.method === 'POST') return await adminSession(request, env);
       if (url.pathname === '/care/session' && request.method === 'POST') return await careSession(request, env);

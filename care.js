@@ -104,6 +104,28 @@
       const notice = next.content.querySelector('.page-error');
       if (notice) app.querySelector('.care-header').after(notice);
     } else app.innerHTML = pageHTML;
+    app.querySelector('.dual-study-rings')?.remove();
+    if (overview.studyTracks?.cet4 && overview.studyTracks?.listening) {
+      const presenceCard=app.querySelector('.presence-card');
+      presenceCard.querySelector('.today-ring')?.remove();
+      presenceCard.classList.add('presence-separated-rings');
+      const section=document.createElement('section');
+      section.className='dual-study-rings';
+      section.setAttribute('aria-label','Lynn 的学习进度');
+      for (const [key,name] of [['listening','听力'],['cet4','四级单词']]) {
+        const tracked=overview.studyTracks[key];
+        const done=Math.max(0,Math.trunc(Number(tracked.done)||0)),total=Math.max(0,Math.trunc(Number(tracked.total)||0));
+        const percent=total?Math.min(100,Math.round(done*100/total)):0;
+        const article=document.createElement('article');
+        article.className='port-ring';
+        article.dataset.track=key;
+        article.innerHTML='<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17"/><circle cx="22" cy="22" r="17" pathLength="100" stroke-dasharray="'+percent+' 100"/></svg><div><h3></h3><b>'+done+' / '+total+'</b><small></small></div>';
+        article.querySelector('h3').textContent=name;
+        article.querySelector('small').textContent=tracked.label||'学习进度';
+        section.append(article);
+      }
+      presenceCard.after(section);
+    }
     window.dispatchEvent(new CustomEvent('lynn-care-rendered', {detail:{overview}}));
   }
 
