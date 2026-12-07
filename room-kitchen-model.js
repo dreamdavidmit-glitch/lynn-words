@@ -260,6 +260,75 @@ function emptyMealModel(g){
   materials.forEach(m=>{Object.values(m).forEach(t=>{if(t?.isTexture)textures.add(t);});m.dispose();});
   geos.forEach(v=>v.dispose());textures.forEach(v=>v.dispose());g.clear();
 }
+// Plated uncut tomato softens into five portions; cut pieces retain their saved geometry.
+function platedTomato(plate,pair,dressing){
+  const done=T.MathUtils.clamp(pair[0],0,1),brown=T.MathUtils.clamp(pair[1],0,1);
+  const peel=new T.Color(0xb13927).lerp(new T.Color(0x8a2d21),.28*brown);
+  const flesh=new T.Color(0xf48251).lerp(new T.Color(0xe66b37),.45*done);
+  const core=new T.Color(0xf4ac6c), pocket=new T.Color(0xd45a38), seed=new T.Color(0xfde0a2);
+  const position=[],colors=[],count=10,r=.049,h=.019;
+  const point=(i,radius,y)=>{const a=-.92+1.84*i/count;return [radius*Math.cos(a),y,radius*Math.sin(a)];};
+  function tri(a,b,c,ca,cb=ca,cc=ca){
+    for(const [v,k] of [[a,ca],[b,cb],[c,cc]]){position.push(...v);colors.push(k.r,k.g,k.b);}
+  }
+  for(let i=0;i<count;i++){
+    const outer=point(i,r,h*.72),next=point(i+1,r,h*.72);
+    const inner=point(i,r*.56,h),inside=point(i+1,r*.56,h);
+    tri([0,h*.66,0],inside,inner,core,pocket,pocket);
+    tri(inner,inside,next,pocket,pocket,peel);tri(inner,next,outer,flesh,peel,peel);
+    const last=point(i,r*.97,0),end=point(i+1,r*.97,0);
+    tri(outer,next,end,peel);tri(outer,end,last,peel);
+    if(i===2||i===5||i===8){
+      const at=point(i+.4,r*.60,h+.0012);
+      tri([at[0]-.002,at[1],at[2]-.001], [at[0]-.001,at[1],at[2]+.0013], [at[0]+.0024,at[1],at[2]],seed);
+    }
+  }
+  for(const i of [0,count]){
+    const lip=point(i,r,h*.72),bottom=point(i,r*.97,0);
+    tri([0,0,0],[0,h*.66,0],lip,core);tri([0,0,0],lip,bottom,flesh);
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(position,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
+  const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.39});
+  const portions=new T.InstancedMesh(geo,mat,5),pose=new T.Object3D();
+  portions.name='plated-tomato-portions';portions.receiveShadow=true;plate.add(portions);
+  for(const [i,[x,z,a]] of [[-.097,-.043,1.36],[-.080,.002,.53],[-.079,.054,-.54],[-.029,.076,-1.40],[-.030,-.060,2.58]].entries()){
+    pose.position.set(x,.021+(i%2)*.003,z);
+    pose.rotation.set(.12-i*.035,a,.06+i*.025);pose.scale.setScalar(1-(i%3)*.077);
+    pose.updateMatrix();portions.setMatrixAt(i,pose.matrix);
+  }
+  finishFry(portions,'tomato',pair,dressing);
+}
+// A finished scramble reads as folded curds, not the raw yolk used during cooking.
+function platedScramble(plate,[done,brown],dressing,paired){
+  const geo=new T.SphereGeometry(1,13,8),p=geo.attributes.position,colors=[];
+  const cream=new T.Color(0xffe49a),gold=new T.Color(0xf3ad37),amber=new T.Color(0xc67d2b),shade=new T.Color();
+  const amount=T.MathUtils.clamp(brown,0,1);
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+    const ridge=.5+.5*Math.sin(x*8+z*3+.65*Math.sin(z*9));
+    const scallop=1+.13*Math.cos(Math.atan2(z,x)*3)+.12*ridge;
+    const crease=Math.max(0,.32-Math.abs(x+.44*z-.2))*.50;
+    p.setXYZ(i,x*scallop,y+(.33*ridge-.18-crease)*(1-y*y),z*scallop);
+    shade.copy(gold).lerp(cream,T.MathUtils.clamp(.40+.22*y+.22*ridge+.07*(1-done),0,1));
+    shade.lerp(amber,(.22+.24*ridge)*amount*(1-y*.36));
+    colors.push(shade.r,shade.g,shade.b);
+  }
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
+  const mat=new T.MeshPhysicalMaterial({vertexColors:true,roughness:.48,clearcoat:.16,clearcoatRoughness:.43});
+  const count=17,curds=new T.InstancedMesh(geo,mat,count),pose=new T.Object3D();
+  curds.name='plated-folded-egg';curds.receiveShadow=true;plate.add(curds);
+  for(let i=0;i<count;i++){
+    const a=i*2.39996,spread=.071*Math.sqrt((i+.5)/count),size=.74+.26*(1+Math.sin(i*2.1));
+    const x=(paired?.042:0)+Math.cos(a)*spread*(paired?.77:1),z=-.009+Math.sin(a)*spread;
+    const thick=.009+(.004+.002*Math.cos(i*2))*size;
+    pose.position.set(x,.024+thick*(.81+.32*(1-i/count)),z);
+    pose.rotation.set(.17*Math.cos(a),a,.18*Math.sin(a));pose.scale.set(size*.025,thick,size*.018);
+    pose.updateMatrix();curds.setMatrixAt(i,pose.matrix);
+  }
+  finishFry(curds,'egg',[done,brown],dressing);
+}
 // Re-create the actual recipe in the room scene. Each plate owns its meshes and materials.
 export function buildRoomMeal(parent,meal){
   const dry=meal.dish==='kitchen-fry',plate=dry?fryPlate(parent):dish(parent,color(0xece4ee,{roughness:.28}),0,0,0,.98);
@@ -305,8 +374,9 @@ export function buildRoomMeal(parent,meal){
   if(food.has('noodles')||(!food.size&&meal.dish==='tomato-noodles')){
     const pasta=group(plate,0,base,0);strands(pasta,.153,.005,color(0xe7ba69,{roughness:.48}));foodLook(pasta,'noodles',level('noodles'));
   }
-  if(food.has('tomato')&&!sliced.has('tomato')&&visual){const m=mesh(plate,tomatoBody(.060),color(0xac4831),-.064,base-.008,-.026);m.scale.y=.72;foodLook(m,'tomato',level('tomato'));}
-  if(food.has('tomato')&&!visual){
+  if(dry&&food.has('tomato')&&!sliced.has('tomato'))platedTomato(plate,level('tomato'),d);
+  if(!dry&&food.has('tomato')&&!sliced.has('tomato')&&visual){const m=mesh(plate,tomatoBody(.060),color(0xac4831),-.064,base-.008,-.026);m.scale.y=.72;foodLook(m,'tomato',level('tomato'));}
+  if(!dry&&food.has('tomato')&&!visual){
     const skin=color(0xbc5037,{roughness:.50}),flesh=color(0xe2945c,{roughness:.48});
     for(let i=0;i<5;i++){
       const a=i*2.39996,x=.084*Math.cos(a),z=.084*Math.sin(a);
@@ -315,8 +385,12 @@ export function buildRoomMeal(parent,meal){
     }
   }
   if(food.has('egg')){
-    const eggGroup=group(plate,-.013,dry?.023:.093,-.012),e=buildEggContents(eggGroup,1.08),pair=level('egg');
-    eggLook(e,pair,visual?!!visual.broken:true,!dry);if(dry)finishFry(eggGroup,'egg',pair,d);
+    const pair=level('egg');
+    if(dry&&(visual?.broken??true))platedScramble(plate,pair,d,food.has('tomato'));
+    else{
+      const eggGroup=group(plate,-.013,dry?.023:.093,-.012),e=buildEggContents(eggGroup,1.08);
+      eggLook(e,pair,visual?!!visual.broken:true,!dry);if(dry)finishFry(eggGroup,'egg',pair,d);
+    }
   }
   const sides=panAddIns.filter(id=>food.has(id)&&!sliced.has(id));
   for(const [i,id] of sides.entries()){
@@ -508,15 +582,21 @@ export function buildKitchenScene() {
   soft(cold,.022,.38,.037,.009,led,-.357,1.78,-.285).castShadow=false;
   const hinge=group(cold,-.46,0,.38);
   const door=soft(hinge,.92,2.12,.12,.037,cool,.46,1.15,.014);
-  soft(hinge,.842,.617,.030,.025,lightLilac,.46,1.849,.084);
-  soft(hinge,.842,1.402,.030,.025,lightLilac,.46,.80,.084);
+  soft(hinge,.842,.570,.030,.025,lightLilac,.46,1.865,.085);
+  soft(hinge,.842,1.374,.030,.025,lightLilac,.46,.804,.085);
+  // Split the inset fronts with one visible recessed dark joint and a fine lower lip.
+  box(hinge,.852,.022,.009,edge,.46,1.565,.095,false);
+  box(hinge,.827,.004,.006,brassEdge,.46,1.549,.102,false);
   for(const y of [.15,2.14])soft(hinge,.813,.028,.023,.009,edge,.46,y,-.048);
   for(const x of [.055,.865])soft(hinge,.025,2.021,.024,.009,edge,x,1.15,-.048);
   for(const [y,length] of [[1.13,.29],[1.89,.19]]){
-    lineTube(hinge,[[.779,y-length*.5,.105],[.785,y-length*.40,.146],
-      [.788,y,.159],[.785,y+length*.40,.146],[.779,y+length*.5,.105]],.0115,copper);
+    const points=[[.779,y-length*.5,.109],[.785,y-length*.41,.160],
+      [.788,y,.170],[.785,y+length*.41,.160],[.779,y+length*.5,.109]];
+    const pull=mesh(hinge,new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>V(...p))),16,.0153,8,false),brassEdge,0,0,0,false);
+    pull.name='fridge-brass-pull';
+    for(const sign of [-1,1])box(hinge,.044,.038,.020,copper,.779,y+sign*length*.5,.104,false);
   }
-  soft(hinge,.925,.027,.129,.011,edge,.46,1.57,.027);
+  soft(hinge,.925,.021,.124,.010,edge,.46,1.566,.023);
   soft(hinge,.106,.028,.005,.006,brassEdge,.169,2.029,.104).castShadow=false;
   targets.set('fridge',door);
   const fridgeLight=new T.PointLight(0xffead3,0,1.25,2);
@@ -535,11 +615,13 @@ export function buildKitchenScene() {
   mesh(work,new T.TubeGeometry(new T.CatmullRomCurve3(gutter,true),64,.0028,6,true),
     color(0x805c45,{roughness:.86}),-1.15,1.010,-2.22,false);
   const cook=group(work,0,-stoveDrop,0);
-  const glassTop=new T.MeshPhysicalMaterial({color:0x292733,roughness:.24,clearcoat:.45,metalness:.14});
-  soft(cook,1.09,.039,.76,.017,glassTop,.64,.979,-2.36);
-  soft(cook,1.098,.011,.775,.015,iron,.64,.971,-2.36);
+  const glassTop=new T.MeshPhysicalMaterial({color:0x342c3c,roughness:.25,clearcoat:.45,metalness:.14});
+  const frameMetal=color(0x928187,{roughness:.40,metalness:.42});
+  soft(cook,1.07,.039,.743,.017,glassTop,.64,.979,-2.36);
+  soft(cook,1.108,.018,.784,.016,frameMetal,.64,.979,-2.36);
+  box(cook,.984,.006,.014,brassEdge,.64,.987,-1.978,false);
   const heat=ring(cook,.237,.008,basic(0xee6036,{transparent:true,opacity:0}),.58,1.006,-2.42);
-  const print=color(0x89818b,{roughness:.55});
+  const print=color(0xc0a9af,{roughness:.55});
   ring(cook,.223,.0036,print,.58,1.001,-2.42).castShadow=false;
   ring(cook,.258,.002,print,.58,1.001,-2.42).castShadow=false;
   for(let i=0;i<7;i++){
@@ -675,7 +757,7 @@ export function buildKitchenScene() {
   const pot=prop('pot',[simmer.x,simmer.base,simmer.z],[.52,.215,.51],o=>{
     const profile=[[0,0],[.154,.003],[.194,.017],[.219,.049],[.234,.104],
       [.232,simmer.rim],[.226,simmer.rim+.001],[.221,.115],[.203,.063],[.182,.030],[.148,simmer.bottom],[0,simmer.bottom]];
-    const panGeo=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),64);
+    const panGeo=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),56);
     // Keep the shell and cooking surface in two draw calls, not a material per ring.
     const outside=[],inside=[],old=panGeo.index.array,step=profile.length-1;
     for(let i=0;i<old.length;i+=6){
@@ -684,10 +766,10 @@ export function buildKitchenScene() {
     }
     panGeo.setIndex(outside.concat(inside));
     panGeo.addGroup(0,outside.length,0);panGeo.addGroup(outside.length,inside.length,1);
-    const castMetal=color(0x524e4d,{roughness:.60,metalness:.59,roughnessMap:brush});
-    const cookingFinish=new T.MeshPhysicalMaterial({color:0x686361,roughness:.56,metalness:.49,clearcoat:.11,clearcoatRoughness:.46,roughnessMap:brush});
+    const castMetal=color(0x62566a,{roughness:.55,metalness:.49,roughnessMap:brush});
+    const cookingFinish=new T.MeshPhysicalMaterial({color:0x66534e,roughness:.57,metalness:.41,clearcoat:.11,clearcoatRoughness:.46,roughnessMap:brush});
     const pan=mesh(o,panGeo,[castMetal,cookingFinish],0,0,0);pan.name='pan-shell';
-    ring(o,.229,.0035,brassEdge,0,simmer.rim,0);
+    const panLip=ring(o,.229,.0060,color(0xe0baa3,{roughness:.37,metalness:.49}),0,simmer.rim,0);panLip.castShadow=false;
     const baseRing=ring(o,.156,.0026,iron,0,.006,0);baseRing.name='pan-base-ring';baseRing.castShadow=false;
     for(const side of [-1,1]){
       const rivet=round(o,.008,brassEdge,side*.209,.079,side*.023);rivet.scale.x=.5;

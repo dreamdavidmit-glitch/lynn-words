@@ -26612,6 +26612,92 @@ var LynnRoom3D = (() => {
     textures.forEach((v) => v.dispose());
     g.clear();
   }
+  function platedTomato(plate, pair, dressing) {
+    const done = MathUtils.clamp(pair[0], 0, 1), brown = MathUtils.clamp(pair[1], 0, 1);
+    const peel = new Color(11614503).lerp(new Color(9055521), 0.28 * brown);
+    const flesh = new Color(16024145).lerp(new Color(15100727), 0.45 * done);
+    const core = new Color(16034924), pocket = new Color(13916728), seed = new Color(16638114);
+    const position = [], colors2 = [], count = 10, r = 0.049, h = 0.019;
+    const point = (i, radius, y) => {
+      const a = -0.92 + 1.84 * i / count;
+      return [radius * Math.cos(a), y, radius * Math.sin(a)];
+    };
+    function tri(a, b, c, ca, cb = ca, cc = ca) {
+      for (const [v, k] of [[a, ca], [b, cb], [c, cc]]) {
+        position.push(...v);
+        colors2.push(k.r, k.g, k.b);
+      }
+    }
+    for (let i = 0; i < count; i++) {
+      const outer = point(i, r, h * 0.72), next = point(i + 1, r, h * 0.72);
+      const inner = point(i, r * 0.56, h), inside = point(i + 1, r * 0.56, h);
+      tri([0, h * 0.66, 0], inside, inner, core, pocket, pocket);
+      tri(inner, inside, next, pocket, pocket, peel);
+      tri(inner, next, outer, flesh, peel, peel);
+      const last = point(i, r * 0.97, 0), end = point(i + 1, r * 0.97, 0);
+      tri(outer, next, end, peel);
+      tri(outer, end, last, peel);
+      if (i === 2 || i === 5 || i === 8) {
+        const at = point(i + 0.4, r * 0.6, h + 12e-4);
+        tri([at[0] - 2e-3, at[1], at[2] - 1e-3], [at[0] - 1e-3, at[1], at[2] + 13e-4], [at[0] + 24e-4, at[1], at[2]], seed);
+      }
+    }
+    for (const i of [0, count]) {
+      const lip = point(i, r, h * 0.72), bottom2 = point(i, r * 0.97, 0);
+      tri([0, 0, 0], [0, h * 0.66, 0], lip, core);
+      tri([0, 0, 0], lip, bottom2, flesh);
+    }
+    const geo = new BufferGeometry();
+    geo.setAttribute("position", new Float32BufferAttribute(position, 3));
+    geo.setAttribute("color", new Float32BufferAttribute(colors2, 3));
+    geo.computeVertexNormals();
+    const mat = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.39 });
+    const portions = new InstancedMesh(geo, mat, 5), pose = new Object3D();
+    portions.name = "plated-tomato-portions";
+    portions.receiveShadow = true;
+    plate.add(portions);
+    for (const [i, [x, z, a]] of [[-0.097, -0.043, 1.36], [-0.08, 2e-3, 0.53], [-0.079, 0.054, -0.54], [-0.029, 0.076, -1.4], [-0.03, -0.06, 2.58]].entries()) {
+      pose.position.set(x, 0.021 + i % 2 * 3e-3, z);
+      pose.rotation.set(0.12 - i * 0.035, a, 0.06 + i * 0.025);
+      pose.scale.setScalar(1 - i % 3 * 0.077);
+      pose.updateMatrix();
+      portions.setMatrixAt(i, pose.matrix);
+    }
+    finishFry(portions, "tomato", pair, dressing);
+  }
+  function platedScramble(plate, [done, brown], dressing, paired) {
+    const geo = new SphereGeometry(1, 13, 8), p = geo.attributes.position, colors2 = [];
+    const cream = new Color(16770202), gold = new Color(15969591), amber = new Color(13008171), shade = new Color();
+    const amount = MathUtils.clamp(brown, 0, 1);
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      const ridge2 = 0.5 + 0.5 * Math.sin(x * 8 + z * 3 + 0.65 * Math.sin(z * 9));
+      const scallop = 1 + 0.13 * Math.cos(Math.atan2(z, x) * 3) + 0.12 * ridge2;
+      const crease = Math.max(0, 0.32 - Math.abs(x + 0.44 * z - 0.2)) * 0.5;
+      p.setXYZ(i, x * scallop, y + (0.33 * ridge2 - 0.18 - crease) * (1 - y * y), z * scallop);
+      shade.copy(gold).lerp(cream, MathUtils.clamp(0.4 + 0.22 * y + 0.22 * ridge2 + 0.07 * (1 - done), 0, 1));
+      shade.lerp(amber, (0.22 + 0.24 * ridge2) * amount * (1 - y * 0.36));
+      colors2.push(shade.r, shade.g, shade.b);
+    }
+    geo.setAttribute("color", new Float32BufferAttribute(colors2, 3));
+    geo.computeVertexNormals();
+    const mat = new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.48, clearcoat: 0.16, clearcoatRoughness: 0.43 });
+    const count = 17, curds = new InstancedMesh(geo, mat, count), pose = new Object3D();
+    curds.name = "plated-folded-egg";
+    curds.receiveShadow = true;
+    plate.add(curds);
+    for (let i = 0; i < count; i++) {
+      const a = i * 2.39996, spread = 0.071 * Math.sqrt((i + 0.5) / count), size = 0.74 + 0.26 * (1 + Math.sin(i * 2.1));
+      const x = (paired ? 0.042 : 0) + Math.cos(a) * spread * (paired ? 0.77 : 1), z = -9e-3 + Math.sin(a) * spread;
+      const thick = 9e-3 + (4e-3 + 2e-3 * Math.cos(i * 2)) * size;
+      pose.position.set(x, 0.024 + thick * (0.81 + 0.32 * (1 - i / count)), z);
+      pose.rotation.set(0.17 * Math.cos(a), a, 0.18 * Math.sin(a));
+      pose.scale.set(size * 0.025, thick, size * 0.018);
+      pose.updateMatrix();
+      curds.setMatrixAt(i, pose.matrix);
+    }
+    finishFry(curds, "egg", [done, brown], dressing);
+  }
   function buildRoomMeal(parent, meal) {
     const dry = meal.dish === "kitchen-fry", plate = dry ? fryPlate(parent) : dish(parent, color(15525102, { roughness: 0.28 }), 0, 0, 0, 0.98);
     const visual = meal.visual, d = visual?.dressing, food = new Set(meal.food), cuts = visual?.cuts || [], sliced = new Set(cuts.map((p) => p.kind));
@@ -26675,12 +26761,13 @@ var LynnRoom3D = (() => {
       strands(pasta, 0.153, 5e-3, color(15186537, { roughness: 0.48 }));
       foodLook(pasta, "noodles", level("noodles"));
     }
-    if (food.has("tomato") && !sliced.has("tomato") && visual) {
+    if (dry && food.has("tomato") && !sliced.has("tomato")) platedTomato(plate, level("tomato"), d);
+    if (!dry && food.has("tomato") && !sliced.has("tomato") && visual) {
       const m = mesh(plate, tomatoBody(0.06), color(11290673), -0.064, base - 8e-3, -0.026);
       m.scale.y = 0.72;
       foodLook(m, "tomato", level("tomato"));
     }
-    if (food.has("tomato") && !visual) {
+    if (!dry && food.has("tomato") && !visual) {
       const skin = color(12341303, { roughness: 0.5 }), flesh = color(14849116, { roughness: 0.48 });
       for (let i = 0; i < 5; i++) {
         const a = i * 2.39996, x = 0.084 * Math.cos(a), z = 0.084 * Math.sin(a);
@@ -26689,9 +26776,13 @@ var LynnRoom3D = (() => {
       }
     }
     if (food.has("egg")) {
-      const eggGroup = group(plate, -0.013, dry ? 0.023 : 0.093, -0.012), e = buildEggContents(eggGroup, 1.08), pair = level("egg");
-      eggLook(e, pair, visual ? !!visual.broken : true, !dry);
-      if (dry) finishFry(eggGroup, "egg", pair, d);
+      const pair = level("egg");
+      if (dry && (visual?.broken ?? true)) platedScramble(plate, pair, d, food.has("tomato"));
+      else {
+        const eggGroup = group(plate, -0.013, dry ? 0.023 : 0.093, -0.012), e = buildEggContents(eggGroup, 1.08);
+        eggLook(e, pair, visual ? !!visual.broken : true, !dry);
+        if (dry) finishFry(eggGroup, "egg", pair, d);
+      }
     }
     const sides = panAddIns.filter((id2) => food.has(id2) && !sliced.has(id2));
     for (const [i, id2] of sides.entries()) {
@@ -26936,20 +27027,25 @@ var LynnRoom3D = (() => {
     soft(cold, 0.022, 0.38, 0.037, 9e-3, led, -0.357, 1.78, -0.285).castShadow = false;
     const hinge = group(cold, -0.46, 0, 0.38);
     const door = soft(hinge, 0.92, 2.12, 0.12, 0.037, cool, 0.46, 1.15, 0.014);
-    soft(hinge, 0.842, 0.617, 0.03, 0.025, lightLilac, 0.46, 1.849, 0.084);
-    soft(hinge, 0.842, 1.402, 0.03, 0.025, lightLilac, 0.46, 0.8, 0.084);
+    soft(hinge, 0.842, 0.57, 0.03, 0.025, lightLilac, 0.46, 1.865, 0.085);
+    soft(hinge, 0.842, 1.374, 0.03, 0.025, lightLilac, 0.46, 0.804, 0.085);
+    box(hinge, 0.852, 0.022, 9e-3, edge, 0.46, 1.565, 0.095, false);
+    box(hinge, 0.827, 4e-3, 6e-3, brassEdge, 0.46, 1.549, 0.102, false);
     for (const y of [0.15, 2.14]) soft(hinge, 0.813, 0.028, 0.023, 9e-3, edge, 0.46, y, -0.048);
     for (const x of [0.055, 0.865]) soft(hinge, 0.025, 2.021, 0.024, 9e-3, edge, x, 1.15, -0.048);
     for (const [y, length] of [[1.13, 0.29], [1.89, 0.19]]) {
-      lineTube(hinge, [
-        [0.779, y - length * 0.5, 0.105],
-        [0.785, y - length * 0.4, 0.146],
-        [0.788, y, 0.159],
-        [0.785, y + length * 0.4, 0.146],
-        [0.779, y + length * 0.5, 0.105]
-      ], 0.0115, copper);
+      const points = [
+        [0.779, y - length * 0.5, 0.109],
+        [0.785, y - length * 0.41, 0.16],
+        [0.788, y, 0.17],
+        [0.785, y + length * 0.41, 0.16],
+        [0.779, y + length * 0.5, 0.109]
+      ];
+      const pull = mesh(hinge, new TubeGeometry(new CatmullRomCurve3(points.map((p) => V(...p))), 16, 0.0153, 8, false), brassEdge, 0, 0, 0, false);
+      pull.name = "fridge-brass-pull";
+      for (const sign2 of [-1, 1]) box(hinge, 0.044, 0.038, 0.02, copper, 0.779, y + sign2 * length * 0.5, 0.104, false);
     }
-    soft(hinge, 0.925, 0.027, 0.129, 0.011, edge, 0.46, 1.57, 0.027);
+    soft(hinge, 0.925, 0.021, 0.124, 0.01, edge, 0.46, 1.566, 0.023);
     soft(hinge, 0.106, 0.028, 5e-3, 6e-3, brassEdge, 0.169, 2.029, 0.104).castShadow = false;
     targets.set("fridge", door);
     const fridgeLight = new PointLight(16771795, 0, 1.25, 2);
@@ -26979,11 +27075,13 @@ var LynnRoom3D = (() => {
       false
     );
     const cook = group(work, 0, -stoveDrop, 0);
-    const glassTop = new MeshPhysicalMaterial({ color: 2697011, roughness: 0.24, clearcoat: 0.45, metalness: 0.14 });
-    soft(cook, 1.09, 0.039, 0.76, 0.017, glassTop, 0.64, 0.979, -2.36);
-    soft(cook, 1.098, 0.011, 0.775, 0.015, iron, 0.64, 0.971, -2.36);
+    const glassTop = new MeshPhysicalMaterial({ color: 3419196, roughness: 0.25, clearcoat: 0.45, metalness: 0.14 });
+    const frameMetal = color(9601415, { roughness: 0.4, metalness: 0.42 });
+    soft(cook, 1.07, 0.039, 0.743, 0.017, glassTop, 0.64, 0.979, -2.36);
+    soft(cook, 1.108, 0.018, 0.784, 0.016, frameMetal, 0.64, 0.979, -2.36);
+    box(cook, 0.984, 6e-3, 0.014, brassEdge, 0.64, 0.987, -1.978, false);
     const heat = ring(cook, 0.237, 8e-3, basic(15622198, { transparent: true, opacity: 0 }), 0.58, 1.006, -2.42);
-    const print = color(9011595, { roughness: 0.55 });
+    const print = color(12626351, { roughness: 0.55 });
     ring(cook, 0.223, 36e-4, print, 0.58, 1.001, -2.42).castShadow = false;
     ring(cook, 0.258, 2e-3, print, 0.58, 1.001, -2.42).castShadow = false;
     for (let i = 0; i < 7; i++) {
@@ -27197,7 +27295,7 @@ var LynnRoom3D = (() => {
         [0.148, simmer.bottom],
         [0, simmer.bottom]
       ];
-      const panGeo = new LatheGeometry(profile.map(([r, h]) => new Vector2(r, h)), 64);
+      const panGeo = new LatheGeometry(profile.map(([r, h]) => new Vector2(r, h)), 56);
       const outside = [], inside = [], old = panGeo.index.array, step = profile.length - 1;
       for (let i = 0; i < old.length; i += 6) {
         const into = i / 6 % step >= 5 ? inside : outside;
@@ -27206,11 +27304,12 @@ var LynnRoom3D = (() => {
       panGeo.setIndex(outside.concat(inside));
       panGeo.addGroup(0, outside.length, 0);
       panGeo.addGroup(outside.length, inside.length, 1);
-      const castMetal = color(5393997, { roughness: 0.6, metalness: 0.59, roughnessMap: brush });
-      const cookingFinish = new MeshPhysicalMaterial({ color: 6841185, roughness: 0.56, metalness: 0.49, clearcoat: 0.11, clearcoatRoughness: 0.46, roughnessMap: brush });
+      const castMetal = color(6444650, { roughness: 0.55, metalness: 0.49, roughnessMap: brush });
+      const cookingFinish = new MeshPhysicalMaterial({ color: 6705998, roughness: 0.57, metalness: 0.41, clearcoat: 0.11, clearcoatRoughness: 0.46, roughnessMap: brush });
       const pan = mesh(o, panGeo, [castMetal, cookingFinish], 0, 0, 0);
       pan.name = "pan-shell";
-      ring(o, 0.229, 35e-4, brassEdge, 0, simmer.rim, 0);
+      const panLip = ring(o, 0.229, 6e-3, color(14727843, { roughness: 0.37, metalness: 0.49 }), 0, simmer.rim, 0);
+      panLip.castShadow = false;
       const baseRing = ring(o, 0.156, 26e-4, iron, 0, 6e-3, 0);
       baseRing.name = "pan-base-ring";
       baseRing.castShadow = false;
