@@ -22521,7 +22521,7 @@ var LynnRoom3D = (() => {
     const openButton = slot.querySelector("button"), form = panel.querySelector("form"), note = form.querySelector("textarea"), send = form.querySelector("button");
     const el = (key2) => panel.querySelector("[data-mail-" + key2 + "]");
     const key = "lynn:kitchen-mail:v1:" + role;
-    let enabled = null, active = false, locked = false, dead = false, mine = null, incoming = null;
+    let enabled = null, active = false, locked = false, dead = false, mine = null, incoming = null, roomTrigger = null;
     let draft = null;
     try {
       draft = JSON.parse(sessionStorage.getItem(key)) || null;
@@ -22555,7 +22555,7 @@ var LynnRoom3D = (() => {
         note.readOnly = retry || locked;
         if (retry && note.value !== draft.packet.note) note.value = draft.packet.note;
       }
-      el("guide").textContent = enabled === false ? "\u5171\u7528\u9910\u684C\u6682\u672A\u5F00\u653E\u3002" : sent ? "\u8FD9\u4EFD\u83DC\u5DF2\u7ECF\u9001\u51FA\u3002" : !meal ? "\u505A\u597D\u4E00\u9053\u83DC\u5E76\u653E\u4E0A\u53A8\u623F\u9910\u684C\uFF0C\u5373\u53EF\u4E3B\u52A8\u7559\u7ED9\u5BF9\u65B9\u3002" : "\u53EA\u53D1\u9001\u5F53\u524D\u8FD9\u4E00\u4EFD\u83DC\uFF0C\u4E0D\u540C\u6B65\u4F60\u7684\u4E2A\u4EBA\u6599\u7406\u8349\u7A3F\u3002";
+      el("guide").textContent = enabled === false ? "\u5171\u7528\u9910\u684C\u6682\u672A\u5F00\u653E\u3002" : sent ? "\u8FD9\u4EFD\u83DC\u5DF2\u7ECF\u9001\u51FA\u3002" : !meal ? "\u505A\u597D\u4E00\u9053\u83DC\u5E76\u653E\u4E0A\u9910\u684C\uFF0C\u5373\u53EF\u4E3B\u52A8\u7559\u7ED9\u5BF9\u65B9\u3002" : "\u70B9\u300C\u7559\u7ED9\u5BF9\u65B9\u300D\u624D\u4F1A\u9001\u51FA\u8FD9\u4E00\u4EFD\u83DC\uFF0C\u684C\u4E0A\u7684\u672C\u5730\u6599\u7406\u4F1A\u4FDD\u7559\u3002";
     }
     function accept(data2) {
       enabled = data2.available === true;
@@ -22597,9 +22597,10 @@ var LynnRoom3D = (() => {
         }
       });
     }
-    function open() {
-      if (!active || enabled === false) return false;
+    function open(trigger = null) {
+      if (dead || !active && !trigger || enabled === false) return false;
       if (!panel.open) {
+        roomTrigger = trigger;
         panel.showModal();
         say("");
         render();
@@ -22607,10 +22608,13 @@ var LynnRoom3D = (() => {
       }
       return true;
     }
-    openButton.onclick = open;
+    openButton.onclick = () => open();
     el("close").onclick = () => panel.close();
     panel.addEventListener("close", () => {
-      if (active && !slot.hidden) openButton.focus({ preventScroll: true });
+      const trigger = roomTrigger;
+      roomTrigger = null;
+      if (trigger?.isConnected && !trigger.hidden) trigger.focus({ preventScroll: true });
+      else if (active && !slot.hidden) openButton.focus({ preventScroll: true });
     });
     el("refresh").onclick = () => refresh(true);
     el("take").onclick = () => act(async () => {
@@ -22655,7 +22659,8 @@ var LynnRoom3D = (() => {
         slot.hidden = true;
         if (panel.open) panel.close();
       },
-      open,
+      open: () => open(),
+      openFromRoom: (trigger) => open(trigger),
       redraw() {
         if (active) {
           paint2();
@@ -28716,25 +28721,73 @@ var LynnRoom3D = (() => {
 
   // room-kitchen-delivery.js
   var deliveryBounds = Object.freeze([-4.82, -3.47, -3.97, -3.23]);
+  var deskX = -4.14;
+  var deskZ = -3.59;
+  function buildLynnMealPendant(scene) {
+    const mount = new Group();
+    scene.add(mount);
+    const brass = new MeshStandardMaterial({ color: 11438433, roughness: 0.49, metalness: 0.39 });
+    const shadeMat = new MeshStandardMaterial({ color: 10388126, roughness: 0.74, side: DoubleSide });
+    const diffuser = new MeshStandardMaterial({ color: 16771019, emissive: 16763542, emissiveIntensity: 0.27, roughness: 0.78 });
+    const lampX = deskX + 0.06, lampZ = deskZ;
+    function part(geometry, mat, y) {
+      const piece = new Mesh(geometry, mat);
+      piece.position.set(lampX, y, lampZ);
+      mount.add(piece);
+      return piece;
+    }
+    part(new CylinderGeometry(0.064, 0.064, 0.03, 18), brass, 6.624);
+    part(new CylinderGeometry(6e-3, 6e-3, 4.21, 8), brass, 4.502);
+    const shade = part(new LatheGeometry([new Vector2(0.136, 0), new Vector2(0.139, 5e-3), new Vector2(0.107, 0.047), new Vector2(0.062, 0.085), new Vector2(0.037, 0.1)], 24), shadeMat, 2.3);
+    const lens = part(new CylinderGeometry(0.126, 0.126, 0.012, 24), diffuser, 2.302);
+    const lamp = new SpotLight(16765868, 2.7, 1.91, 0.47, 0.73, 2);
+    lamp.position.set(lampX, 2.28, lampZ);
+    lamp.target.position.set(deskX, 0.85, deskZ);
+    mount.add(lamp, lamp.target);
+    return { label: "Lynn \u9910\u684C\u540A\u706F", light: lamp, material: diffuser, onIntensity: 0.27, fixtures: [shade, lens] };
+  }
   function mountRoomDelivery(scene, camera, box3, dispose, role, reducedMotion = false) {
     const furniture = new Group();
     scene.add(furniture);
-    const walnut = new MeshStandardMaterial({ color: 8938359, roughness: 0.65 });
-    const trim = new MeshStandardMaterial({ color: 11439984, roughness: 0.42, metalness: 0.28 });
-    const mat = new MeshStandardMaterial({ color: 8942231, roughness: 0.91 });
-    const deskX = -4.14, deskZ = -3.59;
-    box3(furniture, [1.35, 0.065, 0.7], walnut, [deskX, 0.8325, deskZ]);
-    box3(furniture, [1.28, 0.053, 0.062], walnut, [deskX, 0.773, deskZ + 0.29]);
-    for (const x of [deskX - 0.56, deskX + 0.56]) for (const z of [deskZ - 0.25, deskZ + 0.25]) {
-      box3(furniture, [0.059, 0.808, 0.061], walnut, [x, 0.408, z]);
-      box3(furniture, [0.063, 0.04, 0.065], trim, [x, 0.027, z]);
+    function slab(w, d, r, h, material2, x, y, z, turn = 0) {
+      const s = new Shape(), a = w / 2, b = d / 2;
+      s.moveTo(-a + r, -b);
+      s.lineTo(a - r, -b);
+      s.quadraticCurveTo(a, -b, a, -b + r);
+      s.lineTo(a, b - r);
+      s.quadraticCurveTo(a, b, a - r, b);
+      s.lineTo(-a + r, b);
+      s.quadraticCurveTo(-a, b, -a, b - r);
+      s.lineTo(-a, -b + r);
+      s.quadraticCurveTo(-a, -b, -a + r, -b);
+      const mesh2 = new Mesh(new ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 7 }), material2);
+      mesh2.rotation.set(-Math.PI / 2, turn, 0, "YXZ");
+      mesh2.position.set(x, y, z);
+      mesh2.castShadow = true;
+      mesh2.receiveShadow = true;
+      furniture.add(mesh2);
+      return mesh2;
     }
+    const oak2 = new MeshStandardMaterial({ color: 13080944, roughness: 0.59 });
+    const lip = new MeshStandardMaterial({ color: 14727051, roughness: 0.57 });
+    const linen = new MeshStandardMaterial({ color: 11047342, roughness: 1 });
+    slab(1.29, 0.64, 0.088, 0.036, oak2, deskX, 0.814, deskZ);
+    slab(1.35, 0.7, 0.104, 0.016, lip, deskX, 0.85, deskZ);
+    for (const dx of [-0.49, 0.49]) for (const dz of [-0.215, 0.215]) {
+      const leg = new Mesh(new CylinderGeometry(0.027, 0.016, 0.814, 10), oak2);
+      leg.position.set(deskX + dx, 0.41, deskZ + dz);
+      leg.rotation.set(-Math.sign(dz) * 0.07, 0, Math.sign(dx) * 0.085);
+      leg.castShadow = leg.receiveShadow = true;
+      furniture.add(leg);
+    }
+    slab(0.37, 0.27, 0.035, 4e-3, linen, deskX + 0.31, 0.867, deskZ - 0.055, -0.12);
     const roomSpots = {
-      lynn: { own: new Vector3(deskX - 0.238, 0.871, deskZ + 0.035), gift: new Vector3(deskX + 0.241, 0.871, deskZ + 0.035) },
+      lynn: { own: new Vector3(deskX - 0.18, 0.867, deskZ + 0.02), gift: new Vector3(deskX + 0.31, 0.872, deskZ - 0.055) },
       david: { own: new Vector3(davidRoomX + 2.25, 0.879, 2.465), gift: new Vector3(davidRoomX + 2.78, 0.879, 2.46) }
     };
+    const mat = new MeshStandardMaterial({ color: 8942231, roughness: 0.91 });
     const wovenEdge = new MeshStandardMaterial({ color: 11574183, roughness: 0.96 });
-    for (const { own, gift } of Object.values(roomSpots)) {
+    for (const { own, gift } of [roomSpots.david]) {
       for (const at of [own, gift]) {
         const g = new Group();
         g.position.copy(at);
@@ -28753,9 +28806,9 @@ var LynnRoom3D = (() => {
     for (const [id2, { own, gift }] of Object.entries(roomSpots)) {
       const hit = box3(
         furniture,
-        [1.13, 0.48, 0.67],
+        [id2 === "lynn" ? 1.57 : 1.39, 0.46, 0.94],
         new MeshBasicMaterial({ visible: false }),
-        [(own.x + gift.x) / 2, own.y + 0.1, own.z]
+        [id2 === "lynn" ? deskX : (own.x + gift.x) / 2, own.y - 0.04, id2 === "lynn" ? deskZ : own.z]
       );
       hit.castShadow = false;
       hit.receiveShadow = false;
@@ -28781,28 +28834,73 @@ var LynnRoom3D = (() => {
       slot.mesh.visible = visible;
       if (point) slot.mesh.position.copy(point);
     }
-    function sync(plate, position, incoming, outgoing, inKitchen) {
+    let roomSteam = null, kitchenSteam = null, vapour = null;
+    const steamAt = new Vector3();
+    function plume(parent) {
+      if (!vapour) {
+        const c = document.createElement("canvas");
+        c.width = c.height = 64;
+        const ctx = c.getContext("2d");
+        if (!ctx) return null;
+        const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+        g.addColorStop(0, "rgba(255,252,245,.90)");
+        g.addColorStop(0.52, "rgba(255,252,245,.32)");
+        g.addColorStop(1, "rgba(255,252,245,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 64, 64);
+        vapour = new CanvasTexture(c);
+        vapour.colorSpace = SRGBColorSpace;
+      }
+      const group2 = new Group();
+      parent.add(group2);
+      for (let i = 0; i < 6; i++) group2.add(new Sprite(new SpriteMaterial({ map: vapour, transparent: true, depthWrite: false, toneMapped: false })));
+      return group2;
+    }
+    function updatePlume(group2, origin, now, heat) {
+      if (!group2) return;
+      group2.visible = !!origin && heat > 0;
+      if (!group2.visible) return;
+      group2.position.copy(origin);
+      for (const [i, puff] of group2.children.entries()) {
+        const t = reducedMotion ? (i + 0.9) / 7 : (now * 66e-5 + i * 0.17) % 1;
+        const a = i * 2.4 + t * 2.8;
+        puff.position.set(Math.cos(a) * (0.021 + 0.04 * t), 0.11 + t * 0.23, Math.sin(a) * (0.019 + 0.024 * t));
+        puff.scale.set(0.047 + t * 0.069, 0.068 + t * 0.115, 1);
+        puff.material.opacity = (reducedMotion ? 0.08 : 0.22) * heat * Math.sin(Math.PI * t);
+      }
+    }
+    function sync(plate, position, deskRoom, incoming, outgoing, inKitchen, now, heat) {
       const carried = position === "carried", visible = !inKitchen;
       if (carried && visible) {
         hand.set(0.247, -0.445, -0.94).applyQuaternion(camera.quaternion).add(camera.position);
       }
-      display("local", carried || position === "desk" ? plate : null, carried ? hand : roomSpots[role].own, visible);
+      display("local", carried || position === "desk" ? plate : null, carried ? hand : roomSpots[deskRoom || role].own, visible);
       const dish2 = plates.get("local")?.mesh;
       if (dish2) {
         facing.setFromQuaternion(camera.quaternion, "YXZ");
         dish2.rotation.set(carried && !reducedMotion ? MathUtils.clamp(facing.x * 0.13, -0.07, 0.07) : 0, carried ? facing.y : 0, 0, "YXZ");
       }
+      if (dish2 && visible && heat > 0) roomSteam ||= plume(scene);
+      updatePlume(roomSteam, visible ? dish2?.position : null, now, heat);
       display("incoming", incoming, roomSpots[role].gift, visible);
       display("outgoing", outgoing, roomSpots[other].gift, visible);
+    }
+    function steamInKitchen(world, eye, bowl, held, now, heat) {
+      let origin = null;
+      if (held) origin = steamAt.set(0.27, -0.245, -0.63).applyQuaternion(eye.quaternion).add(eye.position);
+      else if (bowl?.visible) origin = bowl.getWorldPosition(steamAt);
+      if (origin && heat > 0) kitchenSteam ||= plume(world);
+      updatePlume(kitchenSteam, origin, now, heat);
     }
     function near2(free, point = null) {
       const zone = suiteZone(camera.position.x);
       if (!free || zone === "hall") return null;
-      const at = roomSpots[zone].own;
-      if (camera.position.distanceToSquared(at) > 2.25 ** 2) return null;
+      const at = zones[zone].position;
+      if (Math.hypot(camera.position.x - at.x, camera.position.z - at.z) > 2.55) return null;
       if (point) {
         camera.updateMatrixWorld();
         look.setFromCamera(ndc.set(point.x, point.y), camera);
+        zones[zone].updateWorldMatrix(true, false);
         if (!look.intersectObject(zones[zone]).length) return null;
       }
       return zone;
@@ -28826,8 +28924,13 @@ var LynnRoom3D = (() => {
       taster.rotation.set(MathUtils.clamp(facing.x * 0.22, -0.13, 0.13) + tilt * u, facing.y, 0, "YXZ");
       taster.scale.setScalar(0.86);
     }
-    return { sync, near: near2, roomSpots, taste, endTaste, destroy() {
+    return { sync, near: near2, roomSpots, steamInKitchen, taste, endTaste, destroy() {
       endTaste();
+      for (const group2 of [roomSteam, kitchenSteam]) if (group2) {
+        group2.removeFromParent();
+        for (const puff of group2.children) puff.material.dispose();
+      }
+      vapour?.dispose();
       for (const { mesh: mesh2 } of plates.values()) {
         mesh2.removeFromParent();
         dispose(mesh2);
@@ -28912,6 +29015,8 @@ var LynnRoom3D = (() => {
 .room-3d-stage[data-kitchen-mode] .room-3d-hud>:not(.room-joystick):not(i){visibility:hidden}
 .kitchen-delivery [data-delivery-open]{position:absolute;bottom:12px;right:12px;background:#f4dfbd;color:#413343;border-color:#fff2d6}
 .kitchen-delivery .kitchen-table{top:54px}
+.kitchen-delivery [data-desk-set]:not(:disabled){background:#f4dfbd;color:#413343;border-color:#fff2d6}
+.kitchen-delivery :is([data-delivery-open],[data-desk-set],[data-desk-send]){min-height:44px}
 .kitchen-delivery [data-carry-hint]{bottom:52px;max-width:min(64%,385px)}
 .kitchen-delivery h3{font-size:15px}
 .kitchen-ui [data-guide-open]{position:absolute;right:10px;top:10px;min-height:44px}
@@ -28953,7 +29058,7 @@ var LynnRoom3D = (() => {
 `;
   function mountRoomKitchen({ scene, stage, hud, canvas, renderer, roomCamera, box: box3, disposeScene, windowTexture, role = "lynn", api, sharedRequest, reducedMotion, onToggle }) {
     let active = false, model = null, selected = null, heldOnReturn = null, mealId = null, pointer = null, shareId = null, note = "", remote = {}, netBusy = false, dead = false;
-    let state = freshKitchen(), flow = fillState(), notice = "", until = 0, jugTask = null, deskNote = "";
+    let state = freshKitchen(), flow = fillState(), notice = "", until = 0, jugTask = null, deskNote = "", deskRoom = role, servedAt = 0;
     let yaw = 0, pitch = -0.075, aspect = 1, aimedItem = null, aimAfter = 0, walkCycle = 0, eyeSway = 0;
     const key = "lynn:kitchen:v1:" + role;
     try {
@@ -28964,13 +29069,19 @@ var LynnRoom3D = (() => {
       shareId = draft?.shareId || null;
       note = draft?.note || "";
       deskNote = draft?.deskNote || "";
+      deskRoom = ["lynn", "david"].includes(draft?.deskRoom) ? draft.deskRoom : role;
+      servedAt = state.served && Number.isFinite(draft?.servedAt) ? draft.servedAt : 0;
     } catch {
     }
     const save = () => {
       try {
-        sessionStorage.setItem(key, JSON.stringify({ state, held: active ? bite ? null : selected : heldOnReturn, mealId, shareId, note, deskNote }));
+        sessionStorage.setItem(key, JSON.stringify({ state, held: active ? bite ? null : selected : heldOnReturn, mealId, shareId, note, deskNote, deskRoom, servedAt }));
       } catch {
       }
+    };
+    const plateHeat = () => {
+      const age2 = Date.now() - servedAt;
+      return state.served && age2 >= 0 ? Math.max(0, Math.min(1, (24e4 - age2) / 15e4)) : 0;
     };
     const c = new PerspectiveCamera(55, 1, 0.055, 30);
     c.rotation.order = "YXZ";
@@ -29165,9 +29276,9 @@ var LynnRoom3D = (() => {
     const delivery = mountRoomDelivery(scene, roomCamera, box3, disposeScene, role, reducedMotion);
     const deliveryUI = make("div", null, "kitchen-ui kitchen-delivery");
     stage.append(deliveryUI);
-    deliveryUI.innerHTML = '<p class="kitchen-hint" data-eat-hint role="status" hidden></p><p class="kitchen-hint" data-carry-hint hidden></p><button type="button" data-delivery-open hidden></button><aside class="kitchen-table" aria-label="\u623F\u95F4\u9910\u684C" hidden><h3 data-desk-heading></h3><p data-desk-meals></p><div data-desk-compose hidden><label>\u83DC\u540D<input type="text" data-delivery-title maxlength="72" placeholder="\u7ED9\u8FD9\u9053\u83DC\u8D77\u4E2A\u540D\u5B57"></label><label>\u7559\u53E5\u8BDD<textarea data-delivery-note placeholder="\u53EF\u4EE5\u7559\u7A7A"></textarea></label></div><div class="kitchen-table-actions"><button type="button" data-desk-set hidden>\u653E\u5728\u6211\u7684\u684C\u4E0A</button><button type="button" data-desk-send hidden></button><button type="button" data-desk-take hidden>\u6536\u4E0B\u8FD9\u4EFD\u83DC</button><button type="button" data-desk-eat hidden>\u5403\u81EA\u5DF1\u7684\u83DC</button><button type="button" data-gift-eat hidden>\u5403\u5BF9\u65B9\u505A\u7684\u83DC</button><button type="button" data-desk-pick hidden>\u91CD\u65B0\u7AEF\u8D77</button><button type="button" data-desk-clear hidden>\u6536\u7897\uFF0C\u5F00\u65B0\u4E00\u9505</button><button type="button" data-desk-close>\u5173\u95ED</button></div><p data-desk-status role="status"></p></aside>';
+    deliveryUI.innerHTML = '<p class="kitchen-hint" data-eat-hint role="status" hidden></p><p class="kitchen-hint" data-carry-hint hidden></p><button type="button" data-delivery-open hidden></button><aside class="kitchen-table" aria-label="\u623F\u95F4\u9910\u684C" hidden><h3 data-desk-heading></h3><p data-desk-meals></p><div class="kitchen-table-actions"><button type="button" data-desk-set hidden>\u653E\u5230\u684C\u4E0A</button><button type="button" data-desk-send hidden>\u7559\u7ED9\u5BF9\u65B9</button><button type="button" data-desk-take hidden>\u6536\u4E0B\u8FD9\u4EFD\u83DC</button><button type="button" data-desk-eat hidden>\u5403\u81EA\u5DF1\u7684\u83DC</button><button type="button" data-gift-eat hidden>\u5403\u5BF9\u65B9\u505A\u7684\u83DC</button><button type="button" data-desk-pick hidden>\u91CD\u65B0\u7AEF\u8D77</button><button type="button" data-desk-clear hidden>\u6536\u7897\uFF0C\u5F00\u65B0\u4E00\u9505</button><button type="button" data-desk-close>\u5173\u95ED</button></div><p data-desk-status role="status"></p></aside>';
     const dfind = (s) => deliveryUI.querySelector(s), deliveryPanel = dfind("aside"), deliveryOpen = dfind("[data-delivery-open]");
-    const carryHint = dfind("[data-carry-hint]"), roomTitle = dfind("[data-delivery-title]"), roomNote = dfind("[data-delivery-note]");
+    const carryHint = dfind("[data-carry-hint]");
     const journal = mountTastingJournal({ stage, role, api, dishName, canvas });
     journal.attach(table);
     journal.attach(deliveryPanel);
@@ -29176,12 +29287,14 @@ var LynnRoom3D = (() => {
     const carrying = () => state.served && state.bowlSpot === "carried";
     const myDesk = () => state.served && state.bowlSpot === "desk";
     const roomServing = (m) => m?.destination === "room" && !m.takenAt ? m : null;
+    const onDeskAt = (zone) => myDesk() && deskRoom === zone;
+    const occupied = (zone) => onDeskAt(zone) || !!roomServing(zone === role ? remote.incoming : remote.mine);
     let bite = null;
     function readyGift(m, place) {
       return m?.destination === place && !m.eatenAt ? m : null;
     }
     const openCard = (z) => remote.cards?.[z]?.note;
-    const atWork = (zone) => !!zone && (carrying() || openCard(zone) || (zone === role ? myDesk() || remote.incoming?.destination === "room" : remote.mine?.destination === "room"));
+    const atWork = (zone) => !!zone && (carrying() || onDeskAt(zone) || openCard(zone) || (zone === role ? remote.incoming?.destination === "room" : remote.mine?.destination === "room"));
     function plate() {
       if (cachedState !== state) {
         cachedState = state;
@@ -29204,17 +29317,20 @@ var LynnRoom3D = (() => {
       shareId = null;
       note = "";
       deskNote = "";
+      deskRoom = role;
+      servedAt = 0;
       field.value = "";
       save();
     }
     function renderDelivery() {
       if (!tableZone) return;
-      const own = tableZone === role, carried = carrying(), onDesk = own && myDesk(), incoming = own ? roomServing(remote.incoming) : null;
+      const own = tableZone === role, carried = carrying(), onDesk = onDeskAt(tableZone), full = occupied(tableZone), incoming = own ? roomServing(remote.incoming) : null;
       const outgoing = own ? null : roomServing(remote.mine);
       dfind("[data-desk-heading]").textContent = names2[tableZone] + " \u7684\u684C\u4E0A";
       const lines = [];
       if (carried) lines.push("\u624B\u91CC\u7AEF\u7740" + roomDish() + "\u3002");
       if (onDesk) lines.push("\u653E\u5728\u684C\u4E0A\uFF1A" + roomDish());
+      if (carried) lines.push(full ? "\u684C\u4E0A\u6CA1\u6709\u7A7A\u4F4D\uFF0C\u83DC\u5148\u7559\u5728\u624B\u91CC\u3002" : "\u6709\u4E00\u4E2A\u7A7A\u4F4D\u3002\u653E\u5230\u684C\u4E0A\u53EA\u5728\u672C\u673A\u663E\u793A\uFF0C\u4E0D\u4F1A\u53D1\u7ED9\u5BF9\u65B9\u3002");
       const card = remote.cards?.[tableZone];
       if (card?.note) lines.push(names2[tableZone] + " \u7684\u684C\u8FB9\u4FBF\u7B7E \xB7 " + card.title + "\n" + card.note);
       else if (onDesk && deskNote) lines.push("\u684C\u8FB9\u4FBF\u7B7E\uFF1A" + deskNote);
@@ -29223,22 +29339,17 @@ var LynnRoom3D = (() => {
       if (incoming) lines.push(names2[other] + " \u9001\u6765\u4E86" + sharedDish(incoming) + "\u3002" + (incoming.note ? "\n" + incoming.note : ""));
       if (outgoing) lines.push("\u4F60\u7559\u4E0B\u4E86" + sharedDish(outgoing) + "\uFF0C\u7B49 " + names2[other] + " \u6765\u6536\u3002" + (outgoing.note ? "\n" + outgoing.note : ""));
       dfind("[data-desk-meals]").textContent = lines.join("\n\n") || "\u684C\u4E0A\u6682\u65F6\u6CA1\u6709\u65B0\u9910\u70B9\u3002";
-      dfind("[data-desk-compose]").hidden = !carried;
-      dfind("[data-desk-set]").hidden = !carried || !own;
+      const set = dfind("[data-desk-set]");
+      set.hidden = !carried;
+      set.disabled = full;
       const send = dfind("[data-desk-send]");
-      send.hidden = !api || !carried || own;
-      send.textContent = "\u653E\u4E0B\u5E76\u9001\u7ED9 " + names2[other];
-      send.disabled = !api || netBusy || !!(remote.mine && !remote.mine.takenAt && remote.mine.id !== shareId);
-      if (carried && !own && !api && !deskStatus.textContent) deskStatus.textContent = "\u767B\u5F55\u540E\u53EF\u4EE5\u628A\u9910\u70B9\u9001\u7ED9\u5BF9\u65B9\u3002";
-      if (carried && !own && remote.mine && !remote.mine.takenAt && remote.mine.id !== shareId && !deskStatus.textContent)
-        deskStatus.textContent = "\u5BF9\u65B9\u8FD8\u6709\u4E00\u4EFD\u5F85\u6536\uFF0C\u5148\u628A\u624B\u4E0A\u7684\u83DC\u5E26\u56DE\u53BB\u5427\u3002";
+      send.hidden = !onDesk || !shared;
       const take = dfind("[data-desk-take]");
       take.hidden = !incoming;
       take.disabled = netBusy || !api;
       dfind("[data-desk-pick]").hidden = !onDesk;
       dfind("[data-desk-clear]").hidden = !onDesk;
-      dfind("[data-desk-set]").disabled = netBusy;
-      dfind("[data-desk-eat]").hidden = !own || !(onDesk || carried);
+      dfind("[data-desk-eat]").hidden = !(onDesk || carried);
       const ge = dfind("[data-gift-eat]");
       ge.hidden = !own || !readyGift(remote.incoming, "room");
       ge.disabled = netBusy;
@@ -29254,69 +29365,56 @@ var LynnRoom3D = (() => {
     function openDelivery(zone) {
       if (bite || !atWork(zone)) return false;
       tableZone = zone;
-      roomTitle.value = state.title;
-      roomNote.value = note;
       deskStatus.textContent = "";
       deliveryPanel.hidden = false;
       renderDelivery();
-      refreshRoom();
+      dfind(carrying() && !occupied(zone) ? "[data-desk-set]" : "[data-desk-close]").focus({ preventScroll: true });
       return true;
     }
-    function applyRoomDraft() {
-      state = nameDish(state, roomTitle.value);
-      note = roomNote.value;
-      field.value = note;
-      save();
-    }
-    roomTitle.oninput = applyRoomDraft;
-    roomNote.oninput = applyRoomDraft;
-    deliveryOpen.onclick = () => openDelivery(nearDesk);
-    dfind("[data-desk-close]").onclick = () => closeDelivery();
-    dfind("[data-desk-set]").onclick = () => {
-      if (!carrying() || tableZone !== role || delivery.near(true) !== role || netBusy) return;
-      applyRoomDraft();
-      const text = note.trim();
-      const place = () => {
-        deskNote = text;
-        state = kitchenAction(state, "bowl", "desk");
-        save();
-        closeDelivery();
-      };
-      if (!api) {
-        if (text) {
-          deskStatus.textContent = "\u7559\u8A00\u8FD8\u6CA1\u53D1\u51FA\u3002\u8FDE\u63A5\u540E\u91CD\u8BD5\uFF0C\u83DC\u548C\u8349\u7A3F\u90FD\u5728\u3002";
-          return;
-        }
-        place();
+    function placeAtDesk() {
+      if (!carrying() || !tableZone) return;
+      if (delivery.near(true) !== tableZone) {
+        deskStatus.textContent = "\u518D\u8D70\u8FD1\u9910\u684C\u4E00\u70B9\u3002\u83DC\u8FD8\u5728\u624B\u91CC\u3002";
         return;
       }
-      network(async () => {
-        const { card } = await api("/room/kitchen/card", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: roomDish(), note: text }) });
-        remote.cards = { ...remote.cards, [role]: card };
-        place();
-      }, deskStatus);
+      if (occupied(tableZone)) {
+        renderDelivery();
+        deskStatus.textContent = "\u684C\u4E0A\u6CA1\u6709\u7A7A\u4F4D\uFF0C\u83DC\u8FD8\u5728\u624B\u91CC\u3002";
+        return;
+      }
+      const next = kitchenAction(state, "bowl", "desk");
+      if (!next) return;
+      deskRoom = tableZone;
+      deskNote = "";
+      state = next;
+      heldOnReturn = null;
+      save();
+      renderDelivery();
+      deskStatus.textContent = "\u5DF2\u653E\u5230\u684C\u4E0A\uFF0C\u53EA\u5728\u672C\u673A\u663E\u793A\u3002";
+      dfind("[data-desk-pick]").focus({ preventScroll: true });
+    }
+    deliveryOpen.onclick = () => {
+      if (!openDelivery(nearDesk)) return;
+      if (carrying() && !occupied(nearDesk)) placeAtDesk();
     };
+    dfind("[data-desk-close]").onclick = () => closeDelivery();
+    dfind("[data-desk-set]").onclick = placeAtDesk;
     dfind("[data-desk-pick]").onclick = () => {
-      if (!myDesk() || tableZone !== role) return;
-      note = deskNote;
-      field.value = note;
+      if (!onDeskAt(tableZone)) return;
       state = kitchenAction(state, "bowl", "carried");
       save();
       closeDelivery();
     };
     dfind("[data-desk-clear]").onclick = () => {
-      if (myDesk() && tableZone === role) {
+      if (onDeskAt(tableZone)) {
         clearMeal();
         closeDelivery();
       }
     };
-    dfind("[data-desk-send]").onclick = () => network(async () => {
-      if (!carrying() || tableZone !== other || delivery.near(true) !== other) return;
-      applyRoomDraft();
-      await postMeal("room");
-      clearMeal();
-      return "\u9910\u70B9\u5DF2\u7ECF\u9001\u5230 " + names2[other] + " \u7684\u623F\u95F4\u3002";
-    }, deskStatus);
+    dfind("[data-desk-send]").onclick = (event) => {
+      if (!onDeskAt(tableZone) || delivery.near(true) !== tableZone) return;
+      if (!shared?.openFromRoom(event.currentTarget)) deskStatus.textContent = "\u6682\u65F6\u8FDE\u4E0D\u4E0A\u5171\u7528\u9910\u684C\uFF0C\u83DC\u8FD8\u5728\u684C\u4E0A\u3002";
+    };
     dfind("[data-desk-take]").onclick = () => network(async () => {
       const dish2 = roomServing(remote.incoming);
       if (tableZone !== role || !dish2) return;
@@ -29324,14 +29422,14 @@ var LynnRoom3D = (() => {
       return "\u4F60\u6536\u4E0B\u4E86" + sharedDish(dish2) + "\u3002";
     }, deskStatus);
     function updateDelivery(free, now) {
-      delivery.sync(plate(), state.bowlSpot, roomServing(remote.incoming), roomServing(remote.mine), active);
+      delivery.sync(plate(), state.bowlSpot, deskRoom, roomServing(remote.incoming), roomServing(remote.mine), active, now, plateHeat());
       deliveryUI.hidden = active;
       if (active) return;
       nearDesk = delivery.near(free);
       if (tableZone && nearDesk !== tableZone && !netBusy) closeDelivery(false);
       deliveryOpen.hidden = !atWork(nearDesk) || !deliveryPanel.hidden;
       if (bite) deliveryOpen.hidden = true;
-      if (!deliveryOpen.hidden) deliveryOpen.textContent = carrying() ? nearDesk === role ? "\u5728\u81EA\u5DF1\u7684\u684C\u4E0A\u653E\u4E0B" : "\u9001\u5230 " + names2[nearDesk] + " \u7684\u684C\u4E0A" : "\u67E5\u770B" + names2[nearDesk] + " \u7684\u9910\u684C";
+      if (!deliveryOpen.hidden) setText(deliveryOpen, carrying() && !occupied(nearDesk) ? "\u653E\u5230\u684C\u4E0A" : "\u67E5\u770B " + names2[nearDesk] + " \u7684\u9910\u684C");
       carryHint.hidden = !carrying() || !deliveryPanel.hidden;
       if (!carryHint.hidden) {
         const text = roomDish() + " \xB7 \u7AEF\u5230\u623F\u95F4\u684C\u8FB9\u518D\u653E\u4E0B";
@@ -29340,7 +29438,7 @@ var LynnRoom3D = (() => {
       if (!nextDeliveryCheck || nearDesk && now >= nextDeliveryCheck) refreshRoom();
       tickBite(now, false);
     }
-    function interactRoom(free, point = { x: 0, y: 0 }) {
+    function interactRoom(free, point = null) {
       if (!deliveryPanel.hidden) {
         closeDelivery();
         return true;
@@ -29474,7 +29572,8 @@ var LynnRoom3D = (() => {
       }
     };
     dfind("[data-desk-eat]").onclick = () => {
-      if (bite || netBusy || tableZone !== role || !(carrying() || myDesk())) return;
+      if (bite || !(carrying() || onDeskAt(tableZone))) return;
+      closeDelivery();
       eatOwnPlate();
     };
     function eatGift(place, status) {
@@ -29513,7 +29612,7 @@ var LynnRoom3D = (() => {
       else if (selected === "shells") words = "\u86CB\u58F3 \xB7 \u70B9\u6C34\u69FD\u65C1\u8FB9\u7684\u5783\u573E\u6876\u4E22\u6389";
       else if (selected === "jug") words = state.jugFull ? "\u6C34\u58F6\u91CC\u6709\u6C34 \xB7 \u70B9\u9505\u5012\u8FDB\u53BB" : "\u7A7A\u6C34\u58F6 \xB7 \u5230\u6C34\u69FD\u65C1\u70B9\u6C34\u9F99\u5934\u63A5\u6C34";
       else if (selected) words = "\u624B\u4E0A\uFF1A" + label2(selected) + (food(selected) ? " \xB7 \u70B9\u7269\u4EF6\u653E\u4E0B\uFF0C\u6216\u70B9\u5783\u573E\u6876\u4E22\u6389" : " \xB7 \u70B9\u7269\u4EF6\u653E\u4E0B\uFF0C\u70B9\u5730\u677F\u677E\u624B");
-      else if (state.served) words = roomDish() + (myDesk() ? " \xB7 \u653E\u5728\u4F60\u7684\u623F\u95F4\u684C\u4E0A" : state.bowlSpot === "table" ? " \xB7 \u70B9\u9910\u684C\u53EF\u4EE5\u7559\u9910" : "\u505A\u597D\u4E86 \xB7 \u8D77\u597D\u83DC\u540D\u518D\u7AEF\u8D70");
+      else if (state.served) words = roomDish() + (myDesk() ? " \xB7 \u653E\u5728 " + names2[deskRoom] + " \u7684\u623F\u95F4\u684C\u4E0A" : state.bowlSpot === "table" ? " \xB7 \u70B9\u9910\u684C\u53EF\u4EE5\u7559\u9910" : "\u505A\u597D\u4E86 \xB7 \u53EF\u4EE5\u76F4\u63A5\u7AEF\u8D70");
       else words = "\u8D70\u8FD1\u540E\u70B9\u7269\u4EF6\u4E92\u52A8 \xB7 \u7535\u8111\u4E5F\u53EF\u6309 E";
       const value = notice || contextual(aimedItem) || words;
       if (hint.textContent !== value) hint.textContent = value;
@@ -29605,7 +29704,7 @@ var LynnRoom3D = (() => {
       c.updateMatrixWorld();
     }
     const shared = mountKitchenMail({ stage, role, request: sharedRequest, getMeal() {
-      if (!state.served || state.bowlSpot !== "table" || selected) return null;
+      if (!state.served || selected || (active ? state.bowlSpot !== "table" : !onDeskAt(tableZone))) return null;
       if (!mealId) {
         mealId = crypto.randomUUID();
         save();
@@ -29888,7 +29987,10 @@ var LynnRoom3D = (() => {
       }
       const movingBowl = selected === "bowl" && (id2 === "table" || id2 === "serve-counter");
       const cracking = selected === "egg" && (id2 === "mix" || id2 === "pot"), discarding = id2 === "bin", discardLabel = discarding ? label2(selected) : "";
-      if (selected === "pot" && next.served && !state.served) mealId = null;
+      if (selected === "pot" && next.served && !state.served) {
+        mealId = null;
+        servedAt = Date.now();
+      }
       if (next !== state) {
         if (movingBowl) model.dropFood("bowl", id2);
         else if (cracking) model.startCrack(id2);
@@ -30194,6 +30296,7 @@ var LynnRoom3D = (() => {
       const eating = tickBite(now, true);
       model.carry(selected, c, eating);
       if (model.update(state, now, delta, reducedMotion, flow)) renderer.shadowMap.needsUpdate = true;
+      delivery.steamInKitchen(model.scene, c, state.served ? model.props.get("bowl") : null, selected === "bowl" && state.served, now, plateHeat());
       if (!pointer && !jugTask && table.hidden && naming.hidden && now >= aimAfter) {
         aimAfter = now + 92;
         aimed();
@@ -31872,6 +31975,7 @@ var LynnRoom3D = (() => {
       "ceiling-left": ceilingLights[0],
       "ceiling-center": ceilingLights[1],
       "ceiling-right": ceilingLights[2],
+      ...options.kitchenEnabled || options.kitchenApi ? { "lynn-meal-pendant": buildLynnMealPendant(scene) } : {},
       ...floorLamp ? { "floor-lamp": floorLamp } : {},
       "david-main": { label: "David \u623F\u95F4\u9876\u706F", light: davidCeiling },
       "david-desk": davidDeskLamp,

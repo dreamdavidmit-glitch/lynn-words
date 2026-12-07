@@ -27,7 +27,7 @@ export function mountKitchenMail({stage,role,request,getMeal,draw}){
   const openButton=slot.querySelector('button'),form=panel.querySelector('form'),note=form.querySelector('textarea'),send=form.querySelector('button');
   const el=key=>panel.querySelector('[data-mail-'+key+']');
   const key='lynn:kitchen-mail:v1:'+role;
-  let enabled=null,active=false,locked=false,dead=false,mine=null,incoming=null;
+  let enabled=null,active=false,locked=false,dead=false,mine=null,incoming=null,roomTrigger=null;
   let draft=null;
   try{draft=JSON.parse(sessionStorage.getItem(key))||null;}catch{}
   function persist(){try{sessionStorage.setItem(key,JSON.stringify(draft));}catch{}}
@@ -51,7 +51,7 @@ export function mountKitchenMail({stage,role,request,getMeal,draw}){
       if(retry&&note.value!==draft.packet.note)note.value=draft.packet.note;
     }
     el('guide').textContent=enabled===false?'共用餐桌暂未开放。':
-      sent?'这份菜已经送出。':!meal?'做好一道菜并放上厨房餐桌，即可主动留给对方。':'只发送当前这一份菜，不同步你的个人料理草稿。';
+      sent?'这份菜已经送出。':!meal?'做好一道菜并放上餐桌，即可主动留给对方。':'点「留给对方」才会送出这一份菜，桌上的本地料理会保留。';
   }
   function accept(data){enabled=data.available===true;mine=data.mine||null;incoming=data.incoming||null;paint();}
   function paint(){draw(mine?.takenAt?null:mine,incoming?.takenAt?null:incoming);}
@@ -68,9 +68,17 @@ export function mountKitchenMail({stage,role,request,getMeal,draw}){
       }
     });
   }
-  function open(){if(!active||enabled===false)return false;if(!panel.open){panel.showModal();say('');render();refresh();}return true;}
-  openButton.onclick=open;el('close').onclick=()=>panel.close();
-  panel.addEventListener('close',()=>{if(active&&!slot.hidden)openButton.focus({preventScroll:true});});
+  function open(trigger=null){
+    if(dead||(!active&&!trigger)||enabled===false)return false;
+    if(!panel.open){roomTrigger=trigger;panel.showModal();say('');render();refresh();}
+    return true;
+  }
+  openButton.onclick=()=>open();el('close').onclick=()=>panel.close();
+  panel.addEventListener('close',()=>{
+    const trigger=roomTrigger;roomTrigger=null;
+    if(trigger?.isConnected&&!trigger.hidden)trigger.focus({preventScroll:true});
+    else if(active&&!slot.hidden)openButton.focus({preventScroll:true});
+  });
   el('refresh').onclick=()=>refresh(true);
   el('take').onclick=()=>act(async()=>{
     if(!incoming||incoming.takenAt)return;
@@ -95,6 +103,6 @@ export function mountKitchenMail({stage,role,request,getMeal,draw}){
       mine=result.serving;draft.sent=true;persist();note.value='';paint();say('已留给 '+peer+'。');
     });
   };
-  return {enter(){active=true;render();refresh();},leave(){active=false;slot.hidden=true;if(panel.open)panel.close();},open,redraw(){if(active){paint();render();}},
+  return {enter(){active=true;render();refresh();},leave(){active=false;slot.hidden=true;if(panel.open)panel.close();},open:()=>open(),openFromRoom:trigger=>open(trigger),redraw(){if(active){paint();render();}},
     destroy(){dead=true;active=false;document.removeEventListener('fullscreenchange',dock);slot.remove();panel.remove();style.remove();}};
 }

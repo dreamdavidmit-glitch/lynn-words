@@ -65,6 +65,8 @@ const css=`
 .room-3d-stage[data-kitchen-mode] .room-3d-hud>:not(.room-joystick):not(i){visibility:hidden}
 .kitchen-delivery [data-delivery-open]{position:absolute;bottom:12px;right:12px;background:#f4dfbd;color:#413343;border-color:#fff2d6}
 .kitchen-delivery .kitchen-table{top:54px}
+.kitchen-delivery [data-desk-set]:not(:disabled){background:#f4dfbd;color:#413343;border-color:#fff2d6}
+.kitchen-delivery :is([data-delivery-open],[data-desk-set],[data-desk-send]){min-height:44px}
 .kitchen-delivery [data-carry-hint]{bottom:52px;max-width:min(64%,385px)}
 .kitchen-delivery h3{font-size:15px}
 .kitchen-ui [data-guide-open]{position:absolute;right:10px;top:10px;min-height:44px}
@@ -107,14 +109,17 @@ const css=`
 
 export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box,disposeScene,windowTexture,role='lynn',api,sharedRequest,reducedMotion,onToggle}) {
   let active=false,model=null,selected=null,heldOnReturn=null,mealId=null,pointer=null,shareId=null,note='',remote={},netBusy=false,dead=false;
-  let state=freshKitchen(),flow=fillState(),notice='',until=0,jugTask=null,deskNote='';
+  let state=freshKitchen(),flow=fillState(),notice='',until=0,jugTask=null,deskNote='',deskRoom=role,servedAt=0;
   let yaw=0,pitch=-.075,aspect=1,aimedItem=null,aimAfter=0,walkCycle=0,eyeSway=0;
   const key='lynn:kitchen:v1:'+role;
   try{
     const draft=JSON.parse(sessionStorage.getItem(key));
     state=restoreKitchen(draft?.state);heldOnReturn=typeof draft?.held==='string'&&canPick(state,draft.held)?draft.held:null;mealId=typeof draft?.mealId==='string'?draft.mealId:null;shareId=draft?.shareId||null;note=draft?.note||'';deskNote=draft?.deskNote||'';
+    deskRoom=['lynn','david'].includes(draft?.deskRoom)?draft.deskRoom:role;
+    servedAt=state.served&&Number.isFinite(draft?.servedAt)?draft.servedAt:0;
   }catch{}
-  const save=()=>{try{sessionStorage.setItem(key,JSON.stringify({state,held:active?(bite?null:selected):heldOnReturn,mealId,shareId,note,deskNote}));}catch{}};
+  const save=()=>{try{sessionStorage.setItem(key,JSON.stringify({state,held:active?(bite?null:selected):heldOnReturn,mealId,shareId,note,deskNote,deskRoom,servedAt}));}catch{}};
+  const plateHeat=()=>{const age=Date.now()-servedAt;return state.served&&age>=0?Math.max(0,Math.min(1,(240000-age)/150000)):0;};
   const c=new T.PerspectiveCamera(55,1,.055,30);
   c.rotation.order='YXZ';
   const walkPos=new T.Vector3(-.63,1.57,2.34);
@@ -238,19 +243,21 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
   const other=role==='lynn'?'david':'lynn';
   const delivery=mountRoomDelivery(scene,roomCamera,box,disposeScene,role,reducedMotion);
   const deliveryUI=make('div',null,'kitchen-ui kitchen-delivery');stage.append(deliveryUI);
-  deliveryUI.innerHTML='<p class="kitchen-hint" data-eat-hint role="status" hidden></p><p class="kitchen-hint" data-carry-hint hidden></p><button type="button" data-delivery-open hidden></button><aside class="kitchen-table" aria-label="房间餐桌" hidden><h3 data-desk-heading></h3><p data-desk-meals></p><div data-desk-compose hidden><label>菜名<input type="text" data-delivery-title maxlength="72" placeholder="给这道菜起个名字"></label><label>留句话<textarea data-delivery-note placeholder="可以留空"></textarea></label></div><div class="kitchen-table-actions"><button type="button" data-desk-set hidden>放在我的桌上</button><button type="button" data-desk-send hidden></button><button type="button" data-desk-take hidden>收下这份菜</button><button type="button" data-desk-eat hidden>吃自己的菜</button><button type="button" data-gift-eat hidden>吃对方做的菜</button><button type="button" data-desk-pick hidden>重新端起</button><button type="button" data-desk-clear hidden>收碗，开新一锅</button><button type="button" data-desk-close>关闭</button></div><p data-desk-status role="status"></p></aside>';
+  deliveryUI.innerHTML='<p class="kitchen-hint" data-eat-hint role="status" hidden></p><p class="kitchen-hint" data-carry-hint hidden></p><button type="button" data-delivery-open hidden></button><aside class="kitchen-table" aria-label="房间餐桌" hidden><h3 data-desk-heading></h3><p data-desk-meals></p><div class="kitchen-table-actions"><button type="button" data-desk-set hidden>放到桌上</button><button type="button" data-desk-send hidden>留给对方</button><button type="button" data-desk-take hidden>收下这份菜</button><button type="button" data-desk-eat hidden>吃自己的菜</button><button type="button" data-gift-eat hidden>吃对方做的菜</button><button type="button" data-desk-pick hidden>重新端起</button><button type="button" data-desk-clear hidden>收碗，开新一锅</button><button type="button" data-desk-close>关闭</button></div><p data-desk-status role="status"></p></aside>';
   const dfind=s=>deliveryUI.querySelector(s),deliveryPanel=dfind('aside'),deliveryOpen=dfind('[data-delivery-open]');
-  const carryHint=dfind('[data-carry-hint]'),roomTitle=dfind('[data-delivery-title]'),roomNote=dfind('[data-delivery-note]');
+  const carryHint=dfind('[data-carry-hint]');
   const journal=mountTastingJournal({stage,role,api,dishName,canvas}); journal.attach(table);journal.attach(deliveryPanel);
   const deskStatus=dfind('[data-desk-status]');
   let tableZone=null,nearDesk=null,nextDeliveryCheck=0,cachedState=null,cachedMeal=null;
   const carrying=()=>state.served&&state.bowlSpot==='carried';
   const myDesk=()=>state.served&&state.bowlSpot==='desk';
   const roomServing=m=>m?.destination==='room'&&!m.takenAt?m:null;
+  const onDeskAt=zone=>myDesk()&&deskRoom===zone;
+  const occupied=zone=>onDeskAt(zone)||!!roomServing(zone===role?remote.incoming:remote.mine);
   let bite=null;
   function readyGift(m,place){return m?.destination===place&&!m.eatenAt?m:null;}
   const openCard=z=>remote.cards?.[z]?.note;
-  const atWork=zone=>!!zone&&(carrying()||openCard(zone)||(zone===role?myDesk()||remote.incoming?.destination==='room':remote.mine?.destination==='room'));
+  const atWork=zone=>!!zone&&(carrying()||onDeskAt(zone)||openCard(zone)||(zone===role?remote.incoming?.destination==='room':remote.mine?.destination==='room'));
   function plate(){
     if(cachedState!==state){cachedState=state;cachedMeal=state.served?{dish:dishType(state),food:mealFoodIds(state),visual:mealVisual(state)}:null;}
     return cachedMeal;
@@ -260,16 +267,17 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
     if(focus)canvas.focus({preventScroll:true});
   }
   function clearMeal(){
-    model?.clearFalls();state=freshKitchen();flow=fillState();heldOnReturn=null;mealId=null;shareId=null;note='';deskNote='';field.value='';save();
+    model?.clearFalls();state=freshKitchen();flow=fillState();heldOnReturn=null;mealId=null;shareId=null;note='';deskNote='';deskRoom=role;servedAt=0;field.value='';save();
   }
   function renderDelivery(){
     if(!tableZone)return;
-    const own=tableZone===role,carried=carrying(),onDesk=own&&myDesk(),incoming=own?roomServing(remote.incoming):null;
+    const own=tableZone===role,carried=carrying(),onDesk=onDeskAt(tableZone),full=occupied(tableZone),incoming=own?roomServing(remote.incoming):null;
     const outgoing=own?null:roomServing(remote.mine);
     dfind('[data-desk-heading]').textContent=names[tableZone]+' 的桌上';
     const lines=[];
     if(carried)lines.push('手里端着'+roomDish()+'。');
     if(onDesk)lines.push('放在桌上：'+roomDish());
+    if(carried)lines.push(full?'桌上没有空位，菜先留在手里。':'有一个空位。放到桌上只在本机显示，不会发给对方。');
     const card=remote.cards?.[tableZone];if(card?.note)lines.push(names[tableZone]+' 的桌边便签 · '+card.title+'\n'+card.note);
     else if(onDesk&&deskNote)lines.push('桌边便签：'+deskNote);
     const last=own?remote.incoming:remote.mine;
@@ -277,18 +285,12 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
     if(incoming)lines.push(names[other]+' 送来了'+sharedDish(incoming)+'。'+(incoming.note?'\n'+incoming.note:''));
     if(outgoing)lines.push('你留下了'+sharedDish(outgoing)+'，等 '+names[other]+' 来收。'+(outgoing.note?'\n'+outgoing.note:''));
     dfind('[data-desk-meals]').textContent=lines.join('\n\n')||'桌上暂时没有新餐点。';
-    dfind('[data-desk-compose]').hidden=!carried;
-    dfind('[data-desk-set]').hidden=!carried||!own;
-    const send=dfind('[data-desk-send]');send.hidden=!api||!carried||own;send.textContent='放下并送给 '+names[other];
-    send.disabled=!api||netBusy||!!(remote.mine&&!remote.mine.takenAt&&remote.mine.id!==shareId);
-    if(carried&&!own&&!api&&!deskStatus.textContent)deskStatus.textContent='登录后可以把餐点送给对方。';
-    if(carried&&!own&&remote.mine&&!remote.mine.takenAt&&remote.mine.id!==shareId&&!deskStatus.textContent)
-      deskStatus.textContent='对方还有一份待收，先把手上的菜带回去吧。';
+    const set=dfind('[data-desk-set]');set.hidden=!carried;set.disabled=full;
+    const send=dfind('[data-desk-send]');send.hidden=!onDesk||!shared;
     const take=dfind('[data-desk-take]');take.hidden=!incoming;take.disabled=netBusy||!api;
     dfind('[data-desk-pick]').hidden=!onDesk;
     dfind('[data-desk-clear]').hidden=!onDesk;
-    dfind('[data-desk-set]').disabled=netBusy;
-    dfind('[data-desk-eat]').hidden=!own||!(onDesk||carried);
+    dfind('[data-desk-eat]').hidden=!(onDesk||carried);
     const ge=dfind('[data-gift-eat]');ge.hidden=!own||!readyGift(remote.incoming,'room');ge.disabled=netBusy;
 
   }
@@ -299,40 +301,38 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
   }
   function openDelivery(zone){
     if(bite||!atWork(zone))return false;
-    tableZone=zone;roomTitle.value=state.title;roomNote.value=note;
-    deskStatus.textContent='';deliveryPanel.hidden=false;renderDelivery();refreshRoom();return true;
+    tableZone=zone;
+    deskStatus.textContent='';deliveryPanel.hidden=false;renderDelivery();
+    dfind(carrying()&&!occupied(zone)?'[data-desk-set]':'[data-desk-close]').focus({preventScroll:true});
+    return true;
   }
-  function applyRoomDraft(){
-    state=nameDish(state,roomTitle.value);note=roomNote.value;field.value=note;save();
+  function placeAtDesk(){
+    if(!carrying()||!tableZone)return;
+    if(delivery.near(true)!==tableZone){deskStatus.textContent='再走近餐桌一点。菜还在手里。';return;}
+    if(occupied(tableZone)){renderDelivery();deskStatus.textContent='桌上没有空位，菜还在手里。';return;}
+    const next=kitchenAction(state,'bowl','desk');
+    if(!next)return;
+    deskRoom=tableZone;deskNote='';state=next;heldOnReturn=null;save();renderDelivery();
+    deskStatus.textContent='已放到桌上，只在本机显示。';
+    dfind('[data-desk-pick]').focus({preventScroll:true});
   }
-  roomTitle.oninput=applyRoomDraft;
-  roomNote.oninput=applyRoomDraft;
-  deliveryOpen.onclick=()=>openDelivery(nearDesk);
-  dfind('[data-desk-close]').onclick=()=>closeDelivery();
-  dfind('[data-desk-set]').onclick=()=>{
-    if(!carrying()||tableZone!==role||delivery.near(true)!==role||netBusy)return;
-    applyRoomDraft();const text=note.trim();
-    const place=()=>{deskNote=text;state=kitchenAction(state,'bowl','desk');save();closeDelivery();};
-    if(!api){if(text){deskStatus.textContent='留言还没发出。连接后重试，菜和草稿都在。';return;}place();return;}
-    network(async()=>{
-      const {card}=await api('/room/kitchen/card',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:roomDish(),note:text})});
-      remote.cards={...remote.cards,[role]:card};place();
-    },deskStatus);
+  deliveryOpen.onclick=()=>{
+    if(!openDelivery(nearDesk))return;
+    if(carrying()&&!occupied(nearDesk))placeAtDesk();
   };
+  dfind('[data-desk-close]').onclick=()=>closeDelivery();
+  dfind('[data-desk-set]').onclick=placeAtDesk;
   dfind('[data-desk-pick]').onclick=()=>{
-    if(!myDesk()||tableZone!==role)return;
-    note=deskNote;field.value=note;
+    if(!onDeskAt(tableZone))return;
     state=kitchenAction(state,'bowl','carried');save();closeDelivery();
   };
   dfind('[data-desk-clear]').onclick=()=>{
-    if(myDesk()&&tableZone===role){clearMeal();closeDelivery();}
+    if(onDeskAt(tableZone)){clearMeal();closeDelivery();}
   };
-  dfind('[data-desk-send]').onclick=()=>network(async()=>{
-    if(!carrying()||tableZone!==other||delivery.near(true)!==other)return;
-    applyRoomDraft();
-    await postMeal('room');clearMeal();
-    return '餐点已经送到 '+names[other]+' 的房间。';
-  },deskStatus);
+  dfind('[data-desk-send]').onclick=event=>{
+    if(!onDeskAt(tableZone)||delivery.near(true)!==tableZone)return;
+    if(!shared?.openFromRoom(event.currentTarget))deskStatus.textContent='暂时连不上共用餐桌，菜还在桌上。';
+  };
   dfind('[data-desk-take]').onclick=()=>network(async()=>{
     const dish=roomServing(remote.incoming);
     if(tableZone!==role||!dish)return;
@@ -340,16 +340,14 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
     return '你收下了'+sharedDish(dish)+'。';
   },deskStatus);
   function updateDelivery(free,now){
-    delivery.sync(plate(),state.bowlSpot,roomServing(remote.incoming),roomServing(remote.mine),active);
+    delivery.sync(plate(),state.bowlSpot,deskRoom,roomServing(remote.incoming),roomServing(remote.mine),active,now,plateHeat());
     deliveryUI.hidden=active;
     if(active)return;
     nearDesk=delivery.near(free);
     if(tableZone&&nearDesk!==tableZone&&!netBusy)closeDelivery(false);
     deliveryOpen.hidden=!atWork(nearDesk)||!deliveryPanel.hidden;
     if(bite)deliveryOpen.hidden=true;
-    if(!deliveryOpen.hidden)deliveryOpen.textContent=carrying()
-      ? nearDesk===role?'在自己的桌上放下':'送到 '+names[nearDesk]+' 的桌上'
-      : '查看'+names[nearDesk]+' 的餐桌';
+    if(!deliveryOpen.hidden)setText(deliveryOpen,carrying()&&!occupied(nearDesk)?'放到桌上':'查看 '+names[nearDesk]+' 的餐桌');
     carryHint.hidden=!carrying()||!deliveryPanel.hidden;
     if(!carryHint.hidden){
       const text=roomDish()+' · 端到房间桌边再放下';
@@ -358,7 +356,7 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
     if(!nextDeliveryCheck||(nearDesk&&now>=nextDeliveryCheck))refreshRoom();
     tickBite(now,false);
   }
-  function interactRoom(free,point={x:0,y:0}){
+  function interactRoom(free,point=null){
     if(!deliveryPanel.hidden){closeDelivery();return true;}
     return openDelivery(delivery.near(free,point));
   }
@@ -449,8 +447,8 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
     }
   };
   dfind('[data-desk-eat]').onclick=()=>{
-    if(bite||netBusy||tableZone!==role||!(carrying()||myDesk()))return;
-    eatOwnPlate();
+    if(bite||!(carrying()||onDeskAt(tableZone)))return;
+    closeDelivery();eatOwnPlate();
   };
   function eatGift(place,status){
     if(bite||!readyGift(remote.incoming,place))return;
@@ -484,7 +482,7 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
     else if(selected==='shells')words='蛋壳 · 点水槽旁边的垃圾桶丢掉';
     else if(selected==='jug')words=state.jugFull?'水壶里有水 · 点锅倒进去':'空水壶 · 到水槽旁点水龙头接水';
     else if(selected)words='手上：'+label(selected)+(food(selected)?' · 点物件放下，或点垃圾桶丢掉':' · 点物件放下，点地板松手');
-    else if(state.served)words=roomDish()+(myDesk()?' · 放在你的房间桌上':state.bowlSpot==='table'?' · 点餐桌可以留餐':'做好了 · 起好菜名再端走');
+    else if(state.served)words=roomDish()+(myDesk()?' · 放在 '+names[deskRoom]+' 的房间桌上':state.bowlSpot==='table'?' · 点餐桌可以留餐':'做好了 · 可以直接端走');
     else words='走近后点物件互动 · 电脑也可按 E';
     const value=notice||contextual(aimedItem)||words;
     if(hint.textContent!==value)hint.textContent=value;updateGuide();
@@ -542,7 +540,7 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
     c.position.copy(walkPos);c.position.y+=eyeSway;c.rotation.set(pitch,yaw,0,'YXZ');c.updateMatrixWorld();
   }
   const shared=mountKitchenMail({stage,role,request:sharedRequest,getMeal(){
-    if(!state.served||state.bowlSpot!=='table'||selected)return null;
+    if(!state.served||selected||(active?state.bowlSpot!=='table':!onDeskAt(tableZone)))return null;
     if(!mealId){mealId=crypto.randomUUID();save();}
     return {id:mealId,dish:dishType(state),title:state.title||'',food:mealFoodIds(state),visual:mealVisual(state)};
   },draw(mine,incoming){if(active&&model)model.setSharedDishes(mine,incoming);}});
@@ -719,7 +717,7 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
     }
     const movingBowl=selected==='bowl'&&(id==='table'||id==='serve-counter');
     const cracking=selected==='egg'&&(id==='mix'||id==='pot'),discarding=id==='bin',discardLabel=discarding?label(selected):'';
-    if(selected==='pot'&&next.served&&!state.served)mealId=null;
+    if(selected==='pot'&&next.served&&!state.served){mealId=null;servedAt=Date.now();}
     if(next!==state){
       if(movingBowl)model.dropFood('bowl',id);
       else if(cracking)model.startCrack(id);
@@ -917,6 +915,7 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
     const eating=tickBite(now,true);
     model.carry(selected,c,eating);
     if(model.update(state,now,delta,reducedMotion,flow))renderer.shadowMap.needsUpdate=true;
+    delivery.steamInKitchen(model.scene,c,state.served?model.props.get('bowl'):null,selected==='bowl'&&state.served,now,plateHeat());
     if(!pointer&&!jugTask&&table.hidden&&naming.hidden&&now>=aimAfter){
       aimAfter=now+92;aimed();const id=hitRay();
       if(aimedItem!==id){

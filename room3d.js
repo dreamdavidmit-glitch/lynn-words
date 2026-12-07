@@ -18,7 +18,7 @@ import { mountThreshold } from './room-threshold.js';
 import { mountRoomPresence } from './room-presence.js';
 import { mountRoomSpeech } from './room-speech.js';
 import { mountRoomKitchen } from './room-kitchen.js';
-import { deliveryBounds } from './room-kitchen-delivery.js';
+import { buildLynnMealPendant, deliveryBounds } from './room-kitchen-delivery.js';
 export { createPreviewRoomExchange } from './room-presence.js';
 
 RectAreaLightUniformsLib.init();
@@ -1589,6 +1589,7 @@ export function mountRoom3D(stage, options = {}) {
     'ceiling-left':ceilingLights[0],
     'ceiling-center':ceilingLights[1],
     'ceiling-right':ceilingLights[2],
+    ...(options.kitchenEnabled||options.kitchenApi ? {'lynn-meal-pendant':buildLynnMealPendant(scene)} : {}),
     ...(floorLamp ? {'floor-lamp':floorLamp} : {}),
     'david-main':{label:'David 房间顶灯',light:davidCeiling},
     'david-desk':davidDeskLamp,
