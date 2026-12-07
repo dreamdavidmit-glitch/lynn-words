@@ -11,7 +11,7 @@
   const CLAIM_PREFIX = '#sync-setup=';
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
-  let model, getState, applyState, getPresence, notify, timer = 0, presenceTimer = 0, claimOpenTimer = 0, ready = false, busy = false, pendingRemote = null, adminMode = '', adminSnapshots = null, snapshotPreview = null;
+  let model, getState, getSavedState, applyState, getPresence, notify, timer = 0, presenceTimer = 0, claimOpenTimer = 0, ready = false, busy = false, pendingRemote = null, adminMode = '', adminSnapshots = null, snapshotPreview = null;
   let queuedPush = false;
   let accessToken = '', accessRequired = false, accessResolve = null;
   let lastInteractionAt = Date.now();
@@ -274,6 +274,8 @@
   }
 
   async function push(state, baseRevision, force = false) {
+    state = getSavedState();
+    if (!state) return false;
     const requestToken = token();
     if (!requestToken || pendingRemote || (!ready && !force)) return false;
     if (busy) { queuedPush = true; return false; }
@@ -304,7 +306,7 @@
       return true;
     } catch (error) {
       if (requestToken === token()) {
-        setStatus(navigator.onLine ? 'error' : 'offline', navigator.onLine ? '同步失败，点此重试' : '离线中，本机已保存', error.message);
+        setStatus(navigator.onLine ? 'error' : 'offline', navigator.onLine ? '同步失败，点此重试' : '离线中，等待同步', error.message);
       }
       return false;
     } finally {
@@ -329,7 +331,8 @@
       if (old.lastHash && old.lastHash !== localHash) {
         pendingRemote = remote; ready = true; setStatus('conflict', '两台设备都有新进度'); open(); return localState;
       }
-      saveRemoteMeta(remote, remoteHash); ready = true; return remote.state;
+      await applyState(remote.state);
+      saveRemoteMeta(remote, remoteHash); ready = true; return getState();
     }
     ready = true;
     if (localHash !== old.lastHash) schedule(localState, true);
@@ -376,13 +379,25 @@
     snapshotPreview = await response.json(); return snapshotPreview;
   }
 
+  async function restoreCloudToDevice(announce = true) {
+    const sessionToken = token(), remote = await readRemote();
+    if (!sessionToken || sessionToken !== token()) throw new Error('同步登录已变化，请重新验证。');
+    if (!remote) throw new Error('云端还没有进度。');
+    const hash = await digest(remote.text);
+    if (sessionToken !== token()) throw new Error('同步登录已变化，请重新验证。');
+    await applyState(remote.state,{retry:()=>restoreCloudToDevice(announce)});
+    if (sessionToken !== token()) return;
+    saveRemoteMeta(remote, hash);
+    if (announce) { close(); notify('已经恢复到云端进度 ✓'); }
+  }
+
   async function restoreAdminSnapshot(id) {
     const response = await api('/admin/snapshots/restore', {method: 'POST', auth: false, tokenOverride: adminToken(), headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id})});
     if (!response.ok) throw new Error(await errorMessage(response));
     const result = await response.json();
     if (token()) {
-      const remote = await readRemote();
-      if (remote) { await applyState(remote.state); saveRemoteMeta(remote, await digest(remote.text)); }
+      try { await restoreCloudToDevice(false); }
+      catch (err) { throw new Error('云端快照已恢复，但本机尚未更新。'+err.message); }
     } else storage.remove(META_KEY);
     adminSnapshots = null; return result;
   }
@@ -505,18 +520,19 @@
   async function resolveConflict(action, button) {
     if (!pendingRemote || busy) return;
     const remote = pendingRemote, requestToken = token();
-    for (const choice of button.parentElement.querySelectorAll('button')) choice.disabled = true;
+    for (const choice of button?.parentElement?.querySelectorAll('button') || []) choice.disabled = true;
+    const retry = () => resolveConflict(action);
     try {
       if (action === 'use-cloud') {
         const hash = await digest(remote.text);
         if (requestToken !== token()) return;
-        await applyState(remote.state);
+        await applyState(remote.state,{retry});
         if (requestToken !== token()) return;
         pendingRemote = null;
         saveRemoteMeta(remote, hash);
         notify('已经使用云端进度 ✓');
       } else {
-        if (action === 'merge') await applyState(model.mergeStates(getState(), remote.state));
+        if (action === 'merge') await applyState(model.mergeStates(getState(), remote.state),{retry});
         if (requestToken !== token()) return;
         pendingRemote = null;
         if (!await push(getState(), remote.revision, true)) {
@@ -533,7 +549,7 @@
   }
 
   function init(options) {
-    model = options.model; getState = options.getState; applyState = options.applyState; getPresence = options.getPresence; notify = options.notify || (() => {});
+    model = options.model; getState = options.getState; getSavedState = options.getSavedState || options.getState; applyState = options.applyState; getPresence = options.getPresence; notify = options.notify || (() => {});
     root.document.addEventListener('click', event => {
       const openButton = event.target.closest('[data-sync-open]'); if (openButton) { open(); return; }
       const button = event.target.closest('[data-sync-action]'); if (!button) return;
@@ -558,7 +574,7 @@
         resetUserPassword().then(result => { setStatus('disconnected', '请设置新的同步密码'); open(); notify(result.preservedProgress ? '旧密码已失效，云端进度已保留 ✓' : '旧密码已失效，现在请设置新密码 ✓'); }).catch(error => { notify(error.message); session.remove(ADMIN_TOKEN_KEY); adminMode = 'reset'; open(); });
       }
       else if (action === 'sync-now') { push(getState(), meta().revision || 0, true).then(ok => { if (ok) { close(); notify('云端进度同步好啦 ✓'); } }); }
-      else if (action === 'restore') { readRemote().then(async remote => { if (!remote) throw new Error('云端还没有进度。'); await applyState(remote.state); saveRemoteMeta(remote, await digest(remote.text)); close(); notify('已经恢复到云端进度 ✓'); }).catch(error => notify(error.message)); }
+      else if (action === 'restore') { restoreCloudToDevice().catch(error => notify(error.message)); }
       else if (['use-cloud', 'use-device', 'merge'].includes(action)) resolveConflict(action, button);
     });
     root.document.addEventListener('submit', event => {
@@ -612,7 +628,7 @@
       });
     });
     root.addEventListener('online', () => { schedule(getState(), true); reportPresence('online'); });
-    root.addEventListener('offline', () => setStatus('offline', '离线中，本机已保存'));
+    root.addEventListener('offline', () => setStatus('offline', '离线中，等待同步'));
     for (const eventName of ['pointerdown', 'keydown', 'touchstart']) root.document.addEventListener(eventName, () => { lastInteractionAt = Date.now(); }, {passive: true});
     root.document.addEventListener('visibilitychange', () => {
       if (root.document.hidden && token() && ready) { reportPresence('away'); push(getState(), meta().revision || 0); }

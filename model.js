@@ -495,7 +495,16 @@
     if (!isRecord(data) || data.app !== APP_ID || data.version !== VERSION) throw new Error('请选择词序公开版导出的学习备份。');
     return validate(data.state);
   }
-  let databasePromise, saveQueue = Promise.resolve();
+  let databasePromise, saveQueue = Promise.resolve(), diskFingerprint, diskKnown = false;
+  const fingerprint = data => JSON.stringify(data);
+  function storageError(error) {
+    const name = error?.name;
+    const message = name === 'QuotaExceededError' ? '本机存储配额不足，尚未保存。请先导出备份。'
+      : ['SecurityError','NotAllowedError','InvalidStateError','ReadOnlyError'].includes(name) ? '浏览器目前不允许写入本机学习记录。请先导出备份。'
+      : name === 'AbortError' ? '本机保存被中止，旧记录未被替换。'
+      : '本机学习记录写入失败，旧记录未被替换。';
+    return Object.assign(new Error(message), {code:name || 'storage-write'});
+  }
   function openDatabase() {
     if (databasePromise) return databasePromise;
     databasePromise = new Promise((resolve, reject) => {
@@ -511,17 +520,30 @@
   async function load() {
     const db = await openDatabase();
     const data = await new Promise((resolve, reject) => { const tx = db.transaction(STORE_NAME, 'readonly'), req = tx.objectStore(STORE_NAME).get('main'); req.onsuccess = () => resolve(req.result); req.onerror = () => reject(new Error('读取学习记录失败；已有数据不会被覆盖。')); });
-    return data === undefined ? fresh() : validate(data);
+    const state = data === undefined ? fresh() : validate(data);
+    diskFingerprint = fingerprint(data); diskKnown = true;
+    return state;
   }
   function save(state) {
     let snapshot; try { snapshot = validate(state); } catch (error) { return Promise.reject(error); }
     const operation = saveQueue.catch(() => {}).then(async () => {
+      if (!diskKnown) throw new Error('还没有读到本机旧记录，暂时不覆盖。请先导出备份。');
       const db = await openDatabase();
       await new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).put(snapshot, 'main');
-        tx.oncomplete = () => resolve();
-        tx.onerror = tx.onabort = () => reject(new Error('保存失败，可能是浏览器空间不足。请先导出备份；旧记录未被替换。'));
+        let tx;
+        try { tx = db.transaction(STORE_NAME, 'readwrite'); } catch (err) { reject(storageError(err)); return; }
+        const store = tx.objectStore(STORE_NAME), read = store.get('main');
+        let fault;
+        tx.oncomplete = () => { diskFingerprint = fingerprint(snapshot); resolve(); };
+        tx.onabort = () => reject(fault || storageError(tx.error || {name:'AbortError'}));
+        tx.onerror = event => { fault ||= storageError(event.target.error || tx.error); };
+        read.onsuccess = () => {
+          if (fingerprint(read.result) !== diskFingerprint) {
+            fault = Object.assign(new Error('另一页面已保存更新的进度。请先导出这页的待保存内容，再重新打开比较。'), {code:'storage-conflict'});
+            tx.abort(); return;
+          }
+          try { store.put(snapshot, 'main'); } catch (err) { fault = storageError(err); tx.abort(); }
+        };
       });
       return snapshot;
     });
