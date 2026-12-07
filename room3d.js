@@ -17,6 +17,8 @@ import { mountHallBoard } from './room-hall-board.js';
 import { mountThreshold } from './room-threshold.js';
 import { mountRoomPresence } from './room-presence.js';
 import { mountRoomSpeech } from './room-speech.js';
+import { mountRoomKitchen } from './room-kitchen.js';
+import { deliveryBounds } from './room-kitchen-delivery.js';
 export { createPreviewRoomExchange } from './room-presence.js';
 
 RectAreaLightUniformsLib.init();
@@ -1248,7 +1250,9 @@ export function mountRoom3D(stage, options = {}) {
   camera.rotation.order = 'YXZ';
   const initialLook=options.startAt || new URLSearchParams(location.search).get('room-look');
   let yaw = initialLook === 'gallery' ? 0 : initialLook === 'sofa' ? Math.PI / 2 : initialLook === 'window' ? Math.PI : 3.28, pitch = -.055;
-  if (initialLook==='fog-window' || initialLook==='david-fog-window'){
+  if(initialLook==='kitchen-door'&&(options.kitchenEnabled||options.kitchenApi)) {
+    camera.position.set(davidRoomX/2,playerEyeHeight,hallZ-.40);yaw=Math.PI;pitch=0;
+  } else if (initialLook==='fog-window' || initialLook==='david-fog-window'){
     camera.position.set((initialLook==='fog-window'?0:davidRoomX)+1.72,1.56,3.15);yaw=Math.PI;pitch=0;
   } else if(initialLook==='entry-inside' || initialLook==='david-entry-inside'){
     const david=initialLook==='david-entry-inside';
@@ -1865,7 +1869,7 @@ export function mountRoom3D(stage, options = {}) {
       updateSeatControls();
     }
   };
-  const obstacles = [windowBenchBounds,lynnBed,...davidObstacles.map(([left,right,near,far])=>[left+davidRoomX,right+davidRoomX,near,far])];
+  const obstacles = [windowBenchBounds,lynnBed,...(options.kitchenEnabled||options.kitchenApi?[deliveryBounds]:[]),...davidObstacles.map(([left,right,near,far])=>[left+davidRoomX,right+davidRoomX,near,far])];
   if (season) obstacles.push(season.obstacle);
   if (owned.has('bed')) obstacles.push([-6.19,-2.52,-.36,1.53]);
   if (owned.has('lamp')) obstacles.push([-6.35,-5.45,1.78,3.05]);
@@ -2066,12 +2070,27 @@ export function mountRoom3D(stage, options = {}) {
     camera.updateProjectionMatrix();
   };
 
+  const kitchen=(options.kitchenEnabled||options.kitchenApi)?mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera:camera,box,disposeScene:disposeObject,
+    get windowTexture(){return valley.uniforms.valleyPreview.value;},
+    role:options.role||'lynn',api:options.kitchenApi,reducedMotion,onToggle(open){
+      keys.clear();resetStick();pointers.clear();dragging=false;canvas.classList.remove('is-dragging');
+      if(open)presence?.sample(null);
+      start();
+    }
+  }):null;
+  const canEnterKitchen=()=>!rest&&!seated&&!seatMotion&&!pendingSeat&&!thresholds.drawing();
   const draw = now => {
     if (destroyed || !visible || !valley.ready || document.hidden || document.body.classList.contains('message-open')) { frame = 0; return; }
     resize();
     const elapsed = Math.max(0, (now - lastFrame) / 1000);
     const delta = Math.min(.05,elapsed);
     lastFrame = now;
+    if(kitchen?.active) {
+      const forward=THREE.MathUtils.clamp(Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))-stickY,-1,1);
+      const side=THREE.MathUtils.clamp(Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'))+stickX,-1,1);
+      kitchen.draw(now,delta,width,height,{forward,side});
+      frame=requestAnimationFrame(draw);return;
+    }
     corners.step();dusk?.step(Math.min(1,elapsed));
     removeGaitOffset();
     const forward = THREE.MathUtils.clamp((keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0)-stickY,-1,1);
@@ -2163,6 +2182,7 @@ export function mountRoom3D(stage, options = {}) {
     const hit = raycaster.intersectObjects(photoTargets, false)[0];
     nearPhoto = hit && hit.distance <= 3.6 ? hit.object.userData.photo : null;
     const zone=suiteZone(camera.position.x);
+    kitchen?.updateHall(canEnterKitchen(),now);
     const available=freeSeat(zone);
     nearSofa=!rest && !seated && available && available.exit.distanceTo(camera.position)<2.25;
     if (incomingGesture && now-incomingGesture.at>5400) incomingGesture=null;
@@ -2268,6 +2288,7 @@ export function mountRoom3D(stage, options = {}) {
   const openFocusedPhoto = () => { if (nearPhoto) options.onPhoto?.(nearPhoto); };
   const onPointerDown = event => {
     canvas.focus({preventScroll:true});
+    if(kitchen?.active){kitchen.pointerDown(event);return;}
     if(thresholds.drawing())return;
     if(!pointers.size && thresholds.directStart(event)){
       gaitWeight=0;smoothForward=smoothSideways=0;fovTarget=camera.fov;
@@ -2283,6 +2304,7 @@ export function mountRoom3D(stage, options = {}) {
     canvas.classList.add('is-dragging');
   };
   const onPointerMove = event => {
+    if(kitchen?.active){kitchen.pointerMove(event);return;}
     if(thresholds.directMove(event)||thresholds.drawing())return;
     if (pointers.has(event.pointerId)) pointers.set(event.pointerId,[event.clientX,event.clientY]);
     if (pointers.size === 2) {
@@ -2298,8 +2320,9 @@ export function mountRoom3D(stage, options = {}) {
     pitch = THREE.MathUtils.clamp(pitch - dy * .0034, playerLookDown, .92);
     dragX = event.clientX; dragY = event.clientY;
   };
-  const onLostInk=event=>thresholds.directEnd(event);
+  const onLostInk=event=>kitchen?.active?kitchen.pointerUp(event):thresholds.directEnd(event);
   const onPointerUp = event => {
+    if(kitchen?.active){kitchen.pointerUp(event);return;}
     if(thresholds.directEnd(event)||!pointers.has(event.pointerId))return;
     pointers.delete(event.pointerId);
     if (pointers.size < 2) pinchDistance=0;
@@ -2307,6 +2330,9 @@ export function mountRoom3D(stage, options = {}) {
       const rect = canvas.getBoundingClientRect();
       pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, 1 - (event.clientY - rect.top) / rect.height * 2);
       raycaster.setFromCamera(pointer, camera);
+      if(kitchen?.interactRoom(canEnterKitchen(),pointer)||kitchen?.tryEnter(canEnterKitchen(),pointer)){
+        dragging=false;canvas.classList.remove('is-dragging');canvas.releasePointerCapture?.(event.pointerId);return;
+      }
       if(board.interact(pointer.x,pointer.y)||corners.interact(pointer.x,pointer.y)){dragging=false;canvas.classList.remove('is-dragging');return;}
       const sofa=sofas[suiteZone(camera.position.x)]?.model;
       const sofaHit=!seated && sofa && raycaster.intersectObject(sofa,true)[0];
@@ -2333,16 +2359,19 @@ export function mountRoom3D(stage, options = {}) {
       event.preventDefault();
     }
     if (event.repeat) return;
+    if(kitchen?.active){if(kitchen.keyAction(event.code))event.preventDefault();return;}
     if (['KeyG','KeyF'].includes(event.code)) {
       sendGesture(event.code==='KeyG' ? 'wave' : 'point');
       event.preventDefault();
     } else if (event.code === 'KeyE') {
       if (seated) toggleSeat();
       else if (rest || nearBed) toggleBed();
-      else if (board.interact() || thresholds.toggleNear()) {}
+      else if (kitchen?.interactRoom(canEnterKitchen()) || kitchen?.tryEnter(canEnterKitchen()) || board.interact() || thresholds.toggleNear()) {}
       else if (nearBalcony) toggleBalcony();
       else if (nearPhoto) openFocusedPhoto();
       else if (seated || nearSofa) toggleSeat();
+      event.preventDefault();
+    } else if (event.code === 'Escape' && kitchen?.closeRoomCard()) {
       event.preventDefault();
     } else if (event.code === 'Escape' && (seated || rest) && document.fullscreenElement !== stage) {
       if(rest) toggleBed(); else toggleSeat();
@@ -2350,8 +2379,9 @@ export function mountRoom3D(stage, options = {}) {
     }
   };
   const onKeyUp = event => keys.delete(event.code);
-  const onBlur = () => { keys.clear(); resetStick(); };
+  const onBlur = () => { keys.clear(); resetStick(); kitchen?.cancelPointer(); };
   const onWheel = event => {
+    if(kitchen?.active){event.preventDefault();return;}
     if(thresholds.drawing()){event.preventDefault();return;}
     fovTarget = THREE.MathUtils.clamp(fovTarget + Math.sign(event.deltaY) * 3.5, 46, 74);
     saveViewIfSeated();
@@ -2378,7 +2408,7 @@ export function mountRoom3D(stage, options = {}) {
   };
   const endStick=e=>{if(e.pointerId===stickPointer)resetStick();};
   const stickEvents=[['pointerdown',startStick],['pointermove',moveJoystick],['pointerup',endStick],['pointercancel',endStick],['lostpointercapture',endStick]];
-  const onVisibility = () => { if(document.hidden)resetStick(); if (!document.hidden) { lastFrame=performance.now(); start(); } };
+  const onVisibility = () => { if(document.hidden){resetStick();kitchen?.cancelPointer();} if (!document.hidden) { lastFrame=performance.now(); start(); } };
   const persistRoom = () => { saveViewIfSeated(); dusk?.persist(); };
   const toggleFullscreen = async () => {
     try {
@@ -2433,7 +2463,7 @@ export function mountRoom3D(stage, options = {}) {
       dusk?.destroy();
       ambience?.destroy();
       destroyed = true;
-      thresholds.destroy();board.destroy();corners.destroy();
+      thresholds.destroy();board.destroy();corners.destroy();kitchen?.destroy();
       presence?.destroy();speech?.destroy();
       if (frame) cancelAnimationFrame(frame);
       canvas.removeEventListener('pointerdown', onPointerDown);

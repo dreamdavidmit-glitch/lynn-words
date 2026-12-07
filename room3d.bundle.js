@@ -25,11 +25,464 @@ var LynnRoom3D = (() => {
     supportsRoom3D: () => supportsRoom3D
   });
 
+  // vendor/three/three.module.min.js
+  var three_module_min_exports = {};
+  __export(three_module_min_exports, {
+    ACESFilmicToneMapping: () => ACESFilmicToneMapping,
+    AddEquation: () => AddEquation,
+    AddOperation: () => AddOperation,
+    AdditiveAnimationBlendMode: () => AdditiveAnimationBlendMode,
+    AdditiveBlending: () => AdditiveBlending,
+    AgXToneMapping: () => AgXToneMapping,
+    AlphaFormat: () => AlphaFormat,
+    AlwaysCompare: () => AlwaysCompare,
+    AlwaysDepth: () => AlwaysDepth,
+    AlwaysStencilFunc: () => AlwaysStencilFunc,
+    AmbientLight: () => AmbientLight,
+    AnimationAction: () => AnimationAction,
+    AnimationClip: () => AnimationClip,
+    AnimationLoader: () => AnimationLoader,
+    AnimationMixer: () => AnimationMixer,
+    AnimationObjectGroup: () => AnimationObjectGroup,
+    AnimationUtils: () => AnimationUtils,
+    ArcCurve: () => ArcCurve,
+    ArrayCamera: () => ArrayCamera,
+    ArrowHelper: () => ArrowHelper,
+    AttachedBindMode: () => AttachedBindMode,
+    Audio: () => Audio2,
+    AudioAnalyser: () => AudioAnalyser,
+    AudioContext: () => AudioContext,
+    AudioListener: () => AudioListener,
+    AudioLoader: () => AudioLoader,
+    AxesHelper: () => AxesHelper,
+    BackSide: () => BackSide,
+    BasicDepthPacking: () => BasicDepthPacking,
+    BasicShadowMap: () => BasicShadowMap,
+    BatchedMesh: () => BatchedMesh,
+    BezierInterpolant: () => BezierInterpolant,
+    Bone: () => Bone,
+    BooleanKeyframeTrack: () => BooleanKeyframeTrack,
+    Box2: () => Box2,
+    Box3: () => Box3,
+    Box3Helper: () => Box3Helper,
+    BoxGeometry: () => BoxGeometry,
+    BoxHelper: () => BoxHelper,
+    BufferAttribute: () => BufferAttribute,
+    BufferGeometry: () => BufferGeometry,
+    BufferGeometryLoader: () => BufferGeometryLoader,
+    ByteType: () => ByteType,
+    Cache: () => Cache,
+    Camera: () => Camera,
+    CameraHelper: () => CameraHelper,
+    CanvasTexture: () => CanvasTexture,
+    CapsuleGeometry: () => CapsuleGeometry,
+    CatmullRomCurve3: () => CatmullRomCurve3,
+    CineonToneMapping: () => CineonToneMapping,
+    CircleGeometry: () => CircleGeometry,
+    ClampToEdgeWrapping: () => ClampToEdgeWrapping,
+    Clock: () => Clock,
+    Color: () => Color,
+    ColorKeyframeTrack: () => ColorKeyframeTrack,
+    ColorManagement: () => ColorManagement,
+    Compatibility: () => Compatibility,
+    CompressedArrayTexture: () => CompressedArrayTexture,
+    CompressedCubeTexture: () => CompressedCubeTexture,
+    CompressedTexture: () => CompressedTexture,
+    CompressedTextureLoader: () => CompressedTextureLoader,
+    ConeGeometry: () => ConeGeometry,
+    ConstantAlphaFactor: () => ConstantAlphaFactor,
+    ConstantColorFactor: () => ConstantColorFactor,
+    Controls: () => Controls,
+    CubeCamera: () => CubeCamera,
+    CubeDepthTexture: () => CubeDepthTexture,
+    CubeReflectionMapping: () => CubeReflectionMapping,
+    CubeRefractionMapping: () => CubeRefractionMapping,
+    CubeTexture: () => CubeTexture,
+    CubeTextureLoader: () => CubeTextureLoader,
+    CubeUVReflectionMapping: () => CubeUVReflectionMapping,
+    CubicBezierCurve: () => CubicBezierCurve,
+    CubicBezierCurve3: () => CubicBezierCurve3,
+    CubicInterpolant: () => CubicInterpolant,
+    CullFaceBack: () => CullFaceBack,
+    CullFaceFront: () => CullFaceFront,
+    CullFaceFrontBack: () => CullFaceFrontBack,
+    CullFaceNone: () => CullFaceNone,
+    Curve: () => Curve,
+    CurvePath: () => CurvePath,
+    CustomBlending: () => CustomBlending,
+    CustomToneMapping: () => CustomToneMapping,
+    CylinderGeometry: () => CylinderGeometry,
+    Cylindrical: () => Cylindrical,
+    Data3DTexture: () => Data3DTexture,
+    DataArrayTexture: () => DataArrayTexture,
+    DataTexture: () => DataTexture,
+    DataTextureLoader: () => DataTextureLoader,
+    DataUtils: () => DataUtils,
+    DecrementStencilOp: () => DecrementStencilOp,
+    DecrementWrapStencilOp: () => DecrementWrapStencilOp,
+    DefaultLoadingManager: () => DefaultLoadingManager,
+    DepthFormat: () => DepthFormat,
+    DepthStencilFormat: () => DepthStencilFormat,
+    DepthTexture: () => DepthTexture,
+    DetachedBindMode: () => DetachedBindMode,
+    DirectionalLight: () => DirectionalLight,
+    DirectionalLightHelper: () => DirectionalLightHelper,
+    DiscreteInterpolant: () => DiscreteInterpolant,
+    DodecahedronGeometry: () => DodecahedronGeometry,
+    DoubleSide: () => DoubleSide,
+    DstAlphaFactor: () => DstAlphaFactor,
+    DstColorFactor: () => DstColorFactor,
+    DynamicCopyUsage: () => DynamicCopyUsage,
+    DynamicDrawUsage: () => DynamicDrawUsage,
+    DynamicReadUsage: () => DynamicReadUsage,
+    EdgesGeometry: () => EdgesGeometry,
+    EllipseCurve: () => EllipseCurve,
+    EqualCompare: () => EqualCompare,
+    EqualDepth: () => EqualDepth,
+    EqualStencilFunc: () => EqualStencilFunc,
+    EquirectangularReflectionMapping: () => EquirectangularReflectionMapping,
+    EquirectangularRefractionMapping: () => EquirectangularRefractionMapping,
+    Euler: () => Euler,
+    EventDispatcher: () => EventDispatcher,
+    ExternalTexture: () => ExternalTexture,
+    ExtrudeGeometry: () => ExtrudeGeometry,
+    FileLoader: () => FileLoader,
+    Float16BufferAttribute: () => Float16BufferAttribute,
+    Float32BufferAttribute: () => Float32BufferAttribute,
+    FloatType: () => FloatType,
+    Fog: () => Fog,
+    FogExp2: () => FogExp2,
+    FramebufferTexture: () => FramebufferTexture,
+    FrontSide: () => FrontSide,
+    Frustum: () => Frustum,
+    FrustumArray: () => FrustumArray,
+    GLBufferAttribute: () => GLBufferAttribute,
+    GLSL1: () => GLSL1,
+    GLSL3: () => GLSL3,
+    GreaterCompare: () => GreaterCompare,
+    GreaterDepth: () => GreaterDepth,
+    GreaterEqualCompare: () => GreaterEqualCompare,
+    GreaterEqualDepth: () => GreaterEqualDepth,
+    GreaterEqualStencilFunc: () => GreaterEqualStencilFunc,
+    GreaterStencilFunc: () => GreaterStencilFunc,
+    GridHelper: () => GridHelper,
+    Group: () => Group,
+    HTMLTexture: () => HTMLTexture,
+    HalfFloatType: () => HalfFloatType,
+    HemisphereLight: () => HemisphereLight,
+    HemisphereLightHelper: () => HemisphereLightHelper,
+    IcosahedronGeometry: () => IcosahedronGeometry,
+    ImageBitmapLoader: () => ImageBitmapLoader,
+    ImageLoader: () => ImageLoader,
+    ImageUtils: () => ImageUtils,
+    IncrementStencilOp: () => IncrementStencilOp,
+    IncrementWrapStencilOp: () => IncrementWrapStencilOp,
+    InstancedBufferAttribute: () => InstancedBufferAttribute,
+    InstancedBufferGeometry: () => InstancedBufferGeometry,
+    InstancedInterleavedBuffer: () => InstancedInterleavedBuffer,
+    InstancedMesh: () => InstancedMesh,
+    Int16BufferAttribute: () => Int16BufferAttribute,
+    Int32BufferAttribute: () => Int32BufferAttribute,
+    Int8BufferAttribute: () => Int8BufferAttribute,
+    IntType: () => IntType,
+    InterleavedBuffer: () => InterleavedBuffer,
+    InterleavedBufferAttribute: () => InterleavedBufferAttribute,
+    Interpolant: () => Interpolant,
+    InterpolateBezier: () => InterpolateBezier,
+    InterpolateDiscrete: () => InterpolateDiscrete,
+    InterpolateLinear: () => InterpolateLinear,
+    InterpolateSmooth: () => InterpolateSmooth,
+    InterpolationSamplingMode: () => InterpolationSamplingMode,
+    InterpolationSamplingType: () => InterpolationSamplingType,
+    InvertStencilOp: () => InvertStencilOp,
+    KeepStencilOp: () => KeepStencilOp,
+    KeyframeTrack: () => KeyframeTrack,
+    LOD: () => LOD,
+    LatheGeometry: () => LatheGeometry,
+    Layers: () => Layers,
+    LessCompare: () => LessCompare,
+    LessDepth: () => LessDepth,
+    LessEqualCompare: () => LessEqualCompare,
+    LessEqualDepth: () => LessEqualDepth,
+    LessEqualStencilFunc: () => LessEqualStencilFunc,
+    LessStencilFunc: () => LessStencilFunc,
+    Light: () => Light,
+    LightProbe: () => LightProbe,
+    LightShadow: () => LightShadow,
+    Line: () => Line,
+    Line3: () => Line3,
+    LineBasicMaterial: () => LineBasicMaterial,
+    LineCurve: () => LineCurve,
+    LineCurve3: () => LineCurve3,
+    LineDashedMaterial: () => LineDashedMaterial,
+    LineLoop: () => LineLoop,
+    LineSegments: () => LineSegments,
+    LinearFilter: () => LinearFilter,
+    LinearInterpolant: () => LinearInterpolant,
+    LinearMipMapLinearFilter: () => LinearMipMapLinearFilter,
+    LinearMipMapNearestFilter: () => LinearMipMapNearestFilter,
+    LinearMipmapLinearFilter: () => LinearMipmapLinearFilter,
+    LinearMipmapNearestFilter: () => LinearMipmapNearestFilter,
+    LinearSRGBColorSpace: () => LinearSRGBColorSpace,
+    LinearToneMapping: () => LinearToneMapping,
+    LinearTransfer: () => LinearTransfer,
+    Loader: () => Loader,
+    LoaderUtils: () => LoaderUtils,
+    LoadingManager: () => LoadingManager,
+    LoopOnce: () => LoopOnce,
+    LoopPingPong: () => LoopPingPong,
+    LoopRepeat: () => LoopRepeat,
+    MOUSE: () => MOUSE,
+    Material: () => Material,
+    MaterialBlending: () => MaterialBlending,
+    MaterialLoader: () => MaterialLoader,
+    MathUtils: () => MathUtils,
+    Matrix2: () => Matrix2,
+    Matrix3: () => Matrix3,
+    Matrix4: () => Matrix4,
+    MaxEquation: () => MaxEquation,
+    Mesh: () => Mesh,
+    MeshBasicMaterial: () => MeshBasicMaterial,
+    MeshDepthMaterial: () => MeshDepthMaterial,
+    MeshDistanceMaterial: () => MeshDistanceMaterial,
+    MeshLambertMaterial: () => MeshLambertMaterial,
+    MeshMatcapMaterial: () => MeshMatcapMaterial,
+    MeshNormalMaterial: () => MeshNormalMaterial,
+    MeshPhongMaterial: () => MeshPhongMaterial,
+    MeshPhysicalMaterial: () => MeshPhysicalMaterial,
+    MeshStandardMaterial: () => MeshStandardMaterial,
+    MeshToonMaterial: () => MeshToonMaterial,
+    MinEquation: () => MinEquation,
+    MirroredRepeatWrapping: () => MirroredRepeatWrapping,
+    MixOperation: () => MixOperation,
+    MultiplyBlending: () => MultiplyBlending,
+    MultiplyOperation: () => MultiplyOperation,
+    NearestFilter: () => NearestFilter,
+    NearestMipMapLinearFilter: () => NearestMipMapLinearFilter,
+    NearestMipMapNearestFilter: () => NearestMipMapNearestFilter,
+    NearestMipmapLinearFilter: () => NearestMipmapLinearFilter,
+    NearestMipmapNearestFilter: () => NearestMipmapNearestFilter,
+    NeutralToneMapping: () => NeutralToneMapping,
+    NeverCompare: () => NeverCompare,
+    NeverDepth: () => NeverDepth,
+    NeverStencilFunc: () => NeverStencilFunc,
+    NoBlending: () => NoBlending,
+    NoColorSpace: () => NoColorSpace,
+    NoNormalPacking: () => NoNormalPacking,
+    NoToneMapping: () => NoToneMapping,
+    NormalAnimationBlendMode: () => NormalAnimationBlendMode,
+    NormalBlending: () => NormalBlending,
+    NormalGAPacking: () => NormalGAPacking,
+    NormalRGPacking: () => NormalRGPacking,
+    NotEqualCompare: () => NotEqualCompare,
+    NotEqualDepth: () => NotEqualDepth,
+    NotEqualStencilFunc: () => NotEqualStencilFunc,
+    NumberKeyframeTrack: () => NumberKeyframeTrack,
+    Object3D: () => Object3D,
+    ObjectLoader: () => ObjectLoader,
+    ObjectSpaceNormalMap: () => ObjectSpaceNormalMap,
+    OctahedronGeometry: () => OctahedronGeometry,
+    OneFactor: () => OneFactor,
+    OneMinusConstantAlphaFactor: () => OneMinusConstantAlphaFactor,
+    OneMinusConstantColorFactor: () => OneMinusConstantColorFactor,
+    OneMinusDstAlphaFactor: () => OneMinusDstAlphaFactor,
+    OneMinusDstColorFactor: () => OneMinusDstColorFactor,
+    OneMinusSrcAlphaFactor: () => OneMinusSrcAlphaFactor,
+    OneMinusSrcColorFactor: () => OneMinusSrcColorFactor,
+    OrthographicCamera: () => OrthographicCamera,
+    PCFShadowMap: () => PCFShadowMap,
+    PCFSoftShadowMap: () => PCFSoftShadowMap,
+    PMREMGenerator: () => PMREMGenerator,
+    Path: () => Path,
+    PerspectiveCamera: () => PerspectiveCamera,
+    Plane: () => Plane,
+    PlaneGeometry: () => PlaneGeometry,
+    PlaneHelper: () => PlaneHelper,
+    PointLight: () => PointLight,
+    PointLightHelper: () => PointLightHelper,
+    Points: () => Points,
+    PointsMaterial: () => PointsMaterial,
+    PolarGridHelper: () => PolarGridHelper,
+    PolyhedronGeometry: () => PolyhedronGeometry,
+    PositionalAudio: () => PositionalAudio,
+    PropertyBinding: () => PropertyBinding,
+    PropertyMixer: () => PropertyMixer,
+    QuadraticBezierCurve: () => QuadraticBezierCurve,
+    QuadraticBezierCurve3: () => QuadraticBezierCurve3,
+    Quaternion: () => Quaternion,
+    QuaternionKeyframeTrack: () => QuaternionKeyframeTrack,
+    QuaternionLinearInterpolant: () => QuaternionLinearInterpolant,
+    R11_EAC_Format: () => R11_EAC_Format,
+    RED_GREEN_RGTC2_Format: () => RED_GREEN_RGTC2_Format,
+    RED_RGTC1_Format: () => RED_RGTC1_Format,
+    REVISION: () => REVISION,
+    RG11_EAC_Format: () => RG11_EAC_Format,
+    RGBADepthPacking: () => RGBADepthPacking,
+    RGBAFormat: () => RGBAFormat,
+    RGBAIntegerFormat: () => RGBAIntegerFormat,
+    RGBA_ASTC_10x10_Format: () => RGBA_ASTC_10x10_Format,
+    RGBA_ASTC_10x5_Format: () => RGBA_ASTC_10x5_Format,
+    RGBA_ASTC_10x6_Format: () => RGBA_ASTC_10x6_Format,
+    RGBA_ASTC_10x8_Format: () => RGBA_ASTC_10x8_Format,
+    RGBA_ASTC_12x10_Format: () => RGBA_ASTC_12x10_Format,
+    RGBA_ASTC_12x12_Format: () => RGBA_ASTC_12x12_Format,
+    RGBA_ASTC_4x4_Format: () => RGBA_ASTC_4x4_Format,
+    RGBA_ASTC_5x4_Format: () => RGBA_ASTC_5x4_Format,
+    RGBA_ASTC_5x5_Format: () => RGBA_ASTC_5x5_Format,
+    RGBA_ASTC_6x5_Format: () => RGBA_ASTC_6x5_Format,
+    RGBA_ASTC_6x6_Format: () => RGBA_ASTC_6x6_Format,
+    RGBA_ASTC_8x5_Format: () => RGBA_ASTC_8x5_Format,
+    RGBA_ASTC_8x6_Format: () => RGBA_ASTC_8x6_Format,
+    RGBA_ASTC_8x8_Format: () => RGBA_ASTC_8x8_Format,
+    RGBA_BPTC_Format: () => RGBA_BPTC_Format,
+    RGBA_ETC2_EAC_Format: () => RGBA_ETC2_EAC_Format,
+    RGBA_PVRTC_2BPPV1_Format: () => RGBA_PVRTC_2BPPV1_Format,
+    RGBA_PVRTC_4BPPV1_Format: () => RGBA_PVRTC_4BPPV1_Format,
+    RGBA_S3TC_DXT1_Format: () => RGBA_S3TC_DXT1_Format,
+    RGBA_S3TC_DXT3_Format: () => RGBA_S3TC_DXT3_Format,
+    RGBA_S3TC_DXT5_Format: () => RGBA_S3TC_DXT5_Format,
+    RGBDepthPacking: () => RGBDepthPacking,
+    RGBFormat: () => RGBFormat,
+    RGBIntegerFormat: () => RGBIntegerFormat,
+    RGB_BPTC_SIGNED_Format: () => RGB_BPTC_SIGNED_Format,
+    RGB_BPTC_UNSIGNED_Format: () => RGB_BPTC_UNSIGNED_Format,
+    RGB_ETC1_Format: () => RGB_ETC1_Format,
+    RGB_ETC2_Format: () => RGB_ETC2_Format,
+    RGB_PVRTC_2BPPV1_Format: () => RGB_PVRTC_2BPPV1_Format,
+    RGB_PVRTC_4BPPV1_Format: () => RGB_PVRTC_4BPPV1_Format,
+    RGB_S3TC_DXT1_Format: () => RGB_S3TC_DXT1_Format,
+    RGDepthPacking: () => RGDepthPacking,
+    RGFormat: () => RGFormat,
+    RGIntegerFormat: () => RGIntegerFormat,
+    RawShaderMaterial: () => RawShaderMaterial,
+    Ray: () => Ray,
+    Raycaster: () => Raycaster,
+    RectAreaLight: () => RectAreaLight,
+    RedFormat: () => RedFormat,
+    RedIntegerFormat: () => RedIntegerFormat,
+    ReinhardToneMapping: () => ReinhardToneMapping,
+    RenderObjectRefreshType: () => RenderObjectRefreshType,
+    RenderTarget: () => RenderTarget,
+    RenderTarget3D: () => RenderTarget3D,
+    RepeatWrapping: () => RepeatWrapping,
+    ReplaceStencilOp: () => ReplaceStencilOp,
+    ReverseSubtractEquation: () => ReverseSubtractEquation,
+    RingGeometry: () => RingGeometry,
+    SIGNED_R11_EAC_Format: () => SIGNED_R11_EAC_Format,
+    SIGNED_RED_GREEN_RGTC2_Format: () => SIGNED_RED_GREEN_RGTC2_Format,
+    SIGNED_RED_RGTC1_Format: () => SIGNED_RED_RGTC1_Format,
+    SIGNED_RG11_EAC_Format: () => SIGNED_RG11_EAC_Format,
+    SRGBColorSpace: () => SRGBColorSpace,
+    SRGBTransfer: () => SRGBTransfer,
+    Scene: () => Scene,
+    ShaderChunk: () => ShaderChunk,
+    ShaderLib: () => ShaderLib,
+    ShaderMaterial: () => ShaderMaterial,
+    ShadowMaterial: () => ShadowMaterial,
+    Shape: () => Shape,
+    ShapeGeometry: () => ShapeGeometry,
+    ShapePath: () => ShapePath,
+    ShapeUtils: () => ShapeUtils,
+    ShortType: () => ShortType,
+    Skeleton: () => Skeleton,
+    SkeletonHelper: () => SkeletonHelper,
+    SkinnedMesh: () => SkinnedMesh,
+    Source: () => Source,
+    Sphere: () => Sphere,
+    SphereGeometry: () => SphereGeometry,
+    Spherical: () => Spherical,
+    SphericalHarmonics3: () => SphericalHarmonics3,
+    SplineCurve: () => SplineCurve,
+    SpotLight: () => SpotLight,
+    SpotLightHelper: () => SpotLightHelper,
+    Sprite: () => Sprite,
+    SpriteMaterial: () => SpriteMaterial,
+    SrcAlphaFactor: () => SrcAlphaFactor,
+    SrcAlphaSaturateFactor: () => SrcAlphaSaturateFactor,
+    SrcColorFactor: () => SrcColorFactor,
+    StaticCopyUsage: () => StaticCopyUsage,
+    StaticDrawUsage: () => StaticDrawUsage,
+    StaticReadUsage: () => StaticReadUsage,
+    StereoCamera: () => StereoCamera,
+    StreamCopyUsage: () => StreamCopyUsage,
+    StreamDrawUsage: () => StreamDrawUsage,
+    StreamReadUsage: () => StreamReadUsage,
+    StringKeyframeTrack: () => StringKeyframeTrack,
+    SubtractEquation: () => SubtractEquation,
+    SubtractiveBlending: () => SubtractiveBlending,
+    TOUCH: () => TOUCH,
+    TangentSpaceNormalMap: () => TangentSpaceNormalMap,
+    TetrahedronGeometry: () => TetrahedronGeometry,
+    Texture: () => Texture,
+    TextureLoader: () => TextureLoader,
+    TextureSource: () => TextureSource,
+    TextureUtils: () => TextureUtils,
+    Timer: () => Timer,
+    TimestampQuery: () => TimestampQuery,
+    TorusGeometry: () => TorusGeometry,
+    TorusKnotGeometry: () => TorusKnotGeometry,
+    Triangle: () => Triangle,
+    TriangleFanDrawMode: () => TriangleFanDrawMode,
+    TriangleStripDrawMode: () => TriangleStripDrawMode,
+    TrianglesDrawMode: () => TrianglesDrawMode,
+    TubeGeometry: () => TubeGeometry,
+    UVMapping: () => UVMapping,
+    Uint16BufferAttribute: () => Uint16BufferAttribute,
+    Uint32BufferAttribute: () => Uint32BufferAttribute,
+    Uint8BufferAttribute: () => Uint8BufferAttribute,
+    Uint8ClampedBufferAttribute: () => Uint8ClampedBufferAttribute,
+    Uniform: () => Uniform,
+    UniformsGroup: () => UniformsGroup,
+    UniformsLib: () => UniformsLib,
+    UniformsUtils: () => UniformsUtils,
+    UnsignedByteType: () => UnsignedByteType,
+    UnsignedInt101111Type: () => UnsignedInt101111Type,
+    UnsignedInt248Type: () => UnsignedInt248Type,
+    UnsignedInt5999Type: () => UnsignedInt5999Type,
+    UnsignedIntType: () => UnsignedIntType,
+    UnsignedShort4444Type: () => UnsignedShort4444Type,
+    UnsignedShort5551Type: () => UnsignedShort5551Type,
+    UnsignedShortType: () => UnsignedShortType,
+    VSMShadowMap: () => VSMShadowMap,
+    Vector2: () => Vector2,
+    Vector3: () => Vector3,
+    Vector4: () => Vector4,
+    VectorKeyframeTrack: () => VectorKeyframeTrack,
+    VideoFrameTexture: () => VideoFrameTexture,
+    VideoTexture: () => VideoTexture,
+    WebGL3DRenderTarget: () => WebGL3DRenderTarget,
+    WebGLArrayRenderTarget: () => WebGLArrayRenderTarget,
+    WebGLCoordinateSystem: () => WebGLCoordinateSystem,
+    WebGLCubeRenderTarget: () => WebGLCubeRenderTarget,
+    WebGLRenderTarget: () => WebGLRenderTarget,
+    WebGLRenderer: () => WebGLRenderer,
+    WebGLUtils: () => WebGLUtils,
+    WebGPUCoordinateSystem: () => WebGPUCoordinateSystem,
+    WebXRController: () => WebXRController,
+    WireframeGeometry: () => WireframeGeometry,
+    WrapAroundEnding: () => WrapAroundEnding,
+    ZeroCurvatureEnding: () => ZeroCurvatureEnding,
+    ZeroFactor: () => ZeroFactor,
+    ZeroSlopeEnding: () => ZeroSlopeEnding,
+    ZeroStencilOp: () => ZeroStencilOp,
+    createCanvasElement: () => createCanvasElement,
+    error: () => error,
+    getConsoleFunction: () => getConsoleFunction,
+    log: () => log,
+    setConsoleFunction: () => setConsoleFunction,
+    warn: () => warn,
+    warnOnce: () => warnOnce
+  });
+
   // vendor/three/three.core.js
   var REVISION = "186";
+  var MOUSE = { LEFT: 0, MIDDLE: 1, RIGHT: 2, ROTATE: 0, DOLLY: 1, PAN: 2 };
+  var TOUCH = { ROTATE: 0, PAN: 1, DOLLY_PAN: 2, DOLLY_ROTATE: 3 };
   var CullFaceNone = 0;
   var CullFaceBack = 1;
   var CullFaceFront = 2;
+  var CullFaceFrontBack = 3;
+  var BasicShadowMap = 0;
   var PCFShadowMap = 1;
   var PCFSoftShadowMap = 2;
   var VSMShadowMap = 3;
@@ -42,6 +495,7 @@ var LynnRoom3D = (() => {
   var SubtractiveBlending = 3;
   var MultiplyBlending = 4;
   var CustomBlending = 5;
+  var MaterialBlending = 6;
   var AddEquation = 100;
   var SubtractEquation = 101;
   var ReverseSubtractEquation = 102;
@@ -81,6 +535,8 @@ var LynnRoom3D = (() => {
   var CustomToneMapping = 5;
   var AgXToneMapping = 6;
   var NeutralToneMapping = 7;
+  var AttachedBindMode = "attached";
+  var DetachedBindMode = "detached";
   var UVMapping = 300;
   var CubeReflectionMapping = 301;
   var CubeRefractionMapping = 302;
@@ -92,10 +548,14 @@ var LynnRoom3D = (() => {
   var MirroredRepeatWrapping = 1002;
   var NearestFilter = 1003;
   var NearestMipmapNearestFilter = 1004;
+  var NearestMipMapNearestFilter = 1004;
   var NearestMipmapLinearFilter = 1005;
+  var NearestMipMapLinearFilter = 1005;
   var LinearFilter = 1006;
   var LinearMipmapNearestFilter = 1007;
+  var LinearMipMapNearestFilter = 1007;
   var LinearMipmapLinearFilter = 1008;
+  var LinearMipMapLinearFilter = 1008;
   var UnsignedByteType = 1009;
   var ByteType = 1010;
   var ShortType = 1011;
@@ -118,6 +578,7 @@ var LynnRoom3D = (() => {
   var RedIntegerFormat = 1029;
   var RGFormat = 1030;
   var RGIntegerFormat = 1031;
+  var RGBIntegerFormat = 1032;
   var RGBAIntegerFormat = 1033;
   var RGB_S3TC_DXT1_Format = 33776;
   var RGBA_S3TC_DXT1_Format = 33777;
@@ -155,11 +616,25 @@ var LynnRoom3D = (() => {
   var SIGNED_RED_RGTC1_Format = 36284;
   var RED_GREEN_RGTC2_Format = 36285;
   var SIGNED_RED_GREEN_RGTC2_Format = 36286;
+  var LoopOnce = 2200;
+  var LoopRepeat = 2201;
+  var LoopPingPong = 2202;
   var InterpolateDiscrete = 2300;
   var InterpolateLinear = 2301;
+  var InterpolateSmooth = 2302;
+  var InterpolateBezier = 2303;
+  var ZeroCurvatureEnding = 2400;
+  var ZeroSlopeEnding = 2401;
+  var WrapAroundEnding = 2402;
+  var NormalAnimationBlendMode = 2500;
+  var AdditiveAnimationBlendMode = 2501;
   var TrianglesDrawMode = 0;
   var TriangleStripDrawMode = 1;
   var TriangleFanDrawMode = 2;
+  var BasicDepthPacking = 3200;
+  var RGBADepthPacking = 3201;
+  var RGBDepthPacking = 3202;
+  var RGDepthPacking = 3203;
   var TangentSpaceNormalMap = 0;
   var ObjectSpaceNormalMap = 1;
   var NoColorSpace = "";
@@ -167,6 +642,25 @@ var LynnRoom3D = (() => {
   var LinearSRGBColorSpace = "srgb-linear";
   var LinearTransfer = "linear";
   var SRGBTransfer = "srgb";
+  var NoNormalPacking = "";
+  var NormalRGPacking = "rg";
+  var NormalGAPacking = "ga";
+  var ZeroStencilOp = 0;
+  var KeepStencilOp = 7680;
+  var ReplaceStencilOp = 7681;
+  var IncrementStencilOp = 7682;
+  var DecrementStencilOp = 7683;
+  var IncrementWrapStencilOp = 34055;
+  var DecrementWrapStencilOp = 34056;
+  var InvertStencilOp = 5386;
+  var NeverStencilFunc = 512;
+  var LessStencilFunc = 513;
+  var EqualStencilFunc = 514;
+  var LessEqualStencilFunc = 515;
+  var GreaterStencilFunc = 516;
+  var NotEqualStencilFunc = 517;
+  var GreaterEqualStencilFunc = 518;
+  var AlwaysStencilFunc = 519;
   var NeverCompare = 512;
   var LessCompare = 513;
   var EqualCompare = 514;
@@ -175,12 +669,31 @@ var LynnRoom3D = (() => {
   var NotEqualCompare = 517;
   var GreaterEqualCompare = 518;
   var AlwaysCompare = 519;
+  var StaticDrawUsage = 35044;
   var DynamicDrawUsage = 35048;
+  var StreamDrawUsage = 35040;
+  var StaticReadUsage = 35045;
+  var DynamicReadUsage = 35049;
+  var StreamReadUsage = 35041;
+  var StaticCopyUsage = 35046;
+  var DynamicCopyUsage = 35050;
+  var StreamCopyUsage = 35042;
+  var GLSL1 = "100";
   var GLSL3 = "300 es";
   var WebGLCoordinateSystem = 2e3;
+  var WebGPUCoordinateSystem = 2001;
+  var TimestampQuery = { COMPUTE: "compute", RENDER: "render" };
+  var InterpolationSamplingType = { PERSPECTIVE: "perspective", LINEAR: "linear", FLAT: "flat" };
+  var InterpolationSamplingMode = { NORMAL: "normal", CENTROID: "centroid", SAMPLE: "sample", FIRST: "first", EITHER: "either" };
+  var Compatibility = { TEXTURE_COMPARE: "depthTextureCompare" };
+  var RenderObjectRefreshType = { NONE: 0, SHARED: 1, FULL: 2 };
   function arrayNeedsUint32(t) {
     for (let e = t.length - 1; e >= 0; --e) if (t[e] >= 65535) return true;
     return false;
+  }
+  var TYPED_ARRAYS = { Int8Array, Uint8Array, Uint8ClampedArray, Int16Array, Uint16Array, Int32Array, Uint32Array, Float32Array, Float64Array };
+  function getTypedArray(t, e) {
+    return new TYPED_ARRAYS[t](e);
   }
   function isTypedArray(t) {
     return ArrayBuffer.isView(t) && !(t instanceof DataView);
@@ -194,6 +707,12 @@ var LynnRoom3D = (() => {
   }
   var _cache = {};
   var _setConsoleFunction = null;
+  function setConsoleFunction(t) {
+    _setConsoleFunction = t;
+  }
+  function getConsoleFunction() {
+    return _setConsoleFunction;
+  }
   function log(...t) {
     const e = "THREE." + t.shift();
     _setConsoleFunction ? _setConsoleFunction("log", e, ...t) : console.log(e, ...t);
@@ -1268,6 +1787,11 @@ var LynnRoom3D = (() => {
   function serializeImage(t) {
     return "undefined" != typeof HTMLImageElement && t instanceof HTMLImageElement || "undefined" != typeof HTMLCanvasElement && t instanceof HTMLCanvasElement || "undefined" != typeof ImageBitmap && t instanceof ImageBitmap ? ImageUtils.getDataURL(t) : t.data ? { data: Array.from(t.data), width: t.width, height: t.height, type: t.data.constructor.name } : (warn("Texture: Unable to serialize Texture."), {});
   }
+  var Source = class extends TextureSource {
+    constructor(t = null) {
+      warnOnce('Source: "Source" has been renamed to "TextureSource". Please update your code to use "THREE.TextureSource" instead.'), super(t), this.isSource = true;
+    }
+  };
   var _textureId = 0;
   var _tempVec3 = new Vector3();
   var Texture = class _Texture extends EventDispatcher {
@@ -1637,12 +2161,22 @@ var LynnRoom3D = (() => {
       this.layerUpdates.clear();
     }
   };
+  var WebGLArrayRenderTarget = class extends WebGLRenderTarget {
+    constructor(t = 1, e = 1, i = 1, r = {}) {
+      super(t, e, r), this.isWebGLArrayRenderTarget = true, this.depth = i, this.texture = new DataArrayTexture(null, t, e, i), this._setTextureOptions(r), this.texture.isRenderTargetTexture = true;
+    }
+  };
   var Data3DTexture = class extends Texture {
     constructor(t = null, e = 1, i = 1, r = 1) {
       super(null), this.isData3DTexture = true, this.image = { data: t, width: e, height: i, depth: r }, this.magFilter = 1003, this.minFilter = 1003, this.wrapR = 1001, this.generateMipmaps = false, this.flipY = false, this.unpackAlignment = 1;
     }
     copy(t) {
       return super.copy(t), this.wrapR = t.wrapR, this;
+    }
+  };
+  var WebGL3DRenderTarget = class extends WebGLRenderTarget {
+    constructor(t = 1, e = 1, i = 1, r = {}) {
+      super(t, e, r), this.isWebGL3DRenderTarget = true, this.depth = i, this.texture = new Data3DTexture(null, t, e, i), this._setTextureOptions(r), this.texture.isRenderTargetTexture = true;
     }
   };
   var Matrix4 = class _Matrix4 {
@@ -1722,8 +2256,8 @@ var LynnRoom3D = (() => {
       return this.multiplyMatrices(t, this);
     }
     multiplyMatrices(t, e) {
-      const i = t.elements, r = e.elements, s = this.elements, n = i[0], a = i[4], o = i[8], h = i[12], l = i[1], c = i[5], u = i[9], p = i[13], d = i[2], m = i[6], y = i[10], f = i[14], g = i[3], x = i[7], _ = i[11], v = i[15], b = r[0], M = r[4], w = r[8], S = r[12], A = r[1], T = r[5], C = r[9], B = r[13], I = r[2], z = r[6], V = r[10], P = r[14], R = r[3], F = r[7], L = r[11], E = r[15];
-      return s[0] = n * b + a * A + o * I + h * R, s[4] = n * M + a * T + o * z + h * F, s[8] = n * w + a * C + o * V + h * L, s[12] = n * S + a * B + o * P + h * E, s[1] = l * b + c * A + u * I + p * R, s[5] = l * M + c * T + u * z + p * F, s[9] = l * w + c * C + u * V + p * L, s[13] = l * S + c * B + u * P + p * E, s[2] = d * b + m * A + y * I + f * R, s[6] = d * M + m * T + y * z + f * F, s[10] = d * w + m * C + y * V + f * L, s[14] = d * S + m * B + y * P + f * E, s[3] = g * b + x * A + _ * I + v * R, s[7] = g * M + x * T + _ * z + v * F, s[11] = g * w + x * C + _ * V + v * L, s[15] = g * S + x * B + _ * P + v * E, this;
+      const i = t.elements, r = e.elements, s = this.elements, n = i[0], a = i[4], o = i[8], h = i[12], l = i[1], c = i[5], u = i[9], p = i[13], d = i[2], m = i[6], y = i[10], f = i[14], g = i[3], x = i[7], _ = i[11], v = i[15], b = r[0], M = r[4], w = r[8], S = r[12], A = r[1], T = r[5], C = r[9], B = r[13], I = r[2], z = r[6], V2 = r[10], P = r[14], R = r[3], F = r[7], L = r[11], E = r[15];
+      return s[0] = n * b + a * A + o * I + h * R, s[4] = n * M + a * T + o * z + h * F, s[8] = n * w + a * C + o * V2 + h * L, s[12] = n * S + a * B + o * P + h * E, s[1] = l * b + c * A + u * I + p * R, s[5] = l * M + c * T + u * z + p * F, s[9] = l * w + c * C + u * V2 + p * L, s[13] = l * S + c * B + u * P + p * E, s[2] = d * b + m * A + y * I + f * R, s[6] = d * M + m * T + y * z + f * F, s[10] = d * w + m * C + y * V2 + f * L, s[14] = d * S + m * B + y * P + f * E, s[3] = g * b + x * A + _ * I + v * R, s[7] = g * M + x * T + _ * z + v * F, s[11] = g * w + x * C + _ * V2 + v * L, s[15] = g * S + x * B + _ * P + v * E, this;
     }
     multiplyScalar(t) {
       const e = this.elements;
@@ -2459,6 +2993,28 @@ var LynnRoom3D = (() => {
   };
   var _color = new Color();
   Color.NAMES = _colorKeywords;
+  var FogExp2 = class _FogExp2 {
+    constructor(t, e = 25e-5) {
+      this.isFogExp2 = true, this.name = "", this.color = new Color(t), this.density = e;
+    }
+    clone() {
+      return new _FogExp2(this.color, this.density);
+    }
+    toJSON() {
+      return { type: "FogExp2", name: this.name, color: this.color.getHex(), density: this.density };
+    }
+  };
+  var Fog = class _Fog {
+    constructor(t, e = 1, i = 1e3) {
+      this.isFog = true, this.name = "", this.color = new Color(t), this.near = e, this.far = i;
+    }
+    clone() {
+      return new _Fog(this.color, this.near, this.far);
+    }
+    toJSON() {
+      return { type: "Fog", name: this.name, color: this.color.getHex(), near: this.near, far: this.far };
+    }
+  };
   var Scene = class extends Object3D {
     constructor() {
       super(), this.isScene = true, this.type = "Scene", this.background = null, this.environment = null, this.fog = null, this.backgroundBlurriness = 0, this.backgroundIntensity = 1, this.backgroundRotation = new Euler(), this.environmentIntensity = 1, this.environmentRotation = new Euler(), this.overrideMaterial = null, "undefined" != typeof __THREE_DEVTOOLS__ && __THREE_DEVTOOLS__.dispatchEvent(new CustomEvent("observe", { detail: this }));
@@ -2873,14 +3429,81 @@ var LynnRoom3D = (() => {
       this.dispatchEvent({ type: "dispose" });
     }
   };
+  var Int8BufferAttribute = class extends BufferAttribute {
+    constructor(t, e, i) {
+      super(new Int8Array(t), e, i);
+    }
+  };
+  var Uint8BufferAttribute = class extends BufferAttribute {
+    constructor(t, e, i) {
+      super(new Uint8Array(t), e, i);
+    }
+  };
+  var Uint8ClampedBufferAttribute = class extends BufferAttribute {
+    constructor(t, e, i) {
+      super(new Uint8ClampedArray(t), e, i);
+    }
+  };
+  var Int16BufferAttribute = class extends BufferAttribute {
+    constructor(t, e, i) {
+      super(new Int16Array(t), e, i);
+    }
+  };
   var Uint16BufferAttribute = class extends BufferAttribute {
     constructor(t, e, i) {
       super(new Uint16Array(t), e, i);
     }
   };
+  var Int32BufferAttribute = class extends BufferAttribute {
+    constructor(t, e, i) {
+      super(new Int32Array(t), e, i);
+    }
+  };
   var Uint32BufferAttribute = class extends BufferAttribute {
     constructor(t, e, i) {
       super(new Uint32Array(t), e, i);
+    }
+  };
+  var Float16BufferAttribute = class extends BufferAttribute {
+    constructor(t, e, i) {
+      super(new Uint16Array(t), e, i), this.isFloat16BufferAttribute = true;
+    }
+    getX(t) {
+      let e = fromHalfFloat(this.array[t * this.itemSize]);
+      return this.normalized && (e = denormalize(e, this.array)), e;
+    }
+    setX(t, e) {
+      return this.normalized && (e = normalize(e, this.array)), this.array[t * this.itemSize] = toHalfFloat(e), this;
+    }
+    getY(t) {
+      let e = fromHalfFloat(this.array[t * this.itemSize + 1]);
+      return this.normalized && (e = denormalize(e, this.array)), e;
+    }
+    setY(t, e) {
+      return this.normalized && (e = normalize(e, this.array)), this.array[t * this.itemSize + 1] = toHalfFloat(e), this;
+    }
+    getZ(t) {
+      let e = fromHalfFloat(this.array[t * this.itemSize + 2]);
+      return this.normalized && (e = denormalize(e, this.array)), e;
+    }
+    setZ(t, e) {
+      return this.normalized && (e = normalize(e, this.array)), this.array[t * this.itemSize + 2] = toHalfFloat(e), this;
+    }
+    getW(t) {
+      let e = fromHalfFloat(this.array[t * this.itemSize + 3]);
+      return this.normalized && (e = denormalize(e, this.array)), e;
+    }
+    setW(t, e) {
+      return this.normalized && (e = normalize(e, this.array)), this.array[t * this.itemSize + 3] = toHalfFloat(e), this;
+    }
+    setXY(t, e, i) {
+      return t *= this.itemSize, this.normalized && (e = normalize(e, this.array), i = normalize(i, this.array)), this.array[t + 0] = toHalfFloat(e), this.array[t + 1] = toHalfFloat(i), this;
+    }
+    setXYZ(t, e, i, r) {
+      return t *= this.itemSize, this.normalized && (e = normalize(e, this.array), i = normalize(i, this.array), r = normalize(r, this.array)), this.array[t + 0] = toHalfFloat(e), this.array[t + 1] = toHalfFloat(i), this.array[t + 2] = toHalfFloat(r), this;
+    }
+    setXYZW(t, e, i, r, s) {
+      return t *= this.itemSize, this.normalized && (e = normalize(e, this.array), i = normalize(i, this.array), r = normalize(r, this.array), s = normalize(s, this.array)), this.array[t + 0] = toHalfFloat(e), this.array[t + 1] = toHalfFloat(i), this.array[t + 2] = toHalfFloat(r), this.array[t + 3] = toHalfFloat(s), this;
     }
   };
   var Float32BufferAttribute = class extends BufferAttribute {
@@ -3596,6 +4219,81 @@ var LynnRoom3D = (() => {
   }
   var _v1$2 = new Vector3();
   var _v2$1 = new Vector3();
+  var LOD = class extends Object3D {
+    constructor() {
+      super(), this.isLOD = true, this._currentLevel = 0, this.type = "LOD", Object.defineProperties(this, { levels: { enumerable: true, value: [] } }), this.autoUpdate = true;
+    }
+    copy(t) {
+      super.copy(t, false);
+      const e = t.levels;
+      for (let t2 = 0, i = e.length; t2 < i; t2++) {
+        const i2 = e[t2];
+        this.addLevel(i2.object.clone(), i2.distance, i2.hysteresis);
+      }
+      return this.autoUpdate = t.autoUpdate, this;
+    }
+    addLevel(t, e = 0, i = 0) {
+      e = Math.abs(e);
+      const r = this.levels;
+      let s;
+      for (s = 0; s < r.length && !(e < r[s].distance); s++) ;
+      return r.splice(s, 0, { distance: e, hysteresis: i, object: t }), this.add(t), this;
+    }
+    removeLevel(t) {
+      const e = this.levels;
+      for (let i = 0; i < e.length; i++) if (e[i].distance === t) {
+        const t2 = e.splice(i, 1);
+        return this.remove(t2[0].object), true;
+      }
+      return false;
+    }
+    getCurrentLevel() {
+      return this._currentLevel;
+    }
+    getObjectForDistance(t) {
+      const e = this.levels;
+      if (e.length > 0) {
+        let i, r;
+        for (i = 1, r = e.length; i < r; i++) {
+          let r2 = e[i].distance;
+          if (e[i].object.visible && (r2 -= r2 * e[i].hysteresis), t < r2) break;
+        }
+        return e[i - 1].object;
+      }
+      return null;
+    }
+    raycast(t, e) {
+      if (this.levels.length > 0) {
+        _v1$2.setFromMatrixPosition(this.matrixWorld);
+        const i = t.ray.origin.distanceTo(_v1$2);
+        this.getObjectForDistance(i).raycast(t, e);
+      }
+    }
+    update(t) {
+      const e = this.levels;
+      if (e.length > 1) {
+        _v1$2.setFromMatrixPosition(t.matrixWorld), _v2$1.setFromMatrixPosition(this.matrixWorld);
+        const i = _v1$2.distanceTo(_v2$1) / t.zoom;
+        let r, s;
+        for (e[0].object.visible = true, r = 1, s = e.length; r < s; r++) {
+          let t2 = e[r].distance;
+          if (e[r].object.visible && (t2 -= t2 * e[r].hysteresis), !(i >= t2)) break;
+          e[r - 1].object.visible = false, e[r].object.visible = true;
+        }
+        for (this._currentLevel = r - 1; r < s; r++) e[r].object.visible = false;
+      }
+    }
+    toJSON(t) {
+      const e = super.toJSON(t);
+      e.object.autoUpdate = this.autoUpdate, e.object.levels = [];
+      const i = this.levels;
+      for (let t2 = 0, r = i.length; t2 < r; t2++) {
+        const r2 = i[t2];
+        e.object.levels.push({ object: r2.object.uuid, distance: r2.distance, hysteresis: r2.hysteresis });
+      }
+      return e;
+    }
+  };
   var _vector$7 = new Vector3();
   var _segCenter = new Vector3();
   var _segDir = new Vector3();
@@ -3680,9 +4378,9 @@ var LynnRoom3D = (() => {
     }
     intersectTriangle(t, e, i, r, s) {
       const n = this.origin, a = this.direction, o = a.x, h = a.y, l = a.z, c = t.x - n.x, u = t.y - n.y, p = t.z - n.z, d = e.x - n.x, m = e.y - n.y, y = e.z - n.z, f = i.x - n.x, g = i.y - n.y, x = i.z - n.z, _ = Math.abs(o), v = Math.abs(h), b = Math.abs(l);
-      let M, w, S, A, T, C, B, I, z, V, P, R;
-      if (_ >= v && _ >= b ? (S = o, C = c, z = d, R = f, o >= 0 ? (M = h, w = l, A = u, T = p, B = m, I = y, V = g, P = x) : (M = l, w = h, A = p, T = u, B = y, I = m, V = x, P = g)) : v >= b ? (S = h, C = u, z = m, R = g, h >= 0 ? (M = l, w = o, A = p, T = c, B = y, I = d, V = x, P = f) : (M = o, w = l, A = c, T = p, B = d, I = y, V = f, P = x)) : (S = l, C = p, z = y, R = x, l >= 0 ? (M = o, w = h, A = c, T = u, B = d, I = m, V = f, P = g) : (M = h, w = o, A = u, T = c, B = m, I = d, V = g, P = f)), 0 === S) return null;
-      const F = M / S, L = w / S, E = A - F * C, O = T - L * C, k = B - F * z, D = I - L * z, N = V - F * R, G = P - L * R, U = N * D - G * k, $ = E * G - O * N, j = k * O - D * E;
+      let M, w, S, A, T, C, B, I, z, V2, P, R;
+      if (_ >= v && _ >= b ? (S = o, C = c, z = d, R = f, o >= 0 ? (M = h, w = l, A = u, T = p, B = m, I = y, V2 = g, P = x) : (M = l, w = h, A = p, T = u, B = y, I = m, V2 = x, P = g)) : v >= b ? (S = h, C = u, z = m, R = g, h >= 0 ? (M = l, w = o, A = p, T = c, B = y, I = d, V2 = x, P = f) : (M = o, w = l, A = c, T = p, B = d, I = y, V2 = f, P = x)) : (S = l, C = p, z = y, R = x, l >= 0 ? (M = o, w = h, A = c, T = u, B = d, I = m, V2 = f, P = g) : (M = h, w = o, A = u, T = c, B = m, I = d, V2 = g, P = f)), 0 === S) return null;
+      const F = M / S, L = w / S, E = A - F * C, O = T - L * C, k = B - F * z, D = I - L * z, N = V2 - F * R, G = P - L * R, U = N * D - G * k, $ = E * G - O * N, j = k * O - D * E;
       if (r) {
         if (U < 0 || $ < 0 || j < 0) return null;
       } else if ((U < 0 || $ < 0 || j < 0) && (U > 0 || $ > 0 || j > 0)) return null;
@@ -4158,6 +4856,15 @@ var LynnRoom3D = (() => {
       return new _FrustumArray().copy(this);
     }
   };
+  function ascIdSort(t, e) {
+    return t - e;
+  }
+  function sortOpaque(t, e) {
+    return t.z - e.z;
+  }
+  function sortTransparent(t, e) {
+    return e.z - t.z;
+  }
   var MultiDrawRenderList = class {
     constructor() {
       this.index = 0, this.pool = [], this.list = [];
@@ -4183,6 +4890,336 @@ var LynnRoom3D = (() => {
   var _temp = new Vector3();
   var _renderList = new MultiDrawRenderList();
   var _mesh = new Mesh();
+  var _batchIntersects = [];
+  function copyAttributeData(t, e, i = 0) {
+    const r = e.itemSize;
+    if (t.isInterleavedBufferAttribute || t.array.constructor !== e.array.constructor) {
+      const s = t.count;
+      for (let n = 0; n < s; n++) for (let s2 = 0; s2 < r; s2++) e.setComponent(n + i, s2, t.getComponent(n, s2));
+    } else e.array.set(t.array, i * r);
+    e.needsUpdate = true;
+  }
+  function copyArrayContents(t, e) {
+    if (t.constructor !== e.constructor) {
+      const i = Math.min(t.length, e.length);
+      for (let r = 0; r < i; r++) e[r] = t[r];
+    } else {
+      const i = Math.min(t.length, e.length);
+      e.set(new t.constructor(t.buffer, 0, i));
+    }
+  }
+  var BatchedMesh = class extends Mesh {
+    constructor(t, e, i = 2 * e, r) {
+      super(new BufferGeometry(), r), this.isBatchedMesh = true, this.perObjectFrustumCulled = true, this.sortObjects = true, this.boundingBox = null, this.boundingSphere = null, this.customSort = null, this._instanceInfo = [], this._geometryInfo = [], this._availableInstanceIds = [], this._availableGeometryIds = [], this._nextIndexStart = 0, this._nextVertexStart = 0, this._geometryCount = 0, this._visibilityChanged = true, this._geometryInitialized = false, this._maxInstanceCount = t, this._maxVertexCount = e, this._maxIndexCount = i, this._multiDrawCounts = new Int32Array(t), this._multiDrawStarts = new Int32Array(t), this._multiDrawCount = 0, this._multiDrawBytesPerElement = 1, this._matricesTexture = null, this._indirectTexture = null, this._colorsTexture = null, this._initMatricesTexture(), this._initIndirectTexture();
+    }
+    get maxInstanceCount() {
+      return this._maxInstanceCount;
+    }
+    get instanceCount() {
+      return this._instanceInfo.length - this._availableInstanceIds.length;
+    }
+    get unusedVertexCount() {
+      return this._maxVertexCount - this._nextVertexStart;
+    }
+    get unusedIndexCount() {
+      return this._maxIndexCount - this._nextIndexStart;
+    }
+    _initMatricesTexture() {
+      let t = Math.sqrt(4 * this._maxInstanceCount);
+      t = 4 * Math.ceil(t / 4), t = Math.max(t, 4);
+      const e = new Float32Array(t * t * 4), i = new DataTexture(e, t, t, 1023, 1015);
+      this._matricesTexture = i;
+    }
+    _initIndirectTexture() {
+      let t = Math.sqrt(this._maxInstanceCount);
+      t = Math.ceil(t);
+      const e = new Uint32Array(t * t), i = new DataTexture(e, t, t, 1029, 1014);
+      this._indirectTexture = i;
+    }
+    _initColorsTexture() {
+      let t = Math.sqrt(this._maxInstanceCount);
+      t = Math.ceil(t);
+      const e = new Float32Array(t * t * 4).fill(1), i = new DataTexture(e, t, t, 1023, 1015);
+      i.colorSpace = ColorManagement.workingColorSpace, this._colorsTexture = i;
+    }
+    _initializeGeometry(t) {
+      const e = this.geometry, i = this._maxVertexCount, r = this._maxIndexCount;
+      if (false === this._geometryInitialized) {
+        for (const r2 in t.attributes) {
+          const s = t.getAttribute(r2), { array: n, itemSize: a, normalized: o } = s, h = new n.constructor(i * a), l = new BufferAttribute(h, a, o);
+          e.setAttribute(r2, l);
+        }
+        if (null !== t.getIndex()) {
+          const t2 = i > 65535 ? new Uint32Array(r) : new Uint16Array(r);
+          e.setIndex(new BufferAttribute(t2, 1));
+        }
+        this._geometryInitialized = true;
+      }
+    }
+    _validateGeometry(t) {
+      const e = this.geometry;
+      if (Boolean(t.getIndex()) !== Boolean(e.getIndex())) throw new Error('THREE.BatchedMesh: All geometries must consistently have "index".');
+      for (const i in e.attributes) {
+        if (!t.hasAttribute(i)) throw new Error(`THREE.BatchedMesh: Added geometry missing "${i}". All geometries must have consistent attributes.`);
+        const r = t.getAttribute(i), s = e.getAttribute(i);
+        if (r.itemSize !== s.itemSize || r.normalized !== s.normalized) throw new Error("THREE.BatchedMesh: All attributes must have a consistent itemSize and normalized value.");
+      }
+    }
+    validateInstanceId(t) {
+      const e = this._instanceInfo;
+      if (t < 0 || t >= e.length || false === e[t].active) throw new Error(`THREE.BatchedMesh: Invalid instanceId ${t}. Instance is either out of range or has been deleted.`);
+    }
+    validateGeometryId(t) {
+      const e = this._geometryInfo;
+      if (t < 0 || t >= e.length || false === e[t].active) throw new Error(`THREE.BatchedMesh: Invalid geometryId ${t}. Geometry is either out of range or has been deleted.`);
+    }
+    setCustomSort(t) {
+      return this.customSort = t, this;
+    }
+    computeBoundingBox() {
+      null === this.boundingBox && (this.boundingBox = new Box3());
+      const t = this.boundingBox, e = this._instanceInfo;
+      t.makeEmpty();
+      for (let i = 0, r = e.length; i < r; i++) {
+        if (false === e[i].active) continue;
+        const r2 = e[i].geometryIndex;
+        this.getMatrixAt(i, _matrix$1), this.getBoundingBoxAt(r2, _box$1).applyMatrix4(_matrix$1), t.union(_box$1);
+      }
+    }
+    computeBoundingSphere() {
+      null === this.boundingSphere && (this.boundingSphere = new Sphere());
+      const t = this.boundingSphere, e = this._instanceInfo;
+      t.makeEmpty();
+      for (let i = 0, r = e.length; i < r; i++) {
+        if (false === e[i].active) continue;
+        const r2 = e[i].geometryIndex;
+        this.getMatrixAt(i, _matrix$1), this.getBoundingSphereAt(r2, _sphere$2).applyMatrix4(_matrix$1), t.union(_sphere$2);
+      }
+    }
+    addInstance(t) {
+      if (this._instanceInfo.length >= this.maxInstanceCount && 0 === this._availableInstanceIds.length) throw new Error("THREE.BatchedMesh: Maximum item count reached.");
+      const e = { visible: true, active: true, geometryIndex: t };
+      let i = null;
+      this._availableInstanceIds.length > 0 ? (this._availableInstanceIds.sort(ascIdSort), i = this._availableInstanceIds.shift(), this._instanceInfo[i] = e) : (i = this._instanceInfo.length, this._instanceInfo.push(e));
+      const r = this._matricesTexture;
+      _matrix$1.identity().toArray(r.image.data, 16 * i), r.needsUpdate = true;
+      const s = this._colorsTexture;
+      return s && (_whiteColor.toArray(s.image.data, 4 * i), s.needsUpdate = true), this._visibilityChanged = true, i;
+    }
+    addGeometry(t, e = -1, i = -1) {
+      this._initializeGeometry(t), this._validateGeometry(t);
+      const r = { vertexStart: -1, vertexCount: -1, reservedVertexCount: -1, indexStart: -1, indexCount: -1, reservedIndexCount: -1, start: -1, count: -1, boundingBox: null, boundingSphere: null, active: true }, s = this._geometryInfo;
+      r.vertexStart = this._nextVertexStart, r.reservedVertexCount = -1 === e ? t.getAttribute("position").count : e;
+      const n = t.getIndex();
+      if (null !== n && (r.indexStart = this._nextIndexStart, r.reservedIndexCount = -1 === i ? n.count : i), -1 !== r.indexStart && r.indexStart + r.reservedIndexCount > this._maxIndexCount || r.vertexStart + r.reservedVertexCount > this._maxVertexCount) throw new Error("THREE.BatchedMesh: Reserved space request exceeds the maximum buffer size.");
+      let a;
+      return this._availableGeometryIds.length > 0 ? (this._availableGeometryIds.sort(ascIdSort), a = this._availableGeometryIds.shift(), s[a] = r) : (a = this._geometryCount, this._geometryCount++, s.push(r)), this.setGeometryAt(a, t), this._nextIndexStart = r.indexStart + r.reservedIndexCount, this._nextVertexStart = r.vertexStart + r.reservedVertexCount, a;
+    }
+    setGeometryAt(t, e) {
+      if (t >= this._geometryCount) throw new Error("THREE.BatchedMesh: Maximum geometry count reached.");
+      this._validateGeometry(e);
+      const i = this.geometry, r = null !== i.getIndex(), s = i.getIndex(), n = e.getIndex(), a = this._geometryInfo[t];
+      if (r && n.count > a.reservedIndexCount || e.attributes.position.count > a.reservedVertexCount) throw new Error("THREE.BatchedMesh: Reserved space not large enough for provided geometry.");
+      const o = a.vertexStart, h = a.reservedVertexCount;
+      a.vertexCount = e.getAttribute("position").count;
+      for (const t2 in i.attributes) {
+        const r2 = e.getAttribute(t2), s2 = i.getAttribute(t2);
+        copyAttributeData(r2, s2, o);
+        const n2 = r2.itemSize;
+        for (let t3 = r2.count, e2 = h; t3 < e2; t3++) {
+          const e3 = o + t3;
+          for (let t4 = 0; t4 < n2; t4++) s2.setComponent(e3, t4, 0);
+        }
+        s2.needsUpdate = true, s2.addUpdateRange(o * n2, h * n2);
+      }
+      if (r) {
+        const t2 = a.indexStart, i2 = a.reservedIndexCount;
+        a.indexCount = e.getIndex().count;
+        for (let e2 = 0; e2 < n.count; e2++) s.setX(t2 + e2, o + n.getX(e2));
+        for (let e2 = n.count, r2 = i2; e2 < r2; e2++) s.setX(t2 + e2, o);
+        s.needsUpdate = true, s.addUpdateRange(t2, a.reservedIndexCount);
+      }
+      return a.start = r ? a.indexStart : a.vertexStart, a.count = r ? a.indexCount : a.vertexCount, a.boundingBox = null, null !== e.boundingBox && (a.boundingBox = e.boundingBox.clone()), a.boundingSphere = null, null !== e.boundingSphere && (a.boundingSphere = e.boundingSphere.clone()), this._visibilityChanged = true, t;
+    }
+    deleteGeometry(t) {
+      const e = this._geometryInfo;
+      if (t >= e.length || false === e[t].active) return this;
+      const i = this._instanceInfo;
+      for (let e2 = 0, r = i.length; e2 < r; e2++) i[e2].active && i[e2].geometryIndex === t && this.deleteInstance(e2);
+      return e[t].active = false, this._availableGeometryIds.push(t), this._visibilityChanged = true, this;
+    }
+    deleteInstance(t) {
+      return this.validateInstanceId(t), this._instanceInfo[t].active = false, this._availableInstanceIds.push(t), this._visibilityChanged = true, this;
+    }
+    optimize() {
+      let t = 0, e = 0;
+      const i = this._geometryInfo, r = i.map((t2, e2) => e2).sort((t2, e2) => i[t2].vertexStart - i[e2].vertexStart), s = this.geometry;
+      for (let n = 0, a = i.length; n < a; n++) {
+        const a2 = r[n], o = i[a2];
+        if (false !== o.active) {
+          if (null !== s.index) {
+            if (o.indexStart !== e) {
+              const { indexStart: i2, vertexStart: r2, reservedIndexCount: n2 } = o, a3 = s.index, h = a3.array, l = t - r2;
+              for (let t2 = i2; t2 < i2 + n2; t2++) h[t2] = h[t2] + l;
+              a3.array.copyWithin(e, i2, i2 + n2), a3.addUpdateRange(e, n2), a3.needsUpdate = true, o.indexStart = e;
+            }
+            e += o.reservedIndexCount;
+          }
+          if (o.vertexStart !== t) {
+            const { vertexStart: e2, reservedVertexCount: i2 } = o, r2 = s.attributes;
+            for (const s2 in r2) {
+              const n2 = r2[s2], { array: a3, itemSize: o2 } = n2;
+              a3.copyWithin(t * o2, e2 * o2, (e2 + i2) * o2), n2.addUpdateRange(t * o2, i2 * o2), n2.needsUpdate = true;
+            }
+            o.vertexStart = t;
+          }
+          t += o.reservedVertexCount, o.start = s.index ? o.indexStart : o.vertexStart;
+        }
+      }
+      return this._nextIndexStart = e, this._nextVertexStart = t, this._visibilityChanged = true, this;
+    }
+    getBoundingBoxAt(t, e) {
+      if (t >= this._geometryCount) return null;
+      const i = this.geometry, r = this._geometryInfo[t];
+      if (null === r.boundingBox) {
+        const t2 = new Box3(), e2 = i.index, s = i.attributes.position;
+        for (let i2 = r.start, n = r.start + r.count; i2 < n; i2++) {
+          let r2 = i2;
+          e2 && (r2 = e2.getX(r2)), t2.expandByPoint(_vector$5.fromBufferAttribute(s, r2));
+        }
+        r.boundingBox = t2;
+      }
+      return e.copy(r.boundingBox), e;
+    }
+    getBoundingSphereAt(t, e) {
+      if (t >= this._geometryCount) return null;
+      const i = this.geometry, r = this._geometryInfo[t];
+      if (null === r.boundingSphere) {
+        const e2 = new Sphere();
+        this.getBoundingBoxAt(t, _box$1), _box$1.getCenter(e2.center);
+        const s = i.index, n = i.attributes.position;
+        let a = 0;
+        for (let t2 = r.start, i2 = r.start + r.count; t2 < i2; t2++) {
+          let i3 = t2;
+          s && (i3 = s.getX(i3)), _vector$5.fromBufferAttribute(n, i3), a = Math.max(a, e2.center.distanceToSquared(_vector$5));
+        }
+        e2.radius = Math.sqrt(a), r.boundingSphere = e2;
+      }
+      return e.copy(r.boundingSphere), e;
+    }
+    setMatrixAt(t, e) {
+      this.validateInstanceId(t);
+      const i = this._matricesTexture, r = this._matricesTexture.image.data;
+      return e.toArray(r, 16 * t), i.needsUpdate = true, this;
+    }
+    getMatrixAt(t, e) {
+      return this.validateInstanceId(t), e.fromArray(this._matricesTexture.image.data, 16 * t);
+    }
+    setColorAt(t, e) {
+      return this.validateInstanceId(t), null === this._colorsTexture && this._initColorsTexture(), e.toArray(this._colorsTexture.image.data, 4 * t), this._colorsTexture.needsUpdate = true, this;
+    }
+    getColorAt(t, e) {
+      return this.validateInstanceId(t), null === this._colorsTexture ? e.isVector4 ? e.set(1, 1, 1, 1) : e.setRGB(1, 1, 1) : e.fromArray(this._colorsTexture.image.data, 4 * t);
+    }
+    setVisibleAt(t, e) {
+      return this.validateInstanceId(t), this._instanceInfo[t].visible === e || (this._instanceInfo[t].visible = e, this._visibilityChanged = true), this;
+    }
+    getVisibleAt(t) {
+      return this.validateInstanceId(t), this._instanceInfo[t].visible;
+    }
+    setGeometryIdAt(t, e) {
+      return this.validateInstanceId(t), this.validateGeometryId(e), this._instanceInfo[t].geometryIndex = e, this._visibilityChanged = true, this;
+    }
+    getGeometryIdAt(t) {
+      return this.validateInstanceId(t), this._instanceInfo[t].geometryIndex;
+    }
+    getGeometryRangeAt(t, e = {}) {
+      this.validateGeometryId(t);
+      const i = this._geometryInfo[t];
+      return e.vertexStart = i.vertexStart, e.vertexCount = i.vertexCount, e.reservedVertexCount = i.reservedVertexCount, e.indexStart = i.indexStart, e.indexCount = i.indexCount, e.reservedIndexCount = i.reservedIndexCount, e.start = i.start, e.count = i.count, e;
+    }
+    setInstanceCount(t) {
+      const e = this._availableInstanceIds, i = this._instanceInfo;
+      for (e.sort(ascIdSort); e[e.length - 1] === i.length - 1; ) i.pop(), e.pop();
+      if (t < i.length) throw new Error(`THREE.BatchedMesh: Instance ids outside the range ${t} are being used. Cannot shrink instance count.`);
+      const r = new Int32Array(t), s = new Int32Array(t);
+      copyArrayContents(this._multiDrawCounts, r), copyArrayContents(this._multiDrawStarts, s), this._multiDrawCounts = r, this._multiDrawStarts = s, this._maxInstanceCount = t;
+      const n = this._indirectTexture, a = this._matricesTexture, o = this._colorsTexture;
+      n.dispose(), this._initIndirectTexture(), copyArrayContents(n.image.data, this._indirectTexture.image.data), a.dispose(), this._initMatricesTexture(), copyArrayContents(a.image.data, this._matricesTexture.image.data), o && (o.dispose(), this._initColorsTexture(), copyArrayContents(o.image.data, this._colorsTexture.image.data));
+    }
+    setGeometrySize(t, e) {
+      const i = [...this._geometryInfo].filter((t2) => t2.active);
+      if (Math.max(...i.map((t2) => t2.vertexStart + t2.reservedVertexCount)) > t) throw new Error(`THREE.BatchedMesh: Geometry vertex values are being used outside the range ${e}. Cannot shrink further.`);
+      if (this.geometry.index) {
+        if (Math.max(...i.map((t2) => t2.indexStart + t2.reservedIndexCount)) > e) throw new Error(`THREE.BatchedMesh: Geometry index values are being used outside the range ${e}. Cannot shrink further.`);
+      }
+      const r = this.geometry;
+      r.dispose(), this._maxVertexCount = t, this._maxIndexCount = e, this._geometryInitialized && (this._geometryInitialized = false, this.geometry = new BufferGeometry(), this._initializeGeometry(r));
+      const s = this.geometry;
+      r.index && copyArrayContents(r.index.array, s.index.array);
+      for (const t2 in r.attributes) copyArrayContents(r.attributes[t2].array, s.attributes[t2].array);
+    }
+    raycast(t, e) {
+      const i = this._instanceInfo, r = this._geometryInfo, s = this.matrixWorld, n = this.geometry;
+      _mesh.material = this.material, _mesh.geometry.index = n.index, _mesh.geometry.attributes = n.attributes, null === _mesh.geometry.boundingBox && (_mesh.geometry.boundingBox = new Box3()), null === _mesh.geometry.boundingSphere && (_mesh.geometry.boundingSphere = new Sphere());
+      for (let n2 = 0, a = i.length; n2 < a; n2++) {
+        if (!i[n2].visible || !i[n2].active) continue;
+        const a2 = i[n2].geometryIndex, o = r[a2];
+        _mesh.geometry.setDrawRange(o.start, o.count), this.getMatrixAt(n2, _mesh.matrixWorld).premultiply(s), this.getBoundingBoxAt(a2, _mesh.geometry.boundingBox), this.getBoundingSphereAt(a2, _mesh.geometry.boundingSphere), _mesh.raycast(t, _batchIntersects);
+        for (let t2 = 0, i2 = _batchIntersects.length; t2 < i2; t2++) {
+          const i3 = _batchIntersects[t2];
+          i3.object = this, i3.batchId = n2, e.push(i3);
+        }
+        _batchIntersects.length = 0;
+      }
+      _mesh.material = null, _mesh.geometry.index = null, _mesh.geometry.attributes = {}, _mesh.geometry.setDrawRange(0, 1 / 0);
+    }
+    copy(t) {
+      return super.copy(t), this.geometry = t.geometry.clone(), this.perObjectFrustumCulled = t.perObjectFrustumCulled, this.sortObjects = t.sortObjects, this.boundingBox = null !== t.boundingBox ? t.boundingBox.clone() : null, this.boundingSphere = null !== t.boundingSphere ? t.boundingSphere.clone() : null, this._geometryInfo = t._geometryInfo.map((t2) => ({ ...t2, boundingBox: null !== t2.boundingBox ? t2.boundingBox.clone() : null, boundingSphere: null !== t2.boundingSphere ? t2.boundingSphere.clone() : null })), this._instanceInfo = t._instanceInfo.map((t2) => ({ ...t2 })), this._availableInstanceIds = t._availableInstanceIds.slice(), this._availableGeometryIds = t._availableGeometryIds.slice(), this._nextIndexStart = t._nextIndexStart, this._nextVertexStart = t._nextVertexStart, this._geometryCount = t._geometryCount, this._maxInstanceCount = t._maxInstanceCount, this._maxVertexCount = t._maxVertexCount, this._maxIndexCount = t._maxIndexCount, this._geometryInitialized = t._geometryInitialized, this._multiDrawCounts = t._multiDrawCounts.slice(), this._multiDrawStarts = t._multiDrawStarts.slice(), this._multiDrawBytesPerElement = t._multiDrawBytesPerElement, this._indirectTexture = t._indirectTexture.clone(), this._indirectTexture.image.data = this._indirectTexture.image.data.slice(), this._matricesTexture = t._matricesTexture.clone(), this._matricesTexture.image.data = this._matricesTexture.image.data.slice(), null !== this._colorsTexture && (this._colorsTexture = t._colorsTexture.clone(), this._colorsTexture.image.data = this._colorsTexture.image.data.slice()), this;
+    }
+    dispose() {
+      super.dispose(), this.geometry.dispose(), this._matricesTexture.dispose(), this._matricesTexture = null, this._indirectTexture.dispose(), this._indirectTexture = null, null !== this._colorsTexture && (this._colorsTexture.dispose(), this._colorsTexture = null);
+    }
+    onBeforeRender(t, e, i, r, s) {
+      if (!this._visibilityChanged && !this.perObjectFrustumCulled && !this.sortObjects) return;
+      const n = r.getIndex();
+      let a = null === n ? 1 : n.array.BYTES_PER_ELEMENT, o = 1;
+      s.wireframe && (o = 2, a = r.attributes.position.count > 65535 ? 4 : 2);
+      const h = this._instanceInfo, l = this._multiDrawStarts, c = this._multiDrawCounts, u = this._geometryInfo, p = this.perObjectFrustumCulled, d = this._indirectTexture, m = d.image.data, y = i.isArrayCamera ? _frustumArray : _frustum;
+      p && (i.isArrayCamera ? y.setFromArrayCamera(i) : (_matrix$1.multiplyMatrices(i.projectionMatrix, i.matrixWorldInverse).multiply(this.matrixWorld), y.setFromProjectionMatrix(_matrix$1, i.coordinateSystem, i.reversedDepth)));
+      let f = 0;
+      if (this.sortObjects) {
+        _matrix$1.copy(this.matrixWorld).invert(), _vector$5.setFromMatrixPosition(i.matrixWorld).applyMatrix4(_matrix$1), _forward$1.set(0, 0, -1).transformDirection(i.matrixWorld).transformDirection(_matrix$1);
+        for (let t3 = 0, e3 = h.length; t3 < e3; t3++) if (h[t3].visible && h[t3].active) {
+          const e4 = h[t3].geometryIndex;
+          this.getMatrixAt(t3, _matrix$1), this.getBoundingSphereAt(e4, _sphere$2).applyMatrix4(_matrix$1);
+          let i2 = false;
+          if (p && (i2 = !y.intersectsSphere(_sphere$2)), !i2) {
+            const i3 = u[e4], r2 = _temp.subVectors(_sphere$2.center, _vector$5).dot(_forward$1);
+            _renderList.push(i3.start, i3.count, r2, t3);
+          }
+        }
+        const t2 = _renderList.list, e2 = this.customSort;
+        null === e2 ? t2.sort(s.transparent ? sortTransparent : sortOpaque) : e2.call(this, t2, i);
+        for (let e3 = 0, i2 = t2.length; e3 < i2; e3++) {
+          const i3 = t2[e3];
+          l[f] = i3.start * a * o, c[f] = i3.count * o, m[f] = i3.index, f++;
+        }
+        _renderList.reset();
+      } else for (let t2 = 0, e2 = h.length; t2 < e2; t2++) if (h[t2].visible && h[t2].active) {
+        const e3 = h[t2].geometryIndex;
+        let i2 = false;
+        if (p && (this.getMatrixAt(t2, _matrix$1), this.getBoundingSphereAt(e3, _sphere$2).applyMatrix4(_matrix$1), i2 = !y.intersectsSphere(_sphere$2)), !i2) {
+          const i3 = u[e3];
+          l[f] = i3.start * a * o, c[f] = i3.count * o, m[f] = t2, f++;
+        }
+      }
+      d.needsUpdate = true, this._multiDrawCount = f, this._multiDrawBytesPerElement = a, this._visibilityChanged = false;
+    }
+    onBeforeShadow(t, e, i, r, s, n) {
+      this.onBeforeRender(t, null, r, s, n);
+    }
+  };
   var LineBasicMaterial = class extends Material {
     constructor(t) {
       super(), this.isLineBasicMaterial = true, this.type = "LineBasicMaterial", this.color = new Color(16777215), this.map = null, this.linewidth = 1, this.linecap = "round", this.linejoin = "round", this.fog = true, this.setValues(t);
@@ -4347,6 +5384,67 @@ var LynnRoom3D = (() => {
       n.push({ distance: h, distanceToRay: Math.sqrt(o), point: i2, index: e, face: null, faceIndex: null, barycoord: null, object: a });
     }
   }
+  var VideoTexture = class extends Texture {
+    constructor(t, e, i, r, s = 1006, n = 1006, a, o, h) {
+      super(t, e, i, r, s, n, a, o, h), this.isVideoTexture = true, this.generateMipmaps = false, this._requestVideoFrameCallbackId = 0;
+      const l = this;
+      "requestVideoFrameCallback" in t && (this._requestVideoFrameCallbackId = t.requestVideoFrameCallback(function e2() {
+        l.needsUpdate = true, l._requestVideoFrameCallbackId = t.requestVideoFrameCallback(e2);
+      }));
+    }
+    clone() {
+      return new this.constructor(this.image).copy(this);
+    }
+    update() {
+      const t = this.image;
+      false === "requestVideoFrameCallback" in t && t.readyState >= t.HAVE_CURRENT_DATA && (this.needsUpdate = true);
+    }
+    dispose() {
+      0 !== this._requestVideoFrameCallbackId && (this.source.data.cancelVideoFrameCallback(this._requestVideoFrameCallbackId), this._requestVideoFrameCallbackId = 0), super.dispose();
+    }
+  };
+  var VideoFrameTexture = class extends VideoTexture {
+    constructor(t, e, i, r, s, n, a, o) {
+      super({}, t, e, i, r, s, n, a, o), this.isVideoFrameTexture = true;
+    }
+    update() {
+    }
+    clone() {
+      return new this.constructor().copy(this);
+    }
+    setFrame(t) {
+      this.image = t, this.needsUpdate = true;
+    }
+  };
+  var FramebufferTexture = class extends Texture {
+    constructor(t, e) {
+      super({ width: t, height: e }), this.isFramebufferTexture = true, this.magFilter = 1003, this.minFilter = 1003, this.generateMipmaps = false, this.needsUpdate = true;
+    }
+  };
+  var CompressedTexture = class extends Texture {
+    constructor(t, e, i, r, s, n, a, o, h, l, c, u) {
+      super(null, n, a, o, h, l, r, s, c, u), this.isCompressedTexture = true, this.image = { width: e, height: i }, this.mipmaps = t, this.flipY = false, this.generateMipmaps = false;
+    }
+  };
+  var CompressedArrayTexture = class extends CompressedTexture {
+    constructor(t, e, i, r, s, n) {
+      super(t, e, i, s, n), this.isCompressedArrayTexture = true, this.image.depth = r, this.wrapR = 1001, this.layerUpdates = /* @__PURE__ */ new Set();
+    }
+    copy(t) {
+      return super.copy(t), this.wrapR = t.wrapR, this;
+    }
+    addLayerUpdate(t) {
+      this.layerUpdates.add(t);
+    }
+    clearLayerUpdates() {
+      this.layerUpdates.clear();
+    }
+  };
+  var CompressedCubeTexture = class extends CompressedTexture {
+    constructor(t, e, i) {
+      super(void 0, t[0].width, t[0].height, e, i, 301), this.isCompressedCubeTexture = true, this.isCubeTexture = true, this.image = t;
+    }
+  };
   var CubeTexture = class extends Texture {
     constructor(t = [], e = 301, i, r, s, n, a, o, h, l) {
       super(t, e, i, r, s, n, a, o, h, l), this.isCubeTexture = true, this.flipY = false;
@@ -4361,6 +5459,19 @@ var LynnRoom3D = (() => {
   var CanvasTexture = class extends Texture {
     constructor(t, e, i, r, s, n, a, o, h) {
       super(t, e, i, r, s, n, a, o, h), this.isCanvasTexture = true, this.needsUpdate = true;
+    }
+  };
+  var HTMLTexture = class extends Texture {
+    constructor(t, e, i, r, s, n, a, o, h) {
+      super(t, e, i, r, s, n, a, o, h), this.isHTMLTexture = true, this.generateMipmaps = false, this.needsUpdate = true;
+      const l = t ? t.parentNode : null;
+      null !== l && "requestPaint" in l && (l.onpaint = () => {
+        this.needsUpdate = true;
+      }, l.requestPaint());
+    }
+    dispose() {
+      const t = this.image ? this.image.parentNode : null;
+      null !== t && "onpaint" in t && (t.onpaint = null), super.dispose();
     }
   };
   var DepthTexture = class extends Texture {
@@ -5582,10 +6693,10 @@ var LynnRoom3D = (() => {
           }
           return new Vector2(r2 / n3, s2 / n3);
         }
-        const V = [];
-        for (let t3 = 0, e2 = C.length, i2 = e2 - 1, r2 = t3 + 1; t3 < e2; t3++, i2++, r2++) i2 === e2 && (i2 = 0), r2 === e2 && (r2 = 0), V[t3] = z(C[t3], C[i2], C[r2]);
+        const V2 = [];
+        for (let t3 = 0, e2 = C.length, i2 = e2 - 1, r2 = t3 + 1; t3 < e2; t3++, i2++, r2++) i2 === e2 && (i2 = 0), r2 === e2 && (r2 = 0), V2[t3] = z(C[t3], C[i2], C[r2]);
         const P = [];
-        let R, F, L = V.concat();
+        let R, F, L = V2.concat();
         for (let t3 = 0, e2 = T; t3 < e2; t3++) {
           const e3 = S[t3];
           R = [];
@@ -5598,7 +6709,7 @@ var LynnRoom3D = (() => {
           for (let i2 = 0; i2 < d; i2++) {
             const r2 = i2 / d, s2 = c * Math.cos(r2 * Math.PI / 2), n3 = u * Math.sin(r2 * Math.PI / 2) + p;
             for (let e3 = 0, i3 = C.length; e3 < i3; e3++) {
-              const i4 = B(C[e3], V[e3], n3);
+              const i4 = B(C[e3], V2[e3], n3);
               D(i4.x, i4.y, -s2), 0 === r2 && t3.push(i4);
             }
             for (let t4 = 0, i3 = T; t4 < i3; t4++) {
@@ -5626,7 +6737,7 @@ var LynnRoom3D = (() => {
         for (let t3 = d - 1; t3 >= 0; t3--) {
           const e2 = t3 / d, i2 = c * Math.cos(e2 * Math.PI / 2), r2 = u * Math.sin(e2 * Math.PI / 2) + p;
           for (let t4 = 0, e3 = C.length; t4 < e3; t4++) {
-            const e4 = B(C[t4], V[t4], r2);
+            const e4 = B(C[t4], V2[t4], r2);
             D(e4.x, e4.y, h + i2);
           }
           for (let t4 = 0, e3 = S.length; t4 < e3; t4++) {
@@ -6063,6 +7174,14 @@ var LynnRoom3D = (() => {
     return true !== i.has(r) && true !== i.has(s) && (i.add(r), i.add(s), true);
   }
   var Geometries = Object.freeze({ __proto__: null, BoxGeometry, CapsuleGeometry, CircleGeometry, ConeGeometry, CylinderGeometry, DodecahedronGeometry, EdgesGeometry, ExtrudeGeometry, IcosahedronGeometry, LatheGeometry, OctahedronGeometry, PlaneGeometry, PolyhedronGeometry, RingGeometry, ShapeGeometry, SphereGeometry, TetrahedronGeometry, TorusGeometry, TorusKnotGeometry, TubeGeometry, WireframeGeometry });
+  var ShadowMaterial = class extends Material {
+    constructor(t) {
+      super(), this.isShadowMaterial = true, this.type = "ShadowMaterial", this.color = new Color(0), this.transparent = true, this.fog = true, this.setValues(t);
+    }
+    copy(t) {
+      return super.copy(t), this.color.copy(t.color), this.fog = t.fog, this;
+    }
+  };
   function cloneUniforms(t) {
     const e = {};
     for (const i in t) {
@@ -6222,6 +7341,38 @@ var LynnRoom3D = (() => {
       return super.copy(t), this.defines = { STANDARD: "", PHYSICAL: "" }, this.anisotropy = t.anisotropy, this.anisotropyRotation = t.anisotropyRotation, this.anisotropyMap = t.anisotropyMap, this.clearcoat = t.clearcoat, this.clearcoatMap = t.clearcoatMap, this.clearcoatRoughness = t.clearcoatRoughness, this.clearcoatRoughnessMap = t.clearcoatRoughnessMap, this.clearcoatNormalMap = t.clearcoatNormalMap, this.clearcoatNormalScale.copy(t.clearcoatNormalScale), this.dispersion = t.dispersion, this.ior = t.ior, this.iridescence = t.iridescence, this.iridescenceMap = t.iridescenceMap, this.iridescenceIOR = t.iridescenceIOR, this.iridescenceThicknessRange = [...t.iridescenceThicknessRange], this.iridescenceThicknessMap = t.iridescenceThicknessMap, this.retroreflectivity = t.retroreflectivity, this.sheen = t.sheen, this.sheenColor.copy(t.sheenColor), this.sheenColorMap = t.sheenColorMap, this.sheenRoughness = t.sheenRoughness, this.sheenRoughnessMap = t.sheenRoughnessMap, this.transmission = t.transmission, this.transmissionMap = t.transmissionMap, this.thickness = t.thickness, this.thicknessMap = t.thicknessMap, this.attenuationDistance = t.attenuationDistance, this.attenuationColor.copy(t.attenuationColor), this.specularIntensity = t.specularIntensity, this.specularIntensityMap = t.specularIntensityMap, this.specularColor.copy(t.specularColor), this.specularColorMap = t.specularColorMap, this;
     }
   };
+  var MeshPhongMaterial = class extends Material {
+    constructor(t) {
+      super(), this.isMeshPhongMaterial = true, this.type = "MeshPhongMaterial", this.color = new Color(16777215), this.specular = new Color(1118481), this.shininess = 30, this.map = null, this.lightMap = null, this.lightMapIntensity = 1, this.aoMap = null, this.aoMapIntensity = 1, this.emissive = new Color(0), this.emissiveIntensity = 1, this.emissiveMap = null, this.bumpMap = null, this.bumpScale = 1, this.normalMap = null, this.normalMapType = 0, this.normalScale = new Vector2(1, 1), this.displacementMap = null, this.displacementScale = 1, this.displacementBias = 0, this.specularMap = null, this.alphaMap = null, this.envMap = null, this.envMapRotation = new Euler(), this.combine = 0, this.reflectivity = 1, this.envMapIntensity = 1, this.refractionRatio = 0.98, this.wireframe = false, this.wireframeLinewidth = 1, this.wireframeLinecap = "round", this.wireframeLinejoin = "round", this.flatShading = false, this.fog = true, this.setValues(t);
+    }
+    copy(t) {
+      return super.copy(t), this.color.copy(t.color), this.specular.copy(t.specular), this.shininess = t.shininess, this.map = t.map, this.lightMap = t.lightMap, this.lightMapIntensity = t.lightMapIntensity, this.aoMap = t.aoMap, this.aoMapIntensity = t.aoMapIntensity, this.emissive.copy(t.emissive), this.emissiveMap = t.emissiveMap, this.emissiveIntensity = t.emissiveIntensity, this.bumpMap = t.bumpMap, this.bumpScale = t.bumpScale, this.normalMap = t.normalMap, this.normalMapType = t.normalMapType, this.normalScale.copy(t.normalScale), this.displacementMap = t.displacementMap, this.displacementScale = t.displacementScale, this.displacementBias = t.displacementBias, this.specularMap = t.specularMap, this.alphaMap = t.alphaMap, this.envMap = t.envMap, this.envMapRotation.copy(t.envMapRotation), this.combine = t.combine, this.reflectivity = t.reflectivity, this.envMapIntensity = t.envMapIntensity, this.refractionRatio = t.refractionRatio, this.wireframe = t.wireframe, this.wireframeLinewidth = t.wireframeLinewidth, this.wireframeLinecap = t.wireframeLinecap, this.wireframeLinejoin = t.wireframeLinejoin, this.flatShading = t.flatShading, this.fog = t.fog, this;
+    }
+  };
+  var MeshToonMaterial = class extends Material {
+    constructor(t) {
+      super(), this.isMeshToonMaterial = true, this.defines = { TOON: "" }, this.type = "MeshToonMaterial", this.color = new Color(16777215), this.map = null, this.gradientMap = null, this.lightMap = null, this.lightMapIntensity = 1, this.aoMap = null, this.aoMapIntensity = 1, this.emissive = new Color(0), this.emissiveIntensity = 1, this.emissiveMap = null, this.bumpMap = null, this.bumpScale = 1, this.normalMap = null, this.normalMapType = 0, this.normalScale = new Vector2(1, 1), this.displacementMap = null, this.displacementScale = 1, this.displacementBias = 0, this.alphaMap = null, this.wireframe = false, this.wireframeLinewidth = 1, this.wireframeLinecap = "round", this.wireframeLinejoin = "round", this.fog = true, this.setValues(t);
+    }
+    copy(t) {
+      return super.copy(t), this.color.copy(t.color), this.map = t.map, this.gradientMap = t.gradientMap, this.lightMap = t.lightMap, this.lightMapIntensity = t.lightMapIntensity, this.aoMap = t.aoMap, this.aoMapIntensity = t.aoMapIntensity, this.emissive.copy(t.emissive), this.emissiveMap = t.emissiveMap, this.emissiveIntensity = t.emissiveIntensity, this.bumpMap = t.bumpMap, this.bumpScale = t.bumpScale, this.normalMap = t.normalMap, this.normalMapType = t.normalMapType, this.normalScale.copy(t.normalScale), this.displacementMap = t.displacementMap, this.displacementScale = t.displacementScale, this.displacementBias = t.displacementBias, this.alphaMap = t.alphaMap, this.wireframe = t.wireframe, this.wireframeLinewidth = t.wireframeLinewidth, this.wireframeLinecap = t.wireframeLinecap, this.wireframeLinejoin = t.wireframeLinejoin, this.fog = t.fog, this;
+    }
+  };
+  var MeshNormalMaterial = class extends Material {
+    constructor(t) {
+      super(), this.isMeshNormalMaterial = true, this.type = "MeshNormalMaterial", this.bumpMap = null, this.bumpScale = 1, this.normalMap = null, this.normalMapType = 0, this.normalScale = new Vector2(1, 1), this.displacementMap = null, this.displacementScale = 1, this.displacementBias = 0, this.wireframe = false, this.wireframeLinewidth = 1, this.flatShading = false, this.setValues(t);
+    }
+    copy(t) {
+      return super.copy(t), this.bumpMap = t.bumpMap, this.bumpScale = t.bumpScale, this.normalMap = t.normalMap, this.normalMapType = t.normalMapType, this.normalScale.copy(t.normalScale), this.displacementMap = t.displacementMap, this.displacementScale = t.displacementScale, this.displacementBias = t.displacementBias, this.wireframe = t.wireframe, this.wireframeLinewidth = t.wireframeLinewidth, this.flatShading = t.flatShading, this;
+    }
+  };
+  var MeshLambertMaterial = class extends Material {
+    constructor(t) {
+      super(), this.isMeshLambertMaterial = true, this.type = "MeshLambertMaterial", this.color = new Color(16777215), this.map = null, this.lightMap = null, this.lightMapIntensity = 1, this.aoMap = null, this.aoMapIntensity = 1, this.emissive = new Color(0), this.emissiveIntensity = 1, this.emissiveMap = null, this.bumpMap = null, this.bumpScale = 1, this.normalMap = null, this.normalMapType = 0, this.normalScale = new Vector2(1, 1), this.displacementMap = null, this.displacementScale = 1, this.displacementBias = 0, this.specularMap = null, this.alphaMap = null, this.envMap = null, this.envMapRotation = new Euler(), this.combine = 0, this.reflectivity = 1, this.envMapIntensity = 1, this.refractionRatio = 0.98, this.wireframe = false, this.wireframeLinewidth = 1, this.wireframeLinecap = "round", this.wireframeLinejoin = "round", this.flatShading = false, this.fog = true, this.setValues(t);
+    }
+    copy(t) {
+      return super.copy(t), this.color.copy(t.color), this.map = t.map, this.lightMap = t.lightMap, this.lightMapIntensity = t.lightMapIntensity, this.aoMap = t.aoMap, this.aoMapIntensity = t.aoMapIntensity, this.emissive.copy(t.emissive), this.emissiveMap = t.emissiveMap, this.emissiveIntensity = t.emissiveIntensity, this.bumpMap = t.bumpMap, this.bumpScale = t.bumpScale, this.normalMap = t.normalMap, this.normalMapType = t.normalMapType, this.normalScale.copy(t.normalScale), this.displacementMap = t.displacementMap, this.displacementScale = t.displacementScale, this.displacementBias = t.displacementBias, this.specularMap = t.specularMap, this.alphaMap = t.alphaMap, this.envMap = t.envMap, this.envMapRotation.copy(t.envMapRotation), this.combine = t.combine, this.reflectivity = t.reflectivity, this.envMapIntensity = t.envMapIntensity, this.refractionRatio = t.refractionRatio, this.wireframe = t.wireframe, this.wireframeLinewidth = t.wireframeLinewidth, this.wireframeLinecap = t.wireframeLinecap, this.wireframeLinejoin = t.wireframeLinejoin, this.flatShading = t.flatShading, this.fog = t.fog, this;
+    }
+  };
   var MeshDepthMaterial = class extends Material {
     constructor(t) {
       super(), this.isMeshDepthMaterial = true, this.type = "MeshDepthMaterial", this.depthPacking = 3200, this.map = null, this.alphaMap = null, this.displacementMap = null, this.displacementScale = 1, this.displacementBias = 0, this.wireframe = false, this.wireframeLinewidth = 1, this.setValues(t);
@@ -6236,6 +7387,22 @@ var LynnRoom3D = (() => {
     }
     copy(t) {
       return super.copy(t), this.map = t.map, this.alphaMap = t.alphaMap, this.displacementMap = t.displacementMap, this.displacementScale = t.displacementScale, this.displacementBias = t.displacementBias, this;
+    }
+  };
+  var MeshMatcapMaterial = class extends Material {
+    constructor(t) {
+      super(), this.isMeshMatcapMaterial = true, this.defines = { MATCAP: "" }, this.type = "MeshMatcapMaterial", this.color = new Color(16777215), this.matcap = null, this.map = null, this.bumpMap = null, this.bumpScale = 1, this.normalMap = null, this.normalMapType = 0, this.normalScale = new Vector2(1, 1), this.displacementMap = null, this.displacementScale = 1, this.displacementBias = 0, this.alphaMap = null, this.wireframe = false, this.wireframeLinewidth = 1, this.flatShading = false, this.fog = true, this.setValues(t);
+    }
+    copy(t) {
+      return super.copy(t), this.defines = { MATCAP: "" }, this.color.copy(t.color), this.matcap = t.matcap, this.map = t.map, this.bumpMap = t.bumpMap, this.bumpScale = t.bumpScale, this.normalMap = t.normalMap, this.normalMapType = t.normalMapType, this.normalScale.copy(t.normalScale), this.displacementMap = t.displacementMap, this.displacementScale = t.displacementScale, this.displacementBias = t.displacementBias, this.alphaMap = t.alphaMap, this.wireframe = t.wireframe, this.wireframeLinewidth = t.wireframeLinewidth, this.flatShading = t.flatShading, this.fog = t.fog, this;
+    }
+  };
+  var LineDashedMaterial = class extends LineBasicMaterial {
+    constructor(t) {
+      super(), this.isLineDashedMaterial = true, this.type = "LineDashedMaterial", this.scale = 1, this.dashSize = 3, this.gapSize = 1, this.setValues(t);
+    }
+    copy(t) {
+      return super.copy(t), this.scale = t.scale, this.dashSize = t.dashSize, this.gapSize = t.gapSize, this;
     }
   };
   function convertArray(t, e) {
@@ -6274,6 +7441,96 @@ var LynnRoom3D = (() => {
       a = n[r], void 0 !== a && (e.push(n.time), i.push(a)), n = t[s++];
     } while (void 0 !== n);
   }
+  function subclip(t, e, i, r, s = 30) {
+    const n = t.clone();
+    n.name = e;
+    const a = [];
+    for (let t2 = 0; t2 < n.tracks.length; ++t2) {
+      const e2 = n.tracks[t2], o2 = e2.getValueSize(), h = [], l = [];
+      for (let t3 = 0; t3 < e2.times.length; ++t3) {
+        const n2 = e2.times[t3] * s;
+        if (!(n2 < i || n2 >= r)) {
+          h.push(e2.times[t3]);
+          for (let i2 = 0; i2 < o2; ++i2) l.push(e2.values[t3 * o2 + i2]);
+        }
+      }
+      0 !== h.length && (e2.times = convertArray(h, e2.times.constructor), e2.values = convertArray(l, e2.values.constructor), a.push(e2));
+    }
+    n.tracks = a;
+    let o = 1 / 0;
+    for (let t2 = 0; t2 < n.tracks.length; ++t2) o > n.tracks[t2].times[0] && (o = n.tracks[t2].times[0]);
+    for (let t2 = 0; t2 < n.tracks.length; ++t2) n.tracks[t2].shift(-1 * o);
+    return n.resetDuration(), n;
+  }
+  function makeClipAdditive(t, e = 0, i = t, r = 30) {
+    r <= 0 && (r = 30);
+    const s = i.tracks.length, n = e / r;
+    for (let e2 = 0; e2 < s; ++e2) {
+      const r2 = i.tracks[e2], s2 = r2.ValueTypeName;
+      if ("bool" === s2 || "string" === s2) continue;
+      const a = t.tracks.find(function(t2) {
+        return t2.name === r2.name && t2.ValueTypeName === s2;
+      });
+      if (void 0 === a) continue;
+      let o = 0;
+      const h = r2.getValueSize();
+      r2.createInterpolant.isInterpolantFactoryMethodGLTFCubicSpline && (o = h / 3);
+      let l = 0;
+      const c = a.getValueSize();
+      a.createInterpolant.isInterpolantFactoryMethodGLTFCubicSpline && (l = c / 3);
+      const u = r2.times.length - 1;
+      let p;
+      if (n <= r2.times[0]) {
+        const t2 = o, e3 = h - o;
+        p = r2.values.slice(t2, e3);
+      } else if (n >= r2.times[u]) {
+        const t2 = u * h + o, e3 = t2 + h - o;
+        p = r2.values.slice(t2, e3);
+      } else {
+        const t2 = r2.createInterpolant(), e3 = o, i2 = h - o;
+        t2.evaluate(n), p = t2.resultBuffer.slice(e3, i2);
+      }
+      if ("quaternion" === s2) {
+        new Quaternion().fromArray(p).normalize().conjugate().toArray(p);
+      }
+      const d = a.times.length;
+      for (let t2 = 0; t2 < d; ++t2) {
+        const e3 = t2 * c + l;
+        if ("quaternion" === s2) Quaternion.multiplyQuaternionsFlat(a.values, e3, p, 0, a.values, e3);
+        else {
+          const t3 = c - 2 * l;
+          for (let i2 = 0; i2 < t3; ++i2) a.values[e3 + i2] -= p[i2];
+        }
+      }
+    }
+    return t.blendMode = 2501, t;
+  }
+  var AnimationUtils = class {
+    static convertArray(t, e) {
+      return convertArray(t, e);
+    }
+    static isTypedArray(t) {
+      return isTypedArray(t);
+    }
+    static hasTangents(t) {
+      return hasTangents(t);
+    }
+    static getKeyframeOrder(t) {
+      return getKeyframeOrder(t);
+    }
+    static sortedArray(t, e, i) {
+      return sortedArray(t, e, i);
+    }
+    static flattenJSON(t, e, i, r) {
+      flattenJSON(t, e, i, r);
+    }
+    static subclip(t, e, i, r, s = 30) {
+      return subclip(t, e, i, r, s);
+    }
+    static makeClipAdditive(t, e = 0, i = t, r = 30) {
+      return makeClipAdditive(t, e, i, r);
+    }
+  };
   var Interpolant = class {
     constructor(t, e, i, r) {
       this.parameterPositions = t, this._cachedIndex = 0, this.resultBuffer = void 0 !== r ? r : new e.constructor(i), this.sampleValues = e, this.valueSize = i, this.settings = null, this.DefaultSettings_ = {};
@@ -6934,6 +8191,59 @@ var LynnRoom3D = (() => {
       return this._abortController.abort(), this._abortController = new AbortController(), this;
     }
   };
+  var AnimationLoader = class extends Loader {
+    constructor(t) {
+      super(t);
+    }
+    load(t, e, i, r) {
+      const s = this, n = new FileLoader(this.manager);
+      n.setPath(this.path), n.setRequestHeader(this.requestHeader), n.setWithCredentials(this.withCredentials), n.load(t, function(i2) {
+        try {
+          e(s.parse(JSON.parse(i2)));
+        } catch (e2) {
+          r ? r(e2) : error(e2), s.manager.itemError(t);
+        }
+      }, i, r);
+    }
+    parse(t) {
+      const e = [];
+      for (let i = 0; i < t.length; i++) {
+        const r = AnimationClip.parse(t[i]);
+        e.push(r);
+      }
+      return e;
+    }
+  };
+  var CompressedTextureLoader = class extends Loader {
+    constructor(t) {
+      super(t);
+    }
+    load(t, e, i, r) {
+      const s = this, n = [], a = new CompressedTexture(), o = new FileLoader(this.manager);
+      o.setPath(this.path), o.setResponseType("arraybuffer"), o.setRequestHeader(this.requestHeader), o.setWithCredentials(s.withCredentials);
+      let h = 0;
+      function l(l2) {
+        o.load(t[l2], function(t2) {
+          const i2 = s.parse(t2, true);
+          n[l2] = { width: i2.width, height: i2.height, format: i2.format, mipmaps: i2.mipmaps }, h += 1, 6 === h && (1 === i2.mipmapCount && (a.minFilter = 1006), a.image = n, a.format = i2.format, a.needsUpdate = true, e && e(a));
+        }, i, r);
+      }
+      if (Array.isArray(t)) for (let e2 = 0, i2 = t.length; e2 < i2; ++e2) l(e2);
+      else o.load(t, function(t2) {
+        const i2 = s.parse(t2, true);
+        if (i2.isCubemap) {
+          const t3 = i2.mipmaps.length / i2.mipmapCount;
+          for (let e2 = 0; e2 < t3; e2++) {
+            n[e2] = { mipmaps: [] };
+            for (let t4 = 0; t4 < i2.mipmapCount; t4++) n[e2].mipmaps.push(i2.mipmaps[e2 * i2.mipmapCount + t4]), n[e2].format = i2.format, n[e2].width = i2.width, n[e2].height = i2.height;
+          }
+          a.image = n;
+        } else a.image.width = i2.width, a.image.height = i2.height, a.mipmaps = i2.mipmaps;
+        1 === i2.mipmapCount && (a.minFilter = 1006), a.format = i2.format, a.needsUpdate = true, e && e(a);
+      }, i, r);
+      return a;
+    }
+  };
   var _loading = /* @__PURE__ */ new WeakMap();
   var ImageLoader = class extends Loader {
     constructor(t) {
@@ -6975,6 +8285,49 @@ var LynnRoom3D = (() => {
         a.removeEventListener("load", o, false), a.removeEventListener("error", h, false);
       }
       return a.addEventListener("load", o, false), a.addEventListener("error", h, false), "data:" !== t.slice(0, 5) && void 0 !== this.crossOrigin && (a.crossOrigin = this.crossOrigin), Cache.add(`image:${t}`, a), s.manager.itemStart(t), a.src = t, a;
+    }
+  };
+  var CubeTextureLoader = class extends Loader {
+    constructor(t) {
+      super(t);
+    }
+    load(t, e, i, r) {
+      const s = new CubeTexture();
+      s.colorSpace = "srgb";
+      const n = new ImageLoader(this.manager);
+      n.setCrossOrigin(this.crossOrigin), n.setPath(this.path);
+      let a = 0;
+      function o(i2) {
+        n.load(t[i2], function(t2) {
+          s.images[i2] = t2, a++, 6 === a && (s.needsUpdate = true, e && e(s));
+        }, void 0, r);
+      }
+      for (let e2 = 0; e2 < t.length; ++e2) o(e2);
+      return s;
+    }
+  };
+  var DataTextureLoader = class extends Loader {
+    constructor(t) {
+      super(t);
+    }
+    load(t, e, i, r) {
+      const s = this, n = new DataTexture(), a = new FileLoader(this.manager);
+      return a.setResponseType("arraybuffer"), a.setRequestHeader(this.requestHeader), a.setPath(this.path), a.setWithCredentials(s.withCredentials), a.load(t, function(t2) {
+        let i2;
+        try {
+          i2 = s.parse(t2);
+        } catch (t3) {
+          return void (void 0 !== r ? r(t3) : error(t3));
+        }
+        s._applyTexData(n, i2), e && e(n, i2);
+      }, i, r), n;
+    }
+    createDataTexture(t) {
+      const e = new DataTexture();
+      return this._applyTexData(e, this.parse(t)), e;
+    }
+    _applyTexData(t, e) {
+      void 0 !== e.image ? t.image = e.image : void 0 !== e.data && (t.image.width = e.width, t.image.height = e.height, t.image.data = e.data), t.wrapS = void 0 !== e.wrapS ? e.wrapS : 1001, t.wrapT = void 0 !== e.wrapT ? e.wrapT : 1001, t.magFilter = void 0 !== e.magFilter ? e.magFilter : 1006, t.minFilter = void 0 !== e.minFilter ? e.minFilter : 1006, t.anisotropy = void 0 !== e.anisotropy ? e.anisotropy : 1, void 0 !== e.colorSpace && (t.colorSpace = e.colorSpace), void 0 !== e.flipY && (t.flipY = e.flipY), void 0 !== e.format && (t.format = e.format), void 0 !== e.type && (t.type = e.type), void 0 !== e.mipmaps && (t.mipmaps = e.mipmaps, t.minFilter = 1008), 1 === e.mipmapCount && (t.minFilter = 1006), void 0 !== e.generateMipmaps && (t.generateMipmaps = e.generateMipmaps), t.needsUpdate = true;
     }
   };
   var TextureLoader = class extends Loader {
@@ -7248,6 +8601,11 @@ var LynnRoom3D = (() => {
       return e.object.shadow = this.shadow.toJSON(), e.object.target = this.target.uuid, e;
     }
   };
+  var AmbientLight = class extends Light {
+    constructor(t, e) {
+      super(t, e), this.isAmbientLight = true, this.type = "AmbientLight";
+    }
+  };
   var RectAreaLight = class extends Light {
     constructor(t, e, i = 10, r = 10) {
       super(t, e), this.isRectAreaLight = true, this.type = "RectAreaLight", this.width = i, this.height = r;
@@ -7266,6 +8624,114 @@ var LynnRoom3D = (() => {
       return e.object.width = this.width, e.object.height = this.height, e;
     }
   };
+  var SphericalHarmonics3 = class {
+    constructor() {
+      this.isSphericalHarmonics3 = true, this.coefficients = [];
+      for (let t = 0; t < 9; t++) this.coefficients.push(new Vector3());
+    }
+    set(t) {
+      for (let e = 0; e < 9; e++) this.coefficients[e].copy(t[e]);
+      return this;
+    }
+    zero() {
+      for (let t = 0; t < 9; t++) this.coefficients[t].set(0, 0, 0);
+      return this;
+    }
+    getAt(t, e) {
+      const i = t.x, r = t.y, s = t.z, n = this.coefficients;
+      return e.copy(n[0]).multiplyScalar(0.282095), e.addScaledVector(n[1], 0.488603 * r), e.addScaledVector(n[2], 0.488603 * s), e.addScaledVector(n[3], 0.488603 * i), e.addScaledVector(n[4], i * r * 1.092548), e.addScaledVector(n[5], r * s * 1.092548), e.addScaledVector(n[6], 0.315392 * (3 * s * s - 1)), e.addScaledVector(n[7], i * s * 1.092548), e.addScaledVector(n[8], 0.546274 * (i * i - r * r)), e;
+    }
+    getIrradianceAt(t, e) {
+      const i = t.x, r = t.y, s = t.z, n = this.coefficients;
+      return e.copy(n[0]).multiplyScalar(0.886227), e.addScaledVector(n[1], 1.023328 * r), e.addScaledVector(n[2], 1.023328 * s), e.addScaledVector(n[3], 1.023328 * i), e.addScaledVector(n[4], 0.858086 * i * r), e.addScaledVector(n[5], 0.858086 * r * s), e.addScaledVector(n[6], 0.743125 * s * s - 0.247708), e.addScaledVector(n[7], 0.858086 * i * s), e.addScaledVector(n[8], 0.429043 * (i * i - r * r)), e;
+    }
+    add(t) {
+      for (let e = 0; e < 9; e++) this.coefficients[e].add(t.coefficients[e]);
+      return this;
+    }
+    addScaledSH(t, e) {
+      for (let i = 0; i < 9; i++) this.coefficients[i].addScaledVector(t.coefficients[i], e);
+      return this;
+    }
+    scale(t) {
+      for (let e = 0; e < 9; e++) this.coefficients[e].multiplyScalar(t);
+      return this;
+    }
+    lerp(t, e) {
+      for (let i = 0; i < 9; i++) this.coefficients[i].lerp(t.coefficients[i], e);
+      return this;
+    }
+    equals(t) {
+      for (let e = 0; e < 9; e++) if (!this.coefficients[e].equals(t.coefficients[e])) return false;
+      return true;
+    }
+    copy(t) {
+      return this.set(t.coefficients);
+    }
+    clone() {
+      return new this.constructor().copy(this);
+    }
+    fromArray(t, e = 0) {
+      const i = this.coefficients;
+      for (let r = 0; r < 9; r++) i[r].fromArray(t, e + 3 * r);
+      return this;
+    }
+    toArray(t = [], e = 0) {
+      const i = this.coefficients;
+      for (let r = 0; r < 9; r++) i[r].toArray(t, e + 3 * r);
+      return t;
+    }
+    static getBasisAt(t, e) {
+      const i = t.x, r = t.y, s = t.z;
+      e[0] = 0.282095, e[1] = 0.488603 * r, e[2] = 0.488603 * s, e[3] = 0.488603 * i, e[4] = 1.092548 * i * r, e[5] = 1.092548 * r * s, e[6] = 0.315392 * (3 * s * s - 1), e[7] = 1.092548 * i * s, e[8] = 0.546274 * (i * i - r * r);
+    }
+  };
+  var LightProbe = class extends Light {
+    constructor(t = new SphericalHarmonics3(), e = 1) {
+      super(void 0, e), this.isLightProbe = true, this.sh = t;
+    }
+    copy(t) {
+      return super.copy(t), this.sh.copy(t.sh), this;
+    }
+    toJSON(t) {
+      const e = super.toJSON(t);
+      return e.object.sh = this.sh.toArray(), e;
+    }
+  };
+  var _customMaterials = {};
+  var MaterialLoader = class _MaterialLoader extends Loader {
+    constructor(t) {
+      super(t), this.textures = {};
+    }
+    load(t, e, i, r) {
+      const s = this, n = new FileLoader(s.manager);
+      n.setPath(s.path), n.setRequestHeader(s.requestHeader), n.setWithCredentials(s.withCredentials), n.load(t, function(i2) {
+        try {
+          e(s.parse(JSON.parse(i2)));
+        } catch (e2) {
+          r ? r(e2) : error(e2), s.manager.itemError(t);
+        }
+      }, i, r);
+    }
+    parse(t) {
+      const e = this.createMaterialFromType(t.type);
+      return e.fromJSON(t, this.textures), e;
+    }
+    setTextures(t) {
+      return this.textures = t, this;
+    }
+    createMaterialFromType(t) {
+      return _MaterialLoader.createMaterialFromType(t);
+    }
+    static createMaterialFromType(t) {
+      const e = { ShadowMaterial, SpriteMaterial, RawShaderMaterial, ShaderMaterial, PointsMaterial, MeshPhysicalMaterial, MeshStandardMaterial, MeshPhongMaterial, MeshToonMaterial, MeshNormalMaterial, MeshLambertMaterial, MeshDepthMaterial, MeshDistanceMaterial, MeshBasicMaterial, MeshMatcapMaterial, LineDashedMaterial, LineBasicMaterial, Material, ..._customMaterials }[t];
+      let i;
+      return void 0 === e ? (warnOnce(`MaterialLoader: Unknown material type "${t}". Use .registerMaterial() before starting the deserialization process.`), i = new Material()) : i = new e(), i;
+    }
+    static registerMaterial(t, e) {
+      _customMaterials[t] = e;
+    }
+  };
   var LoaderUtils = class {
     static extractUrlBase(t) {
       const e = t.lastIndexOf("/");
@@ -7275,6 +8741,422 @@ var LynnRoom3D = (() => {
       return "string" != typeof t || "" === t ? "" : (/^https?:\/\//i.test(e) && /^\//.test(t) && (e = e.replace(/(^https?:\/\/[^\/]+).*/i, "$1")), /^(https?:)?\/\//i.test(t) || /^data:.*,.*$/i.test(t) || /^blob:.*$/i.test(t) ? t : e + t);
     }
   };
+  var InstancedBufferGeometry = class extends BufferGeometry {
+    constructor() {
+      super(), this.isInstancedBufferGeometry = true, this.type = "InstancedBufferGeometry", this.instanceCount = 1 / 0;
+    }
+    copy(t) {
+      return super.copy(t), this.instanceCount = t.instanceCount, this;
+    }
+    toJSON() {
+      const t = super.toJSON();
+      return t.instanceCount = this.instanceCount, t.isInstancedBufferGeometry = true, t;
+    }
+  };
+  var BufferGeometryLoader = class extends Loader {
+    constructor(t) {
+      super(t);
+    }
+    load(t, e, i, r) {
+      const s = this, n = new FileLoader(s.manager);
+      n.setPath(s.path), n.setRequestHeader(s.requestHeader), n.setWithCredentials(s.withCredentials), n.load(t, function(i2) {
+        try {
+          e(s.parse(JSON.parse(i2)));
+        } catch (e2) {
+          r ? r(e2) : error(e2), s.manager.itemError(t);
+        }
+      }, i, r);
+    }
+    parse(t) {
+      const e = {}, i = {};
+      function r(t2, r2) {
+        if (void 0 !== e[r2]) return e[r2];
+        const s2 = t2.interleavedBuffers[r2], n2 = (function(t3, e2) {
+          if (void 0 !== i[e2]) return i[e2];
+          const r3 = t3.arrayBuffers, s3 = r3[e2], n3 = new Uint32Array(s3).buffer;
+          return i[e2] = n3, n3;
+        })(t2, s2.buffer), a2 = getTypedArray(s2.type, n2), o2 = new InterleavedBuffer(a2, s2.stride);
+        return o2.uuid = s2.uuid, void 0 !== s2.usage && o2.setUsage(s2.usage), e[r2] = o2, o2;
+      }
+      const s = t.isInstancedBufferGeometry ? new InstancedBufferGeometry() : new BufferGeometry(), n = t.data.index;
+      if (void 0 !== n) {
+        const t2 = getTypedArray(n.type, n.array);
+        s.setIndex(new BufferAttribute(t2, 1));
+      }
+      const a = t.data.attributes;
+      for (const e2 in a) {
+        const i2 = a[e2];
+        let n2;
+        if (i2.isInterleavedBufferAttribute) {
+          const e3 = r(t.data, i2.data);
+          n2 = new InterleavedBufferAttribute(e3, i2.itemSize, i2.offset, i2.normalized);
+        } else {
+          const t2 = getTypedArray(i2.type, i2.array);
+          n2 = new (i2.isInstancedBufferAttribute ? InstancedBufferAttribute : BufferAttribute)(t2, i2.itemSize, i2.normalized);
+        }
+        void 0 !== i2.name && (n2.name = i2.name), void 0 !== i2.usage && n2.setUsage(i2.usage), void 0 !== i2.gpuType && (n2.gpuType = i2.gpuType), s.setAttribute(e2, n2);
+      }
+      const o = t.data.morphAttributes;
+      if (o) for (const e2 in o) {
+        const i2 = o[e2], n2 = [];
+        for (let e3 = 0, s2 = i2.length; e3 < s2; e3++) {
+          const s3 = i2[e3];
+          let a2;
+          if (s3.isInterleavedBufferAttribute) {
+            const e4 = r(t.data, s3.data);
+            a2 = new InterleavedBufferAttribute(e4, s3.itemSize, s3.offset, s3.normalized);
+          } else {
+            const t2 = getTypedArray(s3.type, s3.array);
+            a2 = new BufferAttribute(t2, s3.itemSize, s3.normalized);
+          }
+          void 0 !== s3.name && (a2.name = s3.name), void 0 !== s3.usage && a2.setUsage(s3.usage), void 0 !== s3.gpuType && (a2.gpuType = s3.gpuType), n2.push(a2);
+        }
+        s.morphAttributes[e2] = n2;
+      }
+      t.data.morphTargetsRelative && (s.morphTargetsRelative = true);
+      const h = t.data.groups || t.data.drawcalls || t.data.offsets;
+      if (void 0 !== h) for (let t2 = 0, e2 = h.length; t2 !== e2; ++t2) {
+        const e3 = h[t2];
+        s.addGroup(e3.start, e3.count, e3.materialIndex);
+      }
+      const l = t.data.boundingSphere;
+      return void 0 !== l && (s.boundingSphere = new Sphere().fromJSON(l)), t.name && (s.name = t.name), t.userData && (s.userData = t.userData), s;
+    }
+  };
+  var _customGeometries = {};
+  var ObjectLoader = class extends Loader {
+    constructor(t) {
+      super(t);
+    }
+    load(t, e, i, r) {
+      const s = this, n = "" === this.path ? LoaderUtils.extractUrlBase(t) : this.path;
+      this.resourcePath = this.resourcePath || n;
+      const a = new FileLoader(this.manager);
+      a.setPath(this.path), a.setRequestHeader(this.requestHeader), a.setWithCredentials(this.withCredentials), a.load(t, function(i2) {
+        let n2 = null;
+        try {
+          n2 = JSON.parse(i2);
+        } catch (e2) {
+          return void 0 !== r && r(e2), void error("ObjectLoader: Can't parse " + t + ".", e2.message);
+        }
+        const a2 = n2.metadata;
+        if (void 0 === a2 || void 0 === a2.type || "geometry" === a2.type.toLowerCase()) return void 0 !== r && r(new Error("THREE.ObjectLoader: Can't load " + t)), void error("ObjectLoader: Can't load " + t);
+        s.parse(n2, e);
+      }, i, r);
+    }
+    async loadAsync(t, e) {
+      const i = "" === this.path ? LoaderUtils.extractUrlBase(t) : this.path;
+      this.resourcePath = this.resourcePath || i;
+      const r = new FileLoader(this.manager);
+      r.setPath(this.path), r.setRequestHeader(this.requestHeader), r.setWithCredentials(this.withCredentials);
+      const s = await r.loadAsync(t, e);
+      let n;
+      try {
+        n = JSON.parse(s);
+      } catch (e2) {
+        throw new Error("THREE.ObjectLoader: Can't parse " + t + ". " + e2.message);
+      }
+      const a = n.metadata;
+      if (void 0 === a || void 0 === a.type || "geometry" === a.type.toLowerCase()) throw new Error("THREE.ObjectLoader: Can't load " + t);
+      return await this.parseAsync(n);
+    }
+    parse(t, e) {
+      const i = this.parseAnimations(t.animations), r = this.parseShapes(t.shapes), s = this.parseGeometries(t.geometries, r), n = this.parseImages(t.images, function() {
+        void 0 !== e && e(h);
+      }), a = this.parseTextures(t.textures, n), o = this.parseMaterials(t.materials, a), h = this.parseObject(t.object, s, o, a, i), l = this.parseSkeletons(t.skeletons, h);
+      if (this.bindSkeletons(h, l), this.bindLightTargets(h), void 0 !== e) {
+        let t2 = false;
+        for (const e2 in n) if (n[e2].data instanceof HTMLImageElement) {
+          t2 = true;
+          break;
+        }
+        false === t2 && e(h);
+      }
+      return h;
+    }
+    async parseAsync(t) {
+      const e = this.parseAnimations(t.animations), i = this.parseShapes(t.shapes), r = this.parseGeometries(t.geometries, i), s = await this.parseImagesAsync(t.images), n = this.parseTextures(t.textures, s), a = this.parseMaterials(t.materials, n), o = this.parseObject(t.object, r, a, n, e), h = this.parseSkeletons(t.skeletons, o);
+      return this.bindSkeletons(o, h), this.bindLightTargets(o), o;
+    }
+    static registerGeometry(t, e) {
+      _customGeometries[t] = e;
+    }
+    parseShapes(t) {
+      const e = {};
+      if (void 0 !== t) for (let i = 0, r = t.length; i < r; i++) {
+        const r2 = new Shape().fromJSON(t[i]);
+        e[r2.uuid] = r2;
+      }
+      return e;
+    }
+    parseSkeletons(t, e) {
+      const i = {}, r = {};
+      if (e.traverse(function(t2) {
+        t2.isBone && (r[t2.uuid] = t2);
+      }), void 0 !== t) for (let e2 = 0, s = t.length; e2 < s; e2++) {
+        const s2 = new Skeleton().fromJSON(t[e2], r);
+        i[s2.uuid] = s2;
+      }
+      return i;
+    }
+    parseGeometries(t, e) {
+      const i = {};
+      if (void 0 !== t) {
+        const r = new BufferGeometryLoader();
+        for (let s = 0, n = t.length; s < n; s++) {
+          let n2;
+          const a = t[s];
+          switch (a.type) {
+            case "BufferGeometry":
+            case "InstancedBufferGeometry":
+              n2 = r.parse(a);
+              break;
+            default:
+              a.type in Geometries ? n2 = Geometries[a.type].fromJSON(a, e) : a.type in _customGeometries ? n2 = _customGeometries[a.type].fromJSON(a, e) : warn(`ObjectLoader: Unknown geometry type "${a.type}". Use .registerGeometry() before starting the deserialization process.`);
+          }
+          n2.uuid = a.uuid, void 0 !== a.name && (n2.name = a.name), void 0 !== a.userData && (n2.userData = a.userData), i[a.uuid] = n2;
+        }
+      }
+      return i;
+    }
+    parseMaterials(t, e) {
+      const i = {}, r = {};
+      if (void 0 !== t) {
+        const s = new MaterialLoader();
+        s.setTextures(e);
+        for (let e2 = 0, n = t.length; e2 < n; e2++) {
+          const n2 = t[e2];
+          void 0 === i[n2.uuid] && (i[n2.uuid] = s.parse(n2)), r[n2.uuid] = i[n2.uuid];
+        }
+      }
+      return r;
+    }
+    parseAnimations(t) {
+      const e = {};
+      if (void 0 !== t) for (let i = 0; i < t.length; i++) {
+        const r = t[i], s = AnimationClip.parse(r);
+        e[s.uuid] = s;
+      }
+      return e;
+    }
+    parseImages(t, e) {
+      const i = this, r = {};
+      let s;
+      function n(t2) {
+        if ("string" == typeof t2) {
+          const e2 = t2;
+          return (function(t3) {
+            return t3 = i.manager.resolveURL(t3), i.manager.itemStart(t3), s.load(t3, function() {
+              i.manager.itemEnd(t3);
+            }, void 0, function() {
+              i.manager.itemError(t3), i.manager.itemEnd(t3);
+            });
+          })(/^(\/\/)|([a-z]+:(\/\/)?)/i.test(e2) ? e2 : i.resourcePath + e2);
+        }
+        return t2.data ? { data: getTypedArray(t2.type, t2.data), width: t2.width, height: t2.height } : null;
+      }
+      if (void 0 !== t && t.length > 0) {
+        const i2 = new LoadingManager(e);
+        s = new ImageLoader(i2), s.setCrossOrigin(this.crossOrigin);
+        for (let e2 = 0, i3 = t.length; e2 < i3; e2++) {
+          const i4 = t[e2], s2 = i4.url;
+          if (Array.isArray(s2)) {
+            const t2 = [];
+            for (let e3 = 0, i5 = s2.length; e3 < i5; e3++) {
+              const i6 = n(s2[e3]);
+              null !== i6 && (i6 instanceof HTMLImageElement ? t2.push(i6) : t2.push(new DataTexture(i6.data, i6.width, i6.height)));
+            }
+            r[i4.uuid] = new TextureSource(t2);
+          } else {
+            const t2 = n(i4.url);
+            r[i4.uuid] = new TextureSource(t2);
+          }
+        }
+      }
+      return r;
+    }
+    async parseImagesAsync(t) {
+      const e = this, i = {};
+      let r;
+      async function s(t2) {
+        if ("string" == typeof t2) {
+          const i2 = t2, s2 = /^(\/\/)|([a-z]+:(\/\/)?)/i.test(i2) ? i2 : e.resourcePath + i2;
+          return await r.loadAsync(s2);
+        }
+        return t2.data ? { data: getTypedArray(t2.type, t2.data), width: t2.width, height: t2.height } : null;
+      }
+      if (void 0 !== t && t.length > 0) {
+        r = new ImageLoader(this.manager), r.setCrossOrigin(this.crossOrigin);
+        for (let e2 = 0, r2 = t.length; e2 < r2; e2++) {
+          const r3 = t[e2], n = r3.url;
+          if (Array.isArray(n)) {
+            const t2 = [];
+            for (let e3 = 0, i2 = n.length; e3 < i2; e3++) {
+              const i3 = n[e3], r4 = await s(i3);
+              null !== r4 && (r4 instanceof HTMLImageElement ? t2.push(r4) : t2.push(new DataTexture(r4.data, r4.width, r4.height)));
+            }
+            i[r3.uuid] = new TextureSource(t2);
+          } else {
+            const t2 = await s(r3.url);
+            i[r3.uuid] = new TextureSource(t2);
+          }
+        }
+      }
+      return i;
+    }
+    parseTextures(t, e) {
+      function i(t2, e2) {
+        return "number" == typeof t2 ? t2 : (warn("ObjectLoader.parseTexture: Constant should be in numeric form.", t2), e2[t2]);
+      }
+      const r = {};
+      if (void 0 !== t) for (let s = 0, n = t.length; s < n; s++) {
+        const n2 = t[s];
+        void 0 === n2.image && warn('ObjectLoader: No "image" specified for', n2.uuid), void 0 === e[n2.image] && warn("ObjectLoader: Undefined image", n2.image);
+        const a = e[n2.image], o = a.data;
+        let h;
+        Array.isArray(o) ? (h = new CubeTexture(), 6 === o.length && (h.needsUpdate = true)) : (h = o && o.data ? new DataTexture() : new Texture(), o && (h.needsUpdate = true)), h.source = a, h.uuid = n2.uuid, void 0 !== n2.name && (h.name = n2.name), void 0 !== n2.mapping && (h.mapping = i(n2.mapping, TEXTURE_MAPPING)), void 0 !== n2.channel && (h.channel = n2.channel), void 0 !== n2.offset && h.offset.fromArray(n2.offset), void 0 !== n2.repeat && h.repeat.fromArray(n2.repeat), void 0 !== n2.center && h.center.fromArray(n2.center), void 0 !== n2.rotation && (h.rotation = n2.rotation), void 0 !== n2.wrap && (h.wrapS = i(n2.wrap[0], TEXTURE_WRAPPING), h.wrapT = i(n2.wrap[1], TEXTURE_WRAPPING)), void 0 !== n2.format && (h.format = n2.format), void 0 !== n2.internalFormat && (h.internalFormat = n2.internalFormat), void 0 !== n2.type && (h.type = n2.type), void 0 !== n2.colorSpace && (h.colorSpace = n2.colorSpace), void 0 !== n2.minFilter && (h.minFilter = i(n2.minFilter, TEXTURE_FILTER)), void 0 !== n2.magFilter && (h.magFilter = i(n2.magFilter, TEXTURE_FILTER)), void 0 !== n2.anisotropy && (h.anisotropy = n2.anisotropy), void 0 !== n2.flipY && (h.flipY = n2.flipY), void 0 !== n2.generateMipmaps && (h.generateMipmaps = n2.generateMipmaps), void 0 !== n2.premultiplyAlpha && (h.premultiplyAlpha = n2.premultiplyAlpha), void 0 !== n2.unpackAlignment && (h.unpackAlignment = n2.unpackAlignment), void 0 !== n2.compareFunction && (h.compareFunction = n2.compareFunction), void 0 !== n2.normalized && (h.normalized = n2.normalized), void 0 !== n2.userData && (h.userData = n2.userData), r[n2.uuid] = h;
+      }
+      return r;
+    }
+    parseObject(t, e, i, r, s) {
+      let n, a, o;
+      function h(t2) {
+        return void 0 === e[t2] && warn("ObjectLoader: Undefined geometry", t2), e[t2];
+      }
+      function l(t2) {
+        if (void 0 !== t2) {
+          if (Array.isArray(t2)) {
+            const e2 = [];
+            for (let r2 = 0, s2 = t2.length; r2 < s2; r2++) {
+              const s3 = t2[r2];
+              void 0 === i[s3] && warn("ObjectLoader: Undefined material", s3), e2.push(i[s3]);
+            }
+            return e2;
+          }
+          return void 0 === i[t2] && warn("ObjectLoader: Undefined material", t2), i[t2];
+        }
+      }
+      function c(t2) {
+        return void 0 === r[t2] && warn("ObjectLoader: Undefined texture", t2), r[t2];
+      }
+      switch (t.type) {
+        case "Scene":
+          n = new Scene(), void 0 !== t.background && (Number.isInteger(t.background) ? n.background = new Color(t.background) : n.background = c(t.background)), void 0 !== t.environment && (n.environment = c(t.environment)), void 0 !== t.fog && ("Fog" === t.fog.type ? n.fog = new Fog(t.fog.color, t.fog.near, t.fog.far) : "FogExp2" === t.fog.type && (n.fog = new FogExp2(t.fog.color, t.fog.density)), "" !== t.fog.name && (n.fog.name = t.fog.name)), void 0 !== t.backgroundBlurriness && (n.backgroundBlurriness = t.backgroundBlurriness), void 0 !== t.backgroundIntensity && (n.backgroundIntensity = t.backgroundIntensity), void 0 !== t.backgroundRotation && n.backgroundRotation.fromArray(t.backgroundRotation), void 0 !== t.environmentIntensity && (n.environmentIntensity = t.environmentIntensity), void 0 !== t.environmentRotation && n.environmentRotation.fromArray(t.environmentRotation);
+          break;
+        case "PerspectiveCamera":
+          n = new PerspectiveCamera(t.fov, t.aspect, t.near, t.far), void 0 !== t.focus && (n.focus = t.focus), void 0 !== t.zoom && (n.zoom = t.zoom), void 0 !== t.filmGauge && (n.filmGauge = t.filmGauge), void 0 !== t.filmOffset && (n.filmOffset = t.filmOffset), void 0 !== t.view && (n.view = Object.assign({}, t.view));
+          break;
+        case "OrthographicCamera":
+          n = new OrthographicCamera(t.left, t.right, t.top, t.bottom, t.near, t.far), void 0 !== t.zoom && (n.zoom = t.zoom), void 0 !== t.view && (n.view = Object.assign({}, t.view));
+          break;
+        case "AmbientLight":
+          n = new AmbientLight(t.color, t.intensity);
+          break;
+        case "DirectionalLight":
+          n = new DirectionalLight(t.color, t.intensity), n.target = t.target || "";
+          break;
+        case "PointLight":
+          n = new PointLight(t.color, t.intensity, t.distance, t.decay);
+          break;
+        case "RectAreaLight":
+          n = new RectAreaLight(t.color, t.intensity, t.width, t.height);
+          break;
+        case "SpotLight":
+          n = new SpotLight(t.color, t.intensity, t.distance, t.angle, t.penumbra, t.decay), n.target = t.target || "";
+          break;
+        case "HemisphereLight":
+          n = new HemisphereLight(t.color, t.groundColor, t.intensity);
+          break;
+        case "LightProbe":
+          const e2 = new SphericalHarmonics3().fromArray(t.sh);
+          n = new LightProbe(e2, t.intensity);
+          break;
+        case "SkinnedMesh":
+          a = h(t.geometry), o = l(t.material), n = new SkinnedMesh(a, o), void 0 !== t.bindMode && (n.bindMode = t.bindMode), void 0 !== t.bindMatrix && n.bindMatrix.fromArray(t.bindMatrix), void 0 !== t.skeleton && (n.skeleton = t.skeleton);
+          break;
+        case "Mesh":
+          a = h(t.geometry), o = l(t.material), n = new Mesh(a, o);
+          break;
+        case "InstancedMesh":
+          a = h(t.geometry), o = l(t.material);
+          const i2 = t.count, r2 = t.instanceMatrix, s2 = t.instanceColor;
+          n = new InstancedMesh(a, o, i2), n.instanceMatrix = new InstancedBufferAttribute(new Float32Array(r2.array), 16), void 0 !== s2 && (n.instanceColor = new InstancedBufferAttribute(new Float32Array(s2.array), s2.itemSize));
+          break;
+        case "BatchedMesh":
+          a = h(t.geometry), o = l(t.material), n = new BatchedMesh(t.maxInstanceCount, t.maxVertexCount, t.maxIndexCount, o), n.geometry = a, n.perObjectFrustumCulled = t.perObjectFrustumCulled, n.sortObjects = t.sortObjects, n._drawRanges = t.drawRanges, n._reservedRanges = t.reservedRanges, n._geometryInfo = t.geometryInfo.map((t2) => {
+            let e3 = null, i3 = null;
+            return void 0 !== t2.boundingBox && (e3 = new Box3().fromJSON(t2.boundingBox)), void 0 !== t2.boundingSphere && (i3 = new Sphere().fromJSON(t2.boundingSphere)), { ...t2, boundingBox: e3, boundingSphere: i3 };
+          }), n._instanceInfo = t.instanceInfo, n._availableInstanceIds = t._availableInstanceIds, n._availableGeometryIds = t._availableGeometryIds, n._nextIndexStart = t.nextIndexStart, n._nextVertexStart = t.nextVertexStart, n._geometryCount = t.geometryCount, n._maxInstanceCount = t.maxInstanceCount, n._maxVertexCount = t.maxVertexCount, n._maxIndexCount = t.maxIndexCount, n._geometryInitialized = t.geometryInitialized, n._matricesTexture = c(t.matricesTexture.uuid), n._indirectTexture = c(t.indirectTexture.uuid), void 0 !== t.colorsTexture && (n._colorsTexture = c(t.colorsTexture.uuid)), void 0 !== t.boundingSphere && (n.boundingSphere = new Sphere().fromJSON(t.boundingSphere)), void 0 !== t.boundingBox && (n.boundingBox = new Box3().fromJSON(t.boundingBox));
+          break;
+        case "LOD":
+          n = new LOD();
+          break;
+        case "Line":
+          n = new Line(h(t.geometry), l(t.material));
+          break;
+        case "LineLoop":
+          n = new LineLoop(h(t.geometry), l(t.material));
+          break;
+        case "LineSegments":
+          n = new LineSegments(h(t.geometry), l(t.material));
+          break;
+        case "PointCloud":
+        case "Points":
+          n = new Points(h(t.geometry), l(t.material));
+          break;
+        case "Sprite":
+          n = new Sprite(l(t.material));
+          break;
+        case "Group":
+          n = new Group();
+          break;
+        case "Bone":
+          n = new Bone();
+          break;
+        default:
+          n = new Object3D();
+      }
+      if (n.uuid = t.uuid, void 0 !== t.name && (n.name = t.name), void 0 !== t.matrix ? (n.matrix.fromArray(t.matrix), void 0 !== t.matrixAutoUpdate && (n.matrixAutoUpdate = t.matrixAutoUpdate), n.matrixAutoUpdate && n.matrix.decompose(n.position, n.quaternion, n.scale)) : (void 0 !== t.position && n.position.fromArray(t.position), void 0 !== t.rotation && n.rotation.fromArray(t.rotation), void 0 !== t.quaternion && n.quaternion.fromArray(t.quaternion), void 0 !== t.scale && n.scale.fromArray(t.scale)), void 0 !== t.up && n.up.fromArray(t.up), void 0 !== t.pivot && (n.pivot = new Vector3().fromArray(t.pivot)), void 0 !== t.morphTargetDictionary && (n.morphTargetDictionary = Object.assign({}, t.morphTargetDictionary)), void 0 !== t.morphTargetInfluences && (n.morphTargetInfluences = t.morphTargetInfluences.slice()), void 0 !== t.castShadow && (n.castShadow = t.castShadow), void 0 !== t.receiveShadow && (n.receiveShadow = t.receiveShadow), t.shadow && (void 0 !== t.shadow.intensity && (n.shadow.intensity = t.shadow.intensity), void 0 !== t.shadow.bias && (n.shadow.bias = t.shadow.bias), void 0 !== t.shadow.normalBias && (n.shadow.normalBias = t.shadow.normalBias), void 0 !== t.shadow.radius && (n.shadow.radius = t.shadow.radius), void 0 !== t.shadow.blurSamples && (n.shadow.blurSamples = t.shadow.blurSamples), void 0 !== t.shadow.focus && (n.shadow.focus = t.shadow.focus), void 0 !== t.shadow.aspect && (n.shadow.aspect = t.shadow.aspect), void 0 !== t.shadow.mapSize && n.shadow.mapSize.fromArray(t.shadow.mapSize), void 0 !== t.shadow.camera && (n.shadow.camera = this.parseObject(t.shadow.camera))), void 0 !== t.visible && (n.visible = t.visible), void 0 !== t.frustumCulled && (n.frustumCulled = t.frustumCulled), void 0 !== t.renderOrder && (n.renderOrder = t.renderOrder), void 0 !== t.static && (n.static = t.static), void 0 !== t.userData && (n.userData = t.userData), void 0 !== t.layers && (n.layers.mask = t.layers), void 0 !== t.children) {
+        const a2 = t.children;
+        for (let t2 = 0; t2 < a2.length; t2++) n.add(this.parseObject(a2[t2], e, i, r, s));
+      }
+      if (void 0 !== t.animations) {
+        const e2 = t.animations;
+        for (let t2 = 0; t2 < e2.length; t2++) {
+          const i2 = e2[t2];
+          n.animations.push(s[i2]);
+        }
+      }
+      if ("LOD" === t.type) {
+        void 0 !== t.autoUpdate && (n.autoUpdate = t.autoUpdate);
+        const e2 = t.levels;
+        for (let t2 = 0; t2 < e2.length; t2++) {
+          const i2 = e2[t2], r2 = n.getObjectByProperty("uuid", i2.object);
+          void 0 !== r2 && n.addLevel(r2, i2.distance, i2.hysteresis);
+        }
+      }
+      return n;
+    }
+    bindSkeletons(t, e) {
+      0 !== Object.keys(e).length && t.traverse(function(t2) {
+        if (true === t2.isSkinnedMesh && void 0 !== t2.skeleton) {
+          const i = e[t2.skeleton];
+          void 0 === i ? warn("ObjectLoader: No skeleton found with UUID:", t2.skeleton) : t2.bind(i, t2.bindMatrix);
+        }
+      });
+    }
+    bindLightTargets(t) {
+      t.traverse(function(e) {
+        if (e.isDirectionalLight || e.isSpotLight) {
+          const i = e.target, r = t.getObjectByProperty("uuid", i);
+          e.target = void 0 !== r ? r : new Object3D();
+        }
+      });
+    }
+  };
+  var TEXTURE_MAPPING = { UVMapping: 300, CubeReflectionMapping: 301, CubeRefractionMapping: 302, EquirectangularReflectionMapping: 303, EquirectangularRefractionMapping: 304, CubeUVReflectionMapping: 306 };
+  var TEXTURE_WRAPPING = { RepeatWrapping: 1e3, ClampToEdgeWrapping: 1001, MirroredRepeatWrapping: 1002 };
+  var TEXTURE_FILTER = { NearestFilter: 1003, NearestMipmapNearestFilter: 1004, NearestMipmapLinearFilter: 1005, LinearFilter: 1006, LinearMipmapNearestFilter: 1007, LinearMipmapLinearFilter: 1008 };
   var _errorMap = /* @__PURE__ */ new WeakMap();
   var ImageBitmapLoader = class extends Loader {
     constructor(t) {
@@ -7308,9 +9190,56 @@ var LynnRoom3D = (() => {
       return this._abortController.abort(), this._abortController = new AbortController(), this;
     }
   };
+  var _context;
+  var AudioContext = class {
+    static getContext() {
+      return void 0 === _context && (_context = new (window.AudioContext || window.webkitAudioContext)()), _context;
+    }
+    static setContext(t) {
+      _context = t;
+    }
+  };
+  var AudioLoader = class extends Loader {
+    constructor(t) {
+      super(t);
+    }
+    load(t, e, i, r) {
+      const s = this, n = new FileLoader(this.manager);
+      function a(e2) {
+        r ? r(e2) : error(e2), s.manager.itemError(t);
+      }
+      n.setResponseType("arraybuffer"), n.setPath(this.path), n.setRequestHeader(this.requestHeader), n.setWithCredentials(this.withCredentials), n.load(t, function(i2) {
+        try {
+          const r2 = i2.slice(0), n2 = AudioContext.getContext(), o = t + "#decode";
+          s.manager.itemStart(o), n2.decodeAudioData(r2, function(t2) {
+            e(t2), s.manager.itemEnd(o);
+          }).catch(function(t2) {
+            a(t2), s.manager.itemEnd(o);
+          });
+        } catch (t2) {
+          a(t2);
+        }
+      }, i, r);
+    }
+  };
   var _eyeRight = new Matrix4();
   var _eyeLeft = new Matrix4();
   var _projectionMatrix = new Matrix4();
+  var StereoCamera = class {
+    constructor() {
+      this.type = "StereoCamera", this.aspect = 1, this.eyeSep = 0.064, this.cameraL = new PerspectiveCamera(), this.cameraL.layers.enable(1), this.cameraL.matrixAutoUpdate = false, this.cameraR = new PerspectiveCamera(), this.cameraR.layers.enable(2), this.cameraR.matrixAutoUpdate = false, this._cache = { focus: null, fov: null, aspect: null, near: null, far: null, zoom: null, eyeSep: null };
+    }
+    update(t) {
+      const e = this._cache;
+      if (e.focus !== t.focus || e.fov !== t.fov || e.aspect !== t.aspect * this.aspect || e.near !== t.near || e.far !== t.far || e.zoom !== t.zoom || e.eyeSep !== this.eyeSep) {
+        e.focus = t.focus, e.fov = t.fov, e.aspect = t.aspect * this.aspect, e.near = t.near, e.far = t.far, e.zoom = t.zoom, e.eyeSep = this.eyeSep, _projectionMatrix.copy(t.projectionMatrix);
+        const i = e.eyeSep / 2, r = i * e.near / e.focus, s = e.near * Math.tan(DEG2RAD * e.fov * 0.5) / e.zoom;
+        let n, a;
+        _eyeLeft.elements[12] = -i, _eyeRight.elements[12] = i, n = -s * e.aspect + r, a = s * e.aspect + r, _projectionMatrix.elements[0] = 2 * e.near / (a - n), _projectionMatrix.elements[8] = (a + n) / (a - n), this.cameraL.projectionMatrix.copy(_projectionMatrix), n = -s * e.aspect - r, a = s * e.aspect - r, _projectionMatrix.elements[0] = 2 * e.near / (a - n), _projectionMatrix.elements[8] = (a + n) / (a - n), this.cameraR.projectionMatrix.copy(_projectionMatrix);
+      }
+      this.cameraL.matrix.copy(t.matrixWorld).multiply(_eyeLeft), this.cameraL.matrixWorldNeedsUpdate = true, this.cameraR.matrix.copy(t.matrixWorld).multiply(_eyeRight), this.cameraR.matrixWorldNeedsUpdate = true;
+    }
+  };
   var CubeCamera = class extends Object3D {
     constructor(t, e, i) {
       super(), this.type = "CubeCamera", this.renderTarget = i, this.coordinateSystem = null, this.activeMipmapLevel = 0;
@@ -7354,15 +9283,341 @@ var LynnRoom3D = (() => {
       super(), this.isArrayCamera = true, this.isMultiViewCamera = false, this.cameras = t;
     }
   };
+  var Timer = class {
+    constructor() {
+      this._previousTime = 0, this._currentTime = 0, this._startTime = performance.now(), this._delta = 0, this._elapsed = 0, this._timescale = 1, this._document = null, this._pageVisibilityHandler = null;
+    }
+    connect(t) {
+      this._document = t, void 0 !== t.hidden && (this._pageVisibilityHandler = handleVisibilityChange.bind(this), t.addEventListener("visibilitychange", this._pageVisibilityHandler, false));
+    }
+    disconnect() {
+      null !== this._pageVisibilityHandler && (this._document.removeEventListener("visibilitychange", this._pageVisibilityHandler), this._pageVisibilityHandler = null), this._document = null;
+    }
+    getDelta() {
+      return this._delta / 1e3;
+    }
+    getElapsed() {
+      return this._elapsed / 1e3;
+    }
+    getTimescale() {
+      return this._timescale;
+    }
+    setTimescale(t) {
+      return this._timescale = t, this;
+    }
+    reset() {
+      return this._currentTime = performance.now() - this._startTime, this;
+    }
+    dispose() {
+      this.disconnect();
+    }
+    update(t) {
+      return null !== this._pageVisibilityHandler && true === this._document.hidden ? this._delta = 0 : (this._previousTime = this._currentTime, this._currentTime = (void 0 !== t ? t : performance.now()) - this._startTime, this._delta = (this._currentTime - this._previousTime) * this._timescale, this._elapsed += this._delta), this;
+    }
+  };
+  function handleVisibilityChange() {
+    false === this._document.hidden && this.reset();
+  }
   var _position$1 = new Vector3();
   var _quaternion$1 = new Quaternion();
   var _scale$1 = new Vector3();
   var _forward = new Vector3();
   var _up = new Vector3();
+  var AudioListener = class extends Object3D {
+    constructor() {
+      super(), this.type = "AudioListener", this.context = AudioContext.getContext(), this.gain = this.context.createGain(), this.gain.connect(this.context.destination), this.filter = null, this.timeDelta = 0, this._timer = new Timer();
+    }
+    getInput() {
+      return this.gain;
+    }
+    removeFilter() {
+      return null !== this.filter && (this.gain.disconnect(this.filter), this.filter.disconnect(this.context.destination), this.gain.connect(this.context.destination), this.filter = null), this;
+    }
+    getFilter() {
+      return this.filter;
+    }
+    setFilter(t) {
+      return null !== this.filter ? (this.gain.disconnect(this.filter), this.filter.disconnect(this.context.destination)) : this.gain.disconnect(this.context.destination), this.filter = t, this.gain.connect(this.filter), this.filter.connect(this.context.destination), this;
+    }
+    getMasterVolume() {
+      return this.gain.gain.value;
+    }
+    setMasterVolume(t) {
+      return this.gain.gain.setTargetAtTime(t, this.context.currentTime, 0.01), this;
+    }
+    updateMatrixWorld(t) {
+      super.updateMatrixWorld(t), this._timer.update();
+      const e = this.context.listener;
+      if (this.timeDelta = this._timer.getDelta(), this.matrixWorld.decompose(_position$1, _quaternion$1, _scale$1), _forward.set(0, 0, -1).applyQuaternion(_quaternion$1), _up.set(0, 1, 0).applyQuaternion(_quaternion$1), e.positionX) {
+        const t2 = this.context.currentTime + this.timeDelta;
+        e.positionX.linearRampToValueAtTime(_position$1.x, t2), e.positionY.linearRampToValueAtTime(_position$1.y, t2), e.positionZ.linearRampToValueAtTime(_position$1.z, t2), e.forwardX.linearRampToValueAtTime(_forward.x, t2), e.forwardY.linearRampToValueAtTime(_forward.y, t2), e.forwardZ.linearRampToValueAtTime(_forward.z, t2), e.upX.linearRampToValueAtTime(_up.x, t2), e.upY.linearRampToValueAtTime(_up.y, t2), e.upZ.linearRampToValueAtTime(_up.z, t2);
+      } else e.setPosition(_position$1.x, _position$1.y, _position$1.z), e.setOrientation(_forward.x, _forward.y, _forward.z, _up.x, _up.y, _up.z);
+    }
+  };
+  var Audio2 = class extends Object3D {
+    constructor(t) {
+      super(), this.type = "Audio", this.listener = t, this.context = t.context, this.gain = this.context.createGain(), this.gain.connect(t.getInput()), this.autoplay = false, this.buffer = null, this.detune = 0, this.loop = false, this.loopStart = 0, this.loopEnd = 0, this.offset = 0, this.duration = void 0, this.playbackRate = 1, this.isPlaying = false, this.hasPlaybackControl = true, this.source = null, this.sourceType = "empty", this._startedAt = 0, this._progress = 0, this._connected = false, this.filters = [];
+    }
+    getOutput() {
+      return this.gain;
+    }
+    setNodeSource(t) {
+      return this.hasPlaybackControl = false, this.sourceType = "audioNode", this.source = t, this.connect(), this;
+    }
+    setMediaElementSource(t) {
+      return this.hasPlaybackControl = false, this.sourceType = "mediaNode", this.source = this.context.createMediaElementSource(t), this.connect(), this;
+    }
+    setMediaStreamSource(t) {
+      return this.hasPlaybackControl = false, this.sourceType = "mediaStreamNode", this.source = this.context.createMediaStreamSource(t), this.connect(), this;
+    }
+    setBuffer(t) {
+      return this.buffer = t, this.sourceType = "buffer", this.autoplay && this.play(), this;
+    }
+    play(t = 0) {
+      if (true === this.isPlaying) return void warn("Audio: Audio is already playing.");
+      if (false === this.hasPlaybackControl) return void warn("Audio: this Audio has no playback control.");
+      this._startedAt = this.context.currentTime + t;
+      const e = this.context.createBufferSource();
+      return e.buffer = this.buffer, e.loop = this.loop, e.loopStart = this.loopStart, e.loopEnd = this.loopEnd, e.onended = this.onEnded.bind(this), e.start(this._startedAt, this._progress + this.offset, this.duration), this.isPlaying = true, this.source = e, this.setDetune(this.detune), this.setPlaybackRate(this.playbackRate), this.connect();
+    }
+    pause() {
+      if (false !== this.hasPlaybackControl) return true === this.isPlaying && (this._progress += Math.max(this.context.currentTime - this._startedAt, 0) * this.playbackRate, true === this.loop && (this._progress = this._progress % (this.duration || this.buffer.duration)), this.source.stop(), this.source.onended = null, this.isPlaying = false), this;
+      warn("Audio: this Audio has no playback control.");
+    }
+    stop(t = 0) {
+      if (false !== this.hasPlaybackControl) return this._progress = 0, null !== this.source && (this.source.stop(this.context.currentTime + t), this.source.onended = null), this.isPlaying = false, this;
+      warn("Audio: this Audio has no playback control.");
+    }
+    connect() {
+      if (this.filters.length > 0) {
+        this.source.connect(this.filters[0]);
+        for (let t = 1, e = this.filters.length; t < e; t++) this.filters[t - 1].connect(this.filters[t]);
+        this.filters[this.filters.length - 1].connect(this.getOutput());
+      } else this.source.connect(this.getOutput());
+      return this._connected = true, this;
+    }
+    disconnect() {
+      if (false !== this._connected) {
+        if (this.filters.length > 0) {
+          this.source.disconnect(this.filters[0]);
+          for (let t = 1, e = this.filters.length; t < e; t++) this.filters[t - 1].disconnect(this.filters[t]);
+          this.filters[this.filters.length - 1].disconnect(this.getOutput());
+        } else this.source.disconnect(this.getOutput());
+        return this._connected = false, this;
+      }
+    }
+    getFilters() {
+      return this.filters;
+    }
+    setFilters(t) {
+      return t || (t = []), true === this._connected ? (this.disconnect(), this.filters = t.slice(), this.connect()) : this.filters = t.slice(), this;
+    }
+    setDetune(t) {
+      return this.detune = t, true === this.isPlaying && void 0 !== this.source.detune && this.source.detune.setTargetAtTime(this.detune, this.context.currentTime, 0.01), this;
+    }
+    getDetune() {
+      return this.detune;
+    }
+    getFilter() {
+      return this.getFilters()[0];
+    }
+    setFilter(t) {
+      return this.setFilters(t ? [t] : []);
+    }
+    setPlaybackRate(t) {
+      if (false !== this.hasPlaybackControl) return this.playbackRate = t, true === this.isPlaying && this.source.playbackRate.setTargetAtTime(this.playbackRate, this.context.currentTime, 0.01), this;
+      warn("Audio: this Audio has no playback control.");
+    }
+    getPlaybackRate() {
+      return this.playbackRate;
+    }
+    onEnded() {
+      this.isPlaying = false, this._progress = 0;
+    }
+    getLoop() {
+      return false === this.hasPlaybackControl ? (warn("Audio: this Audio has no playback control."), false) : this.loop;
+    }
+    setLoop(t) {
+      if (false !== this.hasPlaybackControl) return this.loop = t, true === this.isPlaying && (this.source.loop = this.loop), this;
+      warn("Audio: this Audio has no playback control.");
+    }
+    setLoopStart(t) {
+      return this.loopStart = t, this;
+    }
+    setLoopEnd(t) {
+      return this.loopEnd = t, this;
+    }
+    getVolume() {
+      return this.gain.gain.value;
+    }
+    setVolume(t) {
+      return this.gain.gain.setTargetAtTime(t, this.context.currentTime, 0.01), this;
+    }
+    copy(t, e) {
+      return super.copy(t, e), "buffer" !== t.sourceType ? (warn("Audio: Audio source type cannot be copied."), this) : (this.autoplay = t.autoplay, this.buffer = t.buffer, this.detune = t.detune, this.loop = t.loop, this.loopStart = t.loopStart, this.loopEnd = t.loopEnd, this.offset = t.offset, this.duration = t.duration, this.playbackRate = t.playbackRate, this.hasPlaybackControl = t.hasPlaybackControl, this.sourceType = t.sourceType, this.filters = t.filters.slice(), this);
+    }
+    clone(t) {
+      return new this.constructor(this.listener).copy(this, t);
+    }
+  };
   var _position = new Vector3();
   var _quaternion = new Quaternion();
   var _scale = new Vector3();
   var _orientation = new Vector3();
+  var PositionalAudio = class extends Audio2 {
+    constructor(t) {
+      super(t), this.panner = this.context.createPanner(), this.panner.panningModel = "HRTF", this.panner.connect(this.gain);
+    }
+    connect() {
+      return super.connect(), this.panner.connect(this.gain), this;
+    }
+    disconnect() {
+      return super.disconnect(), this.panner.disconnect(this.gain), this;
+    }
+    getOutput() {
+      return this.panner;
+    }
+    getRefDistance() {
+      return this.panner.refDistance;
+    }
+    setRefDistance(t) {
+      return this.panner.refDistance = t, this;
+    }
+    getRolloffFactor() {
+      return this.panner.rolloffFactor;
+    }
+    setRolloffFactor(t) {
+      return this.panner.rolloffFactor = t, this;
+    }
+    getDistanceModel() {
+      return this.panner.distanceModel;
+    }
+    setDistanceModel(t) {
+      return this.panner.distanceModel = t, this;
+    }
+    getMaxDistance() {
+      return this.panner.maxDistance;
+    }
+    setMaxDistance(t) {
+      return this.panner.maxDistance = t, this;
+    }
+    setDirectionalCone(t, e, i) {
+      return this.panner.coneInnerAngle = t, this.panner.coneOuterAngle = e, this.panner.coneOuterGain = i, this;
+    }
+    updateMatrixWorld(t) {
+      if (super.updateMatrixWorld(t), true === this.hasPlaybackControl && false === this.isPlaying) return;
+      this.matrixWorld.decompose(_position, _quaternion, _scale), _orientation.set(0, 0, 1).applyQuaternion(_quaternion);
+      const e = this.panner;
+      if (e.positionX) {
+        const t2 = this.context.currentTime + this.listener.timeDelta;
+        e.positionX.linearRampToValueAtTime(_position.x, t2), e.positionY.linearRampToValueAtTime(_position.y, t2), e.positionZ.linearRampToValueAtTime(_position.z, t2), e.orientationX.linearRampToValueAtTime(_orientation.x, t2), e.orientationY.linearRampToValueAtTime(_orientation.y, t2), e.orientationZ.linearRampToValueAtTime(_orientation.z, t2);
+      } else e.setPosition(_position.x, _position.y, _position.z), e.setOrientation(_orientation.x, _orientation.y, _orientation.z);
+    }
+  };
+  var AudioAnalyser = class {
+    constructor(t, e = 2048) {
+      this.analyser = t.context.createAnalyser(), this.analyser.fftSize = e, this.data = new Uint8Array(this.analyser.frequencyBinCount), t.getOutput().connect(this.analyser);
+    }
+    getFrequencyData() {
+      return this.analyser.getByteFrequencyData(this.data), this.data;
+    }
+    getAverageFrequency() {
+      let t = 0;
+      const e = this.getFrequencyData();
+      for (let i = 0; i < e.length; i++) t += e[i];
+      return t / e.length;
+    }
+  };
+  var PropertyMixer = class {
+    constructor(t, e, i) {
+      let r, s, n;
+      switch (this.binding = t, this.valueSize = i, e) {
+        case "quaternion":
+          r = this._slerp, s = this._slerpAdditive, n = this._setAdditiveIdentityQuaternion, this.buffer = new Float64Array(6 * i), this._workIndex = 5;
+          break;
+        case "string":
+        case "bool":
+          r = this._select, s = this._select, n = this._setAdditiveIdentityOther, this.buffer = new Array(5 * i);
+          break;
+        default:
+          r = this._lerp, s = this._lerpAdditive, n = this._setAdditiveIdentityNumeric, this.buffer = new Float64Array(5 * i);
+      }
+      this._mixBufferRegion = r, this._mixBufferRegionAdditive = s, this._setIdentity = n, this._origIndex = 3, this._addIndex = 4, this.cumulativeWeight = 0, this.cumulativeWeightAdditive = 0, this.useCount = 0, this.referenceCount = 0;
+    }
+    accumulate(t, e) {
+      const i = this.buffer, r = this.valueSize, s = t * r + r;
+      let n = this.cumulativeWeight;
+      if (0 === n) {
+        for (let t2 = 0; t2 !== r; ++t2) i[s + t2] = i[t2];
+        n = e;
+      } else {
+        n += e;
+        const t2 = e / n;
+        this._mixBufferRegion(i, s, 0, t2, r);
+      }
+      this.cumulativeWeight = n;
+    }
+    accumulateAdditive(t) {
+      const e = this.buffer, i = this.valueSize, r = i * this._addIndex;
+      0 === this.cumulativeWeightAdditive && this._setIdentity(), this._mixBufferRegionAdditive(e, r, 0, t, i), this.cumulativeWeightAdditive += t;
+    }
+    apply(t) {
+      const e = this.valueSize, i = this.buffer, r = t * e + e, s = this.cumulativeWeight, n = this.cumulativeWeightAdditive, a = this.binding;
+      if (this.cumulativeWeight = 0, this.cumulativeWeightAdditive = 0, s < 1) {
+        const t2 = e * this._origIndex;
+        this._mixBufferRegion(i, r, t2, 1 - s, e);
+      }
+      n > 0 && this._mixBufferRegionAdditive(i, r, this._addIndex * e, 1, e);
+      for (let t2 = e, s2 = e + e; t2 !== s2; ++t2) if (i[t2] !== i[t2 + e]) {
+        a.setValue(i, r);
+        break;
+      }
+    }
+    saveOriginalState() {
+      const t = this.binding, e = this.buffer, i = this.valueSize, r = i * this._origIndex;
+      t.getValue(e, r);
+      for (let t2 = i, s = r; t2 !== s; ++t2) e[t2] = e[r + t2 % i];
+      this._setIdentity(), this.cumulativeWeight = 0, this.cumulativeWeightAdditive = 0;
+    }
+    restoreOriginalState() {
+      const t = 3 * this.valueSize;
+      this.binding.setValue(this.buffer, t);
+    }
+    _setAdditiveIdentityNumeric() {
+      const t = this._addIndex * this.valueSize, e = t + this.valueSize;
+      for (let i = t; i < e; i++) this.buffer[i] = 0;
+    }
+    _setAdditiveIdentityQuaternion() {
+      this._setAdditiveIdentityNumeric(), this.buffer[this._addIndex * this.valueSize + 3] = 1;
+    }
+    _setAdditiveIdentityOther() {
+      const t = this._origIndex * this.valueSize, e = this._addIndex * this.valueSize;
+      for (let i = 0; i < this.valueSize; i++) this.buffer[e + i] = this.buffer[t + i];
+    }
+    _select(t, e, i, r, s) {
+      if (r >= 0.5) for (let r2 = 0; r2 !== s; ++r2) t[e + r2] = t[i + r2];
+    }
+    _slerp(t, e, i, r) {
+      Quaternion.slerpFlat(t, e, t, e, t, i, r);
+    }
+    _slerpAdditive(t, e, i, r, s) {
+      const n = this._workIndex * s;
+      Quaternion.multiplyQuaternionsFlat(t, n, t, e, t, i), Quaternion.slerpFlat(t, e, t, e, t, n, r);
+    }
+    _lerp(t, e, i, r, s) {
+      const n = 1 - r;
+      for (let a = 0; a !== s; ++a) {
+        const s2 = e + a;
+        t[s2] = t[s2] * n + t[i + a] * r;
+      }
+    }
+    _lerpAdditive(t, e, i, r, s) {
+      for (let n = 0; n !== s; ++n) {
+        const s2 = e + n;
+        t[s2] = t[s2] + t[i + n] * r;
+      }
+    }
+  };
   var _reservedRe = new RegExp("[\\[\\]\\.:\\/]", "g");
   var _wordChar = "[^\\[\\]\\.:\\/]";
   var _wordCharOrDot = "[^" + "\\[\\]\\.:\\/".replace("\\.", "") + "]";
@@ -7561,7 +9816,569 @@ var LynnRoom3D = (() => {
     }
   };
   PropertyBinding.Composite = Composite, PropertyBinding.prototype.BindingType = { Direct: 0, EntireArray: 1, ArrayElement: 2, HasFromToArray: 3 }, PropertyBinding.prototype.Versioning = { None: 0, NeedsUpdate: 1, MatrixWorldNeedsUpdate: 2 }, PropertyBinding.prototype.GetterByBindingType = [PropertyBinding.prototype._getValue_direct, PropertyBinding.prototype._getValue_array, PropertyBinding.prototype._getValue_arrayElement, PropertyBinding.prototype._getValue_toArray], PropertyBinding.prototype.SetterByBindingTypeAndVersioning = [[PropertyBinding.prototype._setValue_direct, PropertyBinding.prototype._setValue_direct_setNeedsUpdate, PropertyBinding.prototype._setValue_direct_setMatrixWorldNeedsUpdate], [PropertyBinding.prototype._setValue_array, PropertyBinding.prototype._setValue_array_setNeedsUpdate, PropertyBinding.prototype._setValue_array_setMatrixWorldNeedsUpdate], [PropertyBinding.prototype._setValue_arrayElement, PropertyBinding.prototype._setValue_arrayElement_setNeedsUpdate, PropertyBinding.prototype._setValue_arrayElement_setMatrixWorldNeedsUpdate], [PropertyBinding.prototype._setValue_fromArray, PropertyBinding.prototype._setValue_fromArray_setNeedsUpdate, PropertyBinding.prototype._setValue_fromArray_setMatrixWorldNeedsUpdate]];
+  var AnimationObjectGroup = class {
+    constructor() {
+      this.isAnimationObjectGroup = true, this.uuid = generateUUID(), this._objects = Array.prototype.slice.call(arguments), this.nCachedObjects_ = 0;
+      const t = {};
+      this._indicesByUUID = t;
+      for (let e2 = 0, i = arguments.length; e2 !== i; ++e2) t[arguments[e2].uuid] = e2;
+      this._paths = [], this._parsedPaths = [], this._bindings = [], this._bindingsIndicesByPath = {};
+      const e = this;
+      this.stats = { objects: { get total() {
+        return e._objects.length;
+      }, get inUse() {
+        return this.total - e.nCachedObjects_;
+      } }, get bindingsPerObject() {
+        return e._bindings.length;
+      } };
+    }
+    add() {
+      const t = this._objects, e = this._indicesByUUID, i = this._paths, r = this._parsedPaths, s = this._bindings, n = s.length;
+      let a, o = t.length, h = this.nCachedObjects_;
+      for (let l = 0, c = arguments.length; l !== c; ++l) {
+        const c2 = arguments[l], u = c2.uuid;
+        let p = e[u];
+        if (void 0 === p) {
+          p = o++, e[u] = p, t.push(c2);
+          for (let t2 = 0, e2 = n; t2 !== e2; ++t2) s[t2].push(new PropertyBinding(c2, i[t2], r[t2]));
+        } else if (p < h) {
+          a = t[p];
+          const o2 = --h, l2 = t[o2];
+          e[l2.uuid] = p, t[p] = l2, e[u] = o2, t[o2] = c2;
+          for (let t2 = 0, e2 = n; t2 !== e2; ++t2) {
+            const e3 = s[t2], n2 = e3[o2];
+            let a2 = e3[p];
+            e3[p] = n2, void 0 === a2 && (a2 = new PropertyBinding(c2, i[t2], r[t2])), e3[o2] = a2;
+          }
+        } else t[p] !== a && error("AnimationObjectGroup: Different objects with the same UUID detected. Clean the caches or recreate your infrastructure when reloading scenes.");
+      }
+      this.nCachedObjects_ = h;
+    }
+    remove() {
+      const t = this._objects, e = this._indicesByUUID, i = this._bindings, r = i.length;
+      let s = this.nCachedObjects_;
+      for (let n = 0, a = arguments.length; n !== a; ++n) {
+        const a2 = arguments[n], o = a2.uuid, h = e[o];
+        if (void 0 !== h && h >= s) {
+          const n2 = s++, l = t[n2];
+          e[l.uuid] = h, t[h] = l, e[o] = n2, t[n2] = a2;
+          for (let t2 = 0, e2 = r; t2 !== e2; ++t2) {
+            const e3 = i[t2], r2 = e3[n2], s2 = e3[h];
+            e3[h] = r2, e3[n2] = s2;
+          }
+        }
+      }
+      this.nCachedObjects_ = s;
+    }
+    uncache() {
+      const t = this._objects, e = this._indicesByUUID, i = this._bindings, r = i.length;
+      let s = this.nCachedObjects_, n = t.length;
+      for (let a = 0, o = arguments.length; a !== o; ++a) {
+        const o2 = arguments[a].uuid, h = e[o2];
+        if (void 0 !== h) if (delete e[o2], h < s) {
+          const a2 = --s, o3 = t[a2], l = --n, c = t[l];
+          h !== a2 && (e[o3.uuid] = h), t[h] = o3, a2 !== l && (e[c.uuid] = a2), t[a2] = c, t.pop();
+          for (let t2 = 0, e2 = r; t2 !== e2; ++t2) {
+            const e3 = i[t2], r2 = e3[a2], s2 = e3[l];
+            e3[h] = r2, e3[a2] = s2, e3.pop();
+          }
+        } else {
+          const s2 = --n, a2 = t[s2];
+          h !== s2 && (e[a2.uuid] = h), t[h] = a2, t.pop();
+          for (let t2 = 0, e2 = r; t2 !== e2; ++t2) {
+            const e3 = i[t2];
+            e3[h] = e3[s2], e3.pop();
+          }
+        }
+      }
+      this.nCachedObjects_ = s;
+    }
+    subscribe_(t, e) {
+      const i = this._bindingsIndicesByPath;
+      let r = i[t];
+      const s = this._bindings;
+      if (void 0 !== r) return s[r];
+      const n = this._paths, a = this._parsedPaths, o = this._objects, h = o.length, l = this.nCachedObjects_, c = new Array(h);
+      r = s.length, i[t] = r, n.push(t), a.push(e), s.push(c);
+      for (let i2 = l, r2 = o.length; i2 !== r2; ++i2) {
+        const r3 = o[i2];
+        c[i2] = new PropertyBinding(r3, t, e);
+      }
+      return c;
+    }
+    unsubscribe_(t) {
+      const e = this._bindingsIndicesByPath, i = e[t];
+      if (void 0 !== i) {
+        const t2 = this._paths, r = this._parsedPaths, s = this._bindings, n = s.length - 1, a = s[n];
+        e[t2[n]] = i, s[i] = a, s.pop(), r[i] = r[n], r.pop(), t2[i] = t2[n], t2.pop();
+      }
+    }
+  };
+  var AnimationAction = class {
+    constructor(t, e, i = null, r = e.blendMode) {
+      this._mixer = t, this._clip = e, this._localRoot = i, this.blendMode = r;
+      const s = e.tracks, n = s.length, a = new Array(n), o = { endingStart: 2400, endingEnd: 2400 };
+      for (let t2 = 0; t2 !== n; ++t2) {
+        const e2 = s[t2].createInterpolant(null);
+        a[t2] = e2, e2.settings = o;
+      }
+      this._interpolantSettings = o, this._interpolants = a, this._propertyBindings = new Array(n), this._cacheIndex = null, this._byClipCacheIndex = null, this._timeScaleInterpolant = null, this._restoreTimeScale = null, this._weightInterpolant = null, this.loop = 2201, this._loopCount = -1, this._startTime = null, this.time = 0, this.timeScale = 1, this._effectiveTimeScale = 1, this.weight = 1, this._effectiveWeight = 1, this.repetitions = 1 / 0, this.paused = false, this.enabled = true, this.clampWhenFinished = false, this.zeroSlopeAtStart = true, this.zeroSlopeAtEnd = true;
+    }
+    play() {
+      return this._mixer._activateAction(this), this;
+    }
+    stop() {
+      return this._mixer._deactivateAction(this), this.reset();
+    }
+    reset() {
+      return this.paused = false, this.enabled = true, this.time = 0, this._loopCount = -1, this._startTime = null, this.stopFading().stopWarping();
+    }
+    isRunning() {
+      return this.enabled && !this.paused && 0 !== this.timeScale && null === this._startTime && this._mixer._isActiveAction(this);
+    }
+    isScheduled() {
+      return this._mixer._isActiveAction(this);
+    }
+    startAt(t) {
+      return this._startTime = t, this;
+    }
+    setLoop(t, e) {
+      return this.loop = t, this.repetitions = e, this;
+    }
+    setEffectiveWeight(t) {
+      return this.weight = t, this._effectiveWeight = this.enabled ? t : 0, this.stopFading();
+    }
+    getEffectiveWeight() {
+      return this._effectiveWeight;
+    }
+    fadeIn(t) {
+      return this._scheduleFading(t, 0, 1);
+    }
+    fadeOut(t) {
+      return this._scheduleFading(t, 1, 0);
+    }
+    crossFadeFrom(t, e, i = false) {
+      if (t.fadeOut(e), this.fadeIn(e), true === i) {
+        const i2 = this._clip.duration, r = t._clip.duration, s = r / i2, n = i2 / r;
+        t._restoreTimeScale = t.timeScale, this._restoreTimeScale = this.timeScale, t.warp(1, s, e), this.warp(n, 1, e);
+      }
+      return this;
+    }
+    crossFadeTo(t, e, i = false) {
+      return t.crossFadeFrom(this, e, i);
+    }
+    stopFading() {
+      const t = this._weightInterpolant;
+      return null !== t && (this._weightInterpolant = null, this._mixer._takeBackControlInterpolant(t)), this;
+    }
+    setEffectiveTimeScale(t) {
+      return this.timeScale = t, this._effectiveTimeScale = this.paused ? 0 : t, this.stopWarping();
+    }
+    getEffectiveTimeScale() {
+      return this._effectiveTimeScale;
+    }
+    setDuration(t) {
+      return this.timeScale = this._clip.duration / t, this.stopWarping();
+    }
+    syncWith(t) {
+      return this.time = t.time, this.timeScale = t.timeScale, this.stopWarping();
+    }
+    halt(t) {
+      return this.warp(this._effectiveTimeScale, 0, t);
+    }
+    warp(t, e, i) {
+      const r = this._mixer, s = r.time, n = this.timeScale;
+      let a = this._timeScaleInterpolant;
+      null === a && (a = r._lendControlInterpolant(), this._timeScaleInterpolant = a);
+      const o = a.parameterPositions, h = a.sampleValues;
+      return o[0] = s, o[1] = s + i, h[0] = t / n, h[1] = e / n, this;
+    }
+    stopWarping() {
+      const t = this._timeScaleInterpolant;
+      return null !== t && (this._timeScaleInterpolant = null, this._mixer._takeBackControlInterpolant(t)), this._restoreTimeScale = null, this;
+    }
+    getMixer() {
+      return this._mixer;
+    }
+    getClip() {
+      return this._clip;
+    }
+    getRoot() {
+      return this._localRoot || this._mixer._root;
+    }
+    _update(t, e, i, r) {
+      if (!this.enabled) return void this._updateWeight(t);
+      const s = this._startTime;
+      if (null !== s) {
+        const r2 = (t - s) * i;
+        r2 < 0 || 0 === i ? e = 0 : (this._startTime = null, e = i * r2);
+      }
+      e *= this._updateTimeScale(t);
+      const n = this._updateTime(e), a = this._updateWeight(t);
+      if (a > 0) {
+        const t2 = this._interpolants, e2 = this._propertyBindings;
+        if (2501 === this.blendMode) for (let i2 = 0, r2 = t2.length; i2 !== r2; ++i2) t2[i2].evaluate(n), e2[i2].accumulateAdditive(a);
+        else for (let i2 = 0, s2 = t2.length; i2 !== s2; ++i2) t2[i2].evaluate(n), e2[i2].accumulate(r, a);
+      }
+    }
+    _updateWeight(t) {
+      let e = 0;
+      if (this.enabled) {
+        e = this.weight;
+        const i = this._weightInterpolant;
+        if (null !== i) {
+          const r = i.evaluate(t)[0];
+          e *= r, t > i.parameterPositions[1] && (this.stopFading(), 0 === r && (this.enabled = false));
+        }
+      }
+      return this._effectiveWeight = e, e;
+    }
+    _updateTimeScale(t) {
+      let e = 0;
+      if (!this.paused) {
+        e = this.timeScale;
+        const i = this._timeScaleInterpolant;
+        if (null !== i) {
+          e *= i.evaluate(t)[0], t > i.parameterPositions[1] && (0 === e ? this.paused = true : (null !== this._restoreTimeScale && (e = this._restoreTimeScale), this.timeScale = e), this.stopWarping());
+        }
+      }
+      return this._effectiveTimeScale = e, e;
+    }
+    _updateTime(t) {
+      const e = this._clip.duration, i = this.loop;
+      let r = this.time + t, s = this._loopCount;
+      const n = 2202 === i;
+      if (0 === t) return -1 === s || !n || 1 & ~s ? r : e - r;
+      if (2200 === i) {
+        -1 === s && (this._loopCount = 0, this._setEndings(true, true, false));
+        t: {
+          if (r >= e) r = e;
+          else {
+            if (!(r < 0)) {
+              this.time = r;
+              break t;
+            }
+            r = 0;
+          }
+          this.clampWhenFinished ? this.paused = true : this.enabled = false, this.time = r, this._mixer.dispatchEvent({ type: "finished", action: this, direction: t < 0 ? -1 : 1 });
+        }
+      } else {
+        if (-1 === s && (t >= 0 ? (s = 0, this._setEndings(true, 0 === this.repetitions, n)) : this._setEndings(0 === this.repetitions, true, n)), r >= e || r < 0) {
+          const i2 = Math.floor(r / e);
+          r -= e * i2, s += Math.abs(i2);
+          const a = this.repetitions - s;
+          if (a <= 0) this.clampWhenFinished ? this.paused = true : this.enabled = false, r = t > 0 ? e : 0, this.time = r, this._mixer.dispatchEvent({ type: "finished", action: this, direction: t > 0 ? 1 : -1 });
+          else {
+            if (1 === a) {
+              const e2 = t < 0;
+              this._setEndings(e2, !e2, n);
+            } else this._setEndings(false, false, n);
+            this._loopCount = s, this.time = r, this._mixer.dispatchEvent({ type: "loop", action: this, loopDelta: i2 });
+          }
+        } else this._loopCount = s, this.time = r;
+        if (n && !(1 & ~s)) return e - r;
+      }
+      return r;
+    }
+    _setEndings(t, e, i) {
+      const r = this._interpolantSettings;
+      i ? (r.endingStart = 2401, r.endingEnd = 2401) : (r.endingStart = t ? this.zeroSlopeAtStart ? 2401 : 2400 : 2402, r.endingEnd = e ? this.zeroSlopeAtEnd ? 2401 : 2400 : 2402);
+    }
+    _scheduleFading(t, e, i) {
+      const r = this._mixer, s = r.time;
+      let n = this._weightInterpolant;
+      null === n && (n = r._lendControlInterpolant(), this._weightInterpolant = n);
+      const a = n.parameterPositions, o = n.sampleValues;
+      return a[0] = s, o[0] = e, a[1] = s + t, o[1] = i, this;
+    }
+  };
   var _controlInterpolantsResultBuffer = new Float32Array(1);
+  var AnimationMixer = class extends EventDispatcher {
+    constructor(t) {
+      super(), this._root = t, this._initMemoryManager(), this._accuIndex = 0, this.time = 0, this.timeScale = 1, "undefined" != typeof __THREE_DEVTOOLS__ && __THREE_DEVTOOLS__.dispatchEvent(new CustomEvent("observe", { detail: this }));
+    }
+    _bindAction(t, e) {
+      const i = t._localRoot || this._root, r = t._clip.tracks, s = r.length, n = t._propertyBindings, a = t._interpolants, o = i.uuid, h = this._bindingsByRootAndName;
+      let l = h[o];
+      void 0 === l && (l = {}, h[o] = l);
+      for (let t2 = 0; t2 !== s; ++t2) {
+        const s2 = r[t2], h2 = s2.name;
+        let c = l[h2];
+        if (void 0 !== c) ++c.referenceCount, n[t2] = c;
+        else {
+          if (c = n[t2], void 0 !== c) {
+            null === c._cacheIndex && (++c.referenceCount, this._addInactiveBinding(c, o, h2));
+            continue;
+          }
+          const r2 = e && e._propertyBindings[t2].binding.parsedPath;
+          c = new PropertyMixer(PropertyBinding.create(i, h2, r2), s2.ValueTypeName, s2.getValueSize()), ++c.referenceCount, this._addInactiveBinding(c, o, h2), n[t2] = c;
+        }
+        a[t2].resultBuffer = c.buffer;
+      }
+    }
+    _activateAction(t) {
+      if (!this._isActiveAction(t)) {
+        if (null === t._cacheIndex) {
+          const e2 = (t._localRoot || this._root).uuid, i = t._clip.uuid, r = this._actionsByClip[i];
+          this._bindAction(t, r && r.knownActions[0]), this._addInactiveAction(t, i, e2);
+        }
+        const e = t._propertyBindings;
+        for (let t2 = 0, i = e.length; t2 !== i; ++t2) {
+          const i2 = e[t2];
+          0 === i2.useCount++ && (this._lendBinding(i2), i2.saveOriginalState());
+        }
+        this._lendAction(t);
+      }
+    }
+    _deactivateAction(t) {
+      if (this._isActiveAction(t)) {
+        const e = t._propertyBindings;
+        for (let t2 = 0, i = e.length; t2 !== i; ++t2) {
+          const i2 = e[t2];
+          0 === --i2.useCount && (i2.restoreOriginalState(), this._takeBackBinding(i2));
+        }
+        this._takeBackAction(t);
+      }
+    }
+    _initMemoryManager() {
+      this._actions = [], this._nActiveActions = 0, this._actionsByClip = {}, this._bindings = [], this._nActiveBindings = 0, this._bindingsByRootAndName = {}, this._controlInterpolants = [], this._nActiveControlInterpolants = 0;
+      const t = this;
+      this.stats = { actions: { get total() {
+        return t._actions.length;
+      }, get inUse() {
+        return t._nActiveActions;
+      } }, bindings: { get total() {
+        return t._bindings.length;
+      }, get inUse() {
+        return t._nActiveBindings;
+      } }, controlInterpolants: { get total() {
+        return t._controlInterpolants.length;
+      }, get inUse() {
+        return t._nActiveControlInterpolants;
+      } } };
+    }
+    _isActiveAction(t) {
+      const e = t._cacheIndex;
+      return null !== e && e < this._nActiveActions;
+    }
+    _addInactiveAction(t, e, i) {
+      const r = this._actions, s = this._actionsByClip;
+      let n = s[e];
+      if (void 0 === n) n = { knownActions: [t], actionByRoot: {} }, t._byClipCacheIndex = 0, s[e] = n;
+      else {
+        const e2 = n.knownActions;
+        t._byClipCacheIndex = e2.length, e2.push(t);
+      }
+      t._cacheIndex = r.length, r.push(t), n.actionByRoot[i] = t;
+    }
+    _removeInactiveAction(t) {
+      const e = this._actions, i = e[e.length - 1], r = t._cacheIndex;
+      i._cacheIndex = r, e[r] = i, e.pop(), t._cacheIndex = null;
+      const s = t._clip.uuid, n = this._actionsByClip, a = n[s], o = a.knownActions, h = o[o.length - 1], l = t._byClipCacheIndex;
+      h._byClipCacheIndex = l, o[l] = h, o.pop(), t._byClipCacheIndex = null;
+      delete a.actionByRoot[(t._localRoot || this._root).uuid], 0 === o.length && delete n[s], this._removeInactiveBindingsForAction(t);
+    }
+    _removeInactiveBindingsForAction(t) {
+      const e = t._propertyBindings;
+      for (let t2 = 0, i = e.length; t2 !== i; ++t2) {
+        const i2 = e[t2];
+        0 === --i2.referenceCount && this._removeInactiveBinding(i2);
+      }
+    }
+    _lendAction(t) {
+      const e = this._actions, i = t._cacheIndex, r = this._nActiveActions++, s = e[r];
+      t._cacheIndex = r, e[r] = t, s._cacheIndex = i, e[i] = s;
+    }
+    _takeBackAction(t) {
+      const e = this._actions, i = t._cacheIndex, r = --this._nActiveActions, s = e[r];
+      t._cacheIndex = r, e[r] = t, s._cacheIndex = i, e[i] = s;
+    }
+    _addInactiveBinding(t, e, i) {
+      const r = this._bindingsByRootAndName, s = this._bindings;
+      let n = r[e];
+      void 0 === n && (n = {}, r[e] = n), n[i] = t, t._cacheIndex = s.length, s.push(t);
+    }
+    _removeInactiveBinding(t) {
+      const e = this._bindings, i = t.binding, r = i.rootNode.uuid, s = i.path, n = this._bindingsByRootAndName, a = n[r], o = e[e.length - 1], h = t._cacheIndex;
+      o._cacheIndex = h, e[h] = o, e.pop(), delete a[s], 0 === Object.keys(a).length && delete n[r];
+    }
+    _lendBinding(t) {
+      const e = this._bindings, i = t._cacheIndex, r = this._nActiveBindings++, s = e[r];
+      t._cacheIndex = r, e[r] = t, s._cacheIndex = i, e[i] = s;
+    }
+    _takeBackBinding(t) {
+      const e = this._bindings, i = t._cacheIndex, r = --this._nActiveBindings, s = e[r];
+      t._cacheIndex = r, e[r] = t, s._cacheIndex = i, e[i] = s;
+    }
+    _lendControlInterpolant() {
+      const t = this._controlInterpolants, e = this._nActiveControlInterpolants++;
+      let i = t[e];
+      return void 0 === i && (i = new LinearInterpolant(new Float32Array(2), new Float32Array(2), 1, _controlInterpolantsResultBuffer), i.__cacheIndex = e, t[e] = i), i;
+    }
+    _takeBackControlInterpolant(t) {
+      const e = this._controlInterpolants, i = t.__cacheIndex, r = --this._nActiveControlInterpolants, s = e[r];
+      t.__cacheIndex = r, e[r] = t, s.__cacheIndex = i, e[i] = s;
+    }
+    clipAction(t, e, i) {
+      const r = e || this._root, s = r.uuid;
+      let n = "string" == typeof t ? AnimationClip.findByName(r, t) : t;
+      const a = null !== n ? n.uuid : t, o = this._actionsByClip[a];
+      let h = null;
+      if (void 0 === i && (i = null !== n ? n.blendMode : 2500), void 0 !== o) {
+        const t2 = o.actionByRoot[s];
+        if (void 0 !== t2 && t2.blendMode === i) return t2;
+        h = o.knownActions[0], null === n && (n = h._clip);
+      }
+      if (null === n) return null;
+      const l = new AnimationAction(this, n, e, i);
+      return this._bindAction(l, h), this._addInactiveAction(l, a, s), l;
+    }
+    existingAction(t, e) {
+      const i = e || this._root, r = i.uuid, s = "string" == typeof t ? AnimationClip.findByName(i, t) : t, n = s ? s.uuid : t, a = this._actionsByClip[n];
+      return void 0 !== a && a.actionByRoot[r] || null;
+    }
+    stopAllAction() {
+      const t = this._actions;
+      for (let e = this._nActiveActions - 1; e >= 0; --e) t[e].stop();
+      return this;
+    }
+    update(t) {
+      t *= this.timeScale;
+      const e = this._actions, i = this._nActiveActions, r = this.time += t, s = Math.sign(t), n = this._accuIndex ^= 1;
+      for (let a2 = 0; a2 !== i; ++a2) {
+        e[a2]._update(r, t, s, n);
+      }
+      const a = this._bindings, o = this._nActiveBindings;
+      for (let t2 = 0; t2 !== o; ++t2) a[t2].apply(n);
+      return this;
+    }
+    setTime(t) {
+      this.time = 0;
+      for (let t2 = 0; t2 < this._actions.length; t2++) this._actions[t2].time = 0;
+      return this.update(t);
+    }
+    getRoot() {
+      return this._root;
+    }
+    uncacheClip(t) {
+      const e = this._actions, i = t.uuid, r = this._actionsByClip, s = r[i];
+      if (void 0 !== s) {
+        const t2 = s.knownActions;
+        for (let i2 = 0, r2 = t2.length; i2 !== r2; ++i2) {
+          const r3 = t2[i2];
+          this._deactivateAction(r3);
+          const s2 = r3._cacheIndex, n = e[e.length - 1];
+          r3._cacheIndex = null, r3._byClipCacheIndex = null, n._cacheIndex = s2, e[s2] = n, e.pop(), this._removeInactiveBindingsForAction(r3);
+        }
+        delete r[i];
+      }
+    }
+    uncacheRoot(t) {
+      const e = t.uuid, i = this._actionsByClip;
+      for (const t2 in i) {
+        const r2 = i[t2].actionByRoot[e];
+        void 0 !== r2 && (this._deactivateAction(r2), this._removeInactiveAction(r2));
+      }
+      const r = this._bindingsByRootAndName[e];
+      if (void 0 !== r) for (const t2 in r) {
+        const e2 = r[t2];
+        e2.restoreOriginalState(), this._removeInactiveBinding(e2);
+      }
+    }
+    uncacheAction(t, e) {
+      const i = this.existingAction(t, e);
+      null !== i && (this._deactivateAction(i), this._removeInactiveAction(i));
+    }
+  };
+  var RenderTarget3D = class extends RenderTarget {
+    constructor(t = 1, e = 1, i = 1, r = {}) {
+      super(t, e, r), this.isRenderTarget3D = true, this.depth = i;
+      for (let r2 = 0; r2 < this.textures.length; r2++) {
+        const s = new Data3DTexture(null, t, e, i);
+        s.isRenderTargetTexture = true, s.renderTarget = this, this.textures[r2] = s;
+      }
+      this._setTextureOptions(r);
+    }
+  };
+  var Uniform = class _Uniform {
+    constructor(t) {
+      this.value = t;
+    }
+    clone() {
+      return new _Uniform(void 0 === this.value.clone ? this.value : this.value.clone());
+    }
+  };
+  var _id = 0;
+  var UniformsGroup = class extends EventDispatcher {
+    constructor() {
+      super(), this.isUniformsGroup = true, Object.defineProperty(this, "id", { value: _id++ }), this.name = "", this.usage = 35044, this.uniforms = [];
+    }
+    add(t) {
+      return this.uniforms.push(t), this;
+    }
+    remove(t) {
+      const e = this.uniforms.indexOf(t);
+      return -1 !== e && this.uniforms.splice(e, 1), this;
+    }
+    setName(t) {
+      return this.name = t, this;
+    }
+    setUsage(t) {
+      return this.usage = t, this;
+    }
+    dispose() {
+      this.dispatchEvent({ type: "dispose" });
+    }
+    copy(t) {
+      this.name = t.name, this.usage = t.usage;
+      const e = t.uniforms;
+      this.uniforms.length = 0;
+      for (let t2 = 0, i = e.length; t2 < i; t2++) {
+        const i2 = Array.isArray(e[t2]) ? e[t2] : [e[t2]];
+        for (let t3 = 0; t3 < i2.length; t3++) this.uniforms.push(i2[t3].clone());
+      }
+      return this;
+    }
+    clone() {
+      return new this.constructor().copy(this);
+    }
+  };
+  var InstancedInterleavedBuffer = class extends InterleavedBuffer {
+    constructor(t, e, i = 1) {
+      super(t, e), this.isInstancedInterleavedBuffer = true, this.meshPerAttribute = i;
+    }
+    copy(t) {
+      return super.copy(t), this.meshPerAttribute = t.meshPerAttribute, this;
+    }
+    clone(t) {
+      const e = super.clone(t);
+      return e.meshPerAttribute = this.meshPerAttribute, e;
+    }
+    toJSON(t) {
+      const e = super.toJSON(t);
+      return e.isInstancedInterleavedBuffer = true, e.meshPerAttribute = this.meshPerAttribute, e;
+    }
+  };
+  var GLBufferAttribute = class {
+    constructor(t, e, i, r, s, n = false) {
+      this.isGLBufferAttribute = true, this.name = "", this.buffer = t, this.type = e, this.itemSize = i, this.elementSize = r, this.count = s, this.normalized = n, this.version = 0;
+    }
+    set needsUpdate(t) {
+      true === t && this.version++;
+    }
+    setBuffer(t) {
+      return this.buffer = t, this;
+    }
+    setType(t, e) {
+      return this.type = t, this.elementSize = e, this;
+    }
+    setItemSize(t) {
+      return this.itemSize = t, this;
+    }
+    setCount(t) {
+      return this.count = t, this;
+    }
+  };
   var _matrix = new Matrix4();
   var Raycaster = class {
     constructor(t, e, i = 0, r = 1 / 0) {
@@ -7597,6 +10414,73 @@ var LynnRoom3D = (() => {
       for (let t2 = 0, s2 = r2.length; t2 < s2; t2++) intersect(r2[t2], e, i, true);
     }
   }
+  var Clock = class {
+    constructor(t = true) {
+      this.autoStart = t, this.startTime = 0, this.oldTime = 0, this.elapsedTime = 0, this.running = false, warn("Clock: This module has been deprecated. Please use THREE.Timer instead.");
+    }
+    start() {
+      this.startTime = performance.now(), this.oldTime = this.startTime, this.elapsedTime = 0, this.running = true;
+    }
+    stop() {
+      this.getElapsedTime(), this.running = false, this.autoStart = false;
+    }
+    getElapsedTime() {
+      return this.getDelta(), this.elapsedTime;
+    }
+    getDelta() {
+      let t = 0;
+      if (this.autoStart && !this.running) return this.start(), 0;
+      if (this.running) {
+        const e = performance.now();
+        t = (e - this.oldTime) / 1e3, this.oldTime = e, this.elapsedTime += t;
+      }
+      return t;
+    }
+  };
+  var Spherical = class {
+    constructor(t = 1, e = 0, i = 0) {
+      this.radius = t, this.phi = e, this.theta = i;
+    }
+    set(t, e, i) {
+      return this.radius = t, this.phi = e, this.theta = i, this;
+    }
+    copy(t) {
+      return this.radius = t.radius, this.phi = t.phi, this.theta = t.theta, this;
+    }
+    makeSafe() {
+      const t = 1e-6;
+      return this.phi = clamp(this.phi, t, Math.PI - t), this;
+    }
+    setFromVector3(t) {
+      return this.setFromCartesianCoords(t.x, t.y, t.z);
+    }
+    setFromCartesianCoords(t, e, i) {
+      return this.radius = Math.sqrt(t * t + e * e + i * i), 0 === this.radius ? (this.theta = 0, this.phi = 0) : (this.theta = Math.atan2(t, i), this.phi = Math.acos(clamp(e / this.radius, -1, 1))), this;
+    }
+    clone() {
+      return new this.constructor().copy(this);
+    }
+  };
+  var Cylindrical = class {
+    constructor(t = 1, e = 0, i = 0) {
+      this.radius = t, this.theta = e, this.y = i;
+    }
+    set(t, e, i) {
+      return this.radius = t, this.theta = e, this.y = i, this;
+    }
+    copy(t) {
+      return this.radius = t.radius, this.theta = t.theta, this.y = t.y, this;
+    }
+    setFromVector3(t) {
+      return this.setFromCartesianCoords(t.x, t.y, t.z);
+    }
+    setFromCartesianCoords(t, e, i) {
+      return this.radius = Math.sqrt(t * t + i * i), this.theta = Math.atan2(t, i), this.y = e, this;
+    }
+    clone() {
+      return new this.constructor().copy(this);
+    }
+  };
   var Matrix2 = class _Matrix2 {
     static {
       _Matrix2.prototype.isMatrix2 = true;
@@ -7617,6 +10501,80 @@ var LynnRoom3D = (() => {
     }
   };
   var _vector$4 = new Vector2();
+  var Box2 = class {
+    constructor(t = new Vector2(1 / 0, 1 / 0), e = new Vector2(-1 / 0, -1 / 0)) {
+      this.isBox2 = true, this.min = t, this.max = e;
+    }
+    set(t, e) {
+      return this.min.copy(t), this.max.copy(e), this;
+    }
+    setFromPoints(t) {
+      this.makeEmpty();
+      for (let e = 0, i = t.length; e < i; e++) this.expandByPoint(t[e]);
+      return this;
+    }
+    setFromCenterAndSize(t, e) {
+      const i = _vector$4.copy(e).multiplyScalar(0.5);
+      return this.min.copy(t).sub(i), this.max.copy(t).add(i), this;
+    }
+    clone() {
+      return new this.constructor().copy(this);
+    }
+    copy(t) {
+      return this.min.copy(t.min), this.max.copy(t.max), this;
+    }
+    makeEmpty() {
+      return this.min.x = this.min.y = 1 / 0, this.max.x = this.max.y = -1 / 0, this;
+    }
+    isEmpty() {
+      return this.max.x < this.min.x || this.max.y < this.min.y;
+    }
+    getCenter(t) {
+      return this.isEmpty() ? t.set(0, 0) : t.addVectors(this.min, this.max).multiplyScalar(0.5);
+    }
+    getSize(t) {
+      return this.isEmpty() ? t.set(0, 0) : t.subVectors(this.max, this.min);
+    }
+    expandByPoint(t) {
+      return this.min.min(t), this.max.max(t), this;
+    }
+    expandByVector(t) {
+      return this.min.sub(t), this.max.add(t), this;
+    }
+    expandByScalar(t) {
+      return this.min.addScalar(-t), this.max.addScalar(t), this;
+    }
+    containsPoint(t) {
+      return t.x >= this.min.x && t.x <= this.max.x && t.y >= this.min.y && t.y <= this.max.y;
+    }
+    containsBox(t) {
+      return this.min.x <= t.min.x && t.max.x <= this.max.x && this.min.y <= t.min.y && t.max.y <= this.max.y;
+    }
+    getParameter(t, e) {
+      return e.set((t.x - this.min.x) / (this.max.x - this.min.x), (t.y - this.min.y) / (this.max.y - this.min.y));
+    }
+    intersectsBox(t) {
+      return t.max.x >= this.min.x && t.min.x <= this.max.x && t.max.y >= this.min.y && t.min.y <= this.max.y;
+    }
+    clampPoint(t, e) {
+      return e.copy(t).clamp(this.min, this.max);
+    }
+    distanceToPoint(t) {
+      return this.clampPoint(t, _vector$4).distanceTo(t);
+    }
+    intersect(t) {
+      return this.min.max(t.min), this.max.min(t.max), this.isEmpty() && this.makeEmpty(), this;
+    }
+    union(t) {
+      return this.min.min(t.min), this.max.max(t.max), this;
+    }
+    translate(t) {
+      return this.min.add(t), this.max.add(t), this;
+    }
+    equals(t) {
+      return t.min.equals(this.min) && t.max.equals(this.max);
+    }
+  };
   var _startP = new Vector3();
   var _startEnd = new Vector3();
   var _d1 = new Vector3();
@@ -7624,20 +10582,473 @@ var LynnRoom3D = (() => {
   var _r = new Vector3();
   var _c1 = new Vector3();
   var _c2 = new Vector3();
+  var Line3 = class {
+    constructor(t = new Vector3(), e = new Vector3()) {
+      this.start = t, this.end = e;
+    }
+    set(t, e) {
+      return this.start.copy(t), this.end.copy(e), this;
+    }
+    copy(t) {
+      return this.start.copy(t.start), this.end.copy(t.end), this;
+    }
+    getCenter(t) {
+      return t.addVectors(this.start, this.end).multiplyScalar(0.5);
+    }
+    delta(t) {
+      return t.subVectors(this.end, this.start);
+    }
+    distanceSq() {
+      return this.start.distanceToSquared(this.end);
+    }
+    distance() {
+      return this.start.distanceTo(this.end);
+    }
+    at(t, e) {
+      return this.delta(e).multiplyScalar(t).add(this.start);
+    }
+    closestPointToPointParameter(t, e) {
+      _startP.subVectors(t, this.start), _startEnd.subVectors(this.end, this.start);
+      const i = _startEnd.dot(_startEnd);
+      if (0 === i) return 0;
+      let r = _startEnd.dot(_startP) / i;
+      return e && (r = clamp(r, 0, 1)), r;
+    }
+    closestPointToPoint(t, e, i) {
+      const r = this.closestPointToPointParameter(t, e);
+      return this.delta(i).multiplyScalar(r).add(this.start);
+    }
+    distanceSqToLine3(t, e = _c1, i = _c2) {
+      const r = 1e-8 * 1e-8;
+      let s, n;
+      const a = this.start, o = t.start, h = this.end, l = t.end;
+      _d1.subVectors(h, a), _d2.subVectors(l, o), _r.subVectors(a, o);
+      const c = _d1.dot(_d1), u = _d2.dot(_d2), p = _d2.dot(_r);
+      if (c <= r && u <= r) return e.copy(a), i.copy(o), e.sub(i), e.dot(e);
+      if (c <= r) s = 0, n = p / u, n = clamp(n, 0, 1);
+      else {
+        const t2 = _d1.dot(_r);
+        if (u <= r) n = 0, s = clamp(-t2 / c, 0, 1);
+        else {
+          const e2 = _d1.dot(_d2), i2 = c * u - e2 * e2;
+          s = 0 !== i2 ? clamp((e2 * p - t2 * u) / i2, 0, 1) : 0, n = (e2 * s + p) / u, n < 0 ? (n = 0, s = clamp(-t2 / c, 0, 1)) : n > 1 && (n = 1, s = clamp((e2 - t2) / c, 0, 1));
+        }
+      }
+      return e.copy(a).addScaledVector(_d1, s), i.copy(o).addScaledVector(_d2, n), e.distanceToSquared(i);
+    }
+    applyMatrix4(t) {
+      return this.start.applyMatrix4(t), this.end.applyMatrix4(t), this;
+    }
+    equals(t) {
+      return t.start.equals(this.start) && t.end.equals(this.end);
+    }
+    clone() {
+      return new this.constructor().copy(this);
+    }
+  };
   var _vector$3 = new Vector3();
+  var SpotLightHelper = class extends Object3D {
+    constructor(t, e) {
+      super(), this.light = t, this.matrixAutoUpdate = false, this.color = e, this.type = "SpotLightHelper";
+      const i = new BufferGeometry(), r = [0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, -1, 1];
+      for (let t2 = 0, e2 = 1, i2 = 32; t2 < i2; t2++, e2++) {
+        const s2 = t2 / i2 * Math.PI * 2, n = e2 / i2 * Math.PI * 2;
+        r.push(Math.cos(s2), Math.sin(s2), 1, Math.cos(n), Math.sin(n), 1);
+      }
+      i.setAttribute("position", new Float32BufferAttribute(r, 3));
+      const s = new LineBasicMaterial({ fog: false, toneMapped: false });
+      this.cone = new LineSegments(i, s), this.add(this.cone), this.update();
+    }
+    dispose() {
+      super.dispose(), this.cone.geometry.dispose(), this.cone.material.dispose();
+    }
+    update() {
+      this.light.updateWorldMatrix(true, false), this.light.target.updateWorldMatrix(true, false), this.parent ? (this.parent.updateWorldMatrix(true), this.matrix.copy(this.parent.matrixWorld).invert().multiply(this.light.matrixWorld)) : this.matrix.copy(this.light.matrixWorld), this.matrixWorldNeedsUpdate = true;
+      const t = this.light.distance ? this.light.distance : 1e3, e = t * Math.tan(this.light.angle);
+      this.cone.scale.set(e, e, t), _vector$3.setFromMatrixPosition(this.light.target.matrixWorld), this.cone.lookAt(_vector$3), void 0 !== this.color ? this.cone.material.color.set(this.color) : this.cone.material.color.copy(this.light.color);
+    }
+  };
   var _vector$2 = new Vector3();
   var _boneMatrix = new Matrix4();
   var _matrixWorldInv = new Matrix4();
+  var SkeletonHelper = class extends LineSegments {
+    constructor(t) {
+      const e = getBoneList(t), i = new BufferGeometry(), r = [], s = [];
+      for (let t2 = 0; t2 < e.length; t2++) {
+        const i2 = e[t2];
+        i2.parent && i2.parent.isBone && (r.push(0, 0, 0), r.push(0, 0, 0), s.push(0, 0, 0), s.push(0, 0, 0));
+      }
+      i.setAttribute("position", new Float32BufferAttribute(r, 3)), i.setAttribute("color", new Float32BufferAttribute(s, 3));
+      super(i, new LineBasicMaterial({ vertexColors: true, depthTest: false, depthWrite: false, toneMapped: false, transparent: true })), this.isSkeletonHelper = true, this.type = "SkeletonHelper", this.root = t, this.bones = e, this.matrix = t.matrixWorld, this.matrixAutoUpdate = false;
+      const n = new Color(255), a = new Color(65280);
+      this.setColors(n, a);
+    }
+    updateMatrixWorld(t) {
+      const e = this.bones, i = this.geometry, r = i.getAttribute("position");
+      _matrixWorldInv.copy(this.root.matrixWorld).invert();
+      for (let t2 = 0, i2 = 0; t2 < e.length; t2++) {
+        const s = e[t2];
+        s.parent && s.parent.isBone && (_boneMatrix.multiplyMatrices(_matrixWorldInv, s.matrixWorld), _vector$2.setFromMatrixPosition(_boneMatrix), r.setXYZ(i2, _vector$2.x, _vector$2.y, _vector$2.z), _boneMatrix.multiplyMatrices(_matrixWorldInv, s.parent.matrixWorld), _vector$2.setFromMatrixPosition(_boneMatrix), r.setXYZ(i2 + 1, _vector$2.x, _vector$2.y, _vector$2.z), i2 += 2);
+      }
+      i.getAttribute("position").needsUpdate = true, super.updateMatrixWorld(t);
+    }
+    setColors(t, e) {
+      const i = this.geometry.getAttribute("color");
+      for (let r = 0; r < i.count; r += 2) i.setXYZ(r, t.r, t.g, t.b), i.setXYZ(r + 1, e.r, e.g, e.b);
+      return i.needsUpdate = true, this;
+    }
+    dispose() {
+      super.dispose(), this.geometry.dispose(), this.material.dispose();
+    }
+  };
+  function getBoneList(t) {
+    const e = [];
+    true === t.isBone && e.push(t);
+    for (let i = 0; i < t.children.length; i++) e.push(...getBoneList(t.children[i]));
+    return e;
+  }
+  var PointLightHelper = class extends Mesh {
+    constructor(t, e, i) {
+      super(new SphereGeometry(e, 4, 2), new MeshBasicMaterial({ wireframe: true, fog: false, toneMapped: false })), this.light = t, this.color = i, this.type = "PointLightHelper", this.matrix = this.light.matrixWorld, this.matrixAutoUpdate = false, this.update();
+    }
+    dispose() {
+      super.dispose(), this.geometry.dispose(), this.material.dispose();
+    }
+    update() {
+      this.matrixWorldNeedsUpdate = true, this.light.updateWorldMatrix(true, false), void 0 !== this.color ? this.material.color.set(this.color) : this.material.color.copy(this.light.color);
+    }
+  };
   var _vector$1 = new Vector3();
   var _color1 = new Color();
   var _color2 = new Color();
+  var HemisphereLightHelper = class extends Object3D {
+    constructor(t, e, i) {
+      super(), this.light = t, this.matrix = t.matrixWorld, this.matrixAutoUpdate = false, this.color = i, this.type = "HemisphereLightHelper";
+      const r = new OctahedronGeometry(e);
+      r.rotateY(0.5 * Math.PI), this.material = new MeshBasicMaterial({ wireframe: true, fog: false, toneMapped: false }), void 0 === this.color && (this.material.vertexColors = true);
+      const s = r.getAttribute("position"), n = new Float32Array(3 * s.count);
+      r.setAttribute("color", new BufferAttribute(n, 3)), this.add(new Mesh(r, this.material)), this.update();
+    }
+    dispose() {
+      super.dispose(), this.children[0].geometry.dispose(), this.children[0].material.dispose();
+    }
+    update() {
+      const t = this.children[0];
+      if (void 0 !== this.color) this.material.color.set(this.color);
+      else {
+        const e = t.geometry.getAttribute("color");
+        _color1.copy(this.light.color), _color2.copy(this.light.groundColor);
+        for (let t2 = 0, i = e.count; t2 < i; t2++) {
+          const r = t2 < i / 2 ? _color1 : _color2;
+          e.setXYZ(t2, r.r, r.g, r.b);
+        }
+        e.needsUpdate = true;
+      }
+      this.matrixWorldNeedsUpdate = true, this.light.updateWorldMatrix(true, false), t.lookAt(_vector$1.setFromMatrixPosition(this.light.matrixWorld).negate());
+    }
+  };
+  var GridHelper = class extends LineSegments {
+    constructor(t = 10, e = 10, i = 4473924, r = 8947848) {
+      i = new Color(i), r = new Color(r);
+      const s = e / 2, n = t / e, a = t / 2, o = [], h = [];
+      for (let t2 = 0, l2 = 0, c = -a; t2 <= e; t2++, c += n) {
+        o.push(-a, 0, c, a, 0, c), o.push(c, 0, -a, c, 0, a);
+        const e2 = t2 === s ? i : r;
+        e2.toArray(h, l2), l2 += 3, e2.toArray(h, l2), l2 += 3, e2.toArray(h, l2), l2 += 3, e2.toArray(h, l2), l2 += 3;
+      }
+      const l = new BufferGeometry();
+      l.setAttribute("position", new Float32BufferAttribute(o, 3)), l.setAttribute("color", new Float32BufferAttribute(h, 3));
+      super(l, new LineBasicMaterial({ vertexColors: true, toneMapped: false })), this.type = "GridHelper";
+    }
+    dispose() {
+      super.dispose(), this.geometry.dispose(), this.material.dispose();
+    }
+  };
+  var PolarGridHelper = class extends LineSegments {
+    constructor(t = 10, e = 16, i = 8, r = 64, s = 4473924, n = 8947848) {
+      s = new Color(s), n = new Color(n);
+      const a = [], o = [];
+      if (e > 1) for (let i2 = 0; i2 < e; i2++) {
+        const r2 = i2 / e * (2 * Math.PI), h2 = Math.sin(r2) * t, l = Math.cos(r2) * t;
+        a.push(0, 0, 0), a.push(h2, 0, l);
+        const c = 1 & i2 ? s : n;
+        o.push(c.r, c.g, c.b), o.push(c.r, c.g, c.b);
+      }
+      for (let e2 = 0; e2 < i; e2++) {
+        const h2 = 1 & e2 ? s : n, l = t - t / i * e2;
+        for (let t2 = 0; t2 < r; t2++) {
+          let e3 = t2 / r * (2 * Math.PI), i2 = Math.sin(e3) * l, s2 = Math.cos(e3) * l;
+          a.push(i2, 0, s2), o.push(h2.r, h2.g, h2.b), e3 = (t2 + 1) / r * (2 * Math.PI), i2 = Math.sin(e3) * l, s2 = Math.cos(e3) * l, a.push(i2, 0, s2), o.push(h2.r, h2.g, h2.b);
+        }
+      }
+      const h = new BufferGeometry();
+      h.setAttribute("position", new Float32BufferAttribute(a, 3)), h.setAttribute("color", new Float32BufferAttribute(o, 3));
+      super(h, new LineBasicMaterial({ vertexColors: true, toneMapped: false })), this.type = "PolarGridHelper";
+    }
+    dispose() {
+      super.dispose(), this.geometry.dispose(), this.material.dispose();
+    }
+  };
   var _v1 = new Vector3();
   var _v2 = new Vector3();
   var _v3 = new Vector3();
+  var DirectionalLightHelper = class extends Object3D {
+    constructor(t, e, i) {
+      super(), this.light = t, this.matrix = t.matrixWorld, this.matrixAutoUpdate = false, this.color = i, this.type = "DirectionalLightHelper", void 0 === e && (e = 1);
+      let r = new BufferGeometry();
+      r.setAttribute("position", new Float32BufferAttribute([-e, e, 0, e, e, 0, e, -e, 0, -e, -e, 0, -e, e, 0], 3));
+      const s = new LineBasicMaterial({ fog: false, toneMapped: false });
+      this.lightPlane = new Line(r, s), this.add(this.lightPlane), r = new BufferGeometry(), r.setAttribute("position", new Float32BufferAttribute([0, 0, 0, 0, 0, 1], 3)), this.targetLine = new Line(r, s), this.add(this.targetLine), this.update();
+    }
+    dispose() {
+      super.dispose(), this.lightPlane.geometry.dispose(), this.lightPlane.material.dispose(), this.targetLine.geometry.dispose(), this.targetLine.material.dispose();
+    }
+    update() {
+      this.matrixWorldNeedsUpdate = true, this.light.updateWorldMatrix(true, false), this.light.target.updateWorldMatrix(true, false), _v1.setFromMatrixPosition(this.light.matrixWorld), _v2.setFromMatrixPosition(this.light.target.matrixWorld), _v3.subVectors(_v2, _v1), this.lightPlane.lookAt(_v2), void 0 !== this.color ? (this.lightPlane.material.color.set(this.color), this.targetLine.material.color.set(this.color)) : (this.lightPlane.material.color.copy(this.light.color), this.targetLine.material.color.copy(this.light.color)), this.targetLine.lookAt(_v2), this.targetLine.scale.z = _v3.length();
+    }
+  };
   var _vector = new Vector3();
   var _camera = new Camera();
+  var CameraHelper = class extends LineSegments {
+    constructor(t) {
+      const e = new BufferGeometry(), i = new LineBasicMaterial({ color: 16777215, vertexColors: true, toneMapped: false }), r = [], s = [], n = {};
+      function a(t2, e2) {
+        o(t2), o(e2);
+      }
+      function o(t2) {
+        r.push(0, 0, 0), s.push(0, 0, 0), void 0 === n[t2] && (n[t2] = []), n[t2].push(r.length / 3 - 1);
+      }
+      a("n1", "n2"), a("n2", "n4"), a("n4", "n3"), a("n3", "n1"), a("f1", "f2"), a("f2", "f4"), a("f4", "f3"), a("f3", "f1"), a("n1", "f1"), a("n2", "f2"), a("n3", "f3"), a("n4", "f4"), a("p", "n1"), a("p", "n2"), a("p", "n3"), a("p", "n4"), a("u1", "u2"), a("u2", "u3"), a("u3", "u1"), a("c", "t"), a("p", "c"), a("cn1", "cn2"), a("cn3", "cn4"), a("cf1", "cf2"), a("cf3", "cf4"), e.setAttribute("position", new Float32BufferAttribute(r, 3)), e.setAttribute("color", new Float32BufferAttribute(s, 3)), super(e, i), this.type = "CameraHelper", this.camera = t, this.camera.updateProjectionMatrix && this.camera.updateProjectionMatrix(), this.matrix = t.matrixWorld, this.matrixAutoUpdate = false, this.pointMap = n, this.update();
+      const h = new Color(16755200), l = new Color(16711680), c = new Color(43775), u = new Color(16777215), p = new Color(3355443);
+      this.setColors(h, l, c, u, p);
+    }
+    setColors(t, e, i, r, s) {
+      const n = this.geometry.getAttribute("color");
+      return n.setXYZ(0, t.r, t.g, t.b), n.setXYZ(1, t.r, t.g, t.b), n.setXYZ(2, t.r, t.g, t.b), n.setXYZ(3, t.r, t.g, t.b), n.setXYZ(4, t.r, t.g, t.b), n.setXYZ(5, t.r, t.g, t.b), n.setXYZ(6, t.r, t.g, t.b), n.setXYZ(7, t.r, t.g, t.b), n.setXYZ(8, t.r, t.g, t.b), n.setXYZ(9, t.r, t.g, t.b), n.setXYZ(10, t.r, t.g, t.b), n.setXYZ(11, t.r, t.g, t.b), n.setXYZ(12, t.r, t.g, t.b), n.setXYZ(13, t.r, t.g, t.b), n.setXYZ(14, t.r, t.g, t.b), n.setXYZ(15, t.r, t.g, t.b), n.setXYZ(16, t.r, t.g, t.b), n.setXYZ(17, t.r, t.g, t.b), n.setXYZ(18, t.r, t.g, t.b), n.setXYZ(19, t.r, t.g, t.b), n.setXYZ(20, t.r, t.g, t.b), n.setXYZ(21, t.r, t.g, t.b), n.setXYZ(22, t.r, t.g, t.b), n.setXYZ(23, t.r, t.g, t.b), n.setXYZ(24, e.r, e.g, e.b), n.setXYZ(25, e.r, e.g, e.b), n.setXYZ(26, e.r, e.g, e.b), n.setXYZ(27, e.r, e.g, e.b), n.setXYZ(28, e.r, e.g, e.b), n.setXYZ(29, e.r, e.g, e.b), n.setXYZ(30, e.r, e.g, e.b), n.setXYZ(31, e.r, e.g, e.b), n.setXYZ(32, i.r, i.g, i.b), n.setXYZ(33, i.r, i.g, i.b), n.setXYZ(34, i.r, i.g, i.b), n.setXYZ(35, i.r, i.g, i.b), n.setXYZ(36, i.r, i.g, i.b), n.setXYZ(37, i.r, i.g, i.b), n.setXYZ(38, r.r, r.g, r.b), n.setXYZ(39, r.r, r.g, r.b), n.setXYZ(40, s.r, s.g, s.b), n.setXYZ(41, s.r, s.g, s.b), n.setXYZ(42, s.r, s.g, s.b), n.setXYZ(43, s.r, s.g, s.b), n.setXYZ(44, s.r, s.g, s.b), n.setXYZ(45, s.r, s.g, s.b), n.setXYZ(46, s.r, s.g, s.b), n.setXYZ(47, s.r, s.g, s.b), n.setXYZ(48, s.r, s.g, s.b), n.setXYZ(49, s.r, s.g, s.b), n.needsUpdate = true, this;
+    }
+    update() {
+      const t = this.geometry, e = this.pointMap;
+      let i, r;
+      if (_camera.projectionMatrixInverse.copy(this.camera.projectionMatrixInverse), true === this.camera.reversedDepth) i = 1, r = 0;
+      else if (2e3 === this.camera.coordinateSystem) i = -1, r = 1;
+      else {
+        if (2001 !== this.camera.coordinateSystem) throw new Error("THREE.CameraHelper.update(): Invalid coordinate system: " + this.camera.coordinateSystem);
+        i = 0, r = 1;
+      }
+      setPoint("c", e, t, _camera, 0, 0, i), setPoint("t", e, t, _camera, 0, 0, r), setPoint("n1", e, t, _camera, -1, -1, i), setPoint("n2", e, t, _camera, 1, -1, i), setPoint("n3", e, t, _camera, -1, 1, i), setPoint("n4", e, t, _camera, 1, 1, i), setPoint("f1", e, t, _camera, -1, -1, r), setPoint("f2", e, t, _camera, 1, -1, r), setPoint("f3", e, t, _camera, -1, 1, r), setPoint("f4", e, t, _camera, 1, 1, r), setPoint("u1", e, t, _camera, 0.7, 1.1, i), setPoint("u2", e, t, _camera, -0.7, 1.1, i), setPoint("u3", e, t, _camera, 0, 2, i), setPoint("cf1", e, t, _camera, -1, 0, r), setPoint("cf2", e, t, _camera, 1, 0, r), setPoint("cf3", e, t, _camera, 0, -1, r), setPoint("cf4", e, t, _camera, 0, 1, r), setPoint("cn1", e, t, _camera, -1, 0, i), setPoint("cn2", e, t, _camera, 1, 0, i), setPoint("cn3", e, t, _camera, 0, -1, i), setPoint("cn4", e, t, _camera, 0, 1, i), t.getAttribute("position").needsUpdate = true;
+    }
+    dispose() {
+      super.dispose(), this.geometry.dispose(), this.material.dispose();
+    }
+  };
+  function setPoint(t, e, i, r, s, n, a) {
+    _vector.set(s, n, a).unproject(r);
+    const o = e[t];
+    if (void 0 !== o) {
+      const t2 = i.getAttribute("position");
+      for (let e2 = 0, i2 = o.length; e2 < i2; e2++) t2.setXYZ(o[e2], _vector.x, _vector.y, _vector.z);
+    }
+  }
   var _box = new Box3();
+  var BoxHelper = class extends LineSegments {
+    constructor(t, e = 16776960) {
+      const i = new Uint16Array([0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7]), r = new Float32Array(24), s = new BufferGeometry();
+      s.setIndex(new BufferAttribute(i, 1)), s.setAttribute("position", new BufferAttribute(r, 3)), super(s, new LineBasicMaterial({ color: e, toneMapped: false })), this.object = t, this.type = "BoxHelper", this.matrixAutoUpdate = false, this.update();
+    }
+    update() {
+      if (void 0 !== this.object && _box.setFromObject(this.object), _box.isEmpty()) return;
+      const t = _box.min, e = _box.max, i = this.geometry.attributes.position, r = i.array;
+      r[0] = e.x, r[1] = e.y, r[2] = e.z, r[3] = t.x, r[4] = e.y, r[5] = e.z, r[6] = t.x, r[7] = t.y, r[8] = e.z, r[9] = e.x, r[10] = t.y, r[11] = e.z, r[12] = e.x, r[13] = e.y, r[14] = t.z, r[15] = t.x, r[16] = e.y, r[17] = t.z, r[18] = t.x, r[19] = t.y, r[20] = t.z, r[21] = e.x, r[22] = t.y, r[23] = t.z, i.needsUpdate = true, this.geometry.computeBoundingSphere();
+    }
+    setFromObject(t) {
+      return this.object = t, this.update(), this;
+    }
+    copy(t, e) {
+      return super.copy(t, e), this.object = t.object, this;
+    }
+    dispose() {
+      super.dispose(), this.geometry.dispose(), this.material.dispose();
+    }
+  };
+  var Box3Helper = class extends LineSegments {
+    constructor(t, e = 16776960) {
+      const i = new Uint16Array([0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7]), r = new BufferGeometry();
+      r.setIndex(new BufferAttribute(i, 1)), r.setAttribute("position", new Float32BufferAttribute([1, 1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1, 1, 1, -1, -1, 1, -1, -1, -1, -1, 1, -1, -1], 3)), super(r, new LineBasicMaterial({ color: e, toneMapped: false })), this.box = t, this.type = "Box3Helper", this.geometry.computeBoundingSphere();
+    }
+    updateMatrixWorld(t) {
+      const e = this.box;
+      e.isEmpty() || (e.getCenter(this.position), e.getSize(this.scale), this.scale.multiplyScalar(0.5), super.updateMatrixWorld(t));
+    }
+    dispose() {
+      super.dispose(), this.geometry.dispose(), this.material.dispose();
+    }
+  };
+  var PlaneHelper = class extends Line {
+    constructor(t, e = 1, i = 16776960) {
+      const r = i, s = new BufferGeometry();
+      s.setAttribute("position", new Float32BufferAttribute([1, -1, 0, -1, 1, 0, -1, -1, 0, 1, 1, 0, -1, 1, 0, -1, -1, 0, 1, -1, 0, 1, 1, 0], 3)), s.computeBoundingSphere(), super(s, new LineBasicMaterial({ color: r, toneMapped: false })), this.type = "PlaneHelper", this.plane = t, this.size = e;
+      const n = new BufferGeometry();
+      n.setAttribute("position", new Float32BufferAttribute([1, 1, 0, -1, 1, 0, -1, -1, 0, 1, 1, 0, -1, -1, 0, 1, -1, 0], 3)), n.computeBoundingSphere(), this.add(new Mesh(n, new MeshBasicMaterial({ color: r, opacity: 0.2, transparent: true, depthWrite: false, toneMapped: false })));
+    }
+    updateMatrixWorld(t) {
+      this.position.set(0, 0, 0), this.scale.set(0.5 * this.size, 0.5 * this.size, 1), this.lookAt(this.plane.normal), this.translateZ(-this.plane.constant), super.updateMatrixWorld(t);
+    }
+    dispose() {
+      super.dispose(), this.geometry.dispose(), this.material.dispose(), this.children[0].geometry.dispose(), this.children[0].material.dispose();
+    }
+  };
   var _axis = new Vector3();
+  var _lineGeometry;
+  var _coneGeometry;
+  var ArrowHelper = class extends Object3D {
+    constructor(t = new Vector3(0, 0, 1), e = new Vector3(0, 0, 0), i = 1, r = 16776960, s = 0.2 * i, n = 0.2 * s) {
+      super(), this.type = "ArrowHelper", void 0 === _lineGeometry && (_lineGeometry = new BufferGeometry(), _lineGeometry.setAttribute("position", new Float32BufferAttribute([0, 0, 0, 0, 1, 0], 3)), _coneGeometry = new ConeGeometry(0.5, 1, 5, 1), _coneGeometry.translate(0, -0.5, 0)), this.position.copy(e), this.line = new Line(_lineGeometry, new LineBasicMaterial({ color: r, toneMapped: false })), this.line.matrixAutoUpdate = false, this.add(this.line), this.cone = new Mesh(_coneGeometry, new MeshBasicMaterial({ color: r, toneMapped: false })), this.cone.matrixAutoUpdate = false, this.add(this.cone), this.setDirection(t), this.setLength(i, s, n);
+    }
+    setDirection(t) {
+      if (t.y > 0.99999) this.quaternion.set(0, 0, 0, 1);
+      else if (t.y < -0.99999) this.quaternion.set(1, 0, 0, 0);
+      else {
+        _axis.set(t.z, 0, -t.x).normalize();
+        const e = Math.acos(t.y);
+        this.quaternion.setFromAxisAngle(_axis, e);
+      }
+    }
+    setLength(t, e = 0.2 * t, i = 0.2 * e) {
+      this.line.scale.set(1, Math.max(1e-4, t - e), 1), this.line.updateMatrix(), this.cone.scale.set(i, e, i), this.cone.position.y = t, this.cone.updateMatrix();
+    }
+    setColor(t) {
+      this.line.material.color.set(t), this.cone.material.color.set(t);
+    }
+    copy(t) {
+      return super.copy(t, false), this.line.copy(t.line), this.cone.copy(t.cone), this;
+    }
+    dispose() {
+      super.dispose(), this.line.geometry.dispose(), this.line.material.dispose(), this.cone.geometry.dispose(), this.cone.material.dispose();
+    }
+  };
+  var AxesHelper = class extends LineSegments {
+    constructor(t = 1) {
+      const e = [0, 0, 0, t, 0, 0, 0, 0, 0, 0, t, 0, 0, 0, 0, 0, 0, t], i = new BufferGeometry();
+      i.setAttribute("position", new Float32BufferAttribute(e, 3)), i.setAttribute("color", new Float32BufferAttribute([1, 0, 0, 1, 0.6, 0, 0, 1, 0, 0.6, 1, 0, 0, 0, 1, 0, 0.6, 1], 3));
+      super(i, new LineBasicMaterial({ vertexColors: true, toneMapped: false })), this.type = "AxesHelper";
+    }
+    setColors(t, e, i) {
+      const r = new Color(), s = this.geometry.attributes.color.array;
+      return r.set(t), r.toArray(s, 0), r.toArray(s, 3), r.set(e), r.toArray(s, 6), r.toArray(s, 9), r.set(i), r.toArray(s, 12), r.toArray(s, 15), this.geometry.attributes.color.needsUpdate = true, this;
+    }
+    dispose() {
+      super.dispose(), this.geometry.dispose(), this.material.dispose();
+    }
+  };
+  var ShapePath = class {
+    constructor() {
+      this.type = "ShapePath", this.color = new Color(), this.subPaths = [], this.currentPath = null, this.userData = {};
+    }
+    moveTo(t, e) {
+      return this.currentPath = new Path(), this.subPaths.push(this.currentPath), this.currentPath.moveTo(t, e), this;
+    }
+    lineTo(t, e) {
+      return this.currentPath.lineTo(t, e), this;
+    }
+    quadraticCurveTo(t, e, i, r) {
+      return this.currentPath.quadraticCurveTo(t, e, i, r), this;
+    }
+    bezierCurveTo(t, e, i, r, s, n) {
+      return this.currentPath.bezierCurveTo(t, e, i, r, s, n), this;
+    }
+    splineThru(t) {
+      return this.currentPath.splineThru(t), this;
+    }
+    toShapes() {
+      function t(t2, e2) {
+        let i2 = false;
+        const r2 = e2.length;
+        for (let s2 = 0, n2 = r2 - 1; s2 < r2; n2 = s2++) {
+          const r3 = e2[s2], a2 = e2[n2];
+          r3.y > t2.y != a2.y > t2.y && t2.x < (a2.x - r3.x) * (t2.y - r3.y) / (a2.y - r3.y) + r3.x && (i2 = !i2);
+        }
+        return i2;
+      }
+      function e(e2, i2) {
+        const r2 = i2.getCenter(new Vector2());
+        if (t(r2, e2)) return r2;
+        const s2 = r2.y, n2 = [], a2 = e2.length;
+        for (let t2 = 0; t2 < a2; t2++) {
+          const i3 = e2[t2], r3 = e2[(t2 + 1) % a2];
+          if (i3.y > s2 != r3.y > s2) {
+            const t3 = i3.x + (s2 - i3.y) * (r3.x - i3.x) / (r3.y - i3.y);
+            n2.push(t3);
+          }
+        }
+        return n2.length > 1 && (n2.sort((t2, e3) => t2 - e3), r2.x = (n2[0] + n2[1]) / 2), r2;
+      }
+      let i = this.userData.style && this.userData.style.fillRule || "nonzero";
+      "nonzero" !== i && "evenodd" !== i && (warn('Fill-rule "' + i + '" is not supported, falling back to "nonzero".'), i = "nonzero");
+      const r = "nonzero" === i ? (t2) => 0 !== t2 : (t2) => !!(1 & t2), s = [];
+      for (const t2 of this.subPaths) {
+        const i2 = t2.getPoints();
+        if (i2.length < 3) continue;
+        const r2 = ShapeUtils.area(i2);
+        if (0 === r2) continue;
+        const n2 = new Box2();
+        for (let t3 = 0; t3 < i2.length; t3++) n2.expandByPoint(i2[t3]);
+        s.push({ subPath: t2, points: i2, boundingBox: n2, interiorPoint: e(i2, n2), absArea: Math.abs(r2), winding: r2 < 0 ? -1 : 1, container: null, exclude: false, role: null });
+      }
+      s.sort((t2, e2) => e2.absArea - t2.absArea);
+      for (let e2 = 0; e2 < s.length; e2++) {
+        const i2 = s[e2];
+        let n2 = 0;
+        for (let r2 = e2 - 1; r2 >= 0; r2--) {
+          const e3 = s[r2];
+          if (e3.boundingBox.containsBox(i2.boundingBox) && t(i2.interiorPoint, e3.points)) {
+            i2.container = e3.exclude ? e3.container : e3, n2 = e3.winding, i2.winding += n2;
+            break;
+          }
+        }
+        r(i2.winding) === r(n2) && (i2.exclude = true);
+      }
+      for (const t2 of s) t2.exclude || (t2.role = null === t2.container || "hole" === t2.container.role ? "outer" : "hole");
+      const n = [], a = /* @__PURE__ */ new Map();
+      for (const t2 of s) {
+        if (t2.exclude || "outer" !== t2.role) continue;
+        const e2 = new Shape();
+        e2.curves = t2.subPath.curves, n.push(e2), a.set(t2, e2);
+      }
+      for (const t2 of s) {
+        if (t2.exclude || "hole" !== t2.role) continue;
+        const e2 = a.get(t2.container);
+        if (!e2) continue;
+        const i2 = new Path();
+        i2.curves = t2.subPath.curves, e2.holes.push(i2);
+      }
+      return n;
+    }
+  };
+  var Controls = class extends EventDispatcher {
+    constructor(t, e = null) {
+      super(), this.object = t, this.domElement = e, this.enabled = true, this.state = -1, this.keys = {}, this.mouseButtons = { LEFT: null, MIDDLE: null, RIGHT: null }, this.touches = { ONE: null, TWO: null };
+    }
+    connect(t) {
+      null !== this.domElement && this.disconnect(), this.domElement = t;
+    }
+    disconnect() {
+    }
+    dispose() {
+    }
+    update() {
+    }
+  };
+  function contain(t, e) {
+    const i = t.image && t.image.width ? t.image.width / t.image.height : 1;
+    return i > e ? (t.repeat.x = 1, t.repeat.y = i / e, t.offset.x = 0, t.offset.y = (1 - t.repeat.y) / 2) : (t.repeat.x = e / i, t.repeat.y = 1, t.offset.x = (1 - t.repeat.x) / 2, t.offset.y = 0), t;
+  }
+  function cover(t, e) {
+    const i = t.image && t.image.width ? t.image.width / t.image.height : 1;
+    return i > e ? (t.repeat.x = e / i, t.repeat.y = 1, t.offset.x = (1 - t.repeat.x) / 2, t.offset.y = 0) : (t.repeat.x = 1, t.repeat.y = i / e, t.offset.x = 0, t.offset.y = (1 - t.repeat.y) / 2), t;
+  }
+  function fill(t) {
+    return t.repeat.x = 1, t.repeat.y = 1, t.offset.x = 0, t.offset.y = 0, t;
+  }
   function getByteLength(t, e, i, r) {
     const s = getTextureTypeByteLength(r);
     switch (i) {
@@ -7734,6 +11145,20 @@ var LynnRoom3D = (() => {
     }
     throw new Error(`THREE.TextureUtils: Unknown texture type ${t}.`);
   }
+  var TextureUtils = class {
+    static contain(t, e) {
+      return contain(t, e);
+    }
+    static cover(t, e) {
+      return cover(t, e);
+    }
+    static fill(t) {
+      return fill(t);
+    }
+    static getByteLength(t, e, i, r) {
+      return getByteLength(t, e, i, r);
+    }
+  };
   "undefined" != typeof __THREE_DEVTOOLS__ && __THREE_DEVTOOLS__.dispatchEvent(new CustomEvent("register", { detail: { revision: "186" } })), "undefined" != typeof window && (window.__THREE__ ? warn("WARNING: Multiple instances of Three.js being imported.") : window.__THREE__ = "186");
 
   // vendor/three/three.module.min.js
@@ -9322,7 +12747,7 @@ var LynnRoom3D = (() => {
       r.releaseStatesOfProgram(this), a.deleteProgram(_), this.program = void 0;
     }, this.type = n.shaderType, this.name = n.shaderName, this.id = programIdCount++, this.cacheKey = t, this.usedTimes = 1, this.program = _, this.vertexShader = T, this.fragmentShader = M, this;
   }
-  var _id = 0;
+  var _id2 = 0;
   var WebGLShaderCache = class {
     constructor() {
       this.shaderCache = /* @__PURE__ */ new Map(), this.materialCache = /* @__PURE__ */ new Map();
@@ -9358,7 +12783,7 @@ var LynnRoom3D = (() => {
   };
   var WebGLShaderStage = class {
     constructor(e) {
-      this.id = _id++, this.code = e, this.usedTimes = 0;
+      this.id = _id2++, this.code = e, this.usedTimes = 0;
     }
   };
   function isPackedRGFormat(e) {
@@ -9384,10 +12809,10 @@ var LynnRoom3D = (() => {
         const e2 = s.getVertexShaderStage(a2), t2 = s.getFragmentShaderStage(a2);
         s.update(a2, e2, t2), L = e2.id, P = t2.id;
       }
-      const D = e.getRenderTarget(), w = e.state.buffers.depth.getReversed(), y = true === _.isInstancedMesh, N = true === _.isBatchedMesh, I = !!a2.map, F = !!a2.matcap, O = !!T, G = !!a2.aoMap, B = !!a2.lightMap, V = !!a2.bumpMap && false === a2.wireframe, H = !!a2.normalMap, W = !!a2.displacementMap, k = !!a2.emissiveMap, z = !!a2.metalnessMap, X = !!a2.roughnessMap, q = a2.anisotropy > 0, K = a2.clearcoat > 0, Y = a2.dispersion > 0, j = a2.retroreflectivity > 0, $ = a2.iridescence > 0, Z = a2.sheen > 0, Q = a2.transmission > 0, J = q && !!a2.anisotropyMap, ee = K && !!a2.clearcoatMap, te = K && !!a2.clearcoatNormalMap, ne = K && !!a2.clearcoatRoughnessMap, re = $ && !!a2.iridescenceMap, ae = $ && !!a2.iridescenceThicknessMap, ie = Z && !!a2.sheenColorMap, oe = Z && !!a2.sheenRoughnessMap, se = !!a2.specularMap, le = !!a2.specularColorMap, ce = !!a2.specularIntensityMap, de = Q && !!a2.transmissionMap, ue = Q && !!a2.thicknessMap, fe = !!a2.gradientMap, pe = !!a2.alphaMap, me = a2.alphaTest > 0, _e = !!a2.alphaHash, he = !!a2.extensions;
+      const D = e.getRenderTarget(), w = e.state.buffers.depth.getReversed(), y = true === _.isInstancedMesh, N = true === _.isBatchedMesh, I = !!a2.map, F = !!a2.matcap, O = !!T, G = !!a2.aoMap, B = !!a2.lightMap, V2 = !!a2.bumpMap && false === a2.wireframe, H = !!a2.normalMap, W = !!a2.displacementMap, k = !!a2.emissiveMap, z = !!a2.metalnessMap, X = !!a2.roughnessMap, q = a2.anisotropy > 0, K = a2.clearcoat > 0, Y = a2.dispersion > 0, j = a2.retroreflectivity > 0, $ = a2.iridescence > 0, Z = a2.sheen > 0, Q = a2.transmission > 0, J = q && !!a2.anisotropyMap, ee = K && !!a2.clearcoatMap, te = K && !!a2.clearcoatNormalMap, ne = K && !!a2.clearcoatRoughnessMap, re = $ && !!a2.iridescenceMap, ae = $ && !!a2.iridescenceThicknessMap, ie = Z && !!a2.sheenColorMap, oe = Z && !!a2.sheenRoughnessMap, se = !!a2.specularMap, le = !!a2.specularColorMap, ce = !!a2.specularIntensityMap, de = Q && !!a2.transmissionMap, ue = Q && !!a2.thicknessMap, fe = !!a2.gradientMap, pe = !!a2.alphaMap, me = a2.alphaTest > 0, _e = !!a2.alphaHash, he = !!a2.extensions;
       let ge = NoToneMapping;
       a2.toneMapped && (null !== D && true !== D.isXRRenderTarget || (ge = e.toneMapping));
-      const ve = { shaderID: x, shaderType: a2.type, shaderName: a2.name, vertexShader: C, fragmentShader: b, defines: a2.defines, customVertexShaderID: L, customFragmentShaderID: P, isRawShaderMaterial: true === a2.isRawShaderMaterial, glslVersion: a2.glslVersion, precision: f, batching: N, batchingColor: N && null !== _._colorsTexture, instancing: y, instancingColor: y && null !== _.instanceColor, instancingMorph: y && null !== _.morphTexture, outputColorSpace: null === D ? e.outputColorSpace : true === D.isXRRenderTarget ? D.texture.colorSpace : ColorManagement.workingColorSpace, alphaToCoverage: !!a2.alphaToCoverage, map: I, matcap: F, envMap: O, envMapMode: O && T.mapping, envMapCubeUVHeight: M, aoMap: G, lightMap: B, bumpMap: V, normalMap: H, displacementMap: W, emissiveMap: k, normalMapObjectSpace: H && a2.normalMapType === ObjectSpaceNormalMap, normalMapTangentSpace: H && a2.normalMapType === TangentSpaceNormalMap, packedNormalMap: H && a2.normalMapType === TangentSpaceNormalMap && isPackedRGFormat(a2.normalMap.format), metalnessMap: z, roughnessMap: X, anisotropy: q, anisotropyMap: J, clearcoat: K, clearcoatMap: ee, clearcoatNormalMap: te, clearcoatRoughnessMap: ne, dispersion: Y, retroreflection: j, iridescence: $, iridescenceMap: re, iridescenceThicknessMap: ae, sheen: Z, sheenColorMap: ie, sheenRoughnessMap: oe, specularMap: se, specularColorMap: le, specularIntensityMap: ce, transmission: Q, transmissionMap: de, thicknessMap: ue, gradientMap: fe, opaque: false === a2.transparent && a2.blending === NormalBlending && false === a2.alphaToCoverage, alphaMap: pe, alphaTest: me, alphaHash: _e, combine: a2.combine, mapUv: I && m(a2.map.channel), aoMapUv: G && m(a2.aoMap.channel), lightMapUv: B && m(a2.lightMap.channel), bumpMapUv: V && m(a2.bumpMap.channel), normalMapUv: H && m(a2.normalMap.channel), displacementMapUv: W && m(a2.displacementMap.channel), emissiveMapUv: k && m(a2.emissiveMap.channel), metalnessMapUv: z && m(a2.metalnessMap.channel), roughnessMapUv: X && m(a2.roughnessMap.channel), anisotropyMapUv: J && m(a2.anisotropyMap.channel), clearcoatMapUv: ee && m(a2.clearcoatMap.channel), clearcoatNormalMapUv: te && m(a2.clearcoatNormalMap.channel), clearcoatRoughnessMapUv: ne && m(a2.clearcoatRoughnessMap.channel), iridescenceMapUv: re && m(a2.iridescenceMap.channel), iridescenceThicknessMapUv: ae && m(a2.iridescenceThicknessMap.channel), sheenColorMapUv: ie && m(a2.sheenColorMap.channel), sheenRoughnessMapUv: oe && m(a2.sheenRoughnessMap.channel), specularMapUv: se && m(a2.specularMap.channel), specularColorMapUv: le && m(a2.specularColorMap.channel), specularIntensityMapUv: ce && m(a2.specularIntensityMap.channel), transmissionMapUv: de && m(a2.transmissionMap.channel), thicknessMapUv: ue && m(a2.thicknessMap.channel), alphaMapUv: pe && m(a2.alphaMap.channel), vertexTangents: !!v.attributes.tangent && (H || q), vertexNormals: !!v.attributes.normal, vertexColors: a2.vertexColors, vertexAlphas: true === a2.vertexColors && !!v.attributes.color && 4 === v.attributes.color.itemSize, pointsUvs: true === _.isPoints && !!v.attributes.uv && (I || pe), fog: !!g, useFog: true === a2.fog, fogExp2: !!g && g.isFogExp2, flatShading: false === a2.wireframe && (true === a2.flatShading || void 0 === v.attributes.normal && false === H && (a2.isMeshLambertMaterial || a2.isMeshPhongMaterial || a2.isMeshStandardMaterial || a2.isMeshPhysicalMaterial)), sizeAttenuation: true === a2.sizeAttenuation, logarithmicDepthBuffer: u, reversedDepthBuffer: w, skinning: true === _.isSkinnedMesh, hasPositionAttribute: void 0 !== v.attributes.position, morphTargets: void 0 !== v.morphAttributes.position, morphNormals: void 0 !== v.morphAttributes.normal, morphColors: void 0 !== v.morphAttributes.color, morphTargetsCount: A, morphTextureStride: U, numSunLights: o2.sun.length, numDirLights: o2.directional.length, numPointLights: o2.point.length, numSpotLights: o2.spot.length, numSpotLightMaps: o2.spotLightMap.length, numRectAreaLights: o2.rectArea.length, numHemiLights: o2.hemi.length, numSunLightShadows: o2.sunShadowMap.length, numDirLightShadows: o2.directionalShadowMap.length, numPointLightShadows: o2.pointShadowMap.length, numSpotLightShadows: o2.spotShadowMap.length, numSpotLightShadowsWithMaps: o2.numSpotLightShadowsWithMaps, numLightProbes: o2.numLightProbes, numLightProbeGrids: h.length, numClippingPlanes: i.numPlanes, numClipIntersection: i.numIntersection, dithering: a2.dithering, shadowMapEnabled: e.shadowMap.enabled && c2.length > 0, shadowMapType: e.shadowMap.type, toneMapping: ge, decodeVideoTexture: I && true === a2.map.isVideoTexture && ColorManagement.getTransfer(a2.map.colorSpace) === SRGBTransfer, decodeVideoTextureEmissive: k && true === a2.emissiveMap.isVideoTexture && ColorManagement.getTransfer(a2.emissiveMap.colorSpace) === SRGBTransfer, premultipliedAlpha: a2.premultipliedAlpha, doubleSided: a2.side === DoubleSide, flipSided: a2.side === BackSide, useDepthPacking: a2.depthPacking >= 0, depthPacking: a2.depthPacking || 0, index0AttributeName: a2.index0AttributeName, extensionClipCullDistance: he && true === a2.extensions.clipCullDistance && n.has("WEBGL_clip_cull_distance"), extensionMultiDraw: (he && true === a2.extensions.multiDraw || N) && n.has("WEBGL_multi_draw"), rendererExtensionParallelShaderCompile: n.has("KHR_parallel_shader_compile"), customProgramCacheKey: a2.customProgramCacheKey() };
+      const ve = { shaderID: x, shaderType: a2.type, shaderName: a2.name, vertexShader: C, fragmentShader: b, defines: a2.defines, customVertexShaderID: L, customFragmentShaderID: P, isRawShaderMaterial: true === a2.isRawShaderMaterial, glslVersion: a2.glslVersion, precision: f, batching: N, batchingColor: N && null !== _._colorsTexture, instancing: y, instancingColor: y && null !== _.instanceColor, instancingMorph: y && null !== _.morphTexture, outputColorSpace: null === D ? e.outputColorSpace : true === D.isXRRenderTarget ? D.texture.colorSpace : ColorManagement.workingColorSpace, alphaToCoverage: !!a2.alphaToCoverage, map: I, matcap: F, envMap: O, envMapMode: O && T.mapping, envMapCubeUVHeight: M, aoMap: G, lightMap: B, bumpMap: V2, normalMap: H, displacementMap: W, emissiveMap: k, normalMapObjectSpace: H && a2.normalMapType === ObjectSpaceNormalMap, normalMapTangentSpace: H && a2.normalMapType === TangentSpaceNormalMap, packedNormalMap: H && a2.normalMapType === TangentSpaceNormalMap && isPackedRGFormat(a2.normalMap.format), metalnessMap: z, roughnessMap: X, anisotropy: q, anisotropyMap: J, clearcoat: K, clearcoatMap: ee, clearcoatNormalMap: te, clearcoatRoughnessMap: ne, dispersion: Y, retroreflection: j, iridescence: $, iridescenceMap: re, iridescenceThicknessMap: ae, sheen: Z, sheenColorMap: ie, sheenRoughnessMap: oe, specularMap: se, specularColorMap: le, specularIntensityMap: ce, transmission: Q, transmissionMap: de, thicknessMap: ue, gradientMap: fe, opaque: false === a2.transparent && a2.blending === NormalBlending && false === a2.alphaToCoverage, alphaMap: pe, alphaTest: me, alphaHash: _e, combine: a2.combine, mapUv: I && m(a2.map.channel), aoMapUv: G && m(a2.aoMap.channel), lightMapUv: B && m(a2.lightMap.channel), bumpMapUv: V2 && m(a2.bumpMap.channel), normalMapUv: H && m(a2.normalMap.channel), displacementMapUv: W && m(a2.displacementMap.channel), emissiveMapUv: k && m(a2.emissiveMap.channel), metalnessMapUv: z && m(a2.metalnessMap.channel), roughnessMapUv: X && m(a2.roughnessMap.channel), anisotropyMapUv: J && m(a2.anisotropyMap.channel), clearcoatMapUv: ee && m(a2.clearcoatMap.channel), clearcoatNormalMapUv: te && m(a2.clearcoatNormalMap.channel), clearcoatRoughnessMapUv: ne && m(a2.clearcoatRoughnessMap.channel), iridescenceMapUv: re && m(a2.iridescenceMap.channel), iridescenceThicknessMapUv: ae && m(a2.iridescenceThicknessMap.channel), sheenColorMapUv: ie && m(a2.sheenColorMap.channel), sheenRoughnessMapUv: oe && m(a2.sheenRoughnessMap.channel), specularMapUv: se && m(a2.specularMap.channel), specularColorMapUv: le && m(a2.specularColorMap.channel), specularIntensityMapUv: ce && m(a2.specularIntensityMap.channel), transmissionMapUv: de && m(a2.transmissionMap.channel), thicknessMapUv: ue && m(a2.thicknessMap.channel), alphaMapUv: pe && m(a2.alphaMap.channel), vertexTangents: !!v.attributes.tangent && (H || q), vertexNormals: !!v.attributes.normal, vertexColors: a2.vertexColors, vertexAlphas: true === a2.vertexColors && !!v.attributes.color && 4 === v.attributes.color.itemSize, pointsUvs: true === _.isPoints && !!v.attributes.uv && (I || pe), fog: !!g, useFog: true === a2.fog, fogExp2: !!g && g.isFogExp2, flatShading: false === a2.wireframe && (true === a2.flatShading || void 0 === v.attributes.normal && false === H && (a2.isMeshLambertMaterial || a2.isMeshPhongMaterial || a2.isMeshStandardMaterial || a2.isMeshPhysicalMaterial)), sizeAttenuation: true === a2.sizeAttenuation, logarithmicDepthBuffer: u, reversedDepthBuffer: w, skinning: true === _.isSkinnedMesh, hasPositionAttribute: void 0 !== v.attributes.position, morphTargets: void 0 !== v.morphAttributes.position, morphNormals: void 0 !== v.morphAttributes.normal, morphColors: void 0 !== v.morphAttributes.color, morphTargetsCount: A, morphTextureStride: U, numSunLights: o2.sun.length, numDirLights: o2.directional.length, numPointLights: o2.point.length, numSpotLights: o2.spot.length, numSpotLightMaps: o2.spotLightMap.length, numRectAreaLights: o2.rectArea.length, numHemiLights: o2.hemi.length, numSunLightShadows: o2.sunShadowMap.length, numDirLightShadows: o2.directionalShadowMap.length, numPointLightShadows: o2.pointShadowMap.length, numSpotLightShadows: o2.spotShadowMap.length, numSpotLightShadowsWithMaps: o2.numSpotLightShadowsWithMaps, numLightProbes: o2.numLightProbes, numLightProbeGrids: h.length, numClippingPlanes: i.numPlanes, numClipIntersection: i.numIntersection, dithering: a2.dithering, shadowMapEnabled: e.shadowMap.enabled && c2.length > 0, shadowMapType: e.shadowMap.type, toneMapping: ge, decodeVideoTexture: I && true === a2.map.isVideoTexture && ColorManagement.getTransfer(a2.map.colorSpace) === SRGBTransfer, decodeVideoTextureEmissive: k && true === a2.emissiveMap.isVideoTexture && ColorManagement.getTransfer(a2.emissiveMap.colorSpace) === SRGBTransfer, premultipliedAlpha: a2.premultipliedAlpha, doubleSided: a2.side === DoubleSide, flipSided: a2.side === BackSide, useDepthPacking: a2.depthPacking >= 0, depthPacking: a2.depthPacking || 0, index0AttributeName: a2.index0AttributeName, extensionClipCullDistance: he && true === a2.extensions.clipCullDistance && n.has("WEBGL_clip_cull_distance"), extensionMultiDraw: (he && true === a2.extensions.multiDraw || N) && n.has("WEBGL_multi_draw"), rendererExtensionParallelShaderCompile: n.has("KHR_parallel_shader_compile"), customProgramCacheKey: a2.customProgramCacheKey() };
       return ve.vertexUv1s = l.has(1), ve.vertexUv2s = l.has(2), ve.vertexUv3s = l.has(3), l.clear(), ve;
     }, getProgramCacheKey: function(t2) {
       const n2 = [];
@@ -9911,14 +13336,14 @@ var LynnRoom3D = (() => {
       for (let o3 = 0; o3 < r2; o3++) t2 === e.TEXTURE_3D || t2 === e.TEXTURE_2D_ARRAY ? e.texImage3D(n2, 0, e.RGBA, 1, 1, a2, 0, e.RGBA, e.UNSIGNED_BYTE, i2) : e.texImage2D(n2 + o3, 0, e.RGBA, 1, 1, 0, e.RGBA, e.UNSIGNED_BYTE, i2);
       return o2;
     }
-    const V = {};
+    const V2 = {};
     function H(t2) {
       true !== s[t2] && (e.enable(t2), s[t2] = true);
     }
     function W(t2) {
       false !== s[t2] && (e.disable(t2), s[t2] = false);
     }
-    V[e.TEXTURE_2D] = B(e.TEXTURE_2D, e.TEXTURE_2D, 1), V[e.TEXTURE_CUBE_MAP] = B(e.TEXTURE_CUBE_MAP, e.TEXTURE_CUBE_MAP_POSITIVE_X, 6), V[e.TEXTURE_2D_ARRAY] = B(e.TEXTURE_2D_ARRAY, e.TEXTURE_2D_ARRAY, 1, 1), V[e.TEXTURE_3D] = B(e.TEXTURE_3D, e.TEXTURE_3D, 1, 1), n.setClear(0, 0, 0, 1), r.setClear(1), a.setClear(0), H(e.DEPTH_TEST), r.setFunc(LessEqualDepth), q(false), K(CullFaceBack), H(e.CULL_FACE), X(NoBlending);
+    V2[e.TEXTURE_2D] = B(e.TEXTURE_2D, e.TEXTURE_2D, 1), V2[e.TEXTURE_CUBE_MAP] = B(e.TEXTURE_CUBE_MAP, e.TEXTURE_CUBE_MAP_POSITIVE_X, 6), V2[e.TEXTURE_2D_ARRAY] = B(e.TEXTURE_2D_ARRAY, e.TEXTURE_2D_ARRAY, 1, 1), V2[e.TEXTURE_3D] = B(e.TEXTURE_3D, e.TEXTURE_3D, 1, 1), n.setClear(0, 0, 0, 1), r.setClear(1), a.setClear(0), H(e.DEPTH_TEST), r.setFunc(LessEqualDepth), q(false), K(CullFaceBack), H(e.CULL_FACE), X(NoBlending);
     const k = { [AddEquation]: e.FUNC_ADD, [SubtractEquation]: e.FUNC_SUBTRACT, [ReverseSubtractEquation]: e.FUNC_REVERSE_SUBTRACT };
     k[MinEquation] = e.MIN, k[MaxEquation] = e.MAX;
     const z = { [ZeroFactor]: e.ZERO, [OneFactor]: e.ONE, [SrcColorFactor]: e.SRC_COLOR, [SrcAlphaFactor]: e.SRC_ALPHA, [SrcAlphaSaturateFactor]: e.SRC_ALPHA_SATURATE, [DstColorFactor]: e.DST_COLOR, [DstAlphaFactor]: e.DST_ALPHA, [OneMinusSrcColorFactor]: e.ONE_MINUS_SRC_COLOR, [OneMinusSrcAlphaFactor]: e.ONE_MINUS_SRC_ALPHA, [OneMinusDstColorFactor]: e.ONE_MINUS_DST_COLOR, [OneMinusDstAlphaFactor]: e.ONE_MINUS_DST_ALPHA, [ConstantColorFactor]: e.CONSTANT_COLOR, [OneMinusConstantColorFactor]: e.ONE_MINUS_CONSTANT_COLOR, [ConstantAlphaFactor]: e.CONSTANT_ALPHA, [OneMinusConstantAlphaFactor]: e.ONE_MINUS_CONSTANT_ALPHA };
@@ -10001,7 +13426,7 @@ var LynnRoom3D = (() => {
     }, bindTexture: function(t2, n2, r2) {
       void 0 === r2 && (r2 = null === y ? e.TEXTURE0 + P - 1 : y);
       let a2 = N[r2];
-      void 0 === a2 && (a2 = { type: void 0, texture: void 0 }, N[r2] = a2), a2.type === t2 && a2.texture === n2 || (y !== r2 && (e.activeTexture(r2), y = r2), e.bindTexture(t2, n2 || V[t2]), a2.type = t2, a2.texture = n2);
+      void 0 === a2 && (a2 = { type: void 0, texture: void 0 }, N[r2] = a2), a2.type === t2 && a2.texture === n2 || (y !== r2 && (e.activeTexture(r2), y = r2), e.bindTexture(t2, n2 || V2[t2]), a2.type = t2, a2.texture = n2);
     }, unbindTexture: function() {
       const t2 = N[y];
       void 0 !== t2 && void 0 !== t2.type && (e.bindTexture(t2.type, null), t2.type = void 0, t2.texture = void 0);
@@ -10419,7 +13844,7 @@ var LynnRoom3D = (() => {
       }
       n.bindFramebuffer(e.FRAMEBUFFER, null);
     }
-    const B = [], V = [];
+    const B = [], V2 = [];
     function H(e2) {
       return Math.min(a.maxSamples, e2.samples);
     }
@@ -10574,7 +13999,7 @@ var LynnRoom3D = (() => {
               const t3 = r.get(a2[n2]).__webglTexture;
               e.framebufferTexture2D(e.DRAW_FRAMEBUFFER, e.COLOR_ATTACHMENT0, e.TEXTURE_2D, t3, 0);
             }
-            e.blitFramebuffer(0, 0, i2, o2, 0, 0, i2, o2, s2, e.NEAREST), true === l && (B.length = 0, V.length = 0, B.push(e.COLOR_ATTACHMENT0 + n2), t2.depthBuffer && false === t2.storeMultisampledDepthBuffer && (B.push(c2), V.push(c2), e.invalidateFramebuffer(e.DRAW_FRAMEBUFFER, V)), e.invalidateFramebuffer(e.READ_FRAMEBUFFER, B));
+            e.blitFramebuffer(0, 0, i2, o2, 0, 0, i2, o2, s2, e.NEAREST), true === l && (B.length = 0, V2.length = 0, B.push(e.COLOR_ATTACHMENT0 + n2), t2.depthBuffer && false === t2.storeMultisampledDepthBuffer && (B.push(c2), V2.push(c2), e.invalidateFramebuffer(e.DRAW_FRAMEBUFFER, V2)), e.invalidateFramebuffer(e.READ_FRAMEBUFFER, B));
           }
           if (n.bindFramebuffer(e.READ_FRAMEBUFFER, null), n.bindFramebuffer(e.DRAW_FRAMEBUFFER, null), u2) for (let t3 = 0; t3 < a2.length; t3++) {
             n.bindFramebuffer(e.FRAMEBUFFER, d2.__webglMultisampledFramebuffer), e.framebufferRenderbuffer(e.FRAMEBUFFER, e.COLOR_ATTACHMENT0 + t3, e.RENDERBUFFER, d2.__webglColorRenderbuffer[t3]);
@@ -11063,7 +14488,7 @@ var LynnRoom3D = (() => {
       const F = new Vector4(), O = new Vector4();
       let G = null;
       const B = new Color(0);
-      let V = 0, H = t.width, W = t.height, k = 1, z = null, X = null;
+      let V2 = 0, H = t.width, W = t.height, k = 1, z = null, X = null;
       const q = new Vector4(0, 0, H, W), K = new Vector4(0, 0, H, W);
       let Y = false;
       const j = new Frustum();
@@ -11374,7 +14799,7 @@ var LynnRoom3D = (() => {
         const i2 = T.state.transmissionRenderTarget[r2.id], o2 = r2.viewport || F;
         i2.setSize(o2.z * A.transmissionResolutionScale, o2.w * A.transmissionResolutionScale);
         const s2 = A.getRenderTarget(), l2 = A.getActiveCubeFace(), c2 = A.getActiveMipmapLevel();
-        A.setRenderTarget(i2), A.getClearColor(B), V = A.getClearAlpha(), V < 1 && A.setClearColor(16777215, 0.5), A.clear(), ne && Ee.render(n2);
+        A.setRenderTarget(i2), A.getClearColor(B), V2 = A.getClearAlpha(), V2 < 1 && A.setClearColor(16777215, 0.5), A.clear(), ne && Ee.render(n2);
         const d2 = A.toneMapping;
         A.toneMapping = NoToneMapping;
         const u2 = r2.viewport;
@@ -11389,7 +14814,7 @@ var LynnRoom3D = (() => {
           }
           true === e3 && (ce.updateMultisampleRenderTarget(i2), ce.updateRenderTargetMipmap(i2));
         }
-        A.setRenderTarget(s2, l2, c2), A.setClearColor(B, V), void 0 !== u2 && (r2.viewport = u2), A.toneMapping = d2;
+        A.setRenderTarget(s2, l2, c2), A.setClearColor(B, V2), void 0 !== u2 && (r2.viewport = u2), A.toneMapping = d2;
       }
       function ke(e2, t2, n2) {
         const r2 = true === t2.isScene ? t2.overrideMaterial : null;
@@ -11787,9 +15212,9 @@ var LynnRoom3D = (() => {
       loader.setResponseType("arraybuffer");
       loader.setRequestHeader(this.requestHeader);
       loader.setWithCredentials(this.withCredentials);
-      loader.load(url, function(data) {
+      loader.load(url, function(data2) {
         try {
-          scope.parse(data, resourcePath, function(gltf) {
+          scope.parse(data2, resourcePath, function(gltf) {
             onLoad(gltf);
             scope.manager.itemEnd(url);
           }, _onError);
@@ -11865,28 +15290,28 @@ var LynnRoom3D = (() => {
      * @param {function(GLTFLoader~LoadObject)} onLoad - Executed when the loading process has been finished.
      * @param {onErrorCallback} onError - Executed when errors occur.
      */
-    parse(data, path, onLoad, onError) {
+    parse(data2, path, onLoad, onError) {
       let json;
       const extensions = {};
       const plugins = {};
       const textDecoder = new TextDecoder();
-      if (typeof data === "string") {
-        json = JSON.parse(data);
-      } else if (data instanceof ArrayBuffer) {
-        const magic = textDecoder.decode(new Uint8Array(data, 0, 4));
+      if (typeof data2 === "string") {
+        json = JSON.parse(data2);
+      } else if (data2 instanceof ArrayBuffer) {
+        const magic = textDecoder.decode(new Uint8Array(data2, 0, 4));
         if (magic === BINARY_EXTENSION_HEADER_MAGIC) {
           try {
-            extensions[EXTENSIONS.KHR_BINARY_GLTF] = new GLTFBinaryExtension(data);
+            extensions[EXTENSIONS.KHR_BINARY_GLTF] = new GLTFBinaryExtension(data2);
           } catch (error2) {
             if (onError) onError(error2);
             return;
           }
           json = JSON.parse(extensions[EXTENSIONS.KHR_BINARY_GLTF].content);
         } else {
-          json = JSON.parse(textDecoder.decode(data));
+          json = JSON.parse(textDecoder.decode(data2));
         }
       } else {
-        json = data;
+        json = data2;
       }
       if (json.asset === void 0 || json.asset.version[0] < 2) {
         if (onError) onError(new Error("THREE.GLTFLoader: Unsupported asset. glTF versions >=2.0 are supported."));
@@ -11943,10 +15368,10 @@ var LynnRoom3D = (() => {
      * @param {string} path - The URL base path.
      * @return {Promise<GLTFLoader~LoadObject>} A Promise that resolves with the loaded glTF when the parsing has been finished.
      */
-    parseAsync(data, path) {
+    parseAsync(data2, path) {
       const scope = this;
       return new Promise(function(resolve, reject) {
-        scope.parse(data, path, resolve, reject);
+        scope.parse(data2, path, resolve, reject);
       });
     }
   };
@@ -12025,21 +15450,21 @@ var LynnRoom3D = (() => {
       const lightDefs = extensions.lights || [];
       const lightDef = lightDefs[lightIndex];
       let lightNode;
-      const color = new Color(16777215);
-      if (lightDef.color !== void 0) color.setRGB(lightDef.color[0], lightDef.color[1], lightDef.color[2], LinearSRGBColorSpace);
+      const color2 = new Color(16777215);
+      if (lightDef.color !== void 0) color2.setRGB(lightDef.color[0], lightDef.color[1], lightDef.color[2], LinearSRGBColorSpace);
       const range = lightDef.range !== void 0 ? lightDef.range : 0;
       switch (lightDef.type) {
         case "directional":
-          lightNode = new DirectionalLight(color);
+          lightNode = new DirectionalLight(color2);
           lightNode.target.position.set(0, 0, -1);
           lightNode.add(lightNode.target);
           break;
         case "point":
-          lightNode = new PointLight(color);
+          lightNode = new PointLight(color2);
           lightNode.distance = range;
           break;
         case "spot":
-          lightNode = new SpotLight(color);
+          lightNode = new SpotLight(color2);
           lightNode.distance = range;
           lightDef.spot = lightDef.spot || {};
           lightDef.spot.innerConeAngle = lightDef.spot.innerConeAngle !== void 0 ? lightDef.spot.innerConeAngle : 0;
@@ -12469,9 +15894,9 @@ var LynnRoom3D = (() => {
             });
           } else {
             return decoder.ready.then(function() {
-              const result = new ArrayBuffer(count * stride);
-              decoder.decodeGltfBuffer(new Uint8Array(result), count, stride, source, extensionDef.mode, extensionDef.filter);
-              return result;
+              const result2 = new ArrayBuffer(count * stride);
+              decoder.decodeGltfBuffer(new Uint8Array(result2), count, stride, source, extensionDef.mode, extensionDef.filter);
+              return result2;
             });
           }
         });
@@ -12516,12 +15941,12 @@ var LynnRoom3D = (() => {
         const meshes = nodeObject.isGroup ? nodeObject.children : [nodeObject];
         const count = results[0].count;
         const instancedMeshes = [];
-        for (const mesh of meshes) {
+        for (const mesh2 of meshes) {
           const m = new Matrix4();
           const p = new Vector3();
           const q = new Quaternion();
           const s = new Vector3(1, 1, 1);
-          const instancedMesh = new InstancedMesh(mesh.geometry, mesh.material, count);
+          const instancedMesh = new InstancedMesh(mesh2.geometry, mesh2.material, count);
           for (let i = 0; i < count; i++) {
             if (attributes.TRANSLATION) {
               p.fromBufferAttribute(attributes.TRANSLATION, i);
@@ -12548,7 +15973,7 @@ var LynnRoom3D = (() => {
                 for (const name2 in source.morphAttributes) instanceGeometry.morphAttributes[name2] = source.morphAttributes[name2];
                 if (source.index !== null) instanceGeometry.setIndex(source.index);
                 instanceGeometry.morphTargetsRelative = source.morphTargetsRelative;
-                for (const group of source.groups) instanceGeometry.addGroup(group.start, group.count, group.materialIndex);
+                for (const group2 of source.groups) instanceGeometry.addGroup(group2.start, group2.count, group2.materialIndex);
                 if (source.boundingBox !== null) instanceGeometry.boundingBox = source.boundingBox.clone();
                 if (source.boundingSphere !== null) instanceGeometry.boundingSphere = source.boundingSphere.clone();
                 instanceGeometry.drawRange.start = source.drawRange.start;
@@ -12560,7 +15985,7 @@ var LynnRoom3D = (() => {
               instanceGeometry.setAttribute(attributeName, new InstancedBufferAttribute(attr.array, attr.itemSize, attr.normalized));
             }
           }
-          Object3D.prototype.copy.call(instancedMesh, mesh);
+          Object3D.prototype.copy.call(instancedMesh, mesh2);
           this.parser.assignFinalMaterial(instancedMesh);
           instancedMeshes.push(instancedMesh);
         }
@@ -12577,14 +16002,14 @@ var LynnRoom3D = (() => {
   var BINARY_EXTENSION_HEADER_LENGTH = 12;
   var BINARY_EXTENSION_CHUNK_TYPES = { JSON: 1313821514, BIN: 5130562 };
   var GLTFBinaryExtension = class {
-    constructor(data) {
+    constructor(data2) {
       this.name = EXTENSIONS.KHR_BINARY_GLTF;
       this.content = null;
       this.body = null;
-      const headerView = new DataView(data, 0, BINARY_EXTENSION_HEADER_LENGTH);
+      const headerView = new DataView(data2, 0, BINARY_EXTENSION_HEADER_LENGTH);
       const textDecoder = new TextDecoder();
       this.header = {
-        magic: textDecoder.decode(new Uint8Array(data.slice(0, 4))),
+        magic: textDecoder.decode(new Uint8Array(data2.slice(0, 4))),
         version: headerView.getUint32(4, true),
         length: headerView.getUint32(8, true)
       };
@@ -12594,7 +16019,7 @@ var LynnRoom3D = (() => {
         throw new Error("THREE.GLTFLoader: Legacy binary file detected.");
       }
       const chunkContentsLength = this.header.length - BINARY_EXTENSION_HEADER_LENGTH;
-      const chunkView = new DataView(data, BINARY_EXTENSION_HEADER_LENGTH);
+      const chunkView = new DataView(data2, BINARY_EXTENSION_HEADER_LENGTH);
       let chunkIndex = 0;
       while (chunkIndex < chunkContentsLength) {
         const chunkLength = chunkView.getUint32(chunkIndex, true);
@@ -12602,11 +16027,11 @@ var LynnRoom3D = (() => {
         const chunkType = chunkView.getUint32(chunkIndex, true);
         chunkIndex += 4;
         if (chunkType === BINARY_EXTENSION_CHUNK_TYPES.JSON) {
-          const contentArray = new Uint8Array(data, BINARY_EXTENSION_HEADER_LENGTH + chunkIndex, chunkLength);
+          const contentArray = new Uint8Array(data2, BINARY_EXTENSION_HEADER_LENGTH + chunkIndex, chunkLength);
           this.content = textDecoder.decode(contentArray);
         } else if (chunkType === BINARY_EXTENSION_CHUNK_TYPES.BIN) {
           const byteOffset = BINARY_EXTENSION_HEADER_LENGTH + chunkIndex;
-          this.body = data.slice(byteOffset, byteOffset + chunkLength);
+          this.body = data2.slice(byteOffset, byteOffset + chunkLength);
         }
         chunkIndex += chunkLength;
       }
@@ -12711,14 +16136,14 @@ var LynnRoom3D = (() => {
       super(parameterPositions, sampleValues, sampleSize, resultBuffer);
     }
     copySampleValue_(index) {
-      const result = this.resultBuffer, values = this.sampleValues, valueSize = this.valueSize, offset = index * valueSize * 3 + valueSize;
+      const result2 = this.resultBuffer, values = this.sampleValues, valueSize = this.valueSize, offset = index * valueSize * 3 + valueSize;
       for (let i = 0; i !== valueSize; i++) {
-        result[i] = values[offset + i];
+        result2[i] = values[offset + i];
       }
-      return result;
+      return result2;
     }
     interpolate_(i1, t0, t, t1) {
-      const result = this.resultBuffer;
+      const result2 = this.resultBuffer;
       const values = this.sampleValues;
       const stride = this.valueSize;
       const stride2 = stride * 2;
@@ -12738,17 +16163,17 @@ var LynnRoom3D = (() => {
         const m0 = values[offset0 + i + stride2] * td;
         const p1 = values[offset1 + i + stride];
         const m1 = values[offset1 + i] * td;
-        result[i] = s0 * p0 + s1 * m0 + s2 * p1 + s3 * m1;
+        result2[i] = s0 * p0 + s1 * m0 + s2 * p1 + s3 * m1;
       }
-      return result;
+      return result2;
     }
   };
   var _quaternion2 = new Quaternion();
   var GLTFCubicSplineQuaternionInterpolant = class extends GLTFCubicSplineInterpolant {
     interpolate_(i1, t0, t, t1) {
-      const result = super.interpolate_(i1, t0, t, t1);
-      _quaternion2.fromArray(result).normalize().toArray(result);
-      return result;
+      const result2 = super.interpolate_(i1, t0, t, t1);
+      _quaternion2.fromArray(result2).normalize().toArray(result2);
+      return result2;
     }
   };
   var WEBGL_CONSTANTS = {
@@ -12832,9 +16257,9 @@ var LynnRoom3D = (() => {
     MASK: "MASK",
     BLEND: "BLEND"
   };
-  function createDefaultMaterial(cache) {
-    if (cache["DefaultMaterial"] === void 0) {
-      cache["DefaultMaterial"] = new MeshStandardMaterial({
+  function createDefaultMaterial(cache2) {
+    if (cache2["DefaultMaterial"] === void 0) {
+      cache2["DefaultMaterial"] = new MeshStandardMaterial({
         color: 16777215,
         emissive: 0,
         metalness: 1,
@@ -12844,7 +16269,7 @@ var LynnRoom3D = (() => {
         side: FrontSide
       });
     }
-    return cache["DefaultMaterial"];
+    return cache2["DefaultMaterial"];
   }
   function addUnknownExtensionsToUserData(knownExtensions, object, objectDef) {
     for (const name2 in objectDef.extensions) {
@@ -12908,19 +16333,19 @@ var LynnRoom3D = (() => {
       return geometry;
     });
   }
-  function updateMorphTargets(mesh, meshDef) {
-    mesh.updateMorphTargets();
+  function updateMorphTargets(mesh2, meshDef) {
+    mesh2.updateMorphTargets();
     if (meshDef.weights !== void 0) {
       for (let i = 0, il = meshDef.weights.length; i < il; i++) {
-        mesh.morphTargetInfluences[i] = meshDef.weights[i];
+        mesh2.morphTargetInfluences[i] = meshDef.weights[i];
       }
     }
     if (meshDef.extras && Array.isArray(meshDef.extras.targetNames)) {
       const targetNames = meshDef.extras.targetNames;
-      if (mesh.morphTargetInfluences.length === targetNames.length) {
-        mesh.morphTargetDictionary = {};
+      if (mesh2.morphTargetInfluences.length === targetNames.length) {
+        mesh2.morphTargetDictionary = {};
         for (let i = 0, il = targetNames.length; i < il; i++) {
-          mesh.morphTargetDictionary[targetNames[i]] = i;
+          mesh2.morphTargetDictionary[targetNames[i]] = i;
         }
       } else {
         console.warn("THREE.GLTFLoader: Invalid extras.targetNames length. Ignoring names.");
@@ -13036,7 +16461,7 @@ var LynnRoom3D = (() => {
           parser.getDependencies("camera")
         ]);
       }).then(function(dependencies) {
-        const result = {
+        const result2 = {
           scene: dependencies[0][json.scene || 0],
           scenes: dependencies[0],
           animations: dependencies[1],
@@ -13045,15 +16470,15 @@ var LynnRoom3D = (() => {
           parser,
           userData: {}
         };
-        addUnknownExtensionsToUserData(extensions, result, json);
-        assignExtrasToUserData(result, json);
+        addUnknownExtensionsToUserData(extensions, result2, json);
+        assignExtrasToUserData(result2, json);
         return Promise.all(parser._invokeAll(function(ext) {
-          return ext.afterRoot && ext.afterRoot(result);
+          return ext.afterRoot && ext.afterRoot(result2);
         })).then(function() {
-          for (const scene of result.scenes) {
+          for (const scene of result2.scenes) {
             scene.updateMatrixWorld();
           }
-          onLoad(result);
+          onLoad(result2);
         });
       }).catch(onError);
     }
@@ -13098,12 +16523,12 @@ var LynnRoom3D = (() => {
      * @param {Object} cache
      * @param {Object3D} index
      */
-    _addNodeRef(cache, index) {
+    _addNodeRef(cache2, index) {
       if (index === void 0) return;
-      if (cache.refs[index] === void 0) {
-        cache.refs[index] = cache.uses[index] = 0;
+      if (cache2.refs[index] === void 0) {
+        cache2.refs[index] = cache2.uses[index] = 0;
       }
-      cache.refs[index]++;
+      cache2.refs[index]++;
     }
     /**
      * Returns a reference to a shared resource, cloning it if necessary.
@@ -13114,8 +16539,8 @@ var LynnRoom3D = (() => {
      * @param {Object} object
      * @return {Object}
      */
-    _getNodeRef(cache, index, object) {
-      if (cache.refs[index] <= 1) return object;
+    _getNodeRef(cache2, index, object) {
+      if (cache2.refs[index] <= 1) return object;
       const ref = object.clone();
       const updateMappings = (original, clone2) => {
         const mappings = this.associations.get(original);
@@ -13127,15 +16552,15 @@ var LynnRoom3D = (() => {
         }
       };
       updateMappings(object, ref);
-      ref.name += "_instance_" + cache.uses[index]++;
+      ref.name += "_instance_" + cache2.uses[index]++;
       return ref;
     }
     _invokeOne(func) {
       const extensions = Object.values(this.plugins);
       extensions.push(this);
       for (let i = 0; i < extensions.length; i++) {
-        const result = func(extensions[i]);
-        if (result) return result;
+        const result2 = func(extensions[i]);
+        if (result2) return result2;
       }
       return null;
     }
@@ -13144,8 +16569,8 @@ var LynnRoom3D = (() => {
       extensions.unshift(this);
       const pending = [];
       for (let i = 0; i < extensions.length; i++) {
-        const result = func(extensions[i]);
-        if (result) pending.push(result);
+        const result2 = func(extensions[i]);
+        if (result2) pending.push(result2);
       }
       return pending;
     }
@@ -13497,13 +16922,13 @@ var LynnRoom3D = (() => {
      * @private
      * @param {Object3D} mesh Mesh, Line, or Points instance.
      */
-    assignFinalMaterial(mesh) {
-      const geometry = mesh.geometry;
-      let material2 = mesh.material;
+    assignFinalMaterial(mesh2) {
+      const geometry = mesh2.geometry;
+      let material2 = mesh2.material;
       const useDerivativeTangents = geometry.attributes.tangent === void 0;
       const useVertexColors = geometry.attributes.color !== void 0;
       const useFlatShading = geometry.attributes.normal === void 0;
-      if (mesh.isPoints) {
+      if (mesh2.isPoints) {
         const cacheKey = "PointsMaterial:" + material2.uuid;
         let pointsMaterial = this.cache.get(cacheKey);
         if (!pointsMaterial) {
@@ -13515,7 +16940,7 @@ var LynnRoom3D = (() => {
           this.cache.add(cacheKey, pointsMaterial);
         }
         material2 = pointsMaterial;
-      } else if (mesh.isLine) {
+      } else if (mesh2.isLine) {
         const cacheKey = "LineBasicMaterial:" + material2.uuid;
         let lineMaterial = this.cache.get(cacheKey);
         if (!lineMaterial) {
@@ -13546,7 +16971,7 @@ var LynnRoom3D = (() => {
         }
         material2 = cachedMaterial;
       }
-      mesh.material = material2;
+      mesh2.material = material2;
     }
     getMaterialType() {
       return MeshStandardMaterial;
@@ -13667,7 +17092,7 @@ var LynnRoom3D = (() => {
     loadGeometries(primitives) {
       const parser = this;
       const extensions = this.extensions;
-      const cache = this.primitiveCache;
+      const cache2 = this.primitiveCache;
       function createDracoPrimitive(primitive) {
         return extensions[EXTENSIONS.KHR_DRACO_MESH_COMPRESSION].decodePrimitive(primitive, parser).then(function(geometry) {
           return addPrimitiveAttributes(geometry, primitive, parser);
@@ -13677,7 +17102,7 @@ var LynnRoom3D = (() => {
       for (let i = 0, il = primitives.length; i < il; i++) {
         const primitive = primitives[i];
         const cacheKey = createPrimitiveKey(primitive);
-        const cached = cache[cacheKey];
+        const cached = cache2[cacheKey];
         if (cached) {
           pending.push(cached.promise);
         } else {
@@ -13692,7 +17117,7 @@ var LynnRoom3D = (() => {
           } else if (primitive.mode === WEBGL_CONSTANTS.TRIANGLE_FAN) {
             geometryPromise = geometryPromise.then((geometry) => toTrianglesDrawMode(geometry, TriangleFanDrawMode));
           }
-          cache[cacheKey] = { primitive, promise: geometryPromise };
+          cache2[cacheKey] = { primitive, promise: geometryPromise };
           pending.push(geometryPromise);
         }
       }
@@ -13724,7 +17149,7 @@ var LynnRoom3D = (() => {
         for (let i = 0, il = geometries.length; i < il; i++) {
           const geometry = geometries[i];
           const primitive = primitives[i];
-          let mesh;
+          let mesh2;
           const material2 = materials[i];
           if (primitive.mode === WEBGL_CONSTANTS.TRIANGLES || primitive.mode === WEBGL_CONSTANTS.TRIANGLE_STRIP || primitive.mode === WEBGL_CONSTANTS.TRIANGLE_FAN || primitive.mode === void 0) {
             const needsSkinning = meshDef.isSkinnedMesh === true;
@@ -13732,29 +17157,29 @@ var LynnRoom3D = (() => {
             if (needsSkinning && hasSkinningAttributes === false) {
               console.warn("THREE.GLTFLoader: Missing skinIndex or skinWeight attributes. Skinning disabled.");
             }
-            mesh = needsSkinning && hasSkinningAttributes ? new SkinnedMesh(geometry, material2) : new Mesh(geometry, material2);
-            if (mesh.isSkinnedMesh === true) {
-              mesh.normalizeSkinWeights();
+            mesh2 = needsSkinning && hasSkinningAttributes ? new SkinnedMesh(geometry, material2) : new Mesh(geometry, material2);
+            if (mesh2.isSkinnedMesh === true) {
+              mesh2.normalizeSkinWeights();
             }
           } else if (primitive.mode === WEBGL_CONSTANTS.LINES) {
-            mesh = new LineSegments(geometry, material2);
+            mesh2 = new LineSegments(geometry, material2);
           } else if (primitive.mode === WEBGL_CONSTANTS.LINE_STRIP) {
-            mesh = new Line(geometry, material2);
+            mesh2 = new Line(geometry, material2);
           } else if (primitive.mode === WEBGL_CONSTANTS.LINE_LOOP) {
-            mesh = new LineLoop(geometry, material2);
+            mesh2 = new LineLoop(geometry, material2);
           } else if (primitive.mode === WEBGL_CONSTANTS.POINTS) {
-            mesh = new Points(geometry, material2);
+            mesh2 = new Points(geometry, material2);
           } else {
             throw new Error("THREE.GLTFLoader: Primitive mode unsupported: " + primitive.mode);
           }
-          if (Object.keys(mesh.geometry.morphAttributes).length > 0) {
-            updateMorphTargets(mesh, meshDef);
+          if (Object.keys(mesh2.geometry.morphAttributes).length > 0) {
+            updateMorphTargets(mesh2, meshDef);
           }
-          mesh.name = parser.createUniqueName(meshDef.name || "mesh_" + meshIndex);
-          assignExtrasToUserData(mesh, meshDef);
-          if (primitive.extensions) addUnknownExtensionsToUserData(extensions, mesh, primitive);
-          parser.assignFinalMaterial(mesh);
-          meshes.push(mesh);
+          mesh2.name = parser.createUniqueName(meshDef.name || "mesh_" + meshIndex);
+          assignExtrasToUserData(mesh2, meshDef);
+          if (primitive.extensions) addUnknownExtensionsToUserData(extensions, mesh2, primitive);
+          parser.assignFinalMaterial(mesh2);
+          meshes.push(mesh2);
         }
         for (let i = 0, il = meshes.length; i < il; i++) {
           parser.associations.set(meshes[i], {
@@ -13766,13 +17191,13 @@ var LynnRoom3D = (() => {
           if (meshDef.extensions) addUnknownExtensionsToUserData(extensions, meshes[0], meshDef);
           return meshes[0];
         }
-        const group = new Group();
-        if (meshDef.extensions) addUnknownExtensionsToUserData(extensions, group, meshDef);
-        parser.associations.set(group, { meshes: meshIndex });
+        const group2 = new Group();
+        if (meshDef.extensions) addUnknownExtensionsToUserData(extensions, group2, meshDef);
+        parser.associations.set(group2, { meshes: meshIndex });
         for (let i = 0, il = meshes.length; i < il; i++) {
-          group.add(meshes[i]);
+          group2.add(meshes[i]);
         }
-        return group;
+        return group2;
       });
     }
     /**
@@ -13909,8 +17334,8 @@ var LynnRoom3D = (() => {
       const parser = this;
       const nodeDef = json.nodes[nodeIndex];
       if (nodeDef.mesh === void 0) return null;
-      return parser.getDependency("mesh", nodeDef.mesh).then(function(mesh) {
-        const node = parser._getNodeRef(parser.meshCache, nodeDef.mesh, mesh);
+      return parser.getDependency("mesh", nodeDef.mesh).then(function(mesh2) {
+        const node = parser._getNodeRef(parser.meshCache, nodeDef.mesh, mesh2);
         if (nodeDef.weights !== void 0) {
           node.traverse(function(o) {
             if (!o.isMesh) return;
@@ -13949,9 +17374,9 @@ var LynnRoom3D = (() => {
         const children = results[1];
         const skeleton = results[2];
         if (skeleton !== null) {
-          node.traverse(function(mesh) {
-            if (!mesh.isSkinnedMesh) return;
-            mesh.bind(skeleton, _identityMatrix2);
+          node.traverse(function(mesh2) {
+            if (!mesh2.isSkinnedMesh) return;
+            mesh2.bind(skeleton, _identityMatrix2);
           });
         }
         for (let i = 0, il = children.length; i < il; i++) {
@@ -14165,29 +17590,29 @@ var LynnRoom3D = (() => {
       return outputArray;
     }
     _createCubicSplineTrackInterpolant(track) {
-      track.createInterpolant = function InterpolantFactoryMethodGLTFCubicSpline(result) {
+      track.createInterpolant = function InterpolantFactoryMethodGLTFCubicSpline(result2) {
         const interpolantType = this instanceof QuaternionKeyframeTrack ? GLTFCubicSplineQuaternionInterpolant : GLTFCubicSplineInterpolant;
-        return new interpolantType(this.times, this.values, this.getValueSize() / 3, result);
+        return new interpolantType(this.times, this.values, this.getValueSize() / 3, result2);
       };
       track.createInterpolant.isInterpolantFactoryMethodGLTFCubicSpline = true;
     }
   };
   function computeBounds(geometry, primitiveDef, parser) {
     const attributes = primitiveDef.attributes;
-    const box2 = new Box3();
+    const box3 = new Box3();
     if (attributes.POSITION !== void 0) {
       const accessor = parser.json.accessors[attributes.POSITION];
       const min = accessor.min;
       const max = accessor.max;
       if (min !== void 0 && max !== void 0) {
-        box2.set(
+        box3.set(
           new Vector3(min[0], min[1], min[2]),
           new Vector3(max[0], max[1], max[2])
         );
         if (accessor.normalized) {
           const boxScale = getNormalizedComponentScale(WEBGL_COMPONENT_TYPES[accessor.componentType]);
-          box2.min.multiplyScalar(boxScale);
-          box2.max.multiplyScalar(boxScale);
+          box3.min.multiplyScalar(boxScale);
+          box3.max.multiplyScalar(boxScale);
         }
       } else {
         console.warn("THREE.GLTFLoader: Missing min/max properties for accessor POSITION.");
@@ -14220,12 +17645,12 @@ var LynnRoom3D = (() => {
           }
         }
       }
-      box2.expandByVector(maxDisplacement);
+      box3.expandByVector(maxDisplacement);
     }
-    geometry.boundingBox = box2;
+    geometry.boundingBox = box3;
     const sphere2 = new Sphere();
-    box2.getCenter(sphere2.center);
-    sphere2.radius = box2.min.distanceTo(box2.max) / 2;
+    box3.getCenter(sphere2.center);
+    sphere2.radius = box3.min.distanceTo(box3.max) / 2;
     geometry.boundingSphere = sphere2;
   }
   function addPrimitiveAttributes(geometry, primitiveDef, parser) {
@@ -14337,7 +17762,7 @@ var LynnRoom3D = (() => {
     const runner = addMesh2(parent, geo, cloth);
     runner.rotation.y = 0.22;
   }
-  function buildReadingCart(room, { material: material2, addMesh: addMesh2, box: box2, cylinder: cylinder2 }) {
+  function buildReadingCart(room, { material: material2, addMesh: addMesh2, box: box3, cylinder: cylinder2 }) {
     const cart = new Group();
     cart.position.set(-1.48, 0, 2.58);
     cart.rotation.y = 0.22;
@@ -14353,8 +17778,8 @@ var LynnRoom3D = (() => {
       cylinder2(cart, 0.024, 0.026, 0.89, brass, [x, 0.58, z], 16);
     }
     for (const h of [0.28, 0.91]) {
-      box2(cart, [1.42, 0.049, 0.79], wood, [0, h, 0]);
-      for (const z of [-0.38, 0.38]) box2(cart, [1.39, 0.057, 0.023], wood, [0, h + 0.04, z]);
+      box3(cart, [1.42, 0.049, 0.79], wood, [0, h, 0]);
+      for (const z of [-0.38, 0.38]) box3(cart, [1.39, 0.057, 0.023], wood, [0, h + 0.04, z]);
     }
     for (const x of [-0.64, 0.64]) {
       for (const z of [-0.31, 0.31]) cylinder2(cart, 0.023, 0.023, 0.16, brass, [x, 1.04, z], 16);
@@ -14370,8 +17795,8 @@ var LynnRoom3D = (() => {
     const wicker = new LatheGeometry(wickerProfile.map(([r, y]) => new Vector2(r, y)), 44);
     addMesh2(basket, wicker, reeds, [0, 0, 0], [0, 0, 0], [1.16, 1, 0.77]);
     for (const y of [0.034, 0.174, 0.19]) {
-      const ring = new TorusGeometry(y > 0.1 ? 0.242 : 0.223, 9e-3, 8, 48);
-      addMesh2(basket, ring, basketRim, [0, y, 0], [-Math.PI / 2, 0, 0], [1.16, 0.77, 1]);
+      const ring2 = new TorusGeometry(y > 0.1 ? 0.242 : 0.223, 9e-3, 8, 48);
+      addMesh2(basket, ring2, basketRim, [0, y, 0], [-Math.PI / 2, 0, 0], [1.16, 0.77, 1]);
     }
     for (const x of [-0.26, 0.26]) {
       addMesh2(
@@ -14383,16 +17808,16 @@ var LynnRoom3D = (() => {
         [1, 0.67, 1]
       );
     }
-    box2(basket, [0.32, 0.035, 0.24], material2(16777215, { map: colorTexture("assets/room/weave-everyday.webp"), roughness: 0.96 }), [0, 0.124, 0], [0, 0.13, 0]);
-    function boundBook(x, y, z, w, d, cover, angle) {
+    box3(basket, [0.32, 0.035, 0.24], material2(16777215, { map: colorTexture("assets/room/weave-everyday.webp"), roughness: 0.96 }), [0, 0.124, 0], [0, 0.13, 0]);
+    function boundBook(x, y, z, w, d, cover2, angle) {
       const book = new Group();
       book.position.set(x, y, z);
       book.rotation.y = angle;
       cart.add(book);
-      const binding = material2(cover, { roughness: 0.76 });
-      box2(book, [w - 0.014, 0.054, d - 0.012], paper, [0, 0.034, 0]);
-      for (const h of [5e-3, 0.066]) box2(book, [w, 9e-3, d], binding, [0, h, 0]);
-      box2(book, [0.016, 0.065, d], binding, [-w / 2, 0.034, 0]);
+      const binding = material2(cover2, { roughness: 0.76 });
+      box3(book, [w - 0.014, 0.054, d - 0.012], paper, [0, 0.034, 0]);
+      for (const h of [5e-3, 0.066]) box3(book, [w, 9e-3, d], binding, [0, h, 0]);
+      box3(book, [0.016, 0.065, d], binding, [-w / 2, 0.034, 0]);
     }
     boundBook(0.26, 0.308, 0.04, 0.45, 0.36, 7033709, -0.07);
     boundBook(0.26, 0.378, 0.04, 0.4, 0.33, 6650735, 0.12);
@@ -14402,8 +17827,8 @@ var LynnRoom3D = (() => {
     cart.add(stand);
     stand.rotation.order = "YXZ";
     stand.rotation.x = -Math.PI / 2 + 0.47;
-    box2(stand, [0.82, 0.55, 0.028], wood, [0, 0, -0.031]);
-    box2(stand, [0.75, 0.49, 0.036], paper, [0, 0, 0]);
+    box3(stand, [0.82, 0.55, 0.028], wood, [0, 0, -0.031]);
+    box3(stand, [0.75, 0.49, 0.036], paper, [0, 0, 0]);
     const pages = new PlaneGeometry(0.76, 0.5, 48, 3);
     const vertices = pages.attributes.position;
     for (let i = 0; i < vertices.count; i++) {
@@ -14412,8 +17837,8 @@ var LynnRoom3D = (() => {
     }
     pages.computeVertexNormals();
     addMesh2(stand, pages, material2(16777215, { map: colorTexture("assets/room/botanical-journal.webp"), roughness: 0.93 }));
-    box2(stand, [0.83, 0.034, 0.056], brass, [0, -0.266, -7e-3]);
-    for (const x of [-0.2, 0.28]) box2(cart, [0.036, 0.204, 0.032], brass, [x, 1.033, 0.235], [-0.51, 0, 0]);
+    box3(stand, [0.83, 0.034, 0.056], brass, [0, -0.266, -7e-3]);
+    for (const x of [-0.2, 0.28]) box3(cart, [0.036, 0.204, 0.032], brass, [x, 1.033, 0.235], [-0.51, 0, 0]);
     const mark = new PlaneGeometry(0.024, 0.34, 1, 18);
     const markVerts = mark.attributes.position;
     for (let i = 0; i < markVerts.count; i++) {
@@ -14529,8 +17954,8 @@ var LynnRoom3D = (() => {
   }
 
   // room-festival-crafts.js
-  function newYearClock(parent, tools) {
-    const { material: material2, addMesh: addMesh2, box: box2, cylinder: cylinder2, sphere: sphere2, canvasTexture: canvasTexture2 } = tools;
+  function newYearClock(parent, tools2) {
+    const { material: material2, addMesh: addMesh2, box: box3, cylinder: cylinder2, sphere: sphere2, canvasTexture: canvasTexture2 } = tools2;
     const clock = new Group();
     clock.position.set(-0.11, 1.4, 0.12);
     clock.rotation.y = Math.PI + 0.2;
@@ -14560,11 +17985,11 @@ var LynnRoom3D = (() => {
     addMesh2(clock, new CircleGeometry(0.345, 64), material2(16777215, { map: dial, roughness: 0.85 }), [0, 0, 0.038]);
     addMesh2(clock, new TorusGeometry(0.353, 0.022, 14, 64), gold, [0, 0, 0.057]);
     for (const [length, angle] of [[0.18, -0.19], [0.258, 0.104]]) {
-      const hand = box2(clock, [0.021, length, 0.021], gold, [Math.sin(-angle) * length * 0.38, Math.cos(angle) * length * 0.38, 0.065], [0, 0, angle]);
+      const hand = box3(clock, [0.021, length, 0.021], gold, [Math.sin(-angle) * length * 0.38, Math.cos(angle) * length * 0.38, 0.065], [0, 0, angle]);
       hand.castShadow = false;
     }
     sphere2(clock, 0.023, gold, [0, 0, 0.086], [1, 1, 0.55]);
-    for (const x of [-0.19, 0.19]) box2(clock, [0.135, 0.15, 0.14], bronze, [x, -0.39, 0], [0, 0, x * 1.1]);
+    for (const x of [-0.19, 0.19]) box3(clock, [0.135, 0.15, 0.14], bronze, [x, -0.39, 0], [0, 0, x * 1.1]);
     const drink = material2(14596481, { roughness: 0.26, metalness: 0.12 });
     const crystal = new MeshPhysicalMaterial({ color: 14869738, roughness: 0.15, transparent: true, opacity: 0.48, side: DoubleSide, depthWrite: false });
     const profiles = [[0, 5e-3], [0.079, 9e-3], [0.079, 0.017], [0.012, 0.022], [0.012, 0.2], [0.037, 0.225], [0.051, 0.3], [0.062, 0.412], [0.057, 0.419], [0.052, 0.409], [0.054, 0.36], [0.036, 0.26], [0.012, 0.226]];
@@ -14576,8 +18001,8 @@ var LynnRoom3D = (() => {
       addMesh2(parent, liquid, drink, [x, 0.93, z]);
     }
   }
-  function dragonBoat(parent, tools) {
-    const { material: material2, addMesh: addMesh2, box: box2, sphere: sphere2 } = tools;
+  function dragonBoat(parent, tools2) {
+    const { material: material2, addMesh: addMesh2, box: box3, sphere: sphere2 } = tools2;
     const boat = new Group();
     boat.position.set(0, 0.99, 0.16);
     boat.rotation.y = 0.2;
@@ -14613,14 +18038,14 @@ var LynnRoom3D = (() => {
       }
       addMesh2(boat, new TubeGeometry(new CatmullRomCurve3(path), 36, 0.011, 8, false), brass);
     }
-    for (const x of [-0.29, -0.14, 0.01, 0.16, 0.3]) box2(boat, [0.046, 0.019, 0.21], walnut, [x, 0, 0]);
+    for (const x of [-0.29, -0.14, 0.01, 0.16, 0.3]) box3(boat, [0.046, 0.019, 0.21], walnut, [x, 0, 0]);
     const neck = new CatmullRomCurve3([new Vector3(0.43, 0.04, 0), new Vector3(0.54, 0.14, 0), new Vector3(0.55, 0.25, 0), new Vector3(0.64, 0.28, 0)]);
     addMesh2(boat, new TubeGeometry(neck, 24, 0.035, 12, false), red);
     sphere2(boat, 0.065, red, [0.615, 0.281, 0], [1.45, 0.72, 0.67]);
     sphere2(boat, 0.045, brass, [0.672, 0.267, 0], [1.45, 0.63, 0.72]);
     for (const sign2 of [-1, 1]) sphere2(boat, 0.014, brass, [0.613, 0.303, sign2 * 0.044]);
-    for (const [x, z] of [[-0.32, 0.17], [0.13, -0.16]]) box2(boat, [0.31, 0.013, 0.028], walnut, [x, -0.036, z], [0, -0.5, -0.18]);
-    box2(parent, [1.25, 0.037, 0.29], walnut, [0.012, 0.946, 0.15], [0, 0.2, 0]);
+    for (const [x, z] of [[-0.32, 0.17], [0.13, -0.16]]) box3(boat, [0.31, 0.013, 0.028], walnut, [x, -0.036, z], [0, -0.5, -0.18]);
+    box3(parent, [1.25, 0.037, 0.29], walnut, [0.012, 0.946, 0.15], [0, 0.2, 0]);
   }
   function festivalSoup(parent, { material: material2, addMesh: addMesh2, cylinder: cylinder2, sphere: sphere2, glaze }, { x = 0, z = 0, r = 0.34, celadon = false } = {}) {
     const ceramic = material2(celadon ? 10731442 : 9796215, { map: glaze, bumpMap: glaze, bumpScale: 3e-3, roughness: 0.29 });
@@ -14640,8 +18065,8 @@ var LynnRoom3D = (() => {
     const grip = cylinder2(parent, 0.019, 0.023, r * 0.92, spoon, [x + r * 0.86, edge + 0.06, z - r * 0.86], 12, [0, 0, Math.PI / 2]);
     grip.rotation.set(0.44, 0.89, Math.PI / 2, "YXZ");
   }
-  function palaceLantern(parent, tools, position, width, litMaterial) {
-    const { material: material2, addMesh: addMesh2, cylinder: cylinder2, box: box2 } = tools;
+  function palaceLantern(parent, tools2, position, width, litMaterial) {
+    const { material: material2, addMesh: addMesh2, cylinder: cylinder2, box: box3 } = tools2;
     const lantern = new Group();
     lantern.position.set(...position);
     parent.add(lantern);
@@ -14659,24 +18084,24 @@ var LynnRoom3D = (() => {
     cylinder2(lantern, r * 0.21, r * 0.43, r * 0.18, copper, [0, h / 2 + r * 0.55, 0], 12);
     for (let i = 0; i < 6; i++) {
       const a = i * Math.PI / 3;
-      box2(lantern, [0.017, h, 0.016], copper, [r * 0.89 * Math.sin(a), 0, r * 0.89 * Math.cos(a)], [0.04 * Math.cos(a), a, 0.04 * Math.sin(a)]);
+      box3(lantern, [0.017, h, 0.016], copper, [r * 0.89 * Math.sin(a), 0, r * 0.89 * Math.cos(a)], [0.04 * Math.cos(a), a, 0.04 * Math.sin(a)]);
     }
     cylinder2(lantern, r * 0.08, r * 0.23, r * 0.78, copper, [0, -h / 2 - r * 0.48, 0], 12);
     return { lantern, shade };
   }
-  function ceramicCup(parent, tools, { x, z, r = 0.086, color = 13359558, tea = 8609852 }) {
-    const { material: material2, addMesh: addMesh2, cylinder: cylinder2 } = tools;
-    const glazed = material2(color, { map: tools.glaze, bumpMap: tools.glaze, bumpScale: 3e-3, roughness: 0.27 });
-    const rim = material2(13014101, { metalness: 0.55, roughness: 0.35 });
+  function ceramicCup(parent, tools2, { x, z, r = 0.086, color: color2 = 13359558, tea = 8609852 }) {
+    const { material: material2, addMesh: addMesh2, cylinder: cylinder2 } = tools2;
+    const glazed = material2(color2, { map: tools2.glaze, bumpMap: tools2.glaze, bumpScale: 3e-3, roughness: 0.27 });
+    const rim2 = material2(13014101, { metalness: 0.55, roughness: 0.35 });
     cylinder2(parent, r * 1.55, r * 1.28, 0.023, glazed, [x, 0.945, z], 40);
     const profile = [[0.03, 0], [r * 0.6, 8e-3], [r * 0.76, 0.028], [r, 0.108], [r, 0.117], [r * 0.89, 0.119], [r * 0.86, 0.103], [r * 0.67, 0.031], [0, 0.024]];
     addMesh2(parent, new LatheGeometry(profile.map(([a, b]) => new Vector2(a, b)), 40), glazed, [x, 0.956, z]);
-    addMesh2(parent, new TorusGeometry(r * 0.95, 3e-3, 6, 40), rim, [x, 1.072, z], [Math.PI / 2, 0, 0]);
+    addMesh2(parent, new TorusGeometry(r * 0.95, 3e-3, 6, 40), rim2, [x, 1.072, z], [Math.PI / 2, 0, 0]);
     cylinder2(parent, r * 0.84, r * 0.83, 6e-3, material2(tea, { roughness: 0.23 }), [x, 1.058, z], 36);
   }
-  function pastryPlate(parent, tools, { x, z, green = false }) {
-    const { material: material2, addMesh: addMesh2, cylinder: cylinder2, sphere: sphere2 } = tools;
-    const celadon = material2(green ? 13095615 : 10926504, { map: tools.glaze, bumpMap: tools.glaze, bumpScale: 3e-3, roughness: 0.29 });
+  function pastryPlate(parent, tools2, { x, z, green = false }) {
+    const { material: material2, addMesh: addMesh2, cylinder: cylinder2, sphere: sphere2 } = tools2;
+    const celadon = material2(green ? 13095615 : 10926504, { map: tools2.glaze, bumpMap: tools2.glaze, bumpScale: 3e-3, roughness: 0.29 });
     const saucer = [[0.11, 0], [0.14, 0.013], [0.25, 0.029], [0.254, 0.055], [0.244, 0.06], [0.216, 0.042], [0, 0.032]];
     addMesh2(parent, new LatheGeometry(saucer.map(([r, y]) => new Vector2(r, y)), 48), celadon, [x, 0.93, z]);
     const crust = material2(green ? 7113042 : 12683852, { roughness: 0.62 });
@@ -14722,32 +18147,32 @@ var LynnRoom3D = (() => {
   }
 
   // room-season-models.js
-  function buildSeason(parent, theme, { material: material2, addMesh: addMesh2, box: box2, cylinder: cylinder2, sphere: sphere2, canvasTexture: canvasTexture2, glaze }, owner = "lynn") {
+  function buildSeason(parent, theme, { material: material2, addMesh: addMesh2, box: box3, cylinder: cylinder2, sphere: sphere2, canvasTexture: canvasTexture2, glaze }, owner = "lynn") {
     if (!theme) return null;
     const david = owner === "david";
     const christmas = theme === "christmas";
-    const tools = { material: material2, addMesh: addMesh2, box: box2, cylinder: cylinder2, sphere: sphere2, canvasTexture: canvasTexture2, glaze };
-    const group = new Group();
-    group.name = "festival-" + theme;
-    group.position.set(
+    const tools2 = { material: material2, addMesh: addMesh2, box: box3, cylinder: cylinder2, sphere: sphere2, canvasTexture: canvasTexture2, glaze };
+    const group2 = new Group();
+    group2.name = "festival-" + theme;
+    group2.position.set(
       david ? christmas ? 5.13 : 5.12 : -1.65,
       0,
       david ? christmas ? 1.73 : 0.68 : christmas ? 2.72 : 2.3
     );
-    if (david) group.rotation.y = christmas ? -0.56 : 0.39;
-    parent.add(group);
+    if (david) group2.rotation.y = christmas ? -0.56 : 0.39;
+    parent.add(group2);
     const brass = material2(13148500, { roughness: 0.29, metalness: 0.7 });
     const walnut = material2(6834745, { roughness: 0.59 });
     const porcelain = material2(14214359, { map: glaze, bumpMap: glaze, bumpScale: 3e-3, roughness: 0.28 });
     const silk = material2(10957623, { roughness: 0.55 });
     const channels = {};
     let motion = null;
-    const rod = (a, b, r, mat, host = group) => {
+    const rod = (a, b, r, mat, host = group2) => {
       const start = new Vector3(...a), end = new Vector3(...b);
       const axis = end.clone().sub(start);
-      const mesh = cylinder2(host, r, r, axis.length(), mat, start.clone().lerp(end, 0.5).toArray(), 10);
-      mesh.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), axis.normalize());
-      return mesh;
+      const mesh2 = cylinder2(host, r, r, axis.length(), mat, start.clone().lerp(end, 0.5).toArray(), 10);
+      mesh2.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), axis.normalize());
+      return mesh2;
     };
     const star = (host, x, y, z, r, mat) => {
       const shape = new Shape();
@@ -14761,7 +18186,7 @@ var LynnRoom3D = (() => {
     const makeLight = (id2, label2, mat, pos, power, fixture) => {
       const light = new PointLight(16760181, power, 3.6, 2);
       light.position.set(...pos);
-      group.add(light);
+      group2.add(light);
       channels[id2] = { label: label2, light, material: mat, onIntensity: mat.emissiveIntensity, fixtures: [fixture] };
     };
     if (christmas) {
@@ -14792,9 +18217,9 @@ var LynnRoom3D = (() => {
       const foliage = new InstancedMesh(spray, leaves, transforms.length);
       transforms.forEach((matrix, i) => foliage.setMatrixAt(i, matrix));
       foliage.castShadow = foliage.receiveShadow = true;
-      group.add(foliage);
-      cylinder2(group, 0.055, 0.09, 1.4, walnut, [0, 0.75, 0], 18);
-      cylinder2(group, 0.32, 0.25, 0.36, material2(8942685, { roughness: 0.9 }), [0, 0.18, 0], 48);
+      group2.add(foliage);
+      cylinder2(group2, 0.055, 0.09, 1.4, walnut, [0, 0.75, 0], 18);
+      cylinder2(group2, 0.32, 0.25, 0.36, material2(8942685, { roughness: 0.9 }), [0, 0.18, 0], 48);
       const glass = [material2(david ? 3630465 : 9969698, { metalness: 0.44, roughness: 0.18 }), brass, material2(14472635, { metalness: 0.55, roughness: 0.22 })];
       const bulb = material2(16769699, { emissive: 16759638, emissiveIntensity: 3.4 });
       const bulbs = [], wire = [];
@@ -14802,19 +18227,19 @@ var LynnRoom3D = (() => {
         const t = i / 180, a = t * Math.PI * 9, r = 0.91 * (1 - t) ** 0.79 + 0.07;
         const p = [r * Math.sin(a), 0.5 + t * 1.93, r * Math.cos(a)];
         wire.push(new Vector3(...p));
-        if (i % 4 === 0) bulbs.push(sphere2(group, 0.021, bulb, p));
+        if (i % 4 === 0) bulbs.push(sphere2(group2, 0.021, bulb, p));
         if (i % 8 === 3) {
           const [x, y, z] = p;
-          sphere2(group, 0.061, glass[Math.floor(i / 8) % 3], [x, y - 0.07, z]);
-          cylinder2(group, 0.019, 0.019, 0.029, brass, [x, y - 7e-3, z], 8);
+          sphere2(group2, 0.061, glass[Math.floor(i / 8) % 3], [x, y - 0.07, z]);
+          cylinder2(group2, 0.019, 0.019, 0.029, brass, [x, y - 7e-3, z], 8);
         }
       }
-      addMesh2(group, new TubeGeometry(new CatmullRomCurve3(wire), 144, 9e-3, 5, false), material2(4735286));
+      addMesh2(group2, new TubeGeometry(new CatmullRomCurve3(wire), 144, 9e-3, 5, false), material2(4735286));
       rod([0, 2.27, 0], [0, 2.52, 0], 0.016, brass);
-      const topper = star(group, 0, 2.52, 0, 0.18, bulb);
+      const topper = star(group2, 0, 2.52, 0, 0.18, bulb);
       if (david) topper.rotation.y = -Math.PI / 2;
       const gleams = new BufferGeometry();
-      gleams.setAttribute("position", new Float32BufferAttribute([...bulbs, topper].flatMap((mesh) => mesh.position.toArray()), 3));
+      gleams.setAttribute("position", new Float32BufferAttribute([...bulbs, topper].flatMap((mesh2) => mesh2.position.toArray()), 3));
       const haloMap = canvasTexture2(48, 48, (ctx, w, h) => {
         const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
         g.addColorStop(0, "#fff");
@@ -14824,7 +18249,7 @@ var LynnRoom3D = (() => {
         ctx.fillRect(0, 0, w, h);
       });
       const halo = new Points(gleams, new PointsMaterial({ size: 0.17, map: haloMap, color: 16768402, transparent: true, opacity: 0.7, depthWrite: false, blending: AdditiveBlending }));
-      group.add(halo);
+      group2.add(halo);
       const skirtMap = new TextureLoader().load("assets/room/weave-christmas.webp");
       skirtMap.colorSpace = SRGBColorSpace;
       const skirt = new CircleGeometry(0.97, 72);
@@ -14835,29 +18260,29 @@ var LynnRoom3D = (() => {
         skirtPositions.setXYZ(i, skirtPositions.getX(i) * fold, skirtPositions.getY(i) * fold, 0.013 * Math.cos(12 * a));
       }
       skirt.computeVertexNormals();
-      addMesh2(group, skirt, material2(12297120, { map: skirtMap, roughness: 0.98 }), [0, 0.029, 0], [-Math.PI / 2, 0, 0]);
+      addMesh2(group2, skirt, material2(12297120, { map: skirtMap, roughness: 0.98 }), [0, 0.029, 0], [-Math.PI / 2, 0, 0]);
       const giftRibbon = material2(13804376, { metalness: 0.17, roughness: 0.43 });
       const giftPaper = material2(15059874, { roughness: 0.86 });
       for (const [x, z, w, h, c, a] of [[0.61, -0.58, 0.43, 0.31, 8531772, -0.23], [-0.45, -0.71, 0.34, 0.26, 14861974, 0.24], [0.22, -1, 0.3, 0.2, 4812632, -0.12]]) {
         const gift = new Group();
         gift.position.set(x, 0.026, z);
         gift.rotation.y = a;
-        group.add(gift);
-        box2(gift, [w, h, w * 0.85], material2(c, { roughness: 0.84 }), [0, h / 2, 0]);
-        box2(gift, [w * 0.14, h + 8e-3, w * 0.85 + 8e-3], giftRibbon, [0, h / 2, 0]);
-        box2(gift, [w + 9e-3, h + 0.01, w * 0.11], giftRibbon, [0, h / 2, 0]);
+        group2.add(gift);
+        box3(gift, [w, h, w * 0.85], material2(c, { roughness: 0.84 }), [0, h / 2, 0]);
+        box3(gift, [w * 0.14, h + 8e-3, w * 0.85 + 8e-3], giftRibbon, [0, h / 2, 0]);
+        box3(gift, [w + 9e-3, h + 0.01, w * 0.11], giftRibbon, [0, h / 2, 0]);
         for (const sign2 of [-1, 1]) {
           addMesh2(gift, new TorusGeometry(w * 0.112, 9e-3, 8, 22), giftRibbon, [sign2 * w * 0.098, h + 0.034, 0], [0.48, 0, sign2 * 0.38], [1.13, 0.79, 1]);
-          box2(gift, [w * 0.16, 7e-3, w * 0.24], giftRibbon, [sign2 * w * 0.07, h + 0.01, -w * 0.1], [0, sign2 * 0.47, 0]);
+          box3(gift, [w * 0.16, 7e-3, w * 0.24], giftRibbon, [sign2 * w * 0.07, h + 0.01, -w * 0.1], [0, sign2 * 0.47, 0]);
         }
-        box2(gift, [w * 0.16, 7e-3, w * 0.23], giftPaper, [-w * 0.28, h + 6e-3, -w * 0.14], [0, -0.29, 0]);
+        box3(gift, [w * 0.16, 7e-3, w * 0.23], giftPaper, [-w * 0.28, h + 6e-3, -w * 0.14], [0, -0.29, 0]);
       }
       const wreath = new Group();
       wreath.position.set(david ? -4.75 : 4.75, 2.51, 4.4);
       parent.add(wreath);
       const core = material2(3425331, { roughness: 0.94 });
       addMesh2(wreath, new TorusGeometry(0.285, 0.071, 9, 44), core);
-      box2(wreath, [0.065, 0.37, 0.013], silk, [0, 0.409, 0]);
+      box3(wreath, [0.065, 0.37, 0.013], silk, [0, 0.409, 0]);
       const woven = new InstancedMesh(spray, leaves, 56);
       for (let i = 0; i < woven.count; i++) {
         const a = i * Math.PI * 2 / woven.count;
@@ -14875,7 +18300,7 @@ var LynnRoom3D = (() => {
       }
       for (const sign2 of [-1, 1]) {
         addMesh2(wreath, new TorusGeometry(0.072, 0.023, 8, 24), silk, [sign2 * 0.074, 0.23, -0.11], [0, 0, sign2 * 0.45], [1.05, 0.67, 1]);
-        box2(wreath, [0.041, 0.155, 0.014], silk, [sign2 * 0.049, 0.145, -0.11], [0, 0, sign2 * 0.32]);
+        box3(wreath, [0.041, 0.155, 0.014], silk, [sign2 * 0.049, 0.145, -0.11], [0, 0, sign2 * 0.32]);
       }
       const garland = new Group();
       garland.position.set(david ? 6.8 : 0, 0, 4.39);
@@ -14903,7 +18328,7 @@ var LynnRoom3D = (() => {
         cylinder2(garland, 0.035, 0.035, 0.1, brass, [x, 3.09, 5e-3], 12, [Math.PI / 2, 0, 0]);
         for (const sign2 of [-1, 1]) {
           addMesh2(garland, new TorusGeometry(0.091, 0.027, 8, 22), silk, [x + sign2 * 0.076, 3.03, -0.1], [0.17, 0, sign2 * 0.4], [1, 0.65, 1]);
-          box2(garland, [0.062, 0.25, 0.013], silk, [x + sign2 * 0.056, 2.9, -0.095], [0, 0, sign2 * 0.24]);
+          box3(garland, [0.062, 0.25, 0.013], silk, [x + sign2 * 0.056, 2.9, -0.095], [0, 0, sign2 * 0.24]);
         }
       }
       const plaid = new TextureLoader().load("assets/room/weave-christmas.webp");
@@ -14930,7 +18355,7 @@ var LynnRoom3D = (() => {
         const topY = 3.08 - 0.28 * Math.abs(Math.sin(2 * Math.PI * (x + 6.8) / 6.8));
         rod([x, topY, -0.055], [x, 2.59, -0.065], 0.01, silk, garland);
         addMesh2(sock, sockGeo, felt);
-        box2(sock, [0.26, 0.095, 0.095], fleece, [0, -0.01, 0.02]);
+        box3(sock, [0.26, 0.095, 0.095], fleece, [0, -0.01, 0.02]);
       }
       const garlandLight = new RectAreaLight(16761463, 2.2, 6.35, 0.27);
       garlandLight.position.set(-3.4, 2.5, -0.41);
@@ -14942,7 +18367,7 @@ var LynnRoom3D = (() => {
       channels.tree.halo = halo;
       const lowerStrand = new PointLight(16757604, 1.7, 2.75, 2);
       lowerStrand.position.set(-0.22, 0.61, -0.96);
-      group.add(lowerStrand);
+      group2.add(lowerStrand);
       channels.tree.lights = [lowerStrand];
       return { channels, obstacle: david ? [3.83, 6.38, 0.45, 2.99] : [-2.82, -0.48, 1.65, 3.82] };
     }
@@ -14969,11 +18394,11 @@ var LynnRoom3D = (() => {
       for (const x of [-0.39, 0.39]) for (const z of [-0.24, 0.24]) {
         const start = [x * 1.32, 0.027, z * 1.41], end = [x, 0.83, z];
         rod(start, end, 0.038, timber);
-        cylinder2(group, 0.046, 0.047, 0.035, brass, [start[0], 0.019, start[2]], 18);
-        sphere2(group, 0.048, timber, [x, 0.73, z], [1, 0.68, 1]);
+        cylinder2(group2, 0.046, 0.047, 0.035, brass, [start[0], 0.019, start[2]], 18);
+        sphere2(group2, 0.048, timber, [x, 0.73, z], [1, 0.68, 1]);
       }
-      for (const z of [-0.3, 0.3]) box2(group, [0.89, 0.039, 0.036], timber, [0, 0.224, z]);
-      box2(group, [0.036, 0.034, 0.64], timber, [0, 0.217, 0]);
+      for (const z of [-0.3, 0.3]) box3(group2, [0.89, 0.039, 0.036], timber, [0, 0.224, z]);
+      box3(group2, [0.036, 0.034, 0.64], timber, [0, 0.217, 0]);
     } else {
       const stem = lacquered ? [
         [0, 0.012],
@@ -15005,14 +18430,14 @@ var LynnRoom3D = (() => {
         [0.31, 0.8],
         [0, 0.809]
       ];
-      addMesh2(group, new LatheGeometry(stem.map(([r, y]) => new Vector2(r, y)), 56), timber);
-      addMesh2(group, new TorusGeometry(lacquered ? 0.484 : 0.515, 6e-3, 8, 56), brass, [0, 0.061, 0], [Math.PI / 2, 0, 0]);
+      addMesh2(group2, new LatheGeometry(stem.map(([r, y]) => new Vector2(r, y)), 56), timber);
+      addMesh2(group2, new TorusGeometry(lacquered ? 0.484 : 0.515, 6e-3, 8, 56), brass, [0, 0.061, 0], [Math.PI / 2, 0, 0]);
     }
-    addMesh2(group, new LatheGeometry(top2.map(([r, y]) => new Vector2(r, y)), 64), timber);
-    addMesh2(group, new TorusGeometry(0.681, 4e-3, 8, 60), brass, [0, 0.906, 0], [Math.PI / 2, 0, 0]);
-    layTableRunner(group, theme, { addMesh: addMesh2, material: material2 });
+    addMesh2(group2, new LatheGeometry(top2.map(([r, y]) => new Vector2(r, y)), 64), timber);
+    addMesh2(group2, new TorusGeometry(0.681, 4e-3, 8, 60), brass, [0, 0.906, 0], [Math.PI / 2, 0, 0]);
+    layTableRunner(group2, theme, { addMesh: addMesh2, material: material2 });
     const surface = 0.93;
-    const lathe = (points, mat, pos) => addMesh2(group, new LatheGeometry(points.map((p) => new Vector2(...p)), 48), mat, pos);
+    const lathe = (points, mat, pos) => addMesh2(group2, new LatheGeometry(points.map((p) => new Vector2(...p)), 48), mat, pos);
     const bowl = (x, z, r, mat = porcelain) => lathe([[0.04, 0], [r * 0.4, 0.015], [r * 0.65, r * 0.17], [r * 0.98, r * 0.51], [r, r * 0.58], [r * 0.94, r * 0.59], [r * 0.85, r * 0.44], [r * 0.42, r * 0.14], [0.01, r * 0.1]], mat, [x, surface, z]);
     const leaf = material2(5602128, { roughness: 0.73 });
     const persimmon = material2(13528612, { roughness: 0.55 });
@@ -15020,7 +18445,7 @@ var LynnRoom3D = (() => {
       const vase = new Group();
       vase.position.set(x, surface, z);
       vase.scale.setScalar(scale);
-      group.add(vase);
+      group2.add(vase);
       const ceramic = material2(willow ? 13030596 : 10959938, { map: glaze, bumpMap: glaze, bumpScale: 3e-3, roughness: 0.34 });
       const points = [[0.09, 0], [0.16, 0.048], [0.18, 0.21], [0.128, 0.35], [0.086, 0.46], [0.101, 0.5], [0.077, 0.5], [0.07, 0.43]];
       addMesh2(vase, new LatheGeometry(points.map(([r, y]) => new Vector2(r, y)), 40), ceramic);
@@ -15093,9 +18518,9 @@ var LynnRoom3D = (() => {
           Array.from(text).forEach((letter, i) => ctx.fillText(letter, w / 2, 102 + i * 101));
         });
         rod([x, 0, 0], [x, -0.115, 0], 7e-3, brass, banners);
-        box2(banners, [0.31, 0.019, 0.022], brass, [x, -0.115, -0.01]);
+        box3(banners, [0.31, 0.019, 0.022], brass, [x, -0.115, -0.01]);
         addMesh2(banners, new PlaneGeometry(0.284, 1.02), material2(16777215, { map: paper, roughness: 0.84, side: DoubleSide }), [x, -0.633, -9e-3], [0, Math.PI, 0]);
-        box2(banners, [0.305, 0.018, 0.023], brass, [x, -1.146, -9e-3]);
+        box3(banners, [0.305, 0.018, 0.023], brass, [x, -1.146, -9e-3]);
       }
     } else if (theme === "qingming" || theme === "dragonboat") {
       const kite = theme === "qingming";
@@ -15125,7 +18550,7 @@ var LynnRoom3D = (() => {
         for (const side of [-1, 1]) {
           rod([0, -0.48, -0.032], [side * 0.41, -0.39, 0.011], 7e-3, walnut, hanging);
           rod([side * 0.11, -0.78, -0.02], [side * 0.15, -1.01, -0.02], 5e-3, brass, hanging);
-          box2(hanging, [0.037, 0.146, 8e-3], cloth, [side * 0.16, -1.07, -0.02], [0, 0, side * 0.28]);
+          box3(hanging, [0.037, 0.146, 8e-3], cloth, [side * 0.16, -1.07, -0.02], [0, 0, side * 0.28]);
         }
         rod([0, -0.24, -0.01], [0, -0.72, -0.036], 7e-3, walnut, hanging);
       } else {
@@ -15157,8 +18582,8 @@ var LynnRoom3D = (() => {
       }
     }
     if (theme === "newyear") {
-      newYearClock(group, tools);
-      ceramicCup(group, tools, { x: 0.34, z: -0.28, r: 0.072, color: 13547954, tea: 12226649 });
+      newYearClock(group2, tools2);
+      ceramicCup(group2, tools2, { x: 0.34, z: -0.28, r: 0.072, color: 13547954, tea: 12226649 });
       const candle = [-0.48, 1.058, -0.24];
       const candleGlass = new MeshPhysicalMaterial({
         color: 15182950,
@@ -15168,13 +18593,13 @@ var LynnRoom3D = (() => {
         side: DoubleSide,
         depthWrite: false
       });
-      const holder = cylinder2(group, 0.095, 0.093, 0.231, candleGlass, candle, 28);
+      const holder = cylinder2(group2, 0.095, 0.093, 0.231, candleGlass, candle, 28);
       holder.castShadow = false;
-      cylinder2(group, 0.101, 0.099, 0.028, brass, [-0.48, 0.946, -0.24], 32);
-      addMesh2(group, new TorusGeometry(0.093, 8e-3, 8, 32), brass, [-0.48, 1.176, -0.24], [Math.PI / 2, 0, 0]);
-      cylinder2(group, 0.071, 0.071, 0.077, porcelain, [-0.48, 0.999, -0.24], 28);
+      cylinder2(group2, 0.101, 0.099, 0.028, brass, [-0.48, 0.946, -0.24], 32);
+      addMesh2(group2, new TorusGeometry(0.093, 8e-3, 8, 32), brass, [-0.48, 1.176, -0.24], [Math.PI / 2, 0, 0]);
+      cylinder2(group2, 0.071, 0.071, 0.077, porcelain, [-0.48, 0.999, -0.24], 28);
       const flame = material2(16765088, { roughness: 0.78, emissive: 16754006, emissiveIntensity: 2.5 });
-      const wick = sphere2(group, 0.032, flame, [-0.48, 1.072, -0.24], [0.62, 1.28, 0.62]);
+      const wick = sphere2(group2, 0.032, flame, [-0.48, 1.072, -0.24], [0.62, 1.28, 0.62]);
       wick.castShadow = false;
       makeLight("new-year-candle", "\u5EA7\u949F\u65C1\u70DB\u706F", flame, [-0.48, 1.17, -0.295], 2.1, wick);
       channels["new-year-candle"].fixtures.push(holder);
@@ -15200,44 +18625,44 @@ var LynnRoom3D = (() => {
       ricePaper.colorSpace = SRGBColorSpace;
       const shade = material2(16769442, { map: ricePaper, roughness: 0.79, emissive: 16759904, emissiveIntensity: 0.45 });
       shade.emissiveMap = ricePaper;
-      const hangingLamp = palaceLantern(hanging, tools, [0, -0.57, -0.07], 0.22, shade);
+      const hangingLamp = palaceLantern(hanging, tools2, [0, -0.57, -0.07], 0.22, shade);
       rod([0, 0, 0], [0, -0.19, -0.07], 0.01, brass, hanging);
       const glow = new PointLight(16760692, 2.05, 3, 2);
       glow.position.set(0, -0.55, -0.33);
       hanging.add(glow);
       channels["palace-lantern"] = { label: "\u7A97\u8FB9\u516D\u89D2\u5BAB\u706F", light: glow, material: shade, onIntensity: 0.45, fixtures: [hangingLamp.shade] };
-      festivalSoup(group, tools, { x: -0.12, z: -0.04, r: 0.34, celadon: true });
-      motion = festiveSteam(group, -0.12, 1.115, -0.04);
-      ceramicCup(group, tools, { x: 0.38, z: -0.21, r: 0.076 });
-      for (const [x, z, a] of [[0.37, 0.21, 0.3], [0.42, 0.18, 0.22]]) box2(group, [0.032, 0.014, 0.31], walnut, [x, 0.955, z], [0, a, 0]);
+      festivalSoup(group2, tools2, { x: -0.12, z: -0.04, r: 0.34, celadon: true });
+      motion = festiveSteam(group2, -0.12, 1.115, -0.04);
+      ceramicCup(group2, tools2, { x: 0.38, z: -0.21, r: 0.076 });
+      for (const [x, z, a] of [[0.37, 0.21, 0.3], [0.42, 0.18, 0.22]]) box3(group2, [0.032, 0.014, 0.31], walnut, [x, 0.955, z], [0, a, 0]);
     } else if (theme === "spring") {
       const lantern = (x, z, height, size, idx) => {
         const y = surface + height;
-        cylinder2(group, 0.105, 0.14, 0.055, brass, [x, surface + 0.028, z]);
+        cylinder2(group2, 0.105, 0.14, 0.055, brass, [x, surface + 0.028, z]);
         rod([x, surface, z], [x, y + 0.2, z], 0.018, brass);
         rod([x, y + 0.2, z], [x, y + 0.2, z - 0.23], 0.018, brass);
         const cloth = material2(theme === "spring" ? 11744823 : 14332531, { roughness: 0.77, emissive: theme === "spring" ? 16733478 : 16759892, emissiveIntensity: 0.47 });
-        const center = [x, y - size, z - 0.23];
-        const shell = sphere2(group, size, cloth, center, [1.05, 1.12, 1.05]);
+        const center2 = [x, y - size, z - 0.23];
+        const shell = sphere2(group2, size, cloth, center2, [1.05, 1.12, 1.05]);
         for (let j = 0; j < 10; j++) {
           const a = j * Math.PI / 5, points = [];
           for (let k = 1; k < 16; k++) {
             const b = Math.PI * k / 16;
-            points.push(new Vector3(x + size * 1.06 * Math.sin(b) * Math.cos(a), center[1] + size * 1.13 * Math.cos(b), center[2] + size * 1.06 * Math.sin(b) * Math.sin(a)));
+            points.push(new Vector3(x + size * 1.06 * Math.sin(b) * Math.cos(a), center2[1] + size * 1.13 * Math.cos(b), center2[2] + size * 1.06 * Math.sin(b) * Math.sin(a)));
           }
-          addMesh2(group, new TubeGeometry(new CatmullRomCurve3(points), 16, 5e-3, 4, false), brass);
+          addMesh2(group2, new TubeGeometry(new CatmullRomCurve3(points), 16, 5e-3, 4, false), brass);
         }
-        for (const sign2 of [-1, 1]) cylinder2(group, size * 0.35, size * 0.35, 0.035, brass, [x, center[1] + sign2 * size * 1.08, center[2]], 20);
-        rod([x, y + 0.18, z - 0.23], [x, center[1] + size * 1.1, z - 0.23], 8e-3, brass);
-        cylinder2(group, 0.019, 0.032, 0.14, silk, [x, center[1] - size * 1.1 - 0.08, center[2]], 16);
-        makeLight("lantern-" + idx, "\u82B1\u706F " + idx, cloth, [x, center[1], center[2] - 0.22], 1.15, shell);
+        for (const sign2 of [-1, 1]) cylinder2(group2, size * 0.35, size * 0.35, 0.035, brass, [x, center2[1] + sign2 * size * 1.08, center2[2]], 20);
+        rod([x, y + 0.18, z - 0.23], [x, center2[1] + size * 1.1, z - 0.23], 8e-3, brass);
+        cylinder2(group2, 0.019, 0.032, 0.14, silk, [x, center2[1] - size * 1.1 - 0.08, center2[2]], 16);
+        makeLight("lantern-" + idx, "\u82B1\u706F " + idx, cloth, [x, center2[1], center2[2] - 0.22], 1.15, shell);
       };
       lantern(-0.31, 0.19, 1.03, 0.235, 1);
       lantern(0.31, 0.21, 0.75, 0.174, 2);
       bouquet(false, -0.11, -0.23, 0.63);
       for (const [x, z, a] of [[0.18, -0.28, 0.23], [0.22, -0.34, -0.16]]) {
-        box2(group, [0.155, 0.015, 0.25], silk, [x, 0.948, z], [0, a, 0]);
-        box2(group, [0.14, 4e-3, 0.017], brass, [x, 0.957, z + 0.054], [0, a, 0]);
+        box3(group2, [0.155, 0.015, 0.25], silk, [x, 0.948, z], [0, a, 0]);
+        box3(group2, [0.14, 4e-3, 0.017], brass, [x, 0.957, z + 0.054], [0, a, 0]);
       }
     } else if (theme === "midautumn") {
       const lunarRelief = canvasTexture2(512, 256, (ctx, w, h) => {
@@ -15256,52 +18681,52 @@ var LynnRoom3D = (() => {
       });
       const moon = material2(16243878, { map: lunarRelief, bumpMap: lunarRelief, bumpScale: 0.019, roughness: 0.75, emissive: 16764802, emissiveIntensity: 0.6 });
       moon.emissiveMap = lunarRelief;
-      cylinder2(group, 0.16, 0.21, 0.09, brass, [-0.19, 0.97, 0.1]);
-      const orb = sphere2(group, 0.31, moon, [-0.19, 1.29, 0.1]);
-      addMesh2(group, new TorusGeometry(0.288, 0.011, 8, 52), brass, [-0.19, 1.375, 0.1], [Math.PI / 2 - 0.42, 0, 0.1]);
-      addMesh2(group, new TorusGeometry(0.177, 0.014, 8, 48), brass, [-0.19, 1.005, 0.1], [Math.PI / 2, 0, 0]);
+      cylinder2(group2, 0.16, 0.21, 0.09, brass, [-0.19, 0.97, 0.1]);
+      const orb = sphere2(group2, 0.31, moon, [-0.19, 1.29, 0.1]);
+      addMesh2(group2, new TorusGeometry(0.288, 0.011, 8, 52), brass, [-0.19, 1.375, 0.1], [Math.PI / 2 - 0.42, 0, 0.1]);
+      addMesh2(group2, new TorusGeometry(0.177, 0.014, 8, 48), brass, [-0.19, 1.005, 0.1], [Math.PI / 2, 0, 0]);
       makeLight("moon", "\u6708\u7403\u706F", moon, [-0.19, 1.38, -0.19], 1.6, orb);
-      pastryPlate(group, tools, { x: 0.25, z: -0.2 });
-      ceramicCup(group, tools, { x: 0.36, z: 0.22, r: 0.069, color: 14472130 });
+      pastryPlate(group2, tools2, { x: 0.25, z: -0.2 });
+      ceramicCup(group2, tools2, { x: 0.36, z: 0.22, r: 0.069, color: 14472130 });
     } else if (theme === "qingming") {
       bouquet(true, -0.19, 0.12, 1.02);
-      pastryPlate(group, tools, { x: 0.23, z: -0.19, green: true });
+      pastryPlate(group2, tools2, { x: 0.23, z: -0.19, green: true });
     } else if (theme === "lidong") {
       const stoneware = material2(10850181, { map: glaze, bumpMap: glaze, bumpScale: 35e-4, roughness: 0.34 });
-      sphere2(group, 0.222, stoneware, [-0.19, 1.115, 0.08], [1, 0.71, 1]);
-      addMesh2(group, new TorusGeometry(0.109, 0.025, 12, 36), stoneware, [-0.407, 1.13, 0.08], [0, 0, 0.34], [0.97, 1.12, 1]);
+      sphere2(group2, 0.222, stoneware, [-0.19, 1.115, 0.08], [1, 0.71, 1]);
+      addMesh2(group2, new TorusGeometry(0.109, 0.025, 12, 36), stoneware, [-0.407, 1.13, 0.08], [0, 0, 0.34], [0.97, 1.12, 1]);
       const spout = new CubicBezierCurve3(new Vector3(-0.015, 1.103, 0.07), new Vector3(0.15, 1.096, 0.06), new Vector3(0.095, 1.21, 0.04), new Vector3(0.19, 1.25, 0.029));
-      addMesh2(group, new TubeGeometry(spout, 24, 0.037, 12, false), stoneware);
-      cylinder2(group, 0.099, 0.117, 0.035, stoneware, [-0.19, 1.266, 0.08], 28);
-      sphere2(group, 0.028, brass, [-0.19, 1.3, 0.08], [1, 0.58, 1]);
-      cylinder2(group, 0.23, 0.22, 0.035, walnut, [0.26, 0.947, -0.17], 40);
+      addMesh2(group2, new TubeGeometry(spout, 24, 0.037, 12, false), stoneware);
+      cylinder2(group2, 0.099, 0.117, 0.035, stoneware, [-0.19, 1.266, 0.08], 28);
+      sphere2(group2, 0.028, brass, [-0.19, 1.3, 0.08], [1, 0.58, 1]);
+      cylinder2(group2, 0.23, 0.22, 0.035, walnut, [0.26, 0.947, -0.17], 40);
       for (const [x, z] of [[0.22, -0.22], [0.37, -0.11], [0.13, -0.09]]) {
-        sphere2(group, 0.083, persimmon, [x, 1.039, z], [1.08, 0.79, 1]);
-        const cap = sphere2(group, 0.026, leaf, [x, 1.101, z], [1, 0.4, 1]);
+        sphere2(group2, 0.083, persimmon, [x, 1.039, z], [1.08, 0.79, 1]);
+        const cap = sphere2(group2, 0.026, leaf, [x, 1.101, z], [1, 0.4, 1]);
         cap.rotation.y = x;
       }
-      ceramicCup(group, tools, { x: 0.19, z: 0.27, r: 0.08, color: 11113871 });
-      motion = festiveSteam(group, 0.19, 1.066, 0.27);
+      ceramicCup(group2, tools2, { x: 0.19, z: 0.27, r: 0.08, color: 11113871 });
+      motion = festiveSteam(group2, 0.19, 1.066, 0.27);
     } else if (theme === "dongzhi") {
-      festivalSoup(group, tools, { x: -0.08, z: -0.05, r: 0.36 });
-      ceramicCup(group, tools, { x: 0.37, z: 0.2, r: 0.078, color: 11371930, tea: 11043171 });
-      motion = festiveSteam(group, -0.08, 1.125, -0.05);
+      festivalSoup(group2, tools2, { x: -0.08, z: -0.05, r: 0.36 });
+      ceramicCup(group2, tools2, { x: 0.37, z: 0.2, r: 0.078, color: 11371930, tea: 11043171 });
+      motion = festiveSteam(group2, -0.08, 1.125, -0.05);
       const amber = material2(15319954, { roughness: 0.46, emissive: 16753234, emissiveIntensity: 0.6 });
       const x = -0.44, z = 0.25;
-      cylinder2(group, 0.079, 0.095, 0.03, brass, [x, 0.946, z], 24);
-      const warmer = cylinder2(group, 0.069, 0.071, 0.165, amber, [x, 1.043, z], 24);
-      cylinder2(group, 0.079, 0.079, 0.022, brass, [x, 1.136, z], 24);
+      cylinder2(group2, 0.079, 0.095, 0.03, brass, [x, 0.946, z], 24);
+      const warmer = cylinder2(group2, 0.069, 0.071, 0.165, amber, [x, 1.043, z], 24);
+      cylinder2(group2, 0.079, 0.079, 0.022, brass, [x, 1.136, z], 24);
       for (let i = 0; i < 6; i++) {
         const a = i * Math.PI / 3;
         rod([x + 0.073 * Math.cos(a), 0.959, z + 0.073 * Math.sin(a)], [x + 0.073 * Math.cos(a), 1.13, z + 0.073 * Math.sin(a)], 6e-3, walnut);
       }
       makeLight("winter-warmer", "\u51AC\u81F3\u6696\u706F", amber, [x, 1.092, z - 0.15], 1.1, warmer);
     } else if (theme === "dragonboat") {
-      dragonBoat(group, tools);
+      dragonBoat(group2, tools2);
       bowl(0.16, -0.29, 0.22);
       for (let i = 0; i < 3; i++) {
         const a = i * 2.4, x = 0.16 + 0.09 * Math.cos(a), z = -0.29 + 0.08 * Math.sin(a);
-        const parcel = addMesh2(group, new TetrahedronGeometry(0.112), leaf, [x, 1.045, z], [0.28, i, 0.2]);
+        const parcel = addMesh2(group2, new TetrahedronGeometry(0.112), leaf, [x, 1.045, z], [0.28, i, 0.2]);
         const twine = material2(14075799, { roughness: 0.96 });
         for (const tilt of [0, 0.82]) {
           addMesh2(parcel, new TorusGeometry(0.065, 4e-3, 6, 3), twine, [0, 5e-3, 0], [Math.PI / 2, tilt, 0.1]);
@@ -15321,9 +18746,9 @@ var LynnRoom3D = (() => {
         ridge2.lineTo(0.54, 0.12);
         ridge2.lineTo(0.54, 0);
         ridge2.closePath();
-        addMesh2(group, new ExtrudeGeometry(ridge2, { depth: 0.025, bevelSize: 6e-3, bevelThickness: 6e-3, bevelSegments: 1 }), material2([3429968, 6586748, 12559736][j]), [0, 0.96, -0.18 + j * 0.15]);
+        addMesh2(group2, new ExtrudeGeometry(ridge2, { depth: 0.025, bevelSize: 6e-3, bevelThickness: 6e-3, bevelSegments: 1 }), material2([3429968, 6586748, 12559736][j]), [0, 0.96, -0.18 + j * 0.15]);
       }
-      const stone = material2(13351333, { roughness: 0.84, map: grain });
+      const stone2 = material2(13351333, { roughness: 0.84, map: grain });
       const roof = material2(6511441, { roughness: 0.67 });
       const walk = [[-0.48, 0.99, -0.34], [-0.28, 1.1, -0.26], [-0.06, 1.13, -0.22], [0.2, 1.19, -0.22], [0.49, 1.11, -0.32]];
       const wallPath = new CatmullRomCurve3(walk.map((p) => new Vector3(...p)));
@@ -15332,13 +18757,13 @@ var LynnRoom3D = (() => {
         const { x, y, z } = wallPath.getPoint(t);
         const heading = wallPath.getTangent(t);
         const angle = Math.atan2(-heading.z, heading.x);
-        box2(group, [0.056, 0.063, 0.071], stone, [x, y, z], [0, angle, 0]);
-        if (i % 2 === 0) box2(group, [0.024, 0.023, 0.077], stone, [x, y + 0.04, z], [0, angle, 0]);
+        box3(group2, [0.056, 0.063, 0.071], stone2, [x, y, z], [0, angle, 0]);
+        if (i % 2 === 0) box3(group2, [0.024, 0.023, 0.077], stone2, [x, y + 0.04, z], [0, angle, 0]);
       }
       for (const [x, y, z] of [walk[1], walk[3]]) {
-        box2(group, [0.13, 0.14, 0.13], stone, [x, y + 0.025, z]);
-        box2(group, [0.16, 0.036, 0.16], roof, [x, y + 0.107, z]);
-        for (const dx of [-0.059, 0.059]) box2(group, [0.022, 0.034, 0.155], stone, [x + dx, y + 0.132, z]);
+        box3(group2, [0.13, 0.14, 0.13], stone2, [x, y + 0.025, z]);
+        box3(group2, [0.16, 0.036, 0.16], roof, [x, y + 0.107, z]);
+        for (const dx of [-0.059, 0.059]) box3(group2, [0.022, 0.034, 0.155], stone2, [x + dx, y + 0.132, z]);
       }
       const pennant = canvasTexture2(240, 160, (ctx, w, h) => {
         ctx.fillStyle = "#b33734";
@@ -15355,9 +18780,9 @@ var LynnRoom3D = (() => {
           ctx.fill();
         }
       });
-      cylinder2(group, 0.095, 0.105, 0.029, walnut, [0.36, 0.946, -0.34], 32);
+      cylinder2(group2, 0.095, 0.105, 0.029, walnut, [0.36, 0.946, -0.34], 32);
       rod([0.36, 0.958, -0.34], [0.36, 1.497, -0.34], 7e-3, brass);
-      sphere2(group, 0.017, brass, [0.36, 1.497, -0.34]);
+      sphere2(group2, 0.017, brass, [0.36, 1.497, -0.34]);
       const cloth = new PlaneGeometry(0.36, 0.24, 18, 8);
       const v = cloth.attributes.position;
       for (let i = 0; i < v.count; i++) {
@@ -15366,14 +18791,14 @@ var LynnRoom3D = (() => {
         v.setY(i, v.getY(i) - u * 0.11);
       }
       cloth.computeVertexNormals();
-      addMesh2(group, cloth, material2(16777215, { map: pennant, side: DoubleSide, roughness: 0.91 }), [0.18, 1.354, -0.34], [0, Math.PI, 0]);
+      addMesh2(group2, cloth, material2(16777215, { map: pennant, side: DoubleSide, roughness: 0.91 }), [0.18, 1.354, -0.34], [0, Math.PI, 0]);
     } else if (theme === "qixi") {
       const bright = material2(16046230, { roughness: 0.32, metalness: 0.3, emissive: 16763782, emissiveIntensity: 0.8 });
       const orrery = new Group();
       orrery.position.set(-0.06, 1.43, 0.02);
       orrery.rotation.y = 0.35;
-      group.add(orrery);
-      cylinder2(group, 0.23, 0.28, 0.055, brass, [-0.06, 0.958, 0.02], 36);
+      group2.add(orrery);
+      cylinder2(group2, 0.23, 0.28, 0.055, brass, [-0.06, 0.958, 0.02], 36);
       rod([-0.06, 0.98, 0.02], [-0.06, 1.43, 0.02], 0.022, walnut);
       for (const [r, a, b] of [[0.39, 0.44, 0.17], [0.324, -0.39, 0.93], [0.278, 0.72, -0.59]]) {
         addMesh2(orrery, new TorusGeometry(r, 0.012, 10, 60), brass, [0, 0, 0], [a, b, 0]);
@@ -15381,8 +18806,8 @@ var LynnRoom3D = (() => {
       const gems = [sphere2(orrery, 0.075, bright, [-0.1, 0.06, -0.12]), sphere2(orrery, 0.055, bright, [0.13, -0.04, 0.14])];
       makeLight("festival-stars", "\u53CC\u661F\u706F", bright, [-0.06, 1.43, -0.23], 1.68, gems[0]);
       channels["festival-stars"].fixtures = gems;
-      ceramicCup(group, tools, { x: -0.37, z: -0.21, r: 0.078, color: 11839161, tea: 10249553 });
-      ceramicCup(group, tools, { x: 0.32, z: -0.25, r: 0.078, color: 11647952, tea: 10249553 });
+      ceramicCup(group2, tools2, { x: -0.37, z: -0.21, r: 0.078, color: 11839161, tea: 10249553 });
+      ceramicCup(group2, tools2, { x: 0.32, z: -0.25, r: 0.078, color: 11647952, tea: 10249553 });
     }
     return { channels, motion, obstacle: david ? [4.31, 5.93, -0.13, 1.49] : [-2.46, -0.84, 1.51, 3.08] };
   }
@@ -15544,7 +18969,7 @@ var LynnRoom3D = (() => {
       ctx.fill();
     });
   }
-  function mountDuskControl(tools, saved, update, save) {
+  function mountDuskControl(tools2, saved, update, save) {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let phase = clamp2(Number(saved?.phase) || 0);
     let playing = !reduced && saved?.playing !== false && phase < 1;
@@ -15556,14 +18981,14 @@ var LynnRoom3D = (() => {
       <div class="room-dusk-labels"><span>\u5915\u9633</span><span>\u66AE\u5149</span><span>\u591C\u8272</span></div>
       <button type="button" data-room-dusk-play>\u6682\u505C</button>
     </div>`;
-    tools.appendChild(control);
+    tools2.appendChild(control);
     const trigger = control.querySelector("[data-room-dusk-trigger]");
     const panel = control.querySelector(".room-dusk-panel");
     const range = control.querySelector("input");
     const play = control.querySelector("[data-room-dusk-play]");
     let displayed = -1, following = null;
     const status = (now) => now < 0.32 ? "\u5915\u9633" : now < 0.8 ? "\u66AE\u5149" : "\u591C\u8272";
-    function paint() {
+    function paint2() {
       const now = following ?? phase, label2 = status(now);
       update(now, label2);
       const percent = Math.round(now * 100);
@@ -15591,14 +19016,14 @@ var LynnRoom3D = (() => {
       playing = false;
       phase = clamp2(Number(range.value) / 100);
       displayed = -1;
-      paint();
+      paint2();
       persist();
     }
     function togglePlay() {
       if (phase === 1) phase = 0;
       playing = !playing;
       displayed = -1;
-      paint();
+      paint2();
       persist();
     }
     function escapePanel(event) {
@@ -15612,7 +19037,7 @@ var LynnRoom3D = (() => {
     play.addEventListener("click", togglePlay);
     control.addEventListener("keydown", escapePanel);
     document.addEventListener("pointerdown", dismiss);
-    paint();
+    paint2();
     return {
       follow(value) {
         if (following === value) return;
@@ -15621,25 +19046,25 @@ var LynnRoom3D = (() => {
           displayed = -1;
         }
         following = clamp2(value);
-        paint();
+        paint2();
       },
       release() {
         if (following === null) return;
         following = null;
         range.disabled = play.disabled = false;
         displayed = -1;
-        paint();
+        paint2();
       },
-      step(seconds) {
+      step(seconds2) {
         if (following !== null) return;
-        if (!playing || !seconds) return;
-        phase = clamp2(phase + seconds / duration);
+        if (!playing || !seconds2) return;
+        phase = clamp2(phase + seconds2 / duration);
         if (phase === 1) {
           playing = false;
           displayed = -1;
           persist();
         }
-        paint();
+        paint2();
       },
       persist,
       destroy() {
@@ -15712,7 +19137,7 @@ var LynnRoom3D = (() => {
   }
 `;
   function makeValleyTiles(loader, theme, quality) {
-    const [first, after, haze, tint] = looks[theme] || looks.everyday;
+    const [first2, after, haze, tint] = looks[theme] || looks.everyday;
     const pending = /* @__PURE__ */ new Set(), failed = /* @__PURE__ */ new Set();
     const active = Array.from({ length: slots }, () => ({ key: null, tex: null, coord: new Vector4(-10, -10, 0, 0), started: 0 }));
     let dead = false, overviewReady = false, wanted = [], nextCheck = 0;
@@ -15743,7 +19168,7 @@ var LynnRoom3D = (() => {
     function loadBase(size) {
       loadingBase = true;
       const report = (state, fraction = null) => quality.onBackdrop?.({ state, fraction });
-      const url = new URL(loader.manager.resolveURL(asset(first, size)), document.baseURI);
+      const url = new URL(loader.manager.resolveURL(asset(first2, size)), document.baseURI);
       let transfer = null, temporaryURL = null, timer, settled = false;
       const release = () => {
         clearTimeout(timer);
@@ -15866,7 +19291,7 @@ var LynnRoom3D = (() => {
         const halfHeight = Math.tan(camera.getEffectiveFOV() * Math.PI / 360);
         const halfWidth = halfHeight * camera.aspect;
         const hit = /* @__PURE__ */ new Map();
-        const look = afterDone.value && phase > 0.67 ? after : first;
+        const look = afterDone.value && phase > 0.67 ? after : first2;
         function countTile([su, sv], locationWeight) {
           const u = (su - valleyBounds.x) / (valleyBounds.z - valleyBounds.x);
           const v = (sv - valleyBounds.y) / (valleyBounds.w - valleyBounds.y);
@@ -15923,7 +19348,7 @@ var LynnRoom3D = (() => {
     }
     return players.get(file);
   }
-  function mountRoomAmbience(stage, tools, theme, initial, save) {
+  function mountRoomAmbience(stage, tools2, theme, initial, save) {
     const track = soundTracks[theme || "everyday"];
     if (!track) return null;
     const button = document.createElement("button");
@@ -15931,10 +19356,10 @@ var LynnRoom3D = (() => {
     button.className = "room-light-trigger room-ambient-toggle";
     button.dataset.roomAmbient = "";
     button.setAttribute("aria-label", "\u73AF\u5883\u58F0 " + track.label);
-    tools.appendChild(button);
+    tools2.appendChild(button);
     let wanted = initial === true, visible = false, leaving = false;
     let player = null, pending = false, blocked = false, generation = 0;
-    function paint() {
+    function paint2() {
       button.textContent = track.label + " \xB7 " + (!wanted ? "\u5173" : blocked ? "\u5F85\u64AD\u653E" : "\u5F00");
       button.setAttribute("aria-pressed", String(wanted));
       button.title = blocked ? "\u70B9\u4E00\u4E0B\u623F\u95F4\u53EF\u6062\u590D\u64AD\u653E\uFF0C\u70B9\u6B64\u53EF\u5173\u95ED\u73AF\u5883\u58F0" : "\u623F\u95F4\u73AF\u5883\u58F0";
@@ -15961,21 +19386,21 @@ var LynnRoom3D = (() => {
         if (request !== generation) return;
         pending = false;
         blocked = true;
-        paint();
+        paint2();
       });
     }
     function toggle() {
       wanted = !wanted;
       blocked = false;
       save(wanted);
-      paint();
+      paint2();
       sync();
     }
     function retry(event) {
       if (!blocked || button.contains(event.target)) return;
       blocked = false;
       if (player?.error) player.load();
-      paint();
+      paint2();
       sync();
     }
     const leave = () => {
@@ -15996,7 +19421,7 @@ var LynnRoom3D = (() => {
     document.addEventListener("visibilitychange", sync);
     window.addEventListener("pagehide", leave);
     window.addEventListener("pageshow", returnToPage);
-    paint();
+    paint2();
     return {
       destroy() {
         leave();
@@ -16032,7 +19457,7 @@ var LynnRoom3D = (() => {
     texture.anisotropy = 8;
     return texture;
   }
-  function buildWindowBench(room, theme, { material: material2, addMesh: addMesh2, box: box2, cylinder: cylinder2, sphere: sphere2, glaze }) {
+  function buildWindowBench(room, theme, { material: material2, addMesh: addMesh2, box: box3, cylinder: cylinder2, sphere: sphere2, glaze }) {
     const bench = new Group();
     bench.name = "window-bench";
     bench.position.set(2.72, 0, 3.44);
@@ -16042,7 +19467,7 @@ var LynnRoom3D = (() => {
     const timber = material2(11046e3, { map: grain, bumpMap: grain, bumpScale: 0.012, roughness: 0.65 });
     const metal = material2(9401426, { roughness: 0.44, metalness: 0.65 });
     const paper = material2(15655625, { roughness: 0.92 });
-    const ceramic = (color, roughness = 0.34) => material2(color, { map: glaze, bumpMap: glaze, bumpScale: 3e-3, roughness });
+    const ceramic = (color2, roughness = 0.34) => material2(color2, { map: glaze, bumpMap: glaze, bumpScale: 3e-3, roughness });
     const cream = ceramic(15326407);
     const green = material2(6849388, { roughness: 0.82, side: DoubleSide });
     const twine = material2(12297607, { roughness: 0.97 });
@@ -16055,16 +19480,16 @@ var LynnRoom3D = (() => {
       6,
       false
     ), mat);
-    const ring = (r2, thickness, mat, x, y, z) => addMesh2(bench, new TorusGeometry(r2, thickness, 6, 38), mat, [x, y, z], [Math.PI / 2, 0, 0]);
+    const ring2 = (r2, thickness, mat, x, y, z) => addMesh2(bench, new TorusGeometry(r2, thickness, 6, 38), mat, [x, y, z], [Math.PI / 2, 0, 0]);
     const top2 = 0.6;
     for (const x of [-0.66, 0.66]) {
       for (const z of [-0.235, 0.235]) {
-        box2(bench, [0.068, 0.572, 0.068], timber, [x, 0.292, z], [z * 0.36, 0, -x * 0.075]);
+        box3(bench, [0.068, 0.572, 0.068], timber, [x, 0.292, z], [z * 0.36, 0, -x * 0.075]);
         cylinder2(bench, 0.041, 0.041, 0.032, metal, [x + Math.sign(x) * 0.015, 0.024, z + Math.sign(z) * 0.02], 14);
       }
-      box2(bench, [0.069, 0.047, 0.43], timber, [x, 0.2, 0]);
+      box3(bench, [0.069, 0.047, 0.43], timber, [x, 0.2, 0]);
     }
-    box2(bench, [1.39, 0.053, 0.049], timber, [0, 0.214, 0.065]);
+    box3(bench, [1.39, 0.053, 0.049], timber, [0, 0.214, 0.065]);
     const topShape = new Shape();
     const w = 0.86, d = 0.325, r = 0.093;
     topShape.moveTo(-w + r, -d);
@@ -16087,19 +19512,19 @@ var LynnRoom3D = (() => {
     const uv = topMesh.geometry.attributes.uv;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.78 + 0.5, uv.getY(i) * 0.86 + 0.5);
     grain.wrapS = grain.wrapT = RepeatWrapping;
-    function dish(x, z, mat, size = 0.22) {
+    function dish2(x, z, mat, size = 0.22) {
       lathe([[0, 0], [size * 0.47, 0], [size * 0.73, 0.018], [size, 0.053], [size, 0.06], [size * 0.91, 0.057], [size * 0.65, 0.03], [0, 0.025]], mat, x, top2, z);
     }
-    function book(x, y, z, w2, d2, color, a) {
-      const binding = material2(color, { roughness: 0.89 });
-      box2(bench, [w2 - 0.018, 0.055, d2 - 0.017], paper, [x, y + 0.036, z], [0, a, 0]);
-      for (const h of [6e-3, 0.067]) box2(bench, [w2, 0.01, d2], binding, [x, y + h, z], [0, a, 0]);
-      box2(bench, [w2, 0.058, 0.012], binding, [x - d2 * 0.5 * Math.sin(a), y + 0.037, z - d2 * 0.5 * Math.cos(a)], [0, a, 0]);
+    function book(x, y, z, w2, d2, color2, a) {
+      const binding = material2(color2, { roughness: 0.89 });
+      box3(bench, [w2 - 0.018, 0.055, d2 - 0.017], paper, [x, y + 0.036, z], [0, a, 0]);
+      for (const h of [6e-3, 0.067]) box3(bench, [w2, 0.01, d2], binding, [x, y + h, z], [0, a, 0]);
+      box3(bench, [w2, 0.058, 0.012], binding, [x - d2 * 0.5 * Math.sin(a), y + 0.037, z - d2 * 0.5 * Math.cos(a)], [0, a, 0]);
     }
-    function branch(x, z, petals, color, height) {
-      const vase = ceramic(color);
+    function branch(x, z, petals, color2, height) {
+      const vase = ceramic(color2);
       lathe([[0.06, 0], [0.106, 0.023], [0.121, 0.11], [0.093, 0.21], [0.053, 0.27], [0.055, 0.286], [0.047, 0.288], [0.043, 0.244]], vase, x, top2, z);
-      ring(0.052, 3e-3, metal, x, top2 + 0.282, z);
+      ring2(0.052, 3e-3, metal, x, top2 + 0.282, z);
       const stems = material2(8809552, { roughness: 0.9 });
       const bud = material2(petals, { roughness: 0.81 });
       for (let i = 0; i < 5; i++) {
@@ -16117,7 +19542,7 @@ var LynnRoom3D = (() => {
     function wovenPot(x, z, r2, open = false) {
       const weave = material2(theme === "dragonboat" ? 11709299 : 12029787, { roughness: 0.91 });
       lathe([[0, 0], [r2 * 0.88, 0], [r2, 0.018], [r2, 0.218], [r2 * 0.96, 0.227], [r2 * 0.88, 0.218], [r2 * 0.86, 0.033], [0, 0.026]], weave, x, top2, z);
-      for (const y of [0.02, 0.037, 0.072, 0.111, 0.15, 0.19, 0.218]) ring(r2 * 1.01, 4e-3, twine, x, top2 + y, z);
+      for (const y of [0.02, 0.037, 0.072, 0.111, 0.15, 0.19, 0.218]) ring2(r2 * 1.01, 4e-3, twine, x, top2 + y, z);
       if (open) {
         const lid = cylinder2(bench, r2, r2, 0.032, weave, [x + r2 * 0.71, top2 + r2 * 0.97, z + 0.04], 40, [0.14, 0, -0.63]);
         addMesh2(lid, new TorusGeometry(r2 * 0.87, 9e-3, 6, 38), twine, [0, 0.024, 0], [Math.PI / 2, 0, 0]);
@@ -16128,7 +19553,7 @@ var LynnRoom3D = (() => {
       case "christmas": {
         const wood = material2(9728082, { roughness: 0.94 });
         const fruit = material2(10299446, { roughness: 0.47 });
-        dish(-0.22, -0.015, cream, 0.3);
+        dish2(-0.22, -0.015, cream, 0.3);
         const cones = new InstancedMesh(new SphereGeometry(1, 12, 8), wood, 75);
         const scale = new Object3D();
         let index = 0;
@@ -16153,7 +19578,7 @@ var LynnRoom3D = (() => {
         const amber = material2(15583901, { roughness: 0.57, emissive: 16753502, emissiveIntensity: 0.62 });
         const holder = cylinder2(bench, 0.059, 0.064, 0.104, amber, [0.65, top2 + 0.068, -0.12], 24);
         cylinder2(bench, 0.068, 0.068, 0.021, metal, [0.65, top2 + 0.012, -0.12], 22);
-        ring(0.06, 4e-3, metal, 0.65, top2 + 0.12, -0.12);
+        ring2(0.06, 4e-3, metal, 0.65, top2 + 0.12, -0.12);
         const glow = new PointLight(16754534, 0.62, 1.9, 2);
         glow.position.set(0.65, top2 + 0.15, -0.15);
         bench.add(glow);
@@ -16162,7 +19587,7 @@ var LynnRoom3D = (() => {
       }
       case "spring": {
         const orange = ceramic(16228679, 0.57);
-        dish(-0.16, 0, ceramic(9583427), 0.31);
+        dish2(-0.16, 0, ceramic(9583427), 0.31);
         for (const [x, y, z] of [[-0.27, 0.102, 0.06], [-0.111, 0.101, 0.06], [-0.19, 0.102, -0.078], [-0.19, 0.221, 0.012], [0.055, 0.105, 0.014]]) {
           sphere2(bench, 0.079, orange, [x, top2 + y, z], [1, 0.91, 1]);
           const leaf = sphere2(bench, 0.045, green, [x + 0.027, top2 + y + 0.06, z], [0.96, 0.19, 0.45]);
@@ -16172,7 +19597,7 @@ var LynnRoom3D = (() => {
         break;
       }
       case "lantern": {
-        dish(0.05, 0.02, ceramic(10397114), 0.29);
+        dish2(0.05, 0.02, ceramic(10397114), 0.29);
         const shell = material2(15849135, { map: glaze, roughness: 0.54, emissive: 16758626, emissiveIntensity: 0.65 });
         const body = sphere2(bench, 0.182, shell, [0.05, top2 + 0.201, 0.01], [1.12, 0.87, 0.79]);
         const head = sphere2(bench, 0.126, shell, [0.153, top2 + 0.298, -0.016], [0.97, 1, 0.86]);
@@ -16190,7 +19615,7 @@ var LynnRoom3D = (() => {
       }
       case "qingming":
         branch(-0.24, -0.026, 14735029, 10464921, 0.81);
-        dish(0.3, 0.056, cream, 0.225);
+        dish2(0.3, 0.056, cream, 0.225);
         for (let i = 0; i < 4; i++) {
           const leaf = sphere2(bench, 0.079, green, [0.21 + i * 0.056, top2 + 0.058, 0.075 - 0.02 * i], [0.92, 0.22, 0.38]);
           leaf.rotation.y = -0.8 + i * 0.53;
@@ -16213,7 +19638,7 @@ var LynnRoom3D = (() => {
         letter.position.set(-0.16, top2 + 0.08, -0.013);
         letter.rotation.y = 0.05;
         bench.add(letter);
-        box2(letter, [0.38, 0.018, 0.255], linen, [0, 0, 0]);
+        box3(letter, [0.38, 0.018, 0.255], linen, [0, 0, 0]);
         const fold = new Shape();
         fold.moveTo(-0.187, -0.124);
         fold.lineTo(0, 0.045);
@@ -16225,15 +19650,15 @@ var LynnRoom3D = (() => {
       }
       case "midautumn":
         branch(-0.27, -0.012, 14134360, 13153170, 0.77);
-        dish(0.29, 0.041, ceramic(11844779), 0.266);
+        dish2(0.29, 0.041, ceramic(11844779), 0.266);
         lathe([[0.051, 0], [0.07, 6e-3], [0.101, 0.151], [0.098, 0.164], [0.083, 0.161], [0.082, 0.146], [0.06, 0.022], [0, 0.021]], cream, 0.28, top2 + 0.03, 0.047);
-        ring(0.093, 4e-3, metal, 0.28, top2 + 0.191, 0.047);
+        ring2(0.093, 4e-3, metal, 0.28, top2 + 0.191, 0.047);
         cylinder2(bench, 0.08, 0.08, 6e-3, material2(9330749, { roughness: 0.24 }), [0.28, top2 + 0.173, 0.047], 28);
         break;
       case "national":
         book(-0.12, top2, 0, 0.64, 0.39, 10444875, -0.12);
         book(-0.19, top2 + 0.071, 0.034, 0.54, 0.35, 6844001, 0.083);
-        box2(bench, [0.028, 4e-3, 0.28], material2(12087131), [5e-3, top2 + 0.149, -0.026], [0, 0.09, 0]);
+        box3(bench, [0.028, 4e-3, 0.28], material2(12087131), [5e-3, top2 + 0.149, -0.026], [0, 0.09, 0]);
         branch(0.43, 0.024, 12751192, 11966071, 0.7);
         break;
       case "lidong": {
@@ -16256,7 +19681,7 @@ var LynnRoom3D = (() => {
           dumpling.rotation.y = a;
           for (let j = -2; j <= 2; j++) sphere2(bench, 0.015, dough, [x + j * 0.021, top2 + 0.274, z - j * 6e-3], [0.7, 1, 0.65]);
         }
-        dish(0.49, -0.047, ceramic(10980254), 0.142);
+        dish2(0.49, -0.047, ceramic(10980254), 0.142);
         break;
       }
       case "newyear": {
@@ -16287,7 +19712,7 @@ var LynnRoom3D = (() => {
             [0.022, height - 0.148]
           ], glass, x, top2, z);
           cylinder2(bench, 0.105, 0.091, 0.025, cordial, [x, top2 + height - 0.04, z], 32);
-          ring(0.113, 3e-3, metal, x, top2 + height, z);
+          ring2(0.113, 3e-3, metal, x, top2 + height, z);
         }
         book(0.53, top2, 0.028, 0.35, 0.28, 7033964, 0.16);
         break;
@@ -16295,7 +19720,7 @@ var LynnRoom3D = (() => {
       default:
         book(-0.23, top2, 0.017, 0.58, 0.43, 7824774, -0.13);
         book(-0.25, top2 + 0.071, 0.031, 0.5, 0.35, 7111287, 0.12);
-        dish(0.238, -0.152, cream, 0.14);
+        dish2(0.238, -0.152, cream, 0.14);
         branch(0.46, 0.051, 12166822, 13482926, 0.72);
     }
     return { channels };
@@ -16414,10 +19839,10 @@ var LynnRoom3D = (() => {
     const steam = buildMist(room, 4);
     return {
       resize: steam.resize,
-      update(seconds, darkness) {
+      update(seconds2, darkness) {
         steam.reset();
         for (let i = 0; i < 4; i++) {
-          const phase = (seconds * 0.31 + i * 0.253) % 1;
+          const phase = (seconds2 * 0.31 + i * 0.253) % 1;
           const alpha = MathUtils.smoothstep(phase, 0.05, 0.26) * (1 - MathUtils.smoothstep(phase, 0.45, 1));
           steam.add(
             x + 0.052 * phase + 0.018 * Math.sin(phase * 7.6 + i),
@@ -16513,15 +19938,15 @@ var LynnRoom3D = (() => {
       });
       return { ...item, color: new Color(item.tint), dispersal };
     });
-    function add(buffer, x, y, z, color, alpha) {
+    function add2(buffer, x, y, z, color2, alpha) {
       const index = buffer.size++;
       const pos = index * 3, rgba = index * 4;
       buffer.positions[pos] = x;
       buffer.positions[pos + 1] = y;
       buffer.positions[pos + 2] = z;
-      buffer.shades[rgba] = color.r;
-      buffer.shades[rgba + 1] = color.g;
-      buffer.shades[rgba + 2] = color.b;
+      buffer.shades[rgba] = color2.r;
+      buffer.shades[rgba + 1] = color2.g;
+      buffer.shades[rgba + 2] = color2.b;
       buffer.shades[rgba + 3] = alpha;
     }
     function setCounts(buffer) {
@@ -16543,7 +19968,7 @@ var LynnRoom3D = (() => {
       const gravity = burst.willow ? 1.42 : 1.06;
       const cooling = MathUtils.smoothstep(age2, 0.57, path.life);
       particleTint.copy(burst.color).lerp(ember, cooling * 0.75);
-      add(
+      add2(
         buffer,
         burst.x + path.x * travel + 0.1 * age2 * age2,
         burst.y + path.y * travel - gravity * age2 * age2,
@@ -16563,13 +19988,13 @@ var LynnRoom3D = (() => {
         const age2 = clock - burst.at;
         if (age2 < 0 || age2 > burst.duration + 4.05) continue;
         if (age2 < burst.duration) {
-          const center = comet(burst, age2);
-          add(heads, center.x, center.y, center.z, burst.color, 0.96);
+          const center2 = comet(burst, age2);
+          add2(heads, center2.x, center2.y, center2.z, burst.color, 0.96);
           for (let i = 0; i < tailSteps; i++) {
             const a = comet(burst, age2 - i * 0.043), b = comet(burst, age2 - (i + 1) * 0.043);
             if (age2 > i * 0.043) {
-              add(lines, a.x, a.y, a.z, burst.color, 0.64 * (1 - i / tailSteps));
-              add(lines, b.x, b.y, b.z, burst.color, 0.58 * (1 - (i + 1) / tailSteps));
+              add2(lines, a.x, a.y, a.z, burst.color, 0.64 * (1 - i / tailSteps));
+              add2(lines, b.x, b.y, b.z, burst.color, 0.58 * (1 - (i + 1) / tailSteps));
             }
           }
           continue;
@@ -16719,9 +20144,9 @@ var LynnRoom3D = (() => {
   var seatedFacing = Math.PI + 0.76;
   var wrap = (angle) => MathUtils.euclideanModulo(angle + Math.PI, 2 * Math.PI) - Math.PI;
   function hideFaceFromPlayer(model) {
-    model.traverse((mesh) => {
-      if (!mesh.isMesh) return;
-      const { material: material2, geometry } = mesh;
+    model.traverse((mesh2) => {
+      if (!mesh2.isMesh) return;
+      const { material: material2, geometry } = mesh2;
       if (["Chestnut hair", "Brow hairs", "Brown iris"].includes(material2.name)) {
         material2.colorWrite = material2.depthWrite = false;
         return;
@@ -16734,16 +20159,16 @@ var LynnRoom3D = (() => {
         const section = Math.max(positions.getY(a), positions.getY(b), positions.getY(c)) > 1.43 ? head : body;
         section.push(a, b, c);
       }
-      const data = new index.array.constructor(index.count);
-      data.set(body);
-      data.set(head, body.length);
-      geometry.setIndex(new BufferAttribute(data, 1));
+      const data2 = new index.array.constructor(index.count);
+      data2.set(body);
+      data2.set(head, body.length);
+      geometry.setIndex(new BufferAttribute(data2, 1));
       geometry.clearGroups();
       geometry.addGroup(0, body.length, 0);
       geometry.addGroup(body.length, head.length, 1);
       const shadow = material2.clone();
       shadow.colorWrite = shadow.depthWrite = false;
-      mesh.material = [material2, shadow];
+      mesh2.material = [material2, shadow];
     });
   }
   function bindRoomPlayer(model, firstPerson = true) {
@@ -16949,7 +20374,7 @@ var LynnRoom3D = (() => {
     s.closePath();
     return s;
   }
-  function buildBedroomBed(room, x, z, colors2, { box: box2, addMesh: addMesh2, material: material2, canvasTexture: canvasTexture2, grain }) {
+  function buildBedroomBed(room, x, z, colors2, { box: box3, addMesh: addMesh2, material: material2, canvasTexture: canvasTexture2, grain }) {
     const wood = material2(12031106, { map: grain, roughness: 0.58 });
     const fabric = material2(colors2.fabric, { roughness: 0.93 });
     const textile = canvasTexture2(768, 640, (ctx, w, h) => {
@@ -16993,7 +20418,7 @@ var LynnRoom3D = (() => {
       return addMesh2(room, geo, mat, [x + offsetX, y, z + offsetZ], [-Math.PI / 2, 0, 0]);
     }
     for (const side of [-1, 1]) for (const end of [-1, 1]) {
-      box2(room, [0.14, 0.26, 0.16], wood, [x + side * 1.02, 0.13, z + end * 1.16]);
+      box3(room, [0.14, 0.26, 0.16], wood, [x + side * 1.02, 0.13, z + end * 1.16]);
     }
     cushion(2.36, 2.87, 0.27, 0.08, wood, 0.29);
     cushion(2.25, 2.69, 0.24, 0.105, linen, 0.5, 0, 0.045);
@@ -17030,7 +20455,7 @@ var LynnRoom3D = (() => {
     addMesh2(lumbar, pillow.piping, cord);
     return [x - 1.32, x + 1.32, z - 1.57, z + 1.55];
   }
-  function buildConnectedStructure(lynn, david, scene, { box: box2, wood, wall, side, trim, material: material2, canvasTexture: canvasTexture2, addMesh: addMesh2 }) {
+  function buildConnectedStructure(lynn, david, scene, { box: box3, wood, wall, side, trim, material: material2, canvasTexture: canvasTexture2, addMesh: addMesh2 }) {
     const timber = material2(5454647, { roughness: 0.6 });
     const bronze = material2(11434321, { roughness: 0.38, metalness: 0.38 });
     const ceiling = material2(15328732, { roughness: 0.92 });
@@ -17039,24 +20464,24 @@ var LynnRoom3D = (() => {
     davidSide.color.setHex(14278100);
     const rearLimit = 4.7, low = hallZ - passageHalfWidth, high = hallZ + passageHalfWidth;
     for (const [room, doorSide, back, sides] of [[lynn, -1, wall, side], [david, 1, davidWall, davidSide]]) {
-      box2(room, [14, 6.8, 0.22], back, [0, 3.35, -4.65]);
-      box2(room, [0.22, 6.8, 9.4], sides, [-doorSide * 6.98, 3.35, 0]);
+      box3(room, [14, 6.8, 0.22], back, [0, 3.35, -4.65]);
+      box3(room, [0.22, 6.8, 9.4], sides, [-doorSide * 6.98, 3.35, 0]);
       for (const [start, end] of [[-rearLimit, low], [high, rearLimit]]) {
-        box2(room, [0.22, 6.8, end - start], sides, [doorSide * 6.98, 3.35, (end + start) / 2]);
+        box3(room, [0.22, 6.8, end - start], sides, [doorSide * 6.98, 3.35, (end + start) / 2]);
       }
-      box2(room, [0.22, 6.8 - doorHeight, high - low], sides, [doorSide * 6.98, (6.8 + doorHeight) / 2 - 0.05, hallZ]);
-      const floor = box2(room, [14, 0.16, 9.4], wood, [0, -0.08, 0]);
+      box3(room, [0.22, 6.8 - doorHeight, high - low], sides, [doorSide * 6.98, (6.8 + doorHeight) / 2 - 0.05, hallZ]);
+      const floor = box3(room, [14, 0.16, 9.4], wood, [0, -0.08, 0]);
       floor.geometry.setAttribute("uv2", floor.geometry.attributes.uv.clone());
-      box2(room, [14, 0.16, 9.4], ceiling, [0, 6.72, 0]);
-      box2(room, [14, 0.22, 0.16], trim, [0, 0.12, -4.46]);
-      box2(room, [14, 0.18, 0.18], trim, [0, 6.45, -4.46]);
-      for (const side2 of [-6.78, 6.78]) box2(room, [0.18, 0.18, 9.05], trim, [side2, 6.45, 0]);
+      box3(room, [14, 0.16, 9.4], ceiling, [0, 6.72, 0]);
+      box3(room, [14, 0.22, 0.16], trim, [0, 0.12, -4.46]);
+      box3(room, [14, 0.18, 0.18], trim, [0, 6.45, -4.46]);
+      for (const side2 of [-6.78, 6.78]) box3(room, [0.18, 0.18, 9.05], trim, [side2, 6.45, 0]);
       const doorX = doorSide * 6.82;
       for (const z of [low, high]) {
-        box2(room, [0.14, doorHeight, 0.12], timber, [doorX, doorHeight / 2, z]);
-        box2(room, [0.022, doorHeight - 0.13, 0.022], bronze, [doorX - doorSide * 0.08, doorHeight / 2, z]);
+        box3(room, [0.14, doorHeight, 0.12], timber, [doorX, doorHeight / 2, z]);
+        box3(room, [0.022, doorHeight - 0.13, 0.022], bronze, [doorX - doorSide * 0.08, doorHeight / 2, z]);
       }
-      box2(room, [0.14, 0.12, high - low + 0.12], timber, [doorX, doorHeight, hallZ]);
+      box3(room, [0.14, 0.12, high - low + 0.12], timber, [doorX, doorHeight, hallZ]);
       const text = doorSide < 0 ? "DAVID  \u2192" : "\u2190  LYNN";
       const plaque = canvasTexture2(512, 140, (ctx, w, h) => {
         ctx.fillStyle = "#413234";
@@ -17079,15 +20504,15 @@ var LynnRoom3D = (() => {
       ).castShadow = false;
     }
     const hallWidth = -davidRoomX - 13.92;
-    const center = davidRoomX / 2;
+    const center2 = davidRoomX / 2;
     const plaster = material2(13088684, { roughness: 0.88 });
-    box2(scene, [-davidRoomX - 14, 0.16, high - low], wood, [center, -0.08, hallZ]);
-    box2(scene, [hallWidth, 0.16, high - low + 0.22], ceiling, [center, doorHeight + 0.035, hallZ]);
-    for (const x of [-7, davidRoomX + 7]) box2(scene, [0.075, 0.014, high - low], bronze, [x, 5e-3, hallZ]);
+    box3(scene, [-davidRoomX - 14, 0.16, high - low], wood, [center2, -0.08, hallZ]);
+    box3(scene, [hallWidth, 0.16, high - low + 0.22], ceiling, [center2, doorHeight + 0.035, hallZ]);
+    for (const x of [-7, davidRoomX + 7]) box3(scene, [0.075, 0.014, high - low], bronze, [x, 5e-3, hallZ]);
     for (const z of [low - 0.07, high + 0.07]) {
-      box2(scene, [hallWidth, doorHeight + 0.15, 0.14], plaster, [center, doorHeight / 2, z]);
-      box2(scene, [hallWidth, 0.14, 0.02], timber, [center, 0.07, z + (z < hallZ ? 0.079 : -0.079)]);
-      box2(scene, [hallWidth, 0.032, 0.018], bronze, [center, 1.06, z + (z < hallZ ? 0.081 : -0.081)]);
+      box3(scene, [hallWidth, doorHeight + 0.15, 0.14], plaster, [center2, doorHeight / 2, z]);
+      box3(scene, [hallWidth, 0.14, 0.02], timber, [center2, 0.07, z + (z < hallZ ? 0.079 : -0.079)]);
+      box3(scene, [hallWidth, 0.032, 0.018], bronze, [center2, 1.06, z + (z < hallZ ? 0.081 : -0.081)]);
     }
   }
   function makeShelfBooks(parent, { material: material2, addMesh: addMesh2, canvasTexture: canvasTexture2 }) {
@@ -17103,11 +20528,11 @@ var LynnRoom3D = (() => {
     ];
     const cell = 256, columns = 3;
     const atlas = canvasTexture2(columns * cell, editions.length * cell, (ctx) => {
-      editions.forEach(([title, color], row) => {
+      editions.forEach(([title, color2], row) => {
         const y = row * cell;
         ctx.save();
         ctx.translate(0, y);
-        ctx.fillStyle = color;
+        ctx.fillStyle = color2;
         ctx.fillRect(0, 0, 2 * cell, cell);
         ctx.strokeStyle = "#d9bd89";
         ctx.lineWidth = 2;
@@ -17137,7 +20562,7 @@ var LynnRoom3D = (() => {
         ctx.fillRect(2 * cell, 0, cell, cell);
         ctx.fillStyle = "#b9a887";
         for (let i = 5; i < cell; i += 6) ctx.fillRect(2 * cell + i, 0, 1, cell);
-        ctx.fillStyle = color;
+        ctx.fillStyle = color2;
         for (const edge of [0, cell - 9]) ctx.fillRect(2 * cell + edge, 0, 9, cell);
         ctx.restore();
       });
@@ -17156,35 +20581,35 @@ var LynnRoom3D = (() => {
     });
     return (edition, position, size, rotation = [0, 0, 0]) => addMesh2(parent, geometries[edition], binding, position, rotation, size);
   }
-  function furnishBookcase(room, tools, oak, darkWood) {
-    const { box: box2, material: material2, addMesh: addMesh2, cylinder: cylinder2 } = tools;
+  function furnishBookcase(room, tools2, oak2, darkWood) {
+    const { box: box3, material: material2, addMesh: addMesh2, cylinder: cylinder2 } = tools2;
     const shelf = new Group();
     shelf.position.set(3.7, 0, -3.91);
     room.add(shelf);
     const brass = material2(11704934, { roughness: 0.39, metalness: 0.53 });
-    box2(shelf, [1.71, 1.035, 0.036], darkWood, [0, 0.646, -0.197]);
+    box3(shelf, [1.71, 1.035, 0.036], darkWood, [0, 0.646, -0.197]);
     for (const side of [-1, 1]) {
-      box2(shelf, [0.062, 1.09, 0.422], oak, [side * 0.862, 0.64, 0]);
+      box3(shelf, [0.062, 1.09, 0.422], oak2, [side * 0.862, 0.64, 0]);
       for (const end of [-1, 1]) cylinder2(shelf, 0.041, 0.031, 0.132, darkWood, [side * 0.802, 0.066, end * 0.16], 16);
     }
     for (const y of [0.138, 0.605, 1.183]) {
-      box2(shelf, [y > 1 ? 1.82 : 1.68, 0.052, 0.441], oak, [0, y, 0]);
-      box2(shelf, [1.67, 0.012, 9e-3], darkWood, [0, y - 0.012, 0.223]);
+      box3(shelf, [y > 1 ? 1.82 : 1.68, 0.052, 0.441], oak2, [0, y, 0]);
+      box3(shelf, [1.67, 0.012, 9e-3], darkWood, [0, y - 0.012, 0.223]);
     }
-    const book = makeShelfBooks(shelf, tools);
+    const book = makeShelfBooks(shelf, tools2);
     let edge = -0.782;
     for (const [edition, w, h, d] of [[0, 0.078, 0.44, 0.296], [1, 0.094, 0.401, 0.3], [2, 0.108, 0.457, 0.337], [3, 0.071, 0.373, 0.268], [4, 0.092, 0.417, 0.316]]) {
       book(edition, [edge + w / 2, 0.631 + h / 2, 0.192 - d / 2], [w, h, d]);
       edge += w + 6e-3;
     }
-    box2(shelf, [0.16, 0.012, 0.24], brass, [edge + 0.084, 0.637, 0.037]);
-    box2(shelf, [0.011, 0.241, 0.23], brass, [edge + 8e-3, 0.751, 0.037]);
+    box3(shelf, [0.16, 0.012, 0.24], brass, [edge + 0.084, 0.637, 0.037]);
+    box3(shelf, [0.011, 0.241, 0.23], brass, [edge + 8e-3, 0.751, 0.037]);
     book(5, [0.45, 0.675, 0.035], [0.088, 0.48, 0.31], [0, 0.035, -Math.PI / 2]);
     book(7, [0.435, 0.753, 0.048], [0.068, 0.424, 0.27], [0, -0.064, -Math.PI / 2]);
     for (let i = 0; i < 3; i++) {
       book([7, 6, 0][i], [-0.48, 0.205 + 0.082 * i, 0.025], [0.082, 0.52 - i * 0.026, 0.31], [0, 0.036 * (i - 1), -Math.PI / 2]);
     }
-    const basketWeave = tools.canvasTexture(256, 128, (ctx, w, h) => {
+    const basketWeave = tools2.canvasTexture(256, 128, (ctx, w, h) => {
       ctx.fillStyle = "#e3dcce";
       ctx.fillRect(0, 0, w, h);
       ctx.strokeStyle = "#8d827444";
@@ -17201,10 +20626,10 @@ var LynnRoom3D = (() => {
       ctx.stroke();
     });
     const boxLinen = material2(10069911, { map: basketWeave, roughness: 0.93 });
-    box2(shelf, [0.64, 0.249, 0.32], boxLinen, [0.411, 0.289, 0.018]);
-    box2(shelf, [0.654, 0.029, 0.331], boxLinen, [0.411, 0.427, 0.018]);
-    box2(shelf, [0.144, 0.055, 9e-3], brass, [0.411, 0.314, 0.182]);
-    box2(shelf, [0.116, 0.031, 6e-3], material2(15062972), [0.411, 0.314, 0.189]);
+    box3(shelf, [0.64, 0.249, 0.32], boxLinen, [0.411, 0.289, 0.018]);
+    box3(shelf, [0.654, 0.029, 0.331], boxLinen, [0.411, 0.427, 0.018]);
+    box3(shelf, [0.144, 0.055, 9e-3], brass, [0.411, 0.314, 0.182]);
+    box3(shelf, [0.116, 0.031, 6e-3], material2(15062972), [0.411, 0.314, 0.189]);
     const leather = material2(8740164, { roughness: 0.76 });
     const pull = new CatmullRomCurve3([
       new Vector3(0.345, 0.245, 0.181),
@@ -17224,7 +20649,7 @@ var LynnRoom3D = (() => {
       addMesh2(shelf, new TubeGeometry(curve, 12, 3e-3, 5, false), twig);
       for (const t of [0.56, 0.83]) {
         const p = curve.getPoint(t);
-        const blade = tools.sphere(shelf, 0.042, leaf, [p.x + sign2 * 0.015, p.y + 0.015, p.z], [0.49, 1, 0.13]);
+        const blade = tools2.sphere(shelf, 0.042, leaf, [p.x + sign2 * 0.015, p.y + 0.015, p.z], [0.49, 1, 0.13]);
         blade.rotation.z = -sign2 * 0.7;
       }
     }
@@ -17261,14 +20686,14 @@ var LynnRoom3D = (() => {
     for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.5 + position.getX(i) / width, 0.5 + position.getY(i) / height);
     return geo;
   }
-  function furnishDesk(room, tools) {
-    const { box: box2, cylinder: cylinder2, material: material2, canvasTexture: canvasTexture2, addMesh: addMesh2 } = tools;
+  function furnishDesk(room, tools2) {
+    const { box: box3, cylinder: cylinder2, material: material2, canvasTexture: canvasTexture2, addMesh: addMesh2 } = tools2;
     const desk = new Group();
     desk.position.set(1.72, 0, 2.74);
     room.add(desk);
     const brass = material2(11836007, { metalness: 0.64, roughness: 0.33 });
-    const walnut = material2(9992285, { map: tools.grain, roughness: 0.68 });
-    const endGrain = material2(7625027, { map: tools.grain, roughness: 0.68 });
+    const walnut = material2(9992285, { map: tools2.grain, roughness: 0.68 });
+    const endGrain = material2(7625027, { map: tools2.grain, roughness: 0.68 });
     const hide = canvasTexture2(384, 256, (ctx, w, h) => {
       ctx.fillStyle = "#ede1d1";
       ctx.fillRect(0, 0, w, h);
@@ -17298,9 +20723,9 @@ var LynnRoom3D = (() => {
         [0, Math.PI / 2, 0]
       );
     }
-    box2(desk, [2.92, 0.092, 0.046], endGrain, [0, 0.74, 0.378]);
+    box3(desk, [2.92, 0.092, 0.046], endGrain, [0, 0.74, 0.378]);
     for (const x of [-1.048, 1.048]) {
-      box2(desk, [0.713, 0.142, 0.72], endGrain, [x, 0.711, -0.028]);
+      box3(desk, [0.713, 0.142, 0.72], endGrain, [x, 0.711, -0.028]);
       addMesh2(desk, easedBoard(0.675, 0.124, 0.041, 0.01, 0.011), walnut, [x, 0.712, -0.403]);
       for (const shift of [-0.069, 0.069]) cylinder2(
         desk,
@@ -17390,8 +20815,8 @@ var LynnRoom3D = (() => {
       }
     });
     const paperEdge = material2(16644073, { map: pageEdges, roughness: 0.95 });
-    box2(diary, [0.285, 0.019, 0.37], paperEdge, [-0.1425, 4e-3, 0]);
-    box2(diary, [0.285, 0.019, 0.37], paperEdge, [0.1425, 4e-3, 0]);
+    box3(diary, [0.285, 0.019, 0.37], paperEdge, [-0.1425, 4e-3, 0]);
+    box3(diary, [0.285, 0.019, 0.37], paperEdge, [0.1425, 4e-3, 0]);
     const pages = new PlaneGeometry(0.57, 0.37, 36, 1);
     const corners = pages.attributes.position;
     for (let i = 0; i < corners.count; i++) {
@@ -17421,18 +20846,18 @@ var LynnRoom3D = (() => {
     cylinder2(fountainPen, 7e-3, 9e-3, 0.165, pen, [0, 0, 0], 20, sideways);
     cylinder2(fountainPen, 0.01, 0.01, 0.027, brass, [0.085, 0, 0], 20, sideways);
     const cupX = -1.26, cupZ = 0.279;
-    const stoneware = material2(11117965, { map: tools.glaze, roughness: 0.46 });
+    const stoneware = material2(11117965, { map: tools2.glaze, roughness: 0.46 });
     const foot = addMesh2(desk, easedBoard(0.293, 0.248, 0.013, 4e-3, 0.029), endGrain, [cupX, 0.88, cupZ], [floor, 0, 0]);
     foot.castShadow = false;
     const cupProfile = [[0, 0], [0.081, 0], [0.086, 0.017], [0.094, 0.149], [0.089, 0.159], [0.081, 0.159], [0.075, 0.147], [0.07, 0.02], [0, 0.02]];
     addMesh2(desk, new LatheGeometry(cupProfile.map(([r, h]) => new Vector2(r, h)), 40), stoneware, [cupX, 0.887, cupZ]);
     const graphite = material2(3947573, { roughness: 0.82 });
-    for (const [offset, tilt, color, height] of [[-0.03, 0.16, 9790026, 0.231], [0.021, -0.23, 4350293, 0.277]]) {
+    for (const [offset, tilt, color2, height] of [[-0.03, 0.16, 9790026, 0.231], [0.021, -0.23, 4350293, 0.277]]) {
       const woodPencil = new Group();
       woodPencil.position.set(cupX + offset, 0.914, cupZ);
       woodPencil.rotation.z = tilt;
       desk.add(woodPencil);
-      cylinder2(woodPencil, 6e-3, 6e-3, height, material2(color, { roughness: 0.78 }), [0, height / 2, 0], 6);
+      cylinder2(woodPencil, 6e-3, 6e-3, height, material2(color2, { roughness: 0.78 }), [0, height / 2, 0], 6);
       cylinder2(woodPencil, 2e-3, 6e-3, 0.016, walnut, [0, height + 8e-3, 0], 6);
       cylinder2(woodPencil, 0, 2e-3, 7e-3, graphite, [0, height + 0.019, 0], 8);
     }
@@ -17465,7 +20890,7 @@ var LynnRoom3D = (() => {
     for (const side of [-1, 1]) {
       cylinder2(chair, 0.026, 0.016, 0.427, walnut, [side * 0.235, 0.219, 0.23], 16, [-0.12, 0, side * 0.098]);
       cylinder2(chair, 0.029, 0.022, 0.779, walnut, [side * 0.235, 0.4, -0.236], 16, [0.102, 0, side * 0.06]);
-      box2(chair, [0.038, 0.048, 0.419], endGrain, [side * 0.235, 0.24, -8e-3]);
+      box3(chair, [0.038, 0.048, 0.419], endGrain, [side * 0.235, 0.24, -8e-3]);
     }
     addMesh2(chair, easedBoard(0.62, 0.559, 0.056, 0.016, 0.028), walnut, [0, 0.441, 0], [floor, 0, 0]);
     addMesh2(chair, easedBoard(0.57, 0.493, 0.084, 0.034, 0.024), leather, [0, 0.497, 0.028], [floor, 0, 0]);
@@ -17485,11 +20910,11 @@ var LynnRoom3D = (() => {
     );
     return { label: "David \u4E66\u684C\u53F0\u706F", light, material: porcelain, onIntensity: 0.68, fixtures: [shade, bulb] };
   }
-  function buildDavidFurniture(room, tools) {
-    const oak = tools.material(12952461, { map: tools.grain, roughness: 0.56 });
-    const darkWood = tools.material(9336423, { map: tools.grain, roughness: 0.63 });
-    const lamp = furnishDesk(room, tools);
-    furnishBookcase(room, tools, oak, darkWood);
+  function buildDavidFurniture(room, tools2) {
+    const oak2 = tools2.material(12952461, { map: tools2.grain, roughness: 0.56 });
+    const darkWood = tools2.material(9336423, { map: tools2.grain, roughness: 0.63 });
+    const lamp = furnishDesk(room, tools2);
+    furnishBookcase(room, tools2, oak2, darkWood);
     return { lamp, obstacles: [
       [0.02, 3.42, 2.13, 3.46],
       [1.31, 2.17, 1.35, 2.22],
@@ -17515,7 +20940,7 @@ var LynnRoom3D = (() => {
     });
     const pillow = pillowParts(), cord = material2(12035981, { roughness: 0.88 });
     const ray = new Raycaster(), inward = new Vector3(-1, 0, 0);
-    for (const [offset, color, twist] of [[-0.24, 12757112, -0.13], [0.27, 13352897, 0.18]]) {
+    for (const [offset, color2, twist] of [[-0.24, 12757112, -0.13], [0.27, 13352897, 0.18]]) {
       const z = mid.z + offset * size.z, y = mid.y + 0.18 * size.y;
       ray.set(room.localToWorld(new Vector3(mid.x + size.x, y, z)), inward);
       const back = ray.intersectObject(sofa, true)[0];
@@ -17523,7 +20948,7 @@ var LynnRoom3D = (() => {
       const pad = addMesh2(
         room,
         pillow.body,
-        material2(color, { map: weave, roughness: 0.93 }),
+        material2(color2, { map: weave, roughness: 0.93 }),
         [x, y, z],
         [1.26, Math.PI / 2 + twist, 0],
         [0.52, 0.66, 0.63]
@@ -17532,17 +20957,17 @@ var LynnRoom3D = (() => {
       addMesh2(pad, pillow.piping, cord);
     }
   }
-  function dressDavidCoffeeTable(room, table, { box: box2, cylinder: cylinder2, addMesh: addMesh2, material: material2, glaze }) {
+  function dressDavidCoffeeTable(room, table, { box: box3, cylinder: cylinder2, addMesh: addMesh2, material: material2, glaze }) {
     room.updateWorldMatrix(true, false);
     const bounds = new Box3().setFromObject(table);
-    const center = room.worldToLocal(bounds.getCenter(new Vector3()));
+    const center2 = room.worldToLocal(bounds.getCenter(new Vector3()));
     const top2 = bounds.max.y;
     const linen = material2(8019287, { roughness: 0.88 });
     const paper = material2(14865339, { roughness: 0.88 });
-    const x = center.x - 0.051, z = center.z + 0.2, angle = [0, -0.16, 0];
-    box2(room, [0.335, 0.035, 0.25], paper, [x, top2 + 0.024, z], angle);
+    const x = center2.x - 0.051, z = center2.z + 0.2, angle = [0, -0.16, 0];
+    box3(room, [0.335, 0.035, 0.25], paper, [x, top2 + 0.024, z], angle);
     for (const y of [6e-3, 0.045]) addMesh2(room, easedBoard(0.359, 0.273, 0.012, 4e-3), linen, [x, top2 + y, z], [-Math.PI / 2, 0, -0.16]);
-    const cupX = center.x + 0.05, cupZ = center.z - 0.19;
+    const cupX = center2.x + 0.05, cupZ = center2.z - 0.19;
     const ceramic = material2(13020550, { map: glaze, roughness: 0.33 });
     cylinder2(room, 0.12, 0.107, 0.012, linen, [cupX, top2 + 7e-3, cupZ], 36);
     const profile = [[0, 0], [0.055, 0], [0.069, 0.018], [0.077, 0.101], [0.073, 0.11], [0.064, 0.103], [0.06, 0.022], [0, 0.018]];
@@ -17558,19 +20983,19 @@ var LynnRoom3D = (() => {
   var age = (v) => Date.now() - v.start;
   var duskDuration = 1e5;
   var alive = (cue) => cue && age(cue) >= -3500 && age(cue) < duskDuration;
-  function mountRoomCorners({ scene, stage, hud, tools, camera, canvas, box: box2, role, photos, loadPhotoURL, onPhoto, shared, dusk, send, publish }) {
-    const center = davidRoomX / 2;
+  function mountRoomCorners({ scene, stage, hud, tools: tools2, camera, canvas, box: box3, role, photos, loadPhotoURL, onPhoto, shared, dusk, send, publish }) {
+    const center2 = davidRoomX / 2;
     const violet = new MeshStandardMaterial({ color: 6702687, roughness: 0.63 });
     const walnut = new MeshStandardMaterial({ color: 7687993, roughness: 0.46 });
     const stand = new Group();
-    stand.position.set(center, 0, -3.06);
+    stand.position.set(center2, 0, -3.06);
     scene.add(stand);
-    box2(stand, [2.12, 0.075, 0.24], walnut, [0, 0.47, 0]);
-    for (const x of [-0.77, 0.77]) box2(stand, [0.105, 0.16, 0.14], violet, [x, 0.36, -0.025]);
+    box3(stand, [2.12, 0.075, 0.24], walnut, [0, 0.47, 0]);
+    for (const x of [-0.77, 0.77]) box3(stand, [0.105, 0.16, 0.14], violet, [x, 0.36, -0.025]);
     const frames = {};
     for (const [i, who] of roles.entries()) {
       const x = i * 0.92 - 0.46;
-      box2(stand, [0.75, 0.44, 0.051], walnut, [x, 0.73, -0.04]);
+      box3(stand, [0.75, 0.44, 0.051], walnut, [x, 0.73, -0.04]);
       const plane = new Mesh(new PlaneGeometry(0.67, 0.36), new MeshBasicMaterial({ color: 16771793, toneMapped: false }));
       plane.position.set(x, 0.735, -0.011);
       stand.add(plane);
@@ -17586,7 +21011,7 @@ var LynnRoom3D = (() => {
     const duskBtn = document.createElement("button");
     duskBtn.type = "button";
     duskBtn.className = "room-light-trigger";
-    tools.append(duskBtn);
+    tools2.append(duskBtn);
     const msg = document.createElement("output");
     msg.setAttribute("role", "status");
     msg.hidden = true;
@@ -17622,8 +21047,8 @@ var LynnRoom3D = (() => {
     .room-corner-exhibits img{width:100%;height:112px;object-fit:contain;display:block}.room-corner-kicker{font-size:12px;color:#6c5677}
   `;
     stage.append(style);
-    function state(data, queued) {
-      corner = data;
+    function state(data2, queued) {
+      corner = data2;
       pending = new Map(queued);
       const items = exhibits();
       for (const who of roles) {
@@ -17667,10 +21092,10 @@ var LynnRoom3D = (() => {
       }
     }
     function exhibits() {
-      const result = (corner?.exhibits || []).slice();
+      const result2 = (corner?.exhibits || []).slice();
       const mine = pending.get("exhibit");
-      if (!mine) return result;
-      const others = result.filter((v) => v.author !== role);
+      if (!mine) return result2;
+      const others = result2.filter((v) => v.author !== role);
       return mine.photo === null ? others : [...others, { author: role, photo: mine.photo, text: mine.text }];
     }
     const ownNote = () => pending.get("note")?.text ?? corner?.note ?? "";
@@ -17858,7 +21283,7 @@ var LynnRoom3D = (() => {
       step() {
         const p = camera.position;
         room = suiteZone(p.x);
-        nearHall = room === "hall" && Math.hypot(p.x - center, p.z + 3.06) < 2.05;
+        nearHall = room === "hall" && Math.hypot(p.x - center2, p.z + 3.06) < 2.05;
         nearBalcony = room !== "hall" && p.z > 4.9;
         exhibitBtn.hidden = !nearHall;
         duskBtn.hidden = !dusk || !nearBalcony && !joinedDusk;
@@ -17886,20 +21311,20 @@ var LynnRoom3D = (() => {
   var label = (role) => role === "david" ? "David" : "Lynn";
   var uid = () => globalThis.crypto?.randomUUID?.() || "board-" + Date.now() + "-" + Math.random().toString(36).slice(2);
   var compare = (a, b) => (a.seq ?? Infinity) === (b.seq ?? Infinity) ? 0 : (a.seq ?? Infinity) - (b.seq ?? Infinity);
-  function mountHallBoard({ scene, stage, hud, camera, canvas, box: box2, role, shared, send }) {
-    const group = new Group();
-    group.position.set(centerX, 1.64, wallZ);
-    group.scale.set(0.88, 0.88, 1);
-    scene.add(group);
+  function mountHallBoard({ scene, stage, hud, camera, canvas, box: box3, role, shared, send }) {
+    const group2 = new Group();
+    group2.position.set(centerX, 1.64, wallZ);
+    group2.scale.set(0.88, 0.88, 1);
+    scene.add(group2);
     const birch = new MeshStandardMaterial({ color: 10583390, roughness: 0.52 });
     const trim = new MeshStandardMaterial({ color: 5983844, roughness: 0.52 });
-    box2(group, [2.52, 1.49, 0.04], birch, [0, 0, 4e-3]);
-    for (const y of [-0.748, 0.748]) box2(group, [2.56, 0.051, 0.07], trim, [0, y, 0.012]);
-    for (const x of [-1.255, 1.255]) box2(group, [0.052, 1.52, 0.07], trim, [x, 0, 0.012]);
-    box2(group, [1.08, 0.06, 0.17], birch, [0.58, -0.788, 0.083]);
-    for (const [i, color2] of colors.entries()) {
-      const barrel = new MeshStandardMaterial({ color: color2, roughness: 0.45 });
-      box2(group, [0.15, 0.023, 0.023], barrel, [0.25 + i * 0.21, -0.74, 0.109], [0, -0.16, 0]);
+    box3(group2, [2.52, 1.49, 0.04], birch, [0, 0, 4e-3]);
+    for (const y of [-0.748, 0.748]) box3(group2, [2.56, 0.051, 0.07], trim, [0, y, 0.012]);
+    for (const x of [-1.255, 1.255]) box3(group2, [0.052, 1.52, 0.07], trim, [x, 0, 0.012]);
+    box3(group2, [1.08, 0.06, 0.17], birch, [0.58, -0.788, 0.083]);
+    for (const [i, color3] of colors.entries()) {
+      const barrel = new MeshStandardMaterial({ color: color3, roughness: 0.45 });
+      box3(group2, [0.15, 0.023, 0.023], barrel, [0.25 + i * 0.21, -0.74, 0.109], [0, -0.16, 0]);
     }
     const sheet = document.createElement("canvas");
     sheet.width = 1024;
@@ -17909,20 +21334,20 @@ var LynnRoom3D = (() => {
     texture.anisotropy = 4;
     const face = new Mesh(new PlaneGeometry(2.46, 1.46), new MeshBasicMaterial({ map: texture, toneMapped: false }));
     face.position.z = 0.03;
-    group.add(face);
+    group2.add(face);
     const paper = sheet.getContext("2d");
     const drawLayer = document.createElement("canvas");
     drawLayer.width = 664;
     drawLayer.height = 390;
     const ink = drawLayer.getContext("2d");
     const records = /* @__PURE__ */ new Map(), key = (author, id2) => author + ":" + id2;
-    let nearby = false, dialog = null, area2 = null, notes = null, form = null, undo = null, stat = null, color = 0, pointer = null, stroke = null, qty = 0, offline = false, ready = false;
+    let nearby = false, dialog = null, area2 = null, notes = null, form = null, undo = null, stat = null, color2 = 0, pointer = null, stroke = null, qty = 0, offline = false, ready = false;
     let layoutFrame = 0, draftText = "";
     const ray = new Raycaster(), aim = new Vector2();
-    function path(ctx, data, w, h) {
-      if (!data?.points?.length) return;
-      const p = data.points, x = (i) => p[i] * w / 1023, y = (i) => p[i] * h / 1023;
-      ctx.strokeStyle = ctx.fillStyle = colors[data.color];
+    function path(ctx, data2, w, h) {
+      if (!data2?.points?.length) return;
+      const p = data2.points, x = (i) => p[i] * w / 1023, y = (i) => p[i] * h / 1023;
+      ctx.strokeStyle = ctx.fillStyle = colors[data2.color];
       ctx.lineWidth = 3.8;
       ctx.lineCap = ctx.lineJoin = "round";
       ctx.beginPath();
@@ -17955,7 +21380,7 @@ var LynnRoom3D = (() => {
       ink.clearRect(0, 0, 664, 390);
       for (const item of entries("stroke")) path(ink, item.data, 664, 390);
     }
-    function paint() {
+    function paint2() {
       if (layoutFrame) cancelAnimationFrame(layoutFrame);
       layoutFrame = 0;
       paper.fillStyle = "#fffaf0";
@@ -18013,7 +21438,7 @@ var LynnRoom3D = (() => {
       }
     }
     function schedulePaint() {
-      if (!layoutFrame) layoutFrame = requestAnimationFrame(paint);
+      if (!layoutFrame) layoutFrame = requestAnimationFrame(paint2);
     }
     function renderNotes() {
       if (!notes) return;
@@ -18061,17 +21486,17 @@ var LynnRoom3D = (() => {
       const t = !shared ? "\u53EA\u5728\u5F53\u524D\u623F\u95F4\u53EF\u89C1" : qty ? offline ? "\u5DF2\u6682\u5B58\u5728\u8FD9\u4E2A\u6807\u7B7E\u9875\uFF0C\u8054\u7F51\u540E\u8865\u4F20" : "\u6B63\u5728\u540C\u6B65\u2026" : offline ? "\u767D\u677F\u6682\u672A\u8FDE\u63A5" : ready ? "\u767D\u677F\u5DF2\u540C\u6B65" : "\u6B63\u5728\u8BFB\u53D6\u767D\u677F\u2026";
       if (stat.textContent !== t) stat.textContent = t;
     }
-    function commit(kind, data) {
-      const m = { id: uid(), kind, data };
+    function commit(kind, data2) {
+      const m = { id: uid(), kind, data: data2 };
       accept([m]);
       send(m);
     }
     function finish() {
       if (pointer === null) return;
-      const data = stroke;
+      const data2 = stroke;
       stroke = null;
       pointer = null;
-      if (data?.points.length) commit("stroke", data);
+      if (data2?.points.length) commit("stroke", data2);
     }
     const style = document.createElement("style");
     style.textContent = `
@@ -18121,18 +21546,18 @@ var LynnRoom3D = (() => {
         field.value = "";
         draftText = "";
       };
-      const tools = dialog.querySelector(".room-board-tools");
+      const tools2 = dialog.querySelector(".room-board-tools");
       const swatches = ["\u7D2B", "\u84DD", "\u73AB\u7470", "\u7EFF"].map((name2, i) => {
         const b = document.createElement("button");
         b.type = "button";
         b.textContent = name2;
         b.style.color = colors[i];
-        b.setAttribute("aria-pressed", String(color === i));
+        b.setAttribute("aria-pressed", String(color2 === i));
         b.onclick = () => {
-          color = i;
+          color2 = i;
           swatches.forEach((c, j) => c.setAttribute("aria-pressed", String(i === j)));
         };
-        tools.append(b);
+        tools2.append(b);
         return b;
       });
       undo = document.createElement("button");
@@ -18142,8 +21567,8 @@ var LynnRoom3D = (() => {
         const mine = entries("stroke").findLast((v) => v.author === role);
         if (mine) commit("erase", mine.id);
       };
-      tools.append(undo);
-      function sample(e) {
+      tools2.append(undo);
+      function sample2(e) {
         const bounds = area2.getBoundingClientRect(), q = (n) => Math.round(Math.max(0, Math.min(1, n)) * 1023);
         const x = q((e.clientX - bounds.left) / bounds.width), y = q((e.clientY - bounds.top) / bounds.height), p = stroke.points;
         if (p.length && Math.hypot(p.at(-2) - x, p.at(-1) - y) < 4) return;
@@ -18154,16 +21579,16 @@ var LynnRoom3D = (() => {
       area2.onpointerdown = (e) => {
         if (pointer !== null || e.button !== 0) return;
         pointer = e.pointerId;
-        stroke = { color, points: [] };
+        stroke = { color: color2, points: [] };
         area2.setPointerCapture(pointer);
-        sample(e);
+        sample2(e);
       };
       area2.onpointermove = (e) => {
-        if (e.pointerId === pointer) sample(e);
+        if (e.pointerId === pointer) sample2(e);
       };
       area2.onpointerup = area2.onpointercancel = area2.onlostpointercapture = (e) => {
         if (e.pointerId !== pointer) return;
-        if (e.type === "pointerup") sample(e);
+        if (e.type === "pointerup") sample2(e);
         finish();
       };
       dialog.querySelector("[data-board-close]").onclick = () => dialog.close();
@@ -18177,7 +21602,7 @@ var LynnRoom3D = (() => {
       dialog.showModal();
       queue(qty, offline, ready);
       renderNotes();
-      paint();
+      paint2();
       return true;
     }
     trigger.onclick = open;
@@ -18189,7 +21614,7 @@ var LynnRoom3D = (() => {
       ray.setFromCamera(aim, camera);
       return !!ray.intersectObject(face)[0];
     }
-    paint();
+    paint2();
     window.addEventListener("pagehide", finish);
     return {
       accept,
@@ -18225,7 +21650,7 @@ var LynnRoom3D = (() => {
   var rooms = ["lynn", "david"];
   var name = (r) => r === "lynn" ? "Lynn" : "David";
   var uid2 = () => globalThis.crypto?.randomUUID?.() || "mark-" + Date.now() + "-" + Math.random().toString(36).slice(2);
-  function mountThreshold({ scene, stage, hud, canvas, box: box2, camera, snow, shared, change, gesture, send, previewInk, peer, shadow }) {
+  function mountThreshold({ scene, stage, hud, canvas, box: box3, camera, snow, shared, change, gesture, send, previewInk, peer, shadow }) {
     const doors = {}, walls = {}, buttons = document.createElement("div");
     buttons.className = "room-threshold-tools";
     const style = document.createElement("style");
@@ -18252,11 +21677,11 @@ var LynnRoom3D = (() => {
       buttons.append(b);
       return b;
     };
-    const material2 = (color, metalness = 0) => new MeshStandardMaterial({ color, metalness, roughness: metalness ? 0.34 : 0.69 });
+    const material2 = (color2, metalness = 0) => new MeshStandardMaterial({ color: color2, metalness, roughness: metalness ? 0.34 : 0.69 });
     const walnut = material2(7426880), inset = material2(4798254), bronze = material2(11901024, 0.65);
     walnut.shadowSide = FrontSide;
     const halfLeaf = 0.516;
-    let near = null, pane = null, editor = null, editing = null, surface = null, live = null, pen = null, audio = null, cooldown = 0, noteTimer = 0;
+    let near2 = null, pane = null, editor = null, editing = null, surface = null, live = null, pen = null, audio = null, cooldown = 0, noteTimer = 0;
     const fine = matchMedia("(any-pointer:fine)");
     const ray = new Raycaster(), aim = new Vector2();
     let draftId = null, otherInk = null, interrupted = false, arrival = null, waiting = null;
@@ -18323,19 +21748,19 @@ var LynnRoom3D = (() => {
         const g2 = new Group();
         scene.add(g2);
         g2.position.set(x, 0, hallZ + sign2 * halfLeaf);
-        box2(g2, [0.095, 2.93, 2 * halfLeaf], walnut, [0, 1.455, 0]);
-        if (sign2 === 1) box2(g2, [0.019, 2.92, 0.035], walnut, [-side * 0.055, 1.455, -halfLeaf]);
+        box3(g2, [0.095, 2.93, 2 * halfLeaf], walnut, [0, 1.455, 0]);
+        if (sign2 === 1) box3(g2, [0.019, 2.92, 0.035], walnut, [-side * 0.055, 1.455, -halfLeaf]);
         for (const face of [-1, 1]) {
-          for (const y of [0.76, 2.03]) box2(g2, [0.012, 1.05, 0.78], inset, [face * 0.053, y, 0]);
-          box2(g2, [0.035, 0.22, 0.035], bronze, [face * 0.078, 1.13, -sign2 * 0.33]);
+          for (const y of [0.76, 2.03]) box3(g2, [0.012, 1.05, 0.78], inset, [face * 0.053, y, 0]);
+          box3(g2, [0.035, 0.22, 0.035], bronze, [face * 0.078, 1.13, -sign2 * 0.33]);
         }
         return g2;
       });
-      box2(scene, [0.145, 0.22, 0.033], inset, [x + side * 0.39, 1.31, hallZ + 1.003]);
+      box3(scene, [0.145, 0.22, 0.033], inset, [x + side * 0.39, 1.31, hallZ + 1.003]);
       const keycap = bronze.clone();
       keycap.emissive.setHex(16759923);
       keycap.emissiveIntensity = 0;
-      box2(scene, [0.076, 0.08, 0.025], keycap, [x + side * 0.39, 1.31, hallZ + 0.976]);
+      box3(scene, [0.076, 0.08, 0.025], keycap, [x + side * 0.39, 1.31, hallZ + 0.976]);
       doors[r] = { x, leaves, keycap, lastRing: -Infinity, open: false, t: 0 };
       if (!snow) continue;
       const c = document.createElement("canvas");
@@ -18370,7 +21795,7 @@ var LynnRoom3D = (() => {
         f.fill();
       }
       walls[r] = { c, frost, base: c.cloneNode(), tex, mesh: m, marks: [], x: m.position.x };
-      paint(r, true);
+      paint2(r, true);
     }
     function stroke(ctx, points) {
       if (!points?.length) return;
@@ -18391,7 +21816,7 @@ var LynnRoom3D = (() => {
       }
       ctx.restore();
     }
-    function paint(r, rebuild = false) {
+    function paint2(r, rebuild = false) {
       const w = walls[r];
       if (!w) return;
       const ctx = w.c.getContext("2d");
@@ -18424,14 +21849,14 @@ var LynnRoom3D = (() => {
         w.marks = w.marks.slice(-48);
         changed.add(m.room);
       }
-      for (const r of changed) paint(r, true);
+      for (const r of changed) paint2(r, true);
     }
     function receiveInk(mark) {
       if (!otherInk && !mark || otherInk?.id === mark?.id && otherInk?.points?.join(",") === mark?.points?.join(",")) return;
       const old = otherInk?.room;
       otherInk = mark;
-      if (old && old !== mark?.room) paint(old);
-      if (mark) paint(mark.room);
+      if (old && old !== mark?.room) paint2(old);
+      if (mark) paint2(mark.room);
     }
     function commit(points, id2 = uid2()) {
       const m = { room: editing, id: id2, points };
@@ -18470,7 +21895,7 @@ var LynnRoom3D = (() => {
       if (live.length >= 256) live = live.filter((_, i) => i % 4 < 2);
       live.push(x, y);
       previewInk({ room: editing, id: draftId, points: live.slice() });
-      paint(editing);
+      paint2(editing);
     }
     function finishStroke() {
       if (pen === null) return;
@@ -18529,7 +21954,7 @@ var LynnRoom3D = (() => {
       editor.querySelector("strong").textContent = name(pane) + " \u7684\u96EA\u591C\u7A97\u73BB\u7483";
       surface = editor.querySelector("canvas");
       stage.append(editor);
-      const sample = (e) => {
+      const sample2 = (e) => {
         const b = surface.getBoundingClientRect();
         point((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height);
       };
@@ -18537,14 +21962,14 @@ var LynnRoom3D = (() => {
         if (pen !== null || e.button !== 0) return;
         startStroke(e.pointerId);
         surface.setPointerCapture(pen);
-        sample(e);
+        sample2(e);
       };
       surface.onpointermove = (e) => {
-        if (e.pointerId === pen) sample(e);
+        if (e.pointerId === pen) sample2(e);
       };
       const finish = (e) => {
         if (e.pointerId !== pen) return;
-        if (e.type === "pointerup") sample(e);
+        if (e.type === "pointerup") sample2(e);
         finishStroke();
       };
       surface.onpointerup = surface.onpointercancel = surface.onlostpointercapture = finish;
@@ -18561,33 +21986,33 @@ var LynnRoom3D = (() => {
         surface = null;
         editor.remove();
         editor = null;
-        paint(r);
+        paint2(r);
         canvas.focus({ preventScroll: true });
       };
       editor.showModal();
       queue(queued, offline);
-      paint(editing);
+      paint2(editing);
     }
     const occupied = (r, p) => p && Math.abs(p.x - doors[r].x) < 0.36 && Math.abs(p.z - hallZ) < 1.14;
     function toggle() {
-      if (!near) return;
-      const d = doors[near];
-      if (d.open && (occupied(near, camera.position) || occupied(near, peer()))) {
+      if (!near2) return;
+      const d = doors[near2];
+      if (d.open && (occupied(near2, camera.position) || occupied(near2, peer()))) {
         toast("\u95E8\u53E3\u6709\u4EBA\uFF0C\u7B49\u8D70\u5F00\u4E00\u70B9\u518D\u5173\u95E8");
         return;
       }
       d.open = !d.open;
-      change("entry-" + near, d.open);
+      change("entry-" + near2, d.open);
       canvas.focus({ preventScroll: true });
     }
     const doorBtn = action("", toggle), bellBtn = action("\u6309\u95E8\u94C3", () => {
-      if (!near || Date.now() < cooldown) return;
+      if (!near2 || Date.now() < cooldown) return;
       cooldown = Date.now() + 2e3;
       arm();
-      chime(near);
+      chime(near2);
       const id2 = uid2();
-      waiting = { room: near, id: id2, until: Date.now() + 24e3 };
-      gesture({ id: id2, kind: "bell-" + near });
+      waiting = { room: near2, id: id2, until: Date.now() + 24e3 };
+      gesture({ id: id2, kind: "bell-" + near2 });
     }), inkBtn = action("\u5728\u96FE\u7A97\u4E0A\u5199\u5B57", write);
     const replyBtn = action("\u6765\u5566", () => {
       if (!arrival || arrival.until < Date.now() || suiteZone(camera.position.x) !== arrival.room) return;
@@ -18615,7 +22040,7 @@ var LynnRoom3D = (() => {
         doors[r].open = v;
       },
       toggleNear() {
-        if (near) {
+        if (near2) {
           toggle();
           return true;
         }
@@ -18626,16 +22051,16 @@ var LynnRoom3D = (() => {
       },
       step(dt, available) {
         const p = camera.position;
-        near = available ? rooms.find((r) => Math.abs(p.x - doors[r].x) < 1.45 && Math.abs(p.z - hallZ) < 1.2) : null;
+        near2 = available ? rooms.find((r) => Math.abs(p.x - doors[r].x) < 1.45 && Math.abs(p.z - hallZ) < 1.2) : null;
         pane = available && snow ? rooms.find((r) => Math.abs(p.x - walls[r].x) < 1.85 && p.z > 2.85 && p.z < 4.61) : null;
-        doorBtn.hidden = !near;
-        bellBtn.hidden = !near || (near === "lynn" ? p.x > doors.lynn.x : p.x < doors.david.x);
+        doorBtn.hidden = !near2;
+        bellBtn.hidden = !near2 || (near2 === "lynn" ? p.x > doors.lynn.x : p.x < doors.david.x);
         inkBtn.hidden = !pane;
         replyBtn.hidden = !arrival || arrival.until < Date.now() || suiteZone(p.x) !== arrival.room;
         inkHint.hidden = !pane || !fine.matches || !!editor;
         canvas.classList.toggle("is-inking", !!pane && fine.matches && !editor);
-        if (near) {
-          const label2 = (doors[near].open ? "\u5173\u4E0A" : "\u6253\u5F00") + name(near) + " \u7684\u623F\u95E8";
+        if (near2) {
+          const label2 = (doors[near2].open ? "\u5173\u4E0A" : "\u6253\u5F00") + name(near2) + " \u7684\u623F\u95E8";
           if (doorBtn.textContent !== label2) doorBtn.textContent = label2;
           bellBtn.disabled = Date.now() < cooldown;
         }
@@ -18805,13 +22230,13 @@ var LynnRoom3D = (() => {
       const cornerRead = !!onCorner && (Date.now() >= nextCorner || !!cornerWrite);
       const requestedSeat = seat, sentMark = marks[0], sentBoard = boardWrites[0], sentSpeech = pendingSpeech;
       try {
-        const result = await exchange({ visit, sequence: ++sequence, pose, door, seat, glassSince, mark: sentMark, ink, boardSince: onBoard ? boardSince : void 0, boardWrite: sentBoard, cornerRead, cornerWrite, speechRead: !!onSpeech, speech: sentSpeech, cues: cues ? Object.fromEntries(Object.entries(cues).filter(([, c]) => Date.now() - c.start < 6e5)) : null, gesture: Date.now() < gestureUntil ? gesture : null });
+        const result2 = await exchange({ visit, sequence: ++sequence, pose, door, seat, glassSince, mark: sentMark, ink, boardSince: onBoard ? boardSince : void 0, boardWrite: sentBoard, cornerRead, cornerWrite, speechRead: !!onSpeech, speech: sentSpeech, cues: cues ? Object.fromEntries(Object.entries(cues).filter(([, c]) => Date.now() - c.start < 6e5)) : null, gesture: Date.now() < gestureUntil ? gesture : null });
         if (stopped) return;
         if (door && pending.get(door.room) === door) pending.delete(door.room);
-        if (Array.isArray(result.marks)) {
-          if (result.marks.length) {
-            onMarks?.(result.marks);
-            glassSince = Math.max(glassSince, ...result.marks.map((m) => m.seq));
+        if (Array.isArray(result2.marks)) {
+          if (result2.marks.length) {
+            onMarks?.(result2.marks);
+            glassSince = Math.max(glassSince, ...result2.marks.map((m) => m.seq));
           }
           if (sentMark && marks[0] === sentMark) {
             marks.shift();
@@ -18820,20 +22245,20 @@ var LynnRoom3D = (() => {
         }
         if (cornerRead) {
           nextCorner = Date.now() + 5e3;
-          if (result.corner) {
+          if (result2.corner) {
             if (cornerWrite && cornerPending.get(cornerWrite.kind) === cornerWrite) {
               cornerPending.delete(cornerWrite.kind);
               saveCorners();
             }
-            onCorner?.(result.corner, cornerPending);
+            onCorner?.(result2.corner, cornerPending);
           }
         }
         if (onBoard) {
-          boardSupported = Array.isArray(result.board);
+          boardSupported = Array.isArray(result2.board);
           if (boardSupported) {
-            if (result.board.length) {
-              onBoard(result.board);
-              boardSince = Math.max(boardSince, ...result.board.map((m) => m.seq));
+            if (result2.board.length) {
+              onBoard(result2.board);
+              boardSince = Math.max(boardSince, ...result2.board.map((m) => m.seq));
             }
             if (sentBoard && boardWrites[0] === sentBoard) {
               boardWrites.shift();
@@ -18841,21 +22266,21 @@ var LynnRoom3D = (() => {
             }
           }
         }
-        if (sentSpeech && pendingSpeech === sentSpeech && result.speechAck?.id === sentSpeech.id) {
+        if (sentSpeech && pendingSpeech === sentSpeech && result2.speechAck?.id === sentSpeech.id) {
           pendingSpeech = null;
-          onSpeech?.(result.speechAck);
+          onSpeech?.(result2.speechAck);
         }
         failures = 0;
         reportBoard();
         reportQueue();
         reportSpeech();
         lastReply = Date.now();
-        peer = result.peer;
+        peer = result2.peer;
         for (const room of roomNames) {
-          if (!pending.has(room)) onDoor(room, Boolean(result.doors?.[room]));
+          if (!pending.has(room)) onDoor(room, Boolean(result2.doors?.[room]));
         }
         onPeer(peer);
-        if (seat === requestedSeat) onSeat?.(result.seat);
+        if (seat === requestedSeat) onSeat?.(result2.seat);
         status(peer ? peer.role === "david" ? "David \u540C\u573A" : "Lynn \u540C\u573A" : "\u7B49\u5F85\u5BF9\u65B9\u8FDB\u5165");
       } catch (_) {
         failures = Math.min(5, failures + 1);
@@ -18961,7 +22386,7 @@ var LynnRoom3D = (() => {
 
   // room-speech.js
   var liveMs = 6e3;
-  function mountRoomSpeech({ stage, hud, tools, send, retry }) {
+  function mountRoomSpeech({ stage, hud, tools: tools2, send, retry }) {
     const own = document.createElement("p"), peer = document.createElement("p");
     own.className = "room-speech-bubble room-speech-self";
     peer.className = "room-speech-bubble room-speech-peer";
@@ -18973,7 +22398,7 @@ var LynnRoom3D = (() => {
     button.className = "room-light-trigger room-speech-trigger";
     button.type = "button";
     button.textContent = "\u8BF4\u53E5\u8BDD";
-    tools.append(button);
+    tools2.append(button);
     const dialog = document.createElement("dialog");
     dialog.className = "room-speech-dialog";
     dialog.setAttribute("aria-label", "\u53D1\u4E00\u6761\u623F\u95F4\u6C14\u6CE1");
@@ -19004,8 +22429,8 @@ var LynnRoom3D = (() => {
     };
     retryButton.onclick = retry;
     const val = (message) => ({ id: message.id, text: message.text, until: performance.now() + Math.min(liveMs, Math.max(0, message.ttl)) });
-    const set = (node, m, prefix) => {
-      const s = prefix + m.text;
+    const set = (node, m, prefix2) => {
+      const s = prefix2 + m.text;
       if (node.textContent !== s) node.textContent = s;
     };
     return {
@@ -19056,6 +22481,7455 @@ var LynnRoom3D = (() => {
     };
   }
 
+  // room-kitchen-journal.js
+  function mountTastingJournal({ stage, role, api, dishName: dishName2, canvas }) {
+    const names3 = { lynn: "Lynn", david: "David" }, url = "/room/kitchen/tastings";
+    const dialog = document.createElement("dialog");
+    dialog.className = "kitchen-journal";
+    dialog.setAttribute("aria-label", "\u9910\u540E\u5C0F\u7B3A");
+    dialog.innerHTML = '<form method="dialog"><button aria-label="\u5173\u95ED\u9910\u540E\u5C0F\u7B3A">\u5173\u95ED</button></form><small>LYNN & DAVID \xB7 \u53A8\u623F\u624B\u8BB0</small><h3>\u9910\u540E\u5C0F\u7B3A</h3><p data-caption></p><section hidden><fieldset><legend>\u8FD9\u9053\u83DC\u4F60\u7ED9\u51E0\u661F\uFF1F</legend></fieldset><label>\u7559\u53E5\u8BDD\uFF08\u9009\u586B\uFF09<textarea rows="3" placeholder="\u6BD4\u5982\uFF1A\u559C\u6B22\u8C46\u8150\u714E\u8106\u7684\u90A3\u4E00\u9762\u3002"></textarea></label><button type="button" data-save>\u4FDD\u5B58\uFF0C\u7ED9\u5BF9\u65B9\u770B</button></section><p role="status"></p><div data-log></div>';
+    stage.append(dialog);
+    const q = (s) => dialog.querySelector(s), status = q("[role=status]"), field = q("fieldset"), note = q("textarea"), log2 = q("[data-log]"), save = q("[data-save]");
+    const key = "lynn:kitchen:journal:" + role + ":", read = (k) => {
+      try {
+        return JSON.parse(localStorage.getItem(key + k));
+      } catch {
+        return null;
+      }
+    }, put = (k, v) => {
+      try {
+        if (v === null) localStorage.removeItem(key + k);
+        else localStorage.setItem(key + k, JSON.stringify(v));
+      } catch {
+      }
+    };
+    let chosen = null, seq = 0, destroyed = false, pending = read("pending") || {};
+    const request = (method, body) => api(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const idKey = (r) => r.cook + ":" + r.id;
+    const title = (r) => r.title || dishName2(r.dish);
+    const score = () => Number(field.querySelector(":checked")?.value) || 0;
+    function draft() {
+      if (chosen) put("draft:" + idKey(chosen), { stars: score(), comment: note.value });
+    }
+    for (let n = 1; n <= 5; n++) {
+      const l = document.createElement("label"), r = document.createElement("input");
+      r.type = "radio";
+      r.name = "kitchen-tasting-stars";
+      r.value = n;
+      l.append(r, n + " \u661F");
+      field.append(l);
+    }
+    field.onchange = note.oninput = draft;
+    function select(r) {
+      chosen = r;
+      const d = read("draft:" + idKey(r)) || r;
+      q("section").hidden = false;
+      q("[data-caption]").textContent = "\u7ED9\u300A" + title(r) + "\u300B\u7559\u4E00\u5F20\u9910\u540E\u5C0F\u7B3A\u3002";
+      for (const input of field.querySelectorAll("input")) input.checked = Number(input.value) === d.stars;
+      note.value = d.comment || "";
+      status.textContent = "";
+      save.disabled = false;
+    }
+    function history(rows) {
+      log2.replaceChildren();
+      if (!rows.length) {
+        log2.textContent = "\u8FD8\u6CA1\u6709\u9910\u540E\u5C0F\u7B3A\u3002\u5403\u5B8C\u4E00\u4EFD\u505A\u597D\u7684\u83DC\uFF0C\u5C31\u80FD\u7559\u4E0B\u7B2C\u4E00\u5F20\u3002";
+        return;
+      }
+      for (const r of rows) {
+        const line = document.createElement("article"), label2 = document.createElement("strong");
+        label2.textContent = "\u300A" + title(r) + "\u300B \xB7 " + (r.stars ? r.stars + " / 5 \u661F" : "\u8FD8\u6CA1\u6253\u5206");
+        const meta = document.createElement("small");
+        meta.textContent = names3[r.cook] + " \u505A \xB7 " + names3[r.eater] + " \u5403";
+        const comment = document.createElement("p");
+        comment.textContent = r.comment || "";
+        line.append(label2, meta, comment);
+        if (r.eater === role) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.textContent = r.stars ? "\u6539\u4E00\u6539" : "\u5199\u5C0F\u7B3A";
+          b.onclick = () => {
+            select(r);
+            dialog.scrollTop = 0;
+          };
+          line.append(b);
+        }
+        log2.append(line);
+      }
+    }
+    async function flush() {
+      for (const [id2, m] of Object.entries(pending)) {
+        await request("POST", m);
+        delete pending[id2];
+        put("pending", Object.keys(pending).length ? pending : null);
+      }
+    }
+    const invite = document.createElement("button");
+    invite.type = "button";
+    invite.className = "kitchen-review-invite";
+    invite.hidden = true;
+    stage.append(invite);
+    let timer;
+    function afterMeal(meal) {
+      if (meal.cook === role) {
+        pending[meal.id] = meal;
+        put("pending", pending);
+        if (api) flush().catch(() => {
+        });
+      }
+      invite.textContent = "\u7ED9\u300A" + title(meal) + "\u300B\u6253\u4E2A\u5206";
+      invite.hidden = false;
+      invite.onclick = () => {
+        invite.hidden = true;
+        open(meal);
+      };
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        invite.hidden = true;
+      }, 14e3);
+    }
+    async function open(meal = null) {
+      const turn = ++seq;
+      chosen = null;
+      q("section").hidden = true;
+      q("[data-caption]").textContent = "\u4E00\u8D77\u5403\u8FC7\u7684\u83DC\uFF0C\u4E24\u4E2A\u4EBA\u90FD\u53EF\u4EE5\u56DE\u6765\u7FFB\u770B\u3002";
+      log2.replaceChildren();
+      status.textContent = "";
+      if (!dialog.open) dialog.showModal();
+      invite.hidden = true;
+      if (meal) select(meal);
+      if (!api) {
+        status.textContent = "\u5F53\u524D\u672A\u8FDE\u63A5\u9910\u684C\u3002\u8349\u7A3F\u7559\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u3002";
+        return;
+      }
+      try {
+        await flush();
+        const { entries } = await api(url);
+        if (turn === seq && !destroyed) history(entries);
+      } catch {
+        if (turn === seq) status.textContent = "\u9910\u684C\u6682\u65F6\u8FDE\u4E0D\u4E0A\u3002\u8349\u7A3F\u4F1A\u4FDD\u7559\uFF0C\u7A0D\u540E\u53EF\u91CD\u8BD5\u3002";
+      }
+    }
+    save.onclick = async () => {
+      if (!chosen || !score()) {
+        status.textContent = "\u5148\u9009 1 \u5230 5 \u661F\u5427\u3002";
+        return;
+      }
+      if (!api) {
+        draft();
+        status.textContent = "\u5C1A\u672A\u540C\u6B65\uFF0C\u8349\u7A3F\u5DF2\u7559\u5728\u672C\u673A\u3002";
+        return;
+      }
+      const r = chosen, payload = { id: r.id, cook: r.cook, comment: note.value, stars: score() };
+      save.disabled = true;
+      const turn = seq;
+      try {
+        await flush();
+        await request("PUT", payload);
+        put("draft:" + idKey(r), null);
+        if (turn === seq && !destroyed) {
+          await open();
+          status.textContent = "\u5DF2\u4FDD\u5B58\uFF0C\u5BF9\u65B9\u4E5F\u80FD\u5728\u9910\u540E\u5C0F\u7B3A\u91CC\u770B\u5230\u3002";
+        }
+      } catch {
+        if (turn === seq) {
+          status.textContent = "\u8FD8\u6CA1\u6709\u4FDD\u5B58\uFF0C\u8BF7\u91CD\u8BD5\u3002";
+          save.disabled = false;
+        }
+      }
+    };
+    dialog.addEventListener("close", () => {
+      seq++;
+      canvas.focus({ preventScroll: true });
+    });
+    function attach(panel) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = "\u9910\u540E\u5C0F\u7B3A";
+      b.onclick = () => open();
+      panel.querySelector(".kitchen-table-actions").append(b);
+    }
+    return { afterMeal, attach, destroy() {
+      destroyed = true;
+      seq++;
+      clearTimeout(timer);
+      invite.remove();
+      dialog.remove();
+    } };
+  }
+
+  // kitchen-food.js
+  var clamp3 = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  var foods = ["tomato", "egg", "noodles", "chili", "mushroom", "scallion", "shrimp", "tofu", "corn", "peas", "salmon"];
+  var pieceKey = /^piece-(?:(chili|mushroom|scallion|tofu|salmon)-)?(?:origin(?:-[0-9]+)?|[0-9]+-[0-9]+-[0-9]+)$/;
+  var glazeFoods = Object.freeze(["salmon", "tofu", "mushroom"]);
+  var finite01 = (v) => Number.isFinite(v) && v >= 0 && v <= 1;
+  function cleanFishFlakes(v) {
+    return Array.isArray(v) ? [...new Set(v.filter((id2) => typeof id2 === "string" && id2.length < 50 && pieceKey.exec(id2)?.[1] === "salmon"))].slice(0, 32) : [];
+  }
+  function flakePressure(current, done, flow, distance, delta) {
+    if (done < 0.86 || !flow.brush || distance > 0.052) return Math.max(0, current - delta * 0.26);
+    const speed = Math.hypot(flow.dx, flow.dz);
+    return Math.min(1, current + delta * Math.max(0, speed - 0.085) * (1 - distance / 0.059) * 5.1);
+  }
+  function cleanGlaze(v) {
+    const out = {};
+    if (!v || typeof v !== "object") return out;
+    for (const [id2, a] of Object.entries(v).slice(0, 72))
+      if ((glazeFoods.includes(id2) || glazeFoods.includes(pieceKey.exec(id2)?.[1])) && Array.isArray(a) && a.length === 2 && a.every(finite01) && a[0] > 0)
+        out[id2] = a.map((x) => Math.round(x * 1e3) / 1e3);
+    return out;
+  }
+  function coatSurface(previous, contact, soyShare, dt, kind) {
+    const grip = 1 - Math.exp(-clamp3(dt, 0, 0.06) * (kind === "mushroom" ? 6.2 : 4.5) * clamp3(contact, 0, 1));
+    const old = previous?.[0] || 0, stain = previous?.[1] || 0;
+    const next = old + (1 - old) * grip;
+    return [next, stain + (clamp3(soyShare, 0, 1) - stain) * grip];
+  }
+  function cleanCook(v) {
+    const out = {};
+    if (!v || typeof v !== "object") return out;
+    for (const [id2, a] of Object.entries(v).slice(0, 148))
+      if ((foods.includes(id2) || pieceKey.test(id2)) && Array.isArray(a) && a.length === 2 && a.every(finite01)) out[id2] = [...a];
+    return out;
+  }
+  var seconds = { salmon: 8.9, shrimp: 5.7, egg: 4.4, tofu: 10, mushroom: 7.4, tomato: 7, corn: 6.2, peas: 5.7, noodles: 9, chili: 4.8, scallion: 3.8 };
+  function warmPortion(pair, kind, temp, wet, dt, thickness = 1) {
+    const t = Math.min(0.12, Math.max(0, dt)), flux = clamp3((temp - 43) / 54, 0, 1.85);
+    pair[0] = clamp3(pair[0] + t * flux / (seconds[kind] || 8) / clamp3(thickness, 0.46, 1.35));
+    if (!wet && pair[0] > 0.57 && temp > 121) pair[1] = clamp3(pair[1] + t * clamp3((temp - 121) / 75, 0, 1.4) / 13);
+    return pair;
+  }
+  function moveMorsel(b, flow, wet, dt) {
+    const t = clamp3(dt, 0, 0.08), d = Math.hypot(b.x - flow.x, b.z - flow.z);
+    const k = flow.brush ? Math.max(0, 1 - d / (wet ? 0.14 : 0.087)) : 0;
+    const grain = b.kind === "peas" || b.kind === "corn", block = b.kind === "tofu";
+    const size = clamp3((b.radius || 0.02) / 0.023, 0.4, 1.8);
+    const mobility = (block ? 0.63 : grain ? 1.35 : b.kind === "noodles" ? 0.74 : 1) / Math.sqrt(size);
+    const damping = (wet ? 3.6 : grain ? 5 : 8) / mobility, drag = Math.exp(-t * damping);
+    const impulse = (1 - drag) / damping, dx = ((flow.dx || 0) * k * 2.6 - (wet ? flow.speed * b.z * 0.9 : 0)) * mobility, dz = ((flow.dz || 0) * k * 2.6 + (wet ? flow.speed * b.x * 0.9 : 0)) * mobility;
+    b.x += b.vx * impulse + dx * (t - impulse) / damping;
+    b.z += b.vz * impulse + dz * (t - impulse) / damping;
+    b.vx = b.vx * drag + dx * impulse;
+    b.vz = b.vz * drag + dz * impulse;
+    b.turn += t * (b.vx * 3 - b.vz * 2);
+    if (grain) {
+      b.rollX = (b.rollX || 0) + b.vz * t / b.radius * (wet ? 0.3 : 0.86);
+      b.rollZ = (b.rollZ || 0) - b.vx * t / b.radius * (wet ? 0.3 : 0.86);
+    }
+    const r = Math.hypot(b.x, b.z), edge = 0.159 - b.radius;
+    if (r > edge) {
+      const nx = b.x / r, nz = b.z / r, s = Math.max(0, nx * b.vx + nz * b.vz);
+      b.x = nx * edge;
+      b.z = nz * edge;
+      b.vx -= 1.24 * s * nx;
+      b.vz -= 1.24 * s * nz;
+    }
+  }
+  function separateMorsels(iter) {
+    const grid = /* @__PURE__ */ new Map(), cell = 0.08;
+    for (const a of iter) {
+      const ix = Math.floor(a.x / cell), iz = Math.floor(a.z / cell);
+      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+        const neighbors = grid.get((ix + dx + 8) * 32 + iz + dz + 8);
+        if (!neighbors) continue;
+        for (const b of neighbors) {
+          let x = a.x - b.x, z = a.z - b.z, d = Math.hypot(x, z), overlap = a.radius + b.radius - d;
+          if (overlap <= 0) continue;
+          if (d < 1e-5) {
+            x = 1;
+            z = 0;
+          } else {
+            x /= d;
+            z /= d;
+          }
+          const ma = a.radius * a.radius * (a.kind === "tofu" ? 1.25 : 1), mb = b.radius * b.radius * (b.kind === "tofu" ? 1.25 : 1);
+          const wa = mb / (ma + mb), wb = 1 - wa, push = Math.min(0.016, overlap * 0.8);
+          a.x += x * push * wa;
+          b.x -= x * push * wb;
+          a.z += z * push * wa;
+          b.z -= z * push * wb;
+          const impulse = Math.min(0, (a.vx - b.vx) * x + (a.vz - b.vz) * z) * 1.06;
+          a.vx -= impulse * x * wa;
+          a.vz -= impulse * z * wa;
+          b.vx += impulse * x * wb;
+          b.vz += impulse * z * wb;
+        }
+      }
+      const key = (ix + 8) * 32 + iz + 8;
+      if (!grid.has(key)) grid.set(key, []);
+      grid.get(key).push(a);
+    }
+    for (const bucket of grid.values()) for (const b of bucket) {
+      const edge = 0.159 - b.radius, d = Math.hypot(b.x, b.z);
+      if (d > edge) {
+        b.x *= edge / d;
+        b.z *= edge / d;
+      }
+    }
+  }
+  var phaseName = ([done, brown] = [0, 0]) => brown > 0.68 ? "\u7126\u9999" : brown > 0.16 ? "\u714E\u9EC4" : done > 0.86 ? "\u719F\u4E86" : done > 0.24 ? "\u6B63\u5728\u53D8\u719F" : "\u521A\u4E0B\u9505";
+
+  // kitchen-ceramics.js
+  var data = { "p": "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", "c": "lIJmqpN0rpd4qpN0qJFyqZJzpY5voottq5R1po9wnYZnrZZ3g2xNoottrJZ3qJFzoottpo9xpo9wr5h5sJl7oYpsq5R1nodpq5R1oYpsoIlrrpd4qJFzpI1voottsJl6o4xusZp7rJV2pI1un4hpn4hppI1ujHVXiHFTrJV3rJV2p5FysJl7q5R2pY5vqZJzpY5wpY5vrpd5ootthG1On4hpp5BxrJV2oottq5R1pY5vpo9wpI1vrpd5oYpsqpN0r5h5qZJ0qpN0oIlrpI1uqJFzsJp7sJl6pY5vqZJzsZp8r5h5qZJzrJZ3oIlqnodpgGpLqZJ0qpN0pY5vrJV3rZZ3qpN1iHFTp5Bys5x9oottpo9woYprpI1urJZ3pY5wj3hZrpd5o4xusZp8s5x9s5x+qZJzrJV3oYpsjXZXo4xuqZJzjXZYpI1umYJkjndYrJV2oottpY5wsZp7j3hZoIlroottootsrJV2n4hppY5wpY5vsJl6pI1vr5h5po9xtJ1+qJFzjXZYp5BxfGVGo4xtnodorJV2oYpsqpN0lH5fr5h6rJV2qpN0spt8rJV2p5ByoottoottpI1upY5vqJFyg2xOjXdYo4xtr5h5tJ1+j3hZrJV2p5Bxpo9xpo9woIlrq5R1p5Byo4xupI1usJl7pY5vqZJ0q5R2pY5wrpd5sZp7rZZ3rpd4nIVnqZJ0oIlqpY5vsZp7qJFztJ1+pY5vpo9xrZZ3po9wpI1uoIlqootsoIpri3RVn4hqq5R2rpd4pY5vsJl6pI1usJl7o4xtq5R1oYproYprnodoiHFSrJV3rpd4pI1vsZp7sZp8qZJzrZd4po9wr5h5ootsp5BxnYZnnIVnn4hqoIlqqpN1q5R1p5Byspt9q5R2sZp8k3xdqZJ0rZZ3oIlqrZZ3po9woIlrqpN1rZZ3ootsl4BhqZJ0r5h6p5Byrpd4kHpbqJFyrZd4rJZ3qJFyqJFyq5R1qZJzqZJ0rpd5r5h6rpd5pI1vpo9wfGVHi3RWqpN0qZJzoYprr5h5q5V2sJl7rZZ3rJV3po9xpY5vpI1upY5wk31eoYpsdV5ArZZ3rZZ3rZZ3pI1voottjXZXtJ1/tJ1+rpd5pY5wqJFzoYprrpd4p5Byootspo9wr5h5ootspI1uq5R1p5Bxo4xthG1Po4xuoIlrn4hpoYpro4xto4xurJV2ootsrpd5p5Byp5Bxq5R2rJV3rJV3oIlqoYprpo9wqpN0rpd4q5R2qpN0sJl6s5x+rpd4pI1urpd5sZp7sZp7oottoYprqJJzpo9wnodoi3RVp5BypI1vrZZ4qpN0o4xurpd4q5V2rJV2po9xo4xtpo9woYpsootsqJFzrJV2rpd4gWpLk3xdsJl7sJl7po9wln9hpY5vpo9wq5R2pI1upo9woottpo9xspt8q5R1sZp7tJ1+pY5voIlqr5h6q5R1q5R1nYZnnohpn4hpr5h6qpN1pY5vpY5vpY5vqJFzspt9ootsqJFyoIlqoYprgmtMrZZ3r5h6pY9wqZJ0o41uqJJzsZp8fmdJr5h6j3hZp5BynodprJV3o4xuq5R1rJV3rZZ3po9wr5h5spt8q5R2oottqJFyootsooxtpY5woYpsrJV2p5Byrpd4q5R1pY5wrJV2pY5vqJFyrZZ4p5BxqJFzrZZ3rZZ3p5Byj3hZoYpsqpN1pY5vqpN1qJFyqJFypY5vhG1OrZZ3nodprJV2qpN1o4xtrJV3qZJzo4xurJV2p5Bypo9xsZp7qZJzpI1vpY5voIlrrJV3oIlqn4hpoYpssZt8q5R2rZZ3qpN1rpd4j3hZjXZXqpN1q5R1oYpsoottootsr5h6sJl7o4xuq5R2tJ1+rJV3po9xpY5vo4xuiHFTqJFzjndYrZZ3rpd4qpN0po9wpY5wsZp7pI1upY5woIlrpI1um4RmqpN1hW5QpY5wpI1urpd4sZp7pI1uspt8qJFzoYprqpN1o4xtoIlrq5R2oYprpo9xnodppY5wrJV3sJl7qpN1rJV2s5x9qZJzrZZ3kXpbpY5wmYJkootsq5R1qpN1f2hKpo9xk31epY5vln9grpd5rpd4sJl7r5h5rJV2p5BxqpN1o4xtrJV3rZZ3oottsZp8sZp8qJFzq5R1qJFzrpd4inNVqJFzp5BynYZoq5R2qJFypo9xpY5wsJl7pI5vpI1vqZN0p5ByoIlqpI1urpd4moNkpY5veWJEp5Byp5ByqpN1sJp7rZZ3qJFzqZJ0qZJzsJl6oYpsrJV2qJFyn4hpo4xur5h5pY5wr5h6qpN0rZZ4rJV2qZJ0rZZ4p5ByoIlrp5BxqJFynodpoYprrZZ3s5x9qpN1qJFyrZd4spt8qZJ0kntco4xtoYprnIZnn4hpjXZXpo9xrJV2qJFzrJV2po9wpo9wrpd5qpN0e2RGooxtpY5wnYdooIlqpY5vpY5woottqJFzqZJzqZJzpI1vrpd5p5ByoottqJFzqJFyoIlqqJFyp5ByppBxsJl7o4xuspt9tJ1+q5R2pI1urZZ4rJV3pY5wkHlanodor5h6sJl7r5l6p5Byr5h5r5h5hm9Qq5R1qZJzp5Fyq5R2rZZ3pI1uoIlqr5h6inNUfWZIqpN1k3xeo4xtqJFyp5FypI1ur5h5nYZnqpN0nodorpd5pI1urJV2q5R1sZp7qpN0qJFyootsrZZ3eGFCq5R1qZJzqJFypI1uoottpY5vqZJzrZZ4qpN0pI1uqJFyp5BxhG1Opo9wqpN0n4hqqpN0jndYoIlro41uqJFzsZp8p5Bxpo9woottpo9xp5ByqJFyn4hpq5R1qpN0ootto4xusZp7r5h5r5h5sJl7qJFyr5h5q5R1oIlrn4hqo4xtrZZ3qZJzqpN0qZJzs5x+r5h5qZJzpY5vpI1vsJl6n4hqoYprqZJzgmtNo4xtpY5vsJl7pY5wrpd4rZZ3rpd4pI1vqZJ0rJV2qpN1oYpsqJJzp5ByqZJ0qZJzpI1usJl7rpd4tJ1/r5h5kXpco4xuqZJzpY5voIlqp5Bxp5Bykntcr5h5qpN0pI1vppBxspt8r5h5spt9pI1uz72czLqZzLqZ0b+ezbua0b+ey7mY1sSj2cem3Mqp2Mal08Ggz76cybeW1cOi08GgoI5tzbuaqJZ118Wk0sCf0sGfzryb2Mal2smnsZ9+z72c1sSjx7aU1cOippRzz72czryb08Gg2smnzbua1sSj0b+e0L+d1sSj2Malzbua1MKh1cOirpx7yriX2cemzLqZtqSD3Mqp0sCf2Melzryb2Mel08Gg1sSj0sCfx7WU0L6d18WktaOCz72czLqZ28mo2cemw7GQy7qY08Gg18akxrSTx7WUzLqZ1cOiybeW08GgzLqZ2Mel18Wk0cCezbua1cSi0b+eyriX0sCfzLqZ1cOi0b+evauKpJJxy7mY2Malr5580sCfzbuaz72cyriXt6WE0L6dzbua1cOi2sinz72czryb2cem0sCf1sSj2Malzryb0sCfz76cyriXy7mY1MKhzryb0L+d2Mel28mo2Mal1cOi0L6dzLqZyLaV1sWjz72c08Gg18WkzLqZzLqZ2sin2sin2cemzryb28moy7mY1sWjx7WU1cOitaOC0b+ey7mYz72czryb0L6d18Wk1sSj2sin0sCf1MKh0L6dy7mY18WkxbOSz72cybeWyLaVzbua1MKh3cuq1sWjsqB/zbya1cOiy7qYzbua1MKhybeWx7WUrZt6qph3yriX1sWj1sSj2Mal0b+ezbua0b+e08GgyLaV1cOizrybzLqZqph3ybeW0L+d1sSj0sCftqSD1cOi08Gg0sCf0sCf1sSj0b+e1cOiqph3zLqZ1MKhzbua1MOhzLqZzLqZybeW1cSiyriXyLaV1cOix7WU0b+ey7mY1cOi0sCf3cuq2Mal0cCey7mY0L6dzbyavauKzryb0b+eyLaVzbua0L6dzrybvqyL3cuq1sSj0L6d28moz72cqJZ108GgrZt6xbOSzbya0L6d0sCfuqiH3Mqp3cuq28mo08Gg1MKh1cOiy7mYx7WUyLaVyLaV18akzbua1cOizrybzryb28qowrCP0sGfzbua0b+ezbyaqJd1y7mYzrybyriX2cim2cemybeW0L6d1sSj08Gg0sCf1MKh08GgxrWTybeW08Kg0L6d2Mal2Mal1cOi08Gg1MKh08Gg0L6d0L6dsZ9+0sCfz72cx7WUz76c1sSjy7mY1cOi0L6d1MKh2Melzbuay7qYzryb0b+e0L6d0sCf1sSj0b+e2Mal1MKh1MKh1MKh0sCf2sinvKqJzbua0b+eyrmXyriXybeWybeW08Ggzbuaz72c08GgzLqZ0b+ez72c18WkyriX1sSjybiWzbuaybeWyLaVzLqZzbya0b+e1sSj3cuq18Wkz72c0sGfzrybzrybzryb08GgybeW1sSjybiW0L6d08Gg08Gg2cimvKqJzryb0sCfyriXy7mY0sGfuaeGzr2bzryb2Mal0sGfzLqZ0sGf2Mal18ak0L6d0b+ezbua1MKhyriXsZ9+1MKhyLaV1MKhxrST2Malrpx72Mal1sSj18Wk1cSi1sSj1cSi0sCfrZt6zbuaw7GQzLqZ2sin18akzryb1MKh2Mal1sSjybeWyriXybeW0b+e2Mal0L6d0sCf2sin1sSj1sSjppRzzLqZ2cemyLaV08Ggy7qYy7mY1cOizryb08Gg2sinzbua3cuq2sin2MalwrCP1sSjzLqZ1MKhzbuayLaV1sSj1MOh0L6d3Mqpq5l40L6d0sCfzLqZ18Wk2MalyrmX08Gg1sSjyLeV08Gg1sSj0b+e28mo0sCf1MKh18Wk28moy7mYzryb1sSjzbuaxbOSybeWyLeV1sSj18Wk2Mal2sin1sWj2Mal1cOi1sSjzbuao5Fw0sCfyLaV1sSjy7mY2cem08Ggzr2b0b+e1sSjzLqZx7WUyriX1MKhxrSTybeWz72czryb0b+e1cOi1cOi28qo0sCfzLqZ2sinwrCPyLaV0b+eybeWzLqZ1cOiu6mIwK6N2cem18Wkzryb08GgyriX08Gg1sWjzbuaz72cxbSSyLaVz72cuqiH18ak28mo3Mqp08Gg1sSj0sCfzbyaz76c1cOix7WU0sGfyLeV1cSi1MKh0L6d0sCfzbua1MKhsZ9+z72c0b+eybeWyLaV1MOhyLaVyriXybeW1cOi18Wkv66Mzbua1cOiz72c2cem08GgzbyaybeW0sCf0L+d18WkyriX18Wkz72c2sinz72cz76c18WkybiWyriX0cCeyriX08GgybeW0b+e0sCf28qo1sWj0L6dz72c1cOi1sSjzbyayriX1cOiy7qY0b+ex7WU2MalvLGRwreYvbKTw7iZtKmJv7SUsqeIuq+Pua6OwLWWtKmJt6yMkodoxLmawLWVv7SUvrSUvbKTt62Nt6yMtquLoJV2u7CRvLGSwLWVu7CQu7CRl4xsoZZ2xrubwriYpJl6w7iZt6yNpZp6wLWWu7CRsKWFs6iItKmJtKmKx7ycwLWVv7SVua6Pua6OwbaXvbKSu7GRt6yMvLGRv7WVvbOTxLmZu7CRtquLua6PwLWVxbqbxbqbu7CQv7SUvbKTt6yNjoNkuq+QtaqLua6OxLmavrOUx7ycxbqaw7iZxbqawbaWuK2NmI5uvLGSt6yMq6CAu7CQvLGRxLmauq+QxbqavLGRq6GBxLqauq+QoJV1uK2OvrOTsaaGwLWWwLWVwLWVipF2ipJ2fYVpcHdci5J3ho1yeYBlf4ZrfoVqeH9keoFmjJN4iI90g4pvfoZqh45zgopuho1yh45zeYBlfIRogopugoluho1yf4ZrfoVqho1yho1yf4drgYluf4dri5N3iI90h45zgoluh45zgYhtf4ZrfINojJN4goluipF2gIdsgYhthItwhYxxgoluho1yd35jeoFmfoVqhYxxi5J3g4tviI90gYhthIxwhYxxa3JXg4pvgopvgolueoFme4Jng4pve4JnYGdMgopvjJN4i5J3f4ZriJB0X2ZLfYRphItwh49zeH9kho1yg4pvfYRpg4pvfoZqiZB1iJB0aG9Uh49zh45zho1ygolugIdsfYRpho1yipF2iI90foVqgYhtWnBYYHZeVmtTWnBYUWZOVWpSTWJKVWpTTGFKUmhQVmxUUWdPW3FZVmtUUWdPYHZeWW9XVGpST2RNTWJKWW9XWG1WW3BZVmtUNUszP1Q8XXNbYXZeOk83UWdPUWZOXXNbUmhQWm9XUWdPVGpSWm9YNkw0V21VX3VdVGlRPlM7Wm9XVWtTVGlRTGJKXHFZTGJKKD4mUWdPXXJaVWtTXnNbX3VdU2lRX3RcU2lRK0EpXnNbTGJKUmhQW3BYWW9XTGJKUGVNXXJaWm9XW3FZXXNbUWdPVmxUTmRMWW9XUGVOUmhQWW9XS2FJU2lRVGlSVGpSVmtTSmBIW3FZSF1GTGFJWG5WU2lRXHFZPlM7U2hRUmhQUmdQVGpSVmtTLkQsVmxUanlfb35kaHddanlfZ3ZcYnFXYnFYaXhfaXhfbHphbnxjZ3ZccH9laXheSFc9anhfbHpha3pgYnBXZ3ZccH5lU2JIbnxjaHddZ3ZcSFY9aXdea3lgaXhec4JpRVQ7cYBmZHJZaXhfbXxibnxjW2pQZXRbdIJpZ3ZdZ3ZcbHphdYNqcoBnanlfZXRabHthbHtiZnVbYnFXbHphdINpaXdeb35kcYBndINpcYBmbHphb35kb31kbHphanhfcYBndIJpa3pgc4FobHtic4FocoBnanhfbnxjbHphcH9lcH9lcH9lb35kYnFXY3JYanlfbXxicX9ma3lgcYBma3lgdINpY3FYaXheZnRbanhfbnxjUWBHUWBGa3lgd4ZsaHdeb35kqqOFoZp8tK2Op6CBpp+BqKGDrKWHlY5wrKWGs6yOtK2OsaqLu7SVsquNtq+Rr6iKraaIsaqLqqOEpp+Ata6QqqOFsquNoJl7squMsaqMrqeIubKUtK2PtK2OpZ5/pZ5/pZ5/ta6PqqOEraaHrqeIuLGTqqOFq6SFr6iKrKWHtq+QtK2OpJ1/squMpp+Br6iKiYJks6yNqqOFq6SFraaHurOUsaqMq6SFqKGCq6SFp6CCraaIrqeIsKmKta6QuLGTrKWGsKmKr6iKtK2OsaqMm5R1squNs6yNqaKDpZ5/kotsqKGDsquMtK2OsquMi4RlsaqLsquMtK2PraaHp6CBsquNoZl7rKWHsaqLsaqMraaHqaKEtK2OubKTrKWGta6PtKKB0cCe0sCfz76czLqZ0L6dy7mY0sCf18WksqF/zryb0L6d2Maly7mYyriX1sSjzbua08Gg1cOiy7mY1MKhxrST08Gg08Gg2sin0L6dt6aE0b+ey7mY1sSj1MKh1sSj1sWj1sWjy7mY28mo1sWj18Wk2MalzLqZzryb18Wk0L6dyriX1MOhzbua1MKhwrCP0L6d08GgzLqZ3cuq2MalvKqJ0b+e0L6dzryb1cOiybeWyLaVzrybybeWyriX18Wk1cOi0L+d08Gg2cemzryb1cOi08GgzLqZzLqZz72c0sCfuaeGy7mY3Mup0L6d2cemzLqZzbua1sSj1cOi08Ggy7qYzLqZybeWyriXz72c0b+e2cem18Wkz72c1MKh2sintKKB08Ggzryb1MKhz72cy7mY1sSjz72c0sCfz72c0L6d1sSjz76c1cOizLqZzrybybeW1MKhy7mYzryb1MKh28mo18Wk1cOi18Wk0sCfu6mIzrybzbuazryb1sWjx7WU1MKh2sinz72c2Mel0L6dtaSCzbua2sin08Gg0sCf0sCfxrST0sCfzrybzLqZzLuZ2sinzbya3cuqsZ9+zr2b2MalyrmXzryby7mYzryb0b+ex7aU08Gg0sCf0sGf18WkvauK28moyriX1MKh1MKhx7WUybeW0sCf0cCezbua1cOi08GgzrybzLuZ2sinzbuazr2b1cSi0L6d1MKhyriXx7WUzrybzryb2cem2cem3Mqp2cemz72c1cOi1cOix7aU0b+e08KgybeW0L6d2cimzbua28mozryb18WkzbyazrybzLqZt6WE08Ggqph3ybeWyriX0L6d08GgwK6N0L6d3cuqzLuZvqyL0L6d08GgyriX0sCfybeWybeWzbuasZ9+0L6dzryb08Gg28mo28mo28mo08Gg08GgxrWTyriXxrSTzLqZq5l40b+ez72czrybtqWD0sCf1cOi18Wk2cemz72csJ59zbuasZ9+z72czrybzLqZzLqZzr2bv66M2sin1cOi2cimyLaVy7mYxrSTyriXx7WUybeWz76czbua0sCf2Mal2Malz72c2cemw7GQ1MKh1MKhx7WUzbua08Kgzryb2Mal2sin0L6dzrybzbyazbua1MKh1sWj08Ggz72czbuaz72cyriX0sCf0L6d1MKh28mo0cCetqSDy7qYzbua1MKhrZt6ybeWxbOSwK6N0sCf1cOi1cOi1MKh0L+d18WkzLqZ0L+dzLqZyriXy7mY0sCf0b+ezLqZ08Gg1cOi0L6d0sCf1MKh2Mal0L+dzrybuaeG08Gg1cSioY9uuaeGzbuasZ9+w7GQ2Mal1cOi1sSj1cOiy7qYzbuasqB/1sSjyriX1cOivauK1cOi2MalyrmX18Wk0b+ezLqZ3Mqp08GgybeW0L6d1sWj1cOizryb1MKh0sCfy7mYzLqZ3cuq3cuq28moz72c0sCf0b+ey7qY08GgvayKzbuax7WUy7mY08Ggz72c08Gg2cem2MalrJp50sCf1sSjxrSTxrST0b+e1cOi08Ggz72c28mo2Mal0L+d28qoz72czbua2Malt6WE0b+ex7WUz72c0b+e0sCfzbyaz72c08Kg2sin1sSj1cOiy7mYyLaVy7mYy7mY1MKh1sSjz72c1cOi2Malzbua08Gg08Kg0sGfyriXzrybzrybyriXxbOSv62M0L6dyriXzLqZ0L6d08Gg08Ggz72c28mor5181cOi08GgyLaV1MOhx7WU08KgtKKB08Gg08Gg3cuq1MKh18Wk08Gg1sSj1cOiyriXzbua1MKhyrmXt6WEzLqZ2Mal2cemr5180L6d18Wk1sSj08GgybeWz72c08Gg08Ggz76cyLeVwrGPs6GA18Wk0L6dzLqZzLuZzbua0b+eybeWzrybx7WU18Wk0sCf2sin1cOizbua2MalzLuZzbya2Mal0b+ex7WUxbOSy7mY0sCfzbua1sSj1cOiz76cz72c18Wk1MKh0L6dybeW1MKh0b+eybeWwrCPvKqJzLqZzbua2sinzbuazryb1sSjz72csqB/rJp50b+e1MOhz76c08Ggzbua2Mal1cOi1MKh18WktqSDzbua08KgzLqZzryby7mYy7mYxrSTz72c1MOh0L6d08Gg3cuq3cuqzLuZy7mYzryb2Mal0b+en41szrybxrST08GgzLqZzrybzbua0sCf28mouqiHuaiGsJ590b+eqph3zbyas6GA1cOizLuZyriX28mo0L6dvauKz72czbua18Wkz72cz72c0sCfybeWx7WUw7GQy7mY2sin08Gg2cem2sin2Mal08Ggzr2b0L6dxrSTy7mYybeWyrmXzLqZ1sSj2smnzbua0sCf1cOi2smn1sSj08Ggzrybz72cpZRyybeW2Mal0sCfzbuaq5l42Mal1sSj1sSj2Mely7mY1MKhy7mYyLaV08KgzLqZ1sSjzryb1cOi0b+e2MalqJZ12Mal2Malzbyazryb0b+e08Gg0b+e0L6d1sWjzLqZ0sCfzLuZvqyLzLqZ2Mal0b+e1cOiybiWyLaVx7WU0sCfy7mY0sCf2Mel0L6d1sWj2cem0L6dy7mYzLqZybeW08Gg1cOi0b+e0L6dzLqZ1sSj1MKh2cemrpx72Mal1cOizryb0L6dx7WU1sSjzbua08GgxrWT1cOi18Wk1sSj2sin1MKh08Ggy7mYqph3yriX1MKhzLuZyrmXtKKB08Kg1cOi28mouqiHzr2b28mo1MKhy7mYx7WU1MKh1cOi0cCezrybv62MsqB/z72cz72c1sWj2sin2cemq5l4ybeW0L6d0L6d0sCf1MKh0L6dybeW1sSj1cSi1sSjrJt50L+dtaSCybiW08Gg18Wk0L6dzrybxrSTvqyLu6qIyriX3Mqpz72c2Mal1cSi28moybeWzbua0L6d0b+esJ591sSjrZt61MKh08Gg2Malzryb0sGf28mo08GgzbuazLqZ1sSjybeW1MKh08Kg0b+e2sin18Wk1MKhz76cuaeG28moy7mY18Wky7mYzLqZ0sCf0b+eyLaV1sSjzbua28mo2Mal1sSjzr2bz72czrybzrybppRz1MKhybeW1MKhy7mY2sin0L6d2sin2sin0b+e0sCfz72c1sSj1sSjsJ590sCfrJp5yLaVzLqZ0sCf2cemz72ctKOBy7mYzryb0b+etqSDzLqZxrSTzbuax7WUsJ592cemzbua3Mqp0sCf1MKh0L6dzbua0L6d08Gg0b+ez72c08Ggx7aUybeWy7mY2sin18Wk2Mel2smn2sin2Melzrybwa+OyriXyLaVzbua1MKh08Ggy7mY18WkwrCPzryb2smn28mo18WkyriX1sSjx7WU0sCfx7aU1cOi0L6dzLqZzr2b18Wk1cSi08Gg0b+e2cemzbuaybeW0sCftqSDx7WU1sSj08GgzLuZ2Mal18Wkz72cz72c0sCf0sCf08GgzLqZyriX0sCfzrybzLqZp5V018Wk1sSjz72c1cOi2cemx7WUz72c1MKhzbuay7mY2cem2siny7qY2cem3Mup1sSjzryb0cCezryb08Gg08KgrZt6ybiW1MKhyLeV1MKh3Mqp0b+erp17z72cz76c18WkyLaVzLqZ1cOizbuayLaVzbuayriX2Mal08Gg0cCez72c0cCe2sin2cim08GgzLqZxrSTxrSTzLqZ08Gg0b+ez72c0sCf0b+e18Wk08Gg08Gg1sWjo5Fw0sCfz72czbyayLeVyriX1sSjz76c0L6d1MKh2sin2sinyriXvqyL1cOiybeWxrST1cSi0b+e1sSj2smn3Mqpzr2b28qo2cemzryb0L6d1cSixbOS08Gg18Wk0b+e08Gg08Gg3Mqp2cem0sCfzLqZ1cOi18Wkx7WUxrSTx7WU0sCf08Gg1MKh08Gg28qo2cem0b+e3Mup1cSi18WkzLqZyriXybiW0b+ezryb18Wk1sSjzLqZ2cemzLqZ28mozrybyriXzLqZ1cOizbua0sCfzLqZ1MKh1sSjy7mY2sinz72cvq2Lzryb3Mqpzryb1cOix7WUzLqZz72crJp5rZt6yriXyriX0b+e18Wk2smn28mo1MOh18WkzrybzLuZy7mYy7mYz76c1sSjzryb1cOizryb08Gg0L6d1cOi2Mal2MalxbOS1cOi0L6dtKKBzLqZx7WU0cCe18Wk3Mqp2cimzbua0b+e", "i": "AAACAAEAAAADAAIAAAAEAAMAAAAFAAQAAAAGAAUAAAAHAAYAAAAIAAcAAAAJAAgAAAAKAAkAAAALAAoAAAAMAAsAAAANAAwAAAAOAA0AAAAPAA4AAAAQAA8AAAARABAAAAASABEAAAATABIAAAAUABMAAAAVABQAAAAWABUAAAAXABYAAAAYABcAAAAZABgAAAAaABkAAAAbABoAAAAcABsAAAAdABwAAAAeAB0AAAAfAB4AAAAgAB8AAAAhACAAAAAiACEAAAAjACIAAAAkACMAAAAlACQAAAAmACUAAAAnACYAAAAoACcAAAApACgAAAAqACkAAAArACoAAAAsACsAAAAtACwAAAAuAC0AAAAvAC4AAAAwAC8AAAAxADAAAAAyADEAAAAzADIAAAA0ADMAAAA1ADQAAAA2ADUAAAA3ADYAAAA4ADcAAAA5ADgAAAA6ADkAAAA7ADoAAAA8ADsAAAA9ADwAAAA+AD0AAAA/AD4AAABAAD8AAABBAEAAAABCAEEAAABDAEIAAABEAEMAAABFAEQAAABGAEUAAABHAEYAAABIAEcAAABJAEgAAABKAEkAAABLAEoAAABMAEsAAABNAEwAAABOAE0AAABPAE4AAABQAE8AAABRAFAAAABSAFEAAABTAFIAAABUAFMAAABVAFQAAABWAFUAAABXAFYAAABYAFcAAABZAFgAAABaAFkAAABbAFoAAABcAFsAAABdAFwAAABeAF0AAABfAF4AAABgAF8AAAABAGAAAQACAGIAAQBiAGEAAgADAGMAAgBjAGIAAwAEAGQAAwBkAGMABAAFAGUABABlAGQABQAGAGYABQBmAGUABgAHAGcABgBnAGYABwAIAGgABwBoAGcACAAJAGkACABpAGgACQAKAGoACQBqAGkACgALAGsACgBrAGoACwAMAGwACwBsAGsADAANAG0ADABtAGwADQAOAG4ADQBuAG0ADgAPAG8ADgBvAG4ADwAQAHAADwBwAG8AEAARAHEAEABxAHAAEQASAHIAEQByAHEAEgATAHMAEgBzAHIAEwAUAHQAEwB0AHMAFAAVAHUAFAB1AHQAFQAWAHYAFQB2AHUAFgAXAHcAFgB3AHYAFwAYAHgAFwB4AHcAGAAZAHkAGAB5AHgAGQAaAHoAGQB6AHkAGgAbAHsAGgB7AHoAGwAcAHwAGwB8AHsAHAAdAH0AHAB9AHwAHQAeAH4AHQB+AH0AHgAfAH8AHgB/AH4AHwAgAIAAHwCAAH8AIAAhAIEAIACBAIAAIQAiAIIAIQCCAIEAIgAjAIMAIgCDAIIAIwAkAIQAIwCEAIMAJAAlAIUAJACFAIQAJQAmAIYAJQCGAIUAJgAnAIcAJgCHAIYAJwAoAIgAJwCIAIcAKAApAIkAKACJAIgAKQAqAIoAKQCKAIkAKgArAIsAKgCLAIoAKwAsAIwAKwCMAIsALAAtAI0ALACNAIwALQAuAI4ALQCOAI0ALgAvAI8ALgCPAI4ALwAwAJAALwCQAI8AMAAxAJEAMACRAJAAMQAyAJIAMQCSAJEAMgAzAJMAMgCTAJIAMwA0AJQAMwCUAJMANAA1AJUANACVAJQANQA2AJYANQCWAJUANgA3AJcANgCXAJYANwA4AJgANwCYAJcAOAA5AJkAOACZAJgAOQA6AJoAOQCaAJkAOgA7AJsAOgCbAJoAOwA8AJwAOwCcAJsAPAA9AJ0APACdAJwAPQA+AJ4APQCeAJ0APgA/AJ8APgCfAJ4APwBAAKAAPwCgAJ8AQABBAKEAQAChAKAAQQBCAKIAQQCiAKEAQgBDAKMAQgCjAKIAQwBEAKQAQwCkAKMARABFAKUARAClAKQARQBGAKYARQCmAKUARgBHAKcARgCnAKYARwBIAKgARwCoAKcASABJAKkASACpAKgASQBKAKoASQCqAKkASgBLAKsASgCrAKoASwBMAKwASwCsAKsATABNAK0ATACtAKwATQBOAK4ATQCuAK0ATgBPAK8ATgCvAK4ATwBQALAATwCwAK8AUABRALEAUACxALAAUQBSALIAUQCyALEAUgBTALMAUgCzALIAUwBUALQAUwC0ALMAVABVALUAVAC1ALQAVQBWALYAVQC2ALUAVgBXALcAVgC3ALYAVwBYALgAVwC4ALcAWABZALkAWAC5ALgAWQBaALoAWQC6ALkAWgBbALsAWgC7ALoAWwBcALwAWwC8ALsAXABdAL0AXAC9ALwAXQBeAL4AXQC+AL0AXgBfAL8AXgC/AL4AXwBgAMAAXwDAAL8AYAABAGEAYABhAMAAYQBiAMIAYQDCAMEAYgBjAMMAYgDDAMIAYwBkAMQAYwDEAMMAZABlAMUAZADFAMQAZQBmAMYAZQDGAMUAZgBnAMcAZgDHAMYAZwBoAMgAZwDIAMcAaABpAMkAaADJAMgAaQBqAMoAaQDKAMkAagBrAMsAagDLAMoAawBsAMwAawDMAMsAbABtAM0AbADNAMwAbQBuAM4AbQDOAM0AbgBvAM8AbgDPAM4AbwBwANAAbwDQAM8AcABxANEAcADRANAAcQByANIAcQDSANEAcgBzANMAcgDTANIAcwB0ANQAcwDUANMAdAB1ANUAdADVANQAdQB2ANYAdQDWANUAdgB3ANcAdgDXANYAdwB4ANgAdwDYANcAeAB5ANkAeADZANgAeQB6ANoAeQDaANkAegB7ANsAegDbANoAewB8ANwAewDcANsAfAB9AN0AfADdANwAfQB+AN4AfQDeAN0AfgB/AN8AfgDfAN4AfwCAAOAAfwDgAN8AgACBAOEAgADhAOAAgQCCAOIAgQDiAOEAggCDAOMAggDjAOIAgwCEAOQAgwDkAOMAhACFAOUAhADlAOQAhQCGAOYAhQDmAOUAhgCHAOcAhgDnAOYAhwCIAOgAhwDoAOcAiACJAOkAiADpAOgAiQCKAOoAiQDqAOkAigCLAOsAigDrAOoAiwCMAOwAiwDsAOsAjACNAO0AjADtAOwAjQCOAO4AjQDuAO0AjgCPAO8AjgDvAO4AjwCQAPAAjwDwAO8AkACRAPEAkADxAPAAkQCSAPIAkQDyAPEAkgCTAPMAkgDzAPIAkwCUAPQAkwD0APMAlACVAPUAlAD1APQAlQCWAPYAlQD2APUAlgCXAPcAlgD3APYAlwCYAPgAlwD4APcAmACZAPkAmAD5APgAmQCaAPoAmQD6APkAmgCbAPsAmgD7APoAmwCcAPwAmwD8APsAnACdAP0AnAD9APwAnQCeAP4AnQD+AP0AngCfAP8AngD/AP4AnwCgAAABnwAAAf8AoAChAAEBoAABAQABoQCiAAIBoQACAQEBogCjAAMBogADAQIBowCkAAQBowAEAQMBpAClAAUBpAAFAQQBpQCmAAYBpQAGAQUBpgCnAAcBpgAHAQYBpwCoAAgBpwAIAQcBqACpAAkBqAAJAQgBqQCqAAoBqQAKAQkBqgCrAAsBqgALAQoBqwCsAAwBqwAMAQsBrACtAA0BrAANAQwBrQCuAA4BrQAOAQ0BrgCvAA8BrgAPAQ4BrwCwABABrwAQAQ8BsACxABEBsAARARABsQCyABIBsQASAREBsgCzABMBsgATARIBswC0ABQBswAUARMBtAC1ABUBtAAVARQBtQC2ABYBtQAWARUBtgC3ABcBtgAXARYBtwC4ABgBtwAYARcBuAC5ABkBuAAZARgBuQC6ABoBuQAaARkBugC7ABsBugAbARoBuwC8ABwBuwAcARsBvAC9AB0BvAAdARwBvQC+AB4BvQAeAR0BvgC/AB8BvgAfAR4BvwDAACABvwAgAR8BwABhAMEAwADBACABwQDCACIBwQAiASEBwgDDACMBwgAjASIBwwDEACQBwwAkASMBxADFACUBxAAlASQBxQDGACYBxQAmASUBxgDHACcBxgAnASYBxwDIACgBxwAoAScByADJACkByAApASgByQDKACoByQAqASkBygDLACsBygArASoBywDMACwBywAsASsBzADNAC0BzAAtASwBzQDOAC4BzQAuAS0BzgDPAC8BzgAvAS4BzwDQADABzwAwAS8B0ADRADEB0AAxATAB0QDSADIB0QAyATEB0gDTADMB0gAzATIB0wDUADQB0wA0ATMB1ADVADUB1AA1ATQB1QDWADYB1QA2ATUB1gDXADcB1gA3ATYB1wDYADgB1wA4ATcB2ADZADkB2AA5ATgB2QDaADoB2QA6ATkB2gDbADsB2gA7AToB2wDcADwB2wA8ATsB3ADdAD0B3AA9ATwB3QDeAD4B3QA+AT0B3gDfAD8B3gA/AT4B3wDgAEAB3wBAAT8B4ADhAEEB4ABBAUAB4QDiAEIB4QBCAUEB4gDjAEMB4gBDAUIB4wDkAEQB4wBEAUMB5ADlAEUB5ABFAUQB5QDmAEYB5QBGAUUB5gDnAEcB5gBHAUYB5wDoAEgB5wBIAUcB6ADpAEkB6ABJAUgB6QDqAEoB6QBKAUkB6gDrAEsB6gBLAUoB6wDsAEwB6wBMAUsB7ADtAE0B7ABNAUwB7QDuAE4B7QBOAU0B7gDvAE8B7gBPAU4B7wDwAFAB7wBQAU8B8ADxAFEB8ABRAVAB8QDyAFIB8QBSAVEB8gDzAFMB8gBTAVIB8wD0AFQB8wBUAVMB9AD1AFUB9ABVAVQB9QD2AFYB9QBWAVUB9gD3AFcB9gBXAVYB9wD4AFgB9wBYAVcB+AD5AFkB+ABZAVgB+QD6AFoB+QBaAVkB+gD7AFsB+gBbAVoB+wD8AFwB+wBcAVsB/AD9AF0B/ABdAVwB/QD+AF4B/QBeAV0B/gD/AF8B/gBfAV4B/wAAAWAB/wBgAV8BAAEBAWEBAAFhAWABAQECAWIBAQFiAWEBAgEDAWMBAgFjAWIBAwEEAWQBAwFkAWMBBAEFAWUBBAFlAWQBBQEGAWYBBQFmAWUBBgEHAWcBBgFnAWYBBwEIAWgBBwFoAWcBCAEJAWkBCAFpAWgBCQEKAWoBCQFqAWkBCgELAWsBCgFrAWoBCwEMAWwBCwFsAWsBDAENAW0BDAFtAWwBDQEOAW4BDQFuAW0BDgEPAW8BDgFvAW4BDwEQAXABDwFwAW8BEAERAXEBEAFxAXABEQESAXIBEQFyAXEBEgETAXMBEgFzAXIBEwEUAXQBEwF0AXMBFAEVAXUBFAF1AXQBFQEWAXYBFQF2AXUBFgEXAXcBFgF3AXYBFwEYAXgBFwF4AXcBGAEZAXkBGAF5AXgBGQEaAXoBGQF6AXkBGgEbAXsBGgF7AXoBGwEcAXwBGwF8AXsBHAEdAX0BHAF9AXwBHQEeAX4BHQF+AX0BHgEfAX8BHgF/AX4BHwEgAYABHwGAAX8BIAHBACEBIAEhAYABIQEiAYIBIQGCAYEBIgEjAYMBIgGDAYIBIwEkAYQBIwGEAYMBJAElAYUBJAGFAYQBJQEmAYYBJQGGAYUBJgEnAYcBJgGHAYYBJwEoAYgBJwGIAYcBKAEpAYkBKAGJAYgBKQEqAYoBKQGKAYkBKgErAYsBKgGLAYoBKwEsAYwBKwGMAYsBLAEtAY0BLAGNAYwBLQEuAY4BLQGOAY0BLgEvAY8BLgGPAY4BLwEwAZABLwGQAY8BMAExAZEBMAGRAZABMQEyAZIBMQGSAZEBMgEzAZMBMgGTAZIBMwE0AZQBMwGUAZMBNAE1AZUBNAGVAZQBNQE2AZYBNQGWAZUBNgE3AZcBNgGXAZYBNwE4AZgBNwGYAZcBOAE5AZkBOAGZAZgBOQE6AZoBOQGaAZkBOgE7AZsBOgGbAZoBOwE8AZwBOwGcAZsBPAE9AZ0BPAGdAZwBPQE+AZ4BPQGeAZ0BPgE/AZ8BPgGfAZ4BPwFAAaABPwGgAZ8BQAFBAaEBQAGhAaABQQFCAaIBQQGiAaEBQgFDAaMBQgGjAaIBQwFEAaQBQwGkAaMBRAFFAaUBRAGlAaQBRQFGAaYBRQGmAaUBRgFHAacBRgGnAaYBRwFIAagBRwGoAacBSAFJAakBSAGpAagBSQFKAaoBSQGqAakBSgFLAasBSgGrAaoBSwFMAawBSwGsAasBTAFNAa0BTAGtAawBTQFOAa4BTQGuAa0BTgFPAa8BTgGvAa4BTwFQAbABTwGwAa8BUAFRAbEBUAGxAbABUQFSAbIBUQGyAbEBUgFTAbMBUgGzAbIBUwFUAbQBUwG0AbMBVAFVAbUBVAG1AbQBVQFWAbYBVQG2AbUBVgFXAbcBVgG3AbYBVwFYAbgBVwG4AbcBWAFZAbkBWAG5AbgBWQFaAboBWQG6AbkBWgFbAbsBWgG7AboBWwFcAbwBWwG8AbsBXAFdAb0BXAG9AbwBXQFeAb4BXQG+Ab0BXgFfAb8BXgG/Ab4BXwFgAcABXwHAAb8BYAFhAcEBYAHBAcABYQFiAcIBYQHCAcEBYgFjAcMBYgHDAcIBYwFkAcQBYwHEAcMBZAFlAcUBZAHFAcQBZQFmAcYBZQHGAcUBZgFnAccBZgHHAcYBZwFoAcgBZwHIAccBaAFpAckBaAHJAcgBaQFqAcoBaQHKAckBagFrAcsBagHLAcoBawFsAcwBawHMAcsBbAFtAc0BbAHNAcwBbQFuAc4BbQHOAc0BbgFvAc8BbgHPAc4BbwFwAdABbwHQAc8BcAFxAdEBcAHRAdABcQFyAdIBcQHSAdEBcgFzAdMBcgHTAdIBcwF0AdQBcwHUAdMBdAF1AdUBdAHVAdQBdQF2AdYBdQHWAdUBdgF3AdcBdgHXAdYBdwF4AdgBdwHYAdcBeAF5AdkBeAHZAdgBeQF6AdoBeQHaAdkBegF7AdsBegHbAdoBewF8AdwBewHcAdsBfAF9Ad0BfAHdAdwBfQF+Ad4BfQHeAd0BfgF/Ad8BfgHfAd4BfwGAAeABfwHgAd8BgAEhAYEBgAGBAeABgQGCAeIBgQHiAeEBggGDAeMBggHjAeIBgwGEAeQBgwHkAeMBhAGFAeUBhAHlAeQBhQGGAeYBhQHmAeUBhgGHAecBhgHnAeYBhwGIAegBhwHoAecBiAGJAekBiAHpAegBiQGKAeoBiQHqAekBigGLAesBigHrAeoBiwGMAewBiwHsAesBjAGNAe0BjAHtAewBjQGOAe4BjQHuAe0BjgGPAe8BjgHvAe4BjwGQAfABjwHwAe8BkAGRAfEBkAHxAfABkQGSAfIBkQHyAfEBkgGTAfMBkgHzAfIBkwGUAfQBkwH0AfMBlAGVAfUBlAH1AfQBlQGWAfYBlQH2AfUBlgGXAfcBlgH3AfYBlwGYAfgBlwH4AfcBmAGZAfkBmAH5AfgBmQGaAfoBmQH6AfkBmgGbAfsBmgH7AfoBmwGcAfwBmwH8AfsBnAGdAf0BnAH9AfwBnQGeAf4BnQH+Af0BngGfAf8BngH/Af4BnwGgAQACnwEAAv8BoAGhAQECoAEBAgACoQGiAQICoQECAgECogGjAQMCogEDAgICowGkAQQCowEEAgMCpAGlAQUCpAEFAgQCpQGmAQYCpQEGAgUCpgGnAQcCpgEHAgYCpwGoAQgCpwEIAgcCqAGpAQkCqAEJAggCqQGqAQoCqQEKAgkCqgGrAQsCqgELAgoCqwGsAQwCqwEMAgsCrAGtAQ0CrAENAgwCrQGuAQ4CrQEOAg0CrgGvAQ8CrgEPAg4CrwGwARACrwEQAg8CsAGxARECsAERAhACsQGyARICsQESAhECsgGzARMCsgETAhICswG0ARQCswEUAhMCtAG1ARUCtAEVAhQCtQG2ARYCtQEWAhUCtgG3ARcCtgEXAhYCtwG4ARgCtwEYAhcCuAG5ARkCuAEZAhgCuQG6ARoCuQEaAhkCugG7ARsCugEbAhoCuwG8ARwCuwEcAhsCvAG9AR0CvAEdAhwCvQG+AR4CvQEeAh0CvgG/AR8CvgEfAh4CvwHAASACvwEgAh8CwAHBASECwAEhAiACwQHCASICwQEiAiECwgHDASMCwgEjAiICwwHEASQCwwEkAiMCxAHFASUCxAElAiQCxQHGASYCxQEmAiUCxgHHAScCxgEnAiYCxwHIASgCxwEoAicCyAHJASkCyAEpAigCyQHKASoCyQEqAikCygHLASsCygErAioCywHMASwCywEsAisCzAHNAS0CzAEtAiwCzQHOAS4CzQEuAi0CzgHPAS8CzgEvAi4CzwHQATACzwEwAi8C0AHRATEC0AExAjAC0QHSATIC0QEyAjEC0gHTATMC0gEzAjIC0wHUATQC0wE0AjMC1AHVATUC1AE1AjQC1QHWATYC1QE2AjUC1gHXATcC1gE3AjYC1wHYATgC1wE4AjcC2AHZATkC2AE5AjgC2QHaAToC2QE6AjkC2gHbATsC2gE7AjoC2wHcATwC2wE8AjsC3AHdAT0C3AE9AjwC3QHeAT4C3QE+Aj0C3gHfAT8C3gE/Aj4C3wHgAUAC3wFAAj8C4AGBAeEB4AHhAUAC4QHiAUIC4QFCAkEC4gHjAUMC4gFDAkIC4wHkAUQC4wFEAkMC5AHlAUUC5AFFAkQC5QHmAUYC5QFGAkUC5gHnAUcC5gFHAkYC5wHoAUgC5wFIAkcC6AHpAUkC6AFJAkgC6QHqAUoC6QFKAkkC6gHrAUsC6gFLAkoC6wHsAUwC6wFMAksC7AHtAU0C7AFNAkwC7QHuAU4C7QFOAk0C7gHvAU8C7gFPAk4C7wHwAVAC7wFQAk8C8AHxAVEC8AFRAlAC8QHyAVIC8QFSAlEC8gHzAVMC8gFTAlIC8wH0AVQC8wFUAlMC9AH1AVUC9AFVAlQC9QH2AVYC9QFWAlUC9gH3AVcC9gFXAlYC9wH4AVgC9wFYAlcC+AH5AVkC+AFZAlgC+QH6AVoC+QFaAlkC+gH7AVsC+gFbAloC+wH8AVwC+wFcAlsC/AH9AV0C/AFdAlwC/QH+AV4C/QFeAl0C/gH/AV8C/gFfAl4C/wEAAmAC/wFgAl8CAAIBAmECAAJhAmACAQICAmICAQJiAmECAgIDAmMCAgJjAmICAwIEAmQCAwJkAmMCBAIFAmUCBAJlAmQCBQIGAmYCBQJmAmUCBgIHAmcCBgJnAmYCBwIIAmgCBwJoAmcCCAIJAmkCCAJpAmgCCQIKAmoCCQJqAmkCCgILAmsCCgJrAmoCCwIMAmwCCwJsAmsCDAINAm0CDAJtAmwCDQIOAm4CDQJuAm0CDgIPAm8CDgJvAm4CDwIQAnACDwJwAm8CEAIRAnECEAJxAnACEQISAnICEQJyAnECEgITAnMCEgJzAnICEwIUAnQCEwJ0AnMCFAIVAnUCFAJ1AnQCFQIWAnYCFQJ2AnUCFgIXAncCFgJ3AnYCFwIYAngCFwJ4AncCGAIZAnkCGAJ5AngCGQIaAnoCGQJ6AnkCGgIbAnsCGgJ7AnoCGwIcAnwCGwJ8AnsCHAIdAn0CHAJ9AnwCHQIeAn4CHQJ+An0CHgIfAn8CHgJ/An4CHwIgAoACHwKAAn8CIAIhAoECIAKBAoACIQIiAoICIQKCAoECIgIjAoMCIgKDAoICIwIkAoQCIwKEAoMCJAIlAoUCJAKFAoQCJQImAoYCJQKGAoUCJgInAocCJgKHAoYCJwIoAogCJwKIAocCKAIpAokCKAKJAogCKQIqAooCKQKKAokCKgIrAosCKgKLAooCKwIsAowCKwKMAosCLAItAo0CLAKNAowCLQIuAo4CLQKOAo0CLgIvAo8CLgKPAo4CLwIwApACLwKQAo8CMAIxApECMAKRApACMQIyApICMQKSApECMgIzApMCMgKTApICMwI0ApQCMwKUApMCNAI1ApUCNAKVApQCNQI2ApYCNQKWApUCNgI3ApcCNgKXApYCNwI4ApgCNwKYApcCOAI5ApkCOAKZApgCOQI6ApoCOQKaApkCOgI7ApsCOgKbApoCOwI8ApwCOwKcApsCPAI9Ap0CPAKdApwCPQI+Ap4CPQKeAp0CPgI/Ap8CPgKfAp4CPwJAAqACPwKgAp8CQALhAUECQAJBAqACQQJCAqICQQKiAqECQgJDAqMCQgKjAqICQwJEAqQCQwKkAqMCRAJFAqUCRAKlAqQCRQJGAqYCRQKmAqUCRgJHAqcCRgKnAqYCRwJIAqgCRwKoAqcCSAJJAqkCSAKpAqgCSQJKAqoCSQKqAqkCSgJLAqsCSgKrAqoCSwJMAqwCSwKsAqsCTAJNAq0CTAKtAqwCTQJOAq4CTQKuAq0CTgJPAq8CTgKvAq4CTwJQArACTwKwAq8CUAJRArECUAKxArACUQJSArICUQKyArECUgJTArMCUgKzArICUwJUArQCUwK0ArMCVAJVArUCVAK1ArQCVQJWArYCVQK2ArUCVgJXArcCVgK3ArYCVwJYArgCVwK4ArcCWAJZArkCWAK5ArgCWQJaAroCWQK6ArkCWgJbArsCWgK7AroCWwJcArwCWwK8ArsCXAJdAr0CXAK9ArwCXQJeAr4CXQK+Ar0CXgJfAr8CXgK/Ar4CXwJgAsACXwLAAr8CYAJhAsECYALBAsACYQJiAsICYQLCAsECYgJjAsMCYgLDAsICYwJkAsQCYwLEAsMCZAJlAsUCZALFAsQCZQJmAsYCZQLGAsUCZgJnAscCZgLHAsYCZwJoAsgCZwLIAscCaAJpAskCaALJAsgCaQJqAsoCaQLKAskCagJrAssCagLLAsoCawJsAswCawLMAssCbAJtAs0CbALNAswCbQJuAs4CbQLOAs0CbgJvAs8CbgLPAs4CbwJwAtACbwLQAs8CcAJxAtECcALRAtACcQJyAtICcQLSAtECcgJzAtMCcgLTAtICcwJ0AtQCcwLUAtMCdAJ1AtUCdALVAtQCdQJ2AtYCdQLWAtUCdgJ3AtcCdgLXAtYCdwJ4AtgCdwLYAtcCeAJ5AtkCeALZAtgCeQJ6AtoCeQLaAtkCegJ7AtsCegLbAtoCewJ8AtwCewLcAtsCfAJ9At0CfALdAtwCfQJ+At4CfQLeAt0CfgJ/At8CfgLfAt4CfwKAAuACfwLgAt8CgAKBAuECgALhAuACgQKCAuICgQLiAuECggKDAuMCggLjAuICgwKEAuQCgwLkAuMChAKFAuUChALlAuQChQKGAuYChQLmAuUChgKHAucChgLnAuYChwKIAugChwLoAucCiAKJAukCiALpAugCiQKKAuoCiQLqAukCigKLAusCigLrAuoCiwKMAuwCiwLsAusCjAKNAu0CjALtAuwCjQKOAu4CjQLuAu0CjgKPAu8CjgLvAu4CjwKQAvACjwLwAu8CkAKRAvECkALxAvACkQKSAvICkQLyAvECkgKTAvMCkgLzAvICkwKUAvQCkwL0AvMClAKVAvUClAL1AvQClQKWAvYClQL2AvUClgKXAvcClgL3AvYClwKYAvgClwL4AvcCmAKZAvkCmAL5AvgCmQKaAvoCmQL6AvkCmgKbAvsCmgL7AvoCmwKcAvwCmwL8AvsCnAKdAv0CnAL9AvwCnQKeAv4CnQL+Av0CngKfAv8CngL/Av4CnwKgAgADnwIAA/8CoAJBAqECoAKhAgADoQKiAgIDoQICAwEDogKjAgMDogIDAwIDowKkAgQDowIEAwMDpAKlAgUDpAIFAwQDpQKmAgYDpQIGAwUDpgKnAgcDpgIHAwYDpwKoAggDpwIIAwcDqAKpAgkDqAIJAwgDqQKqAgoDqQIKAwkDqgKrAgsDqgILAwoDqwKsAgwDqwIMAwsDrAKtAg0DrAINAwwDrQKuAg4DrQIOAw0DrgKvAg8DrgIPAw4DrwKwAhADrwIQAw8DsAKxAhEDsAIRAxADsQKyAhIDsQISAxEDsgKzAhMDsgITAxIDswK0AhQDswIUAxMDtAK1AhUDtAIVAxQDtQK2AhYDtQIWAxUDtgK3AhcDtgIXAxYDtwK4AhgDtwIYAxcDuAK5AhkDuAIZAxgDuQK6AhoDuQIaAxkDugK7AhsDugIbAxoDuwK8AhwDuwIcAxsDvAK9Ah0DvAIdAxwDvQK+Ah4DvQIeAx0DvgK/Ah8DvgIfAx4DvwLAAiADvwIgAx8DwALBAiEDwAIhAyADwQLCAiIDwQIiAyEDwgLDAiMDwgIjAyIDwwLEAiQDwwIkAyMDxALFAiUDxAIlAyQDxQLGAiYDxQImAyUDxgLHAicDxgInAyYDxwLIAigDxwIoAycDyALJAikDyAIpAygDyQLKAioDyQIqAykDygLLAisDygIrAyoDywLMAiwDywIsAysDzALNAi0DzAItAywDzQLOAi4DzQIuAy0DzgLPAi8DzgIvAy4DzwLQAjADzwIwAy8D0ALRAjED0AIxAzAD0QLSAjID0QIyAzED0gLTAjMD0gIzAzID0wLUAjQD0wI0AzMD1ALVAjUD1AI1AzQD1QLWAjYD1QI2AzUD1gLXAjcD1gI3AzYD1wLYAjgD1wI4AzcD2ALZAjkD2AI5AzgD2QLaAjoD2QI6AzkD2gLbAjsD2gI7AzoD2wLcAjwD2wI8AzsD3ALdAj0D3AI9AzwD3QLeAj4D3QI+Az0D3gLfAj8D3gI/Az4D3wLgAkAD3wJAAz8D4ALhAkED4AJBA0AD4QLiAkID4QJCA0ED4gLjAkMD4gJDA0ID4wLkAkQD4wJEA0MD5ALlAkUD5AJFA0QD5QLmAkYD5QJGA0UD5gLnAkcD5gJHA0YD5wLoAkgD5wJIA0cD6ALpAkkD6AJJA0gD6QLqAkoD6QJKA0kD6gLrAksD6gJLA0oD6wLsAkwD6wJMA0sD7ALtAk0D7AJNA0wD7QLuAk4D7QJOA00D7gLvAk8D7gJPA04D7wLwAlAD7wJQA08D8ALxAlED8AJRA1AD8QLyAlID8QJSA1ED8gLzAlMD8gJTA1ID8wL0AlQD8wJUA1MD9AL1AlUD9AJVA1QD9QL2AlYD9QJWA1UD9gL3AlcD9gJXA1YD9wL4AlgD9wJYA1cD+AL5AlkD+AJZA1gD+QL6AloD+QJaA1kD+gL7AlsD+gJbA1oD+wL8AlwD+wJcA1sD/AL9Al0D/AJdA1wD/QL+Al4D/QJeA10D/gL/Al8D/gJfA14D/wIAA2AD/wJgA18DAAOhAgEDAAMBA2ADAQMCA2IDAQNiA2EDAgMDA2MDAgNjA2IDAwMEA2QDAwNkA2MDBAMFA2UDBANlA2QDBQMGA2YDBQNmA2UDBgMHA2cDBgNnA2YDBwMIA2gDBwNoA2cDCAMJA2kDCANpA2gDCQMKA2oDCQNqA2kDCgMLA2sDCgNrA2oDCwMMA2wDCwNsA2sDDAMNA20DDANtA2wDDQMOA24DDQNuA20DDgMPA28DDgNvA24DDwMQA3ADDwNwA28DEAMRA3EDEANxA3ADEQMSA3IDEQNyA3EDEgMTA3MDEgNzA3IDEwMUA3QDEwN0A3MDFAMVA3UDFAN1A3QDFQMWA3YDFQN2A3UDFgMXA3cDFgN3A3YDFwMYA3gDFwN4A3cDGAMZA3kDGAN5A3gDGQMaA3oDGQN6A3kDGgMbA3sDGgN7A3oDGwMcA3wDGwN8A3sDHAMdA30DHAN9A3wDHQMeA34DHQN+A30DHgMfA38DHgN/A34DHwMgA4ADHwOAA38DIAMhA4EDIAOBA4ADIQMiA4IDIQOCA4EDIgMjA4MDIgODA4IDIwMkA4QDIwOEA4MDJAMlA4UDJAOFA4QDJQMmA4YDJQOGA4UDJgMnA4cDJgOHA4YDJwMoA4gDJwOIA4cDKAMpA4kDKAOJA4gDKQMqA4oDKQOKA4kDKgMrA4sDKgOLA4oDKwMsA4wDKwOMA4sDLAMtA40DLAONA4wDLQMuA44DLQOOA40DLgMvA48DLgOPA44DLwMwA5ADLwOQA48DMAMxA5EDMAORA5ADMQMyA5IDMQOSA5EDMgMzA5MDMgOTA5IDMwM0A5QDMwOUA5MDNAM1A5UDNAOVA5QDNQM2A5YDNQOWA5UDNgM3A5cDNgOXA5YDNwM4A5gDNwOYA5cDOAM5A5kDOAOZA5gDOQM6A5oDOQOaA5kDOgM7A5sDOgObA5oDOwM8A5wDOwOcA5sDPAM9A50DPAOdA5wDPQM+A54DPQOeA50DPgM/A58DPgOfA54DPwNAA6ADPwOgA58DQANBA6EDQAOhA6ADQQNCA6IDQQOiA6EDQgNDA6MDQgOjA6IDQwNEA6QDQwOkA6MDRANFA6UDRAOlA6QDRQNGA6YDRQOmA6UDRgNHA6cDRgOnA6YDRwNIA6gDRwOoA6cDSANJA6kDSAOpA6gDSQNKA6oDSQOqA6kDSgNLA6sDSgOrA6oDSwNMA6wDSwOsA6sDTANNA60DTAOtA6wDTQNOA64DTQOuA60DTgNPA68DTgOvA64DTwNQA7ADTwOwA68DUANRA7EDUAOxA7ADUQNSA7IDUQOyA7EDUgNTA7MDUgOzA7IDUwNUA7QDUwO0A7MDVANVA7UDVAO1A7QDVQNWA7YDVQO2A7UDVgNXA7cDVgO3A7YDVwNYA7gDVwO4A7cDWANZA7kDWAO5A7gDWQNaA7oDWQO6A7kDWgNbA7sDWgO7A7oDWwNcA7wDWwO8A7sDXANdA70DXAO9A7wDXQNeA74DXQO+A70DXgNfA78DXgO/A74DXwNgA8ADXwPAA78DYAMBA2EDYANhA8ADYQNiA8IDYQPCA8EDYgNjA8MDYgPDA8IDYwNkA8QDYwPEA8MDZANlA8UDZAPFA8QDZQNmA8YDZQPGA8UDZgNnA8cDZgPHA8YDZwNoA8gDZwPIA8cDaANpA8kDaAPJA8gDaQNqA8oDaQPKA8kDagNrA8sDagPLA8oDawNsA8wDawPMA8sDbANtA80DbAPNA8wDbQNuA84DbQPOA80DbgNvA88DbgPPA84DbwNwA9ADbwPQA88DcANxA9EDcAPRA9ADcQNyA9IDcQPSA9EDcgNzA9MDcgPTA9IDcwN0A9QDcwPUA9MDdAN1A9UDdAPVA9QDdQN2A9YDdQPWA9UDdgN3A9cDdgPXA9YDdwN4A9gDdwPYA9cDeAN5A9kDeAPZA9gDeQN6A9oDeQPaA9kDegN7A9sDegPbA9oDewN8A9wDewPcA9sDfAN9A90DfAPdA9wDfQN+A94DfQPeA90DfgN/A98DfgPfA94DfwOAA+ADfwPgA98DgAOBA+EDgAPhA+ADgQOCA+IDgQPiA+EDggODA+MDggPjA+IDgwOEA+QDgwPkA+MDhAOFA+UDhAPlA+QDhQOGA+YDhQPmA+UDhgOHA+cDhgPnA+YDhwOIA+gDhwPoA+cDiAOJA+kDiAPpA+gDiQOKA+oDiQPqA+kDigOLA+sDigPrA+oDiwOMA+wDiwPsA+sDjAONA+0DjAPtA+wDjQOOA+4DjQPuA+0DjgOPA+8DjgPvA+4DjwOQA/ADjwPwA+8DkAORA/EDkAPxA/ADkQOSA/IDkQPyA/EDkgOTA/MDkgPzA/IDkwOUA/QDkwP0A/MDlAOVA/UDlAP1A/QDlQOWA/YDlQP2A/UDlgOXA/cDlgP3A/YDlwOYA/gDlwP4A/cDmAOZA/kDmAP5A/gDmQOaA/oDmQP6A/kDmgObA/sDmgP7A/oDmwOcA/wDmwP8A/sDnAOdA/0DnAP9A/wDnQOeA/4DnQP+A/0DngOfA/8DngP/A/4DnwOgAwAEnwMABP8DoAOhAwEEoAMBBAAEoQOiAwIEoQMCBAEEogOjAwMEogMDBAIEowOkAwQEowMEBAMEpAOlAwUEpAMFBAQEpQOmAwYEpQMGBAUEpgOnAwcEpgMHBAYEpwOoAwgEpwMIBAcEqAOpAwkEqAMJBAgEqQOqAwoEqQMKBAkEqgOrAwsEqgMLBAoEqwOsAwwEqwMMBAsErAOtAw0ErAMNBAwErQOuAw4ErQMOBA0ErgOvAw8ErgMPBA4ErwOwAxAErwMQBA8EsAOxAxEEsAMRBBAEsQOyAxIEsQMSBBEEsgOzAxMEsgMTBBIEswO0AxQEswMUBBMEtAO1AxUEtAMVBBQEtQO2AxYEtQMWBBUEtgO3AxcEtgMXBBYEtwO4AxgEtwMYBBcEuAO5AxkEuAMZBBgEuQO6AxoEuQMaBBkEugO7AxsEugMbBBoEuwO8AxwEuwMcBBsEvAO9Ax0EvAMdBBwEvQO+Ax4EvQMeBB0EvgO/Ax8EvgMfBB4EvwPAAyAEvwMgBB8EwANhA8EDwAPBAyAEwQPCAyIEwQMiBCEEwgPDAyMEwgMjBCIEwwPEAyQEwwMkBCMExAPFAyUExAMlBCQExQPGAyYExQMmBCUExgPHAycExgMnBCYExwPIAygExwMoBCcEyAPJAykEyAMpBCgEyQPKAyoEyQMqBCkEygPLAysEygMrBCoEywPMAywEywMsBCsEzAPNAy0EzAMtBCwEzQPOAy4EzQMuBC0EzgPPAy8EzgMvBC4EzwPQAzAEzwMwBC8E0APRAzEE0AMxBDAE0QPSAzIE0QMyBDEE0gPTAzME0gMzBDIE0wPUAzQE0wM0BDME1APVAzUE1AM1BDQE1QPWAzYE1QM2BDUE1gPXAzcE1gM3BDYE1wPYAzgE1wM4BDcE2APZAzkE2AM5BDgE2QPaAzoE2QM6BDkE2gPbAzsE2gM7BDoE2wPcAzwE2wM8BDsE3APdAz0E3AM9BDwE3QPeAz4E3QM+BD0E3gPfAz8E3gM/BD4E3wPgA0AE3wNABD8E4APhA0EE4ANBBEAE4QPiA0IE4QNCBEEE4gPjA0ME4gNDBEIE4wPkA0QE4wNEBEME5APlA0UE5ANFBEQE5QPmA0YE5QNGBEUE5gPnA0cE5gNHBEYE5wPoA0gE5wNIBEcE6APpA0kE6ANJBEgE6QPqA0oE6QNKBEkE6gPrA0sE6gNLBEoE6wPsA0wE6wNMBEsE7APtA00E7ANNBEwE7QPuA04E7QNOBE0E7gPvA08E7gNPBE4E7wPwA1AE7wNQBE8E8APxA1EE8ANRBFAE8QPyA1IE8QNSBFEE8gPzA1ME8gNTBFIE8wP0A1QE8wNUBFME9AP1A1UE9ANVBFQE9QP2A1YE9QNWBFUE9gP3A1cE9gNXBFYE9wP4A1gE9wNYBFcE+AP5A1kE+ANZBFgE+QP6A1oE+QNaBFkE+gP7A1sE+gNbBFoE+wP8A1wE+wNcBFsE/AP9A10E/ANdBFwE/QP+A14E/QNeBF0E/gP/A18E/gNfBF4E/wMABGAE/wNgBF8EAAQBBGEEAARhBGAEAQQCBGIEAQRiBGEEAgQDBGMEAgRjBGIEAwQEBGQEAwRkBGMEBAQFBGUEBARlBGQEBQQGBGYEBQRmBGUEBgQHBGcEBgRnBGYEBwQIBGgEBwRoBGcECAQJBGkECARpBGgECQQKBGoECQRqBGkECgQLBGsECgRrBGoECwQMBGwECwRsBGsEDAQNBG0EDARtBGwEDQQOBG4EDQRuBG0EDgQPBG8EDgRvBG4EDwQQBHAEDwRwBG8EEAQRBHEEEARxBHAEEQQSBHIEEQRyBHEEEgQTBHMEEgRzBHIEEwQUBHQEEwR0BHMEFAQVBHUEFAR1BHQEFQQWBHYEFQR2BHUEFgQXBHcEFgR3BHYEFwQYBHgEFwR4BHcEGAQZBHkEGAR5BHgEGQQaBHoEGQR6BHkEGgQbBHsEGgR7BHoEGwQcBHwEGwR8BHsEHAQdBH0EHAR9BHwEHQQeBH4EHQR+BH0EHgQfBH8EHgR/BH4EHwQgBIAEHwSABH8EIATBAyEEIAQhBIAEIQQiBIIEIQSCBIEEIgQjBIMEIgSDBIIEIwQkBIQEIwSEBIMEJAQlBIUEJASFBIQEJQQmBIYEJQSGBIUEJgQnBIcEJgSHBIYEJwQoBIgEJwSIBIcEKAQpBIkEKASJBIgEKQQqBIoEKQSKBIkEKgQrBIsEKgSLBIoEKwQsBIwEKwSMBIsELAQtBI0ELASNBIwELQQuBI4ELQSOBI0ELgQvBI8ELgSPBI4ELwQwBJAELwSQBI8EMAQxBJEEMASRBJAEMQQyBJIEMQSSBJEEMgQzBJMEMgSTBJIEMwQ0BJQEMwSUBJMENAQ1BJUENASVBJQENQQ2BJYENQSWBJUENgQ3BJcENgSXBJYENwQ4BJgENwSYBJcEOAQ5BJkEOASZBJgEOQQ6BJoEOQSaBJkEOgQ7BJsEOgSbBJoEOwQ8BJwEOwScBJsEPAQ9BJ0EPASdBJwEPQQ+BJ4EPQSeBJ0EPgQ/BJ8EPgSfBJ4EPwRABKAEPwSgBJ8EQARBBKEEQAShBKAEQQRCBKIEQQSiBKEEQgRDBKMEQgSjBKIEQwREBKQEQwSkBKMERARFBKUERASlBKQERQRGBKYERQSmBKUERgRHBKcERgSnBKYERwRIBKgERwSoBKcESARJBKkESASpBKgESQRKBKoESQSqBKkESgRLBKsESgSrBKoESwRMBKwESwSsBKsETARNBK0ETAStBKwETQROBK4ETQSuBK0ETgRPBK8ETgSvBK4ETwRQBLAETwSwBK8EUARRBLEEUASxBLAEUQRSBLIEUQSyBLEEUgRTBLMEUgSzBLIEUwRUBLQEUwS0BLMEVARVBLUEVAS1BLQEVQRWBLYEVQS2BLUEVgRXBLcEVgS3BLYEVwRYBLgEVwS4BLcEWARZBLkEWAS5BLgEWQRaBLoEWQS6BLkEWgRbBLsEWgS7BLoEWwRcBLwEWwS8BLsEXARdBL0EXAS9BLwEXQReBL4EXQS+BL0EXgRfBL8EXgS/BL4EXwRgBMAEXwTABL8EYARhBMEEYATBBMAEYQRiBMIEYQTCBMEEYgRjBMMEYgTDBMIEYwRkBMQEYwTEBMMEZARlBMUEZATFBMQEZQRmBMYEZQTGBMUEZgRnBMcEZgTHBMYEZwRoBMgEZwTIBMcEaARpBMkEaATJBMgEaQRqBMoEaQTKBMkEagRrBMsEagTLBMoEawRsBMwEawTMBMsEbARtBM0EbATNBMwEbQRuBM4EbQTOBM0EbgRvBM8EbgTPBM4EbwRwBNAEbwTQBM8EcARxBNEEcATRBNAEcQRyBNIEcQTSBNEEcgRzBNMEcgTTBNIEcwR0BNQEcwTUBNMEdAR1BNUEdATVBNQEdQR2BNYEdQTWBNUEdgR3BNcEdgTXBNYEdwR4BNgEdwTYBNcEeAR5BNkEeATZBNgEeQR6BNoEeQTaBNkEegR7BNsEegTbBNoEewR8BNwEewTcBNsEfAR9BN0EfATdBNwEfQR+BN4EfQTeBN0EfgR/BN8EfgTfBN4EfwSABOAEfwTgBN8EgAQhBIEEgASBBOAEgQSCBOIEgQTiBOEEggSDBOMEggTjBOIEgwSEBOQEgwTkBOMEhASFBOUEhATlBOQEhQSGBOYEhQTmBOUEhgSHBOcEhgTnBOYEhwSIBOgEhwToBOcEiASJBOkEiATpBOgEiQSKBOoEiQTqBOkEigSLBOsEigTrBOoEiwSMBOwEiwTsBOsEjASNBO0EjATtBOwEjQSOBO4EjQTuBO0EjgSPBO8EjgTvBO4EjwSQBPAEjwTwBO8EkASRBPEEkATxBPAEkQSSBPIEkQTyBPEEkgSTBPMEkgTzBPIEkwSUBPQEkwT0BPMElASVBPUElAT1BPQElQSWBPYElQT2BPUElgSXBPcElgT3BPYElwSYBPgElwT4BPcEmASZBPkEmAT5BPgEmQSaBPoEmQT6BPkEmgSbBPsEmgT7BPoEmwScBPwEmwT8BPsEnASdBP0EnAT9BPwEnQSeBP4EnQT+BP0EngSfBP8EngT/BP4EnwSgBAAFnwQABf8EoAShBAEFoAQBBQAFoQSiBAIFoQQCBQEFogSjBAMFogQDBQIFowSkBAQFowQEBQMFpASlBAUFpAQFBQQFpQSmBAYFpQQGBQUFpgSnBAcFpgQHBQYFpwSoBAgFpwQIBQcFqASpBAkFqAQJBQgFqQSqBAoFqQQKBQkFqgSrBAsFqgQLBQoFqwSsBAwFqwQMBQsFrAStBA0FrAQNBQwFrQSuBA4FrQQOBQ0FrgSvBA8FrgQPBQ4FrwSwBBAFrwQQBQ8FsASxBBEFsAQRBRAFsQSyBBIFsQQSBREFsgSzBBMFsgQTBRIFswS0BBQFswQUBRMFtAS1BBUFtAQVBRQFtQS2BBYFtQQWBRUFtgS3BBcFtgQXBRYFtwS4BBgFtwQYBRcFuAS5BBkFuAQZBRgFuQS6BBoFuQQaBRkFugS7BBsFugQbBRoFuwS8BBwFuwQcBRsFvAS9BB0FvAQdBRwFvQS+BB4FvQQeBR0FvgS/BB8FvgQfBR4FvwTABCAFvwQgBR8FwATBBCEFwAQhBSAFwQTCBCIFwQQiBSEFwgTDBCMFwgQjBSIFwwTEBCQFwwQkBSMFxATFBCUFxAQlBSQFxQTGBCYFxQQmBSUFxgTHBCcFxgQnBSYFxwTIBCgFxwQoBScFyATJBCkFyAQpBSgFyQTKBCoFyQQqBSkFygTLBCsFygQrBSoFywTMBCwFywQsBSsFzATNBC0FzAQtBSwFzQTOBC4FzQQuBS0FzgTPBC8FzgQvBS4FzwTQBDAFzwQwBS8F0ATRBDEF0AQxBTAF0QTSBDIF0QQyBTEF0gTTBDMF0gQzBTIF0wTUBDQF0wQ0BTMF1ATVBDUF1AQ1BTQF1QTWBDYF1QQ2BTUF1gTXBDcF1gQ3BTYF1wTYBDgF1wQ4BTcF2ATZBDkF2AQ5BTgF2QTaBDoF2QQ6BTkF2gTbBDsF2gQ7BToF2wTcBDwF2wQ8BTsF3ATdBD0F3AQ9BTwF3QTeBD4F3QQ+BT0F3gTfBD8F3gQ/BT4F3wTgBEAF3wRABT8F4ASBBOEE4AThBEAF4QTiBEIF4QRCBUEF4gTjBEMF4gRDBUIF4wTkBEQF4wREBUMF5ATlBEUF5ARFBUQF5QTmBEYF5QRGBUUF5gTnBEcF5gRHBUYF5wToBEgF5wRIBUcF6ATpBEkF6ARJBUgF6QTqBEoF6QRKBUkF6gTrBEsF6gRLBUoF6wTsBEwF6wRMBUsF7ATtBE0F7ARNBUwF7QTuBE4F7QROBU0F7gTvBE8F7gRPBU4F7wTwBFAF7wRQBU8F8ATxBFEF8ARRBVAF8QTyBFIF8QRSBVEF8gTzBFMF8gRTBVIF8wT0BFQF8wRUBVMF9AT1BFUF9ARVBVQF9QT2BFYF9QRWBVUF9gT3BFcF9gRXBVYF9wT4BFgF9wRYBVcF+AT5BFkF+ARZBVgF+QT6BFoF+QRaBVkF+gT7BFsF+gRbBVoF+wT8BFwF+wRcBVsF/AT9BF0F/ARdBVwF/QT+BF4F/QReBV0F/gT/BF8F/gRfBV4F/wQABWAF/wRgBV8FAAUBBWEFAAVhBWAFAQUCBWIFAQViBWEFAgUDBWMFAgVjBWIFAwUEBWQFAwVkBWMFBAUFBWUFBAVlBWQFBQUGBWYFBQVmBWUFBgUHBWcFBgVnBWYFBwUIBWgFBwVoBWcFCAUJBWkFCAVpBWgFCQUKBWoFCQVqBWkFCgULBWsFCgVrBWoFCwUMBWwFCwVsBWsFDAUNBW0FDAVtBWwFDQUOBW4FDQVuBW0FDgUPBW8FDgVvBW4FDwUQBXAFDwVwBW8FEAURBXEFEAVxBXAFEQUSBXIFEQVyBXEFEgUTBXMFEgVzBXIFEwUUBXQFEwV0BXMFFAUVBXUFFAV1BXQFFQUWBXYFFQV2BXUFFgUXBXcFFgV3BXYFFwUYBXgFFwV4BXcFGAUZBXkFGAV5BXgFGQUaBXoFGQV6BXkFGgUbBXsFGgV7BXoFGwUcBXwFGwV8BXsFHAUdBX0FHAV9BXwFHQUeBX4FHQV+BX0FHgUfBX8FHgV/BX4FHwUgBYAFHwWABX8FIAUhBYEFIAWBBYAFIQUiBYIFIQWCBYEFIgUjBYMFIgWDBYIFIwUkBYQFIwWEBYMFJAUlBYUFJAWFBYQFJQUmBYYFJQWGBYUFJgUnBYcFJgWHBYYFJwUoBYgFJwWIBYcFKAUpBYkFKAWJBYgFKQUqBYoFKQWKBYkFKgUrBYsFKgWLBYoFKwUsBYwFKwWMBYsFLAUtBY0FLAWNBYwFLQUuBY4FLQWOBY0FLgUvBY8FLgWPBY4FLwUwBZAFLwWQBY8FMAUxBZEFMAWRBZAFMQUyBZIFMQWSBZEFMgUzBZMFMgWTBZIFMwU0BZQFMwWUBZMFNAU1BZUFNAWVBZQFNQU2BZYFNQWWBZUFNgU3BZcFNgWXBZYFNwU4BZgFNwWYBZcFOAU5BZkFOAWZBZgFOQU6BZoFOQWaBZkFOgU7BZsFOgWbBZoFOwU8BZwFOwWcBZsFPAU9BZ0FPAWdBZwFPQU+BZ4FPQWeBZ0FPgU/BZ8FPgWfBZ4FPwVABaAFPwWgBZ8FQAXhBEEFQAVBBaAFQQVCBaIFQQWiBaEFQgVDBaMFQgWjBaIFQwVEBaQFQwWkBaMFRAVFBaUFRAWlBaQFRQVGBaYFRQWmBaUFRgVHBacFRgWnBaYFRwVIBagFRwWoBacFSAVJBakFSAWpBagFSQVKBaoFSQWqBakFSgVLBasFSgWrBaoFSwVMBawFSwWsBasFTAVNBa0FTAWtBawFTQVOBa4FTQWuBa0FTgVPBa8FTgWvBa4FTwVQBbAFTwWwBa8FUAVRBbEFUAWxBbAFUQVSBbIFUQWyBbEFUgVTBbMFUgWzBbIFUwVUBbQFUwW0BbMFVAVVBbUFVAW1BbQFVQVWBbYFVQW2BbUFVgVXBbcFVgW3BbYFVwVYBbgFVwW4BbcFWAVZBbkFWAW5BbgFWQVaBboFWQW6BbkFWgVbBbsFWgW7BboFWwVcBbwFWwW8BbsFXAVdBb0FXAW9BbwFXQVeBb4FXQW+Bb0FXgVfBb8FXgW/Bb4FXwVgBcAFXwXABb8FYAVhBcEFYAXBBcAFYQViBcIFYQXCBcEFYgVjBcMFYgXDBcIFYwVkBcQFYwXEBcMFZAVlBcUFZAXFBcQFZQVmBcYFZQXGBcUFZgVnBccFZgXHBcYFZwVoBcgFZwXIBccFaAVpBckFaAXJBcgFaQVqBcoFaQXKBckFagVrBcsFagXLBcoFawVsBcwFawXMBcsFbAVtBc0FbAXNBcwFbQVuBc4FbQXOBc0FbgVvBc8FbgXPBc4FbwVwBdAFbwXQBc8FcAVxBdEFcAXRBdAFcQVyBdIFcQXSBdEFcgVzBdMFcgXTBdIFcwV0BdQFcwXUBdMFdAV1BdUFdAXVBdQFdQV2BdYFdQXWBdUFdgV3BdcFdgXXBdYFdwV4BdgFdwXYBdcFeAV5BdkFeAXZBdgFeQV6BdoFeQXaBdkFegV7BdsFegXbBdoFewV8BdwFewXcBdsFfAV9Bd0FfAXdBdwFfQV+Bd4FfQXeBd0FfgV/Bd8FfgXfBd4FfwWABeAFfwXgBd8FgAWBBeEFgAXhBeAFgQWCBeIFgQXiBeEFggWDBeMFggXjBeIFgwWEBeQFgwXkBeMFhAWFBeUFhAXlBeQFhQWGBeYFhQXmBeUFhgWHBecFhgXnBeYFhwWIBegFhwXoBecFiAWJBekFiAXpBegFiQWKBeoFiQXqBekFigWLBesFigXrBeoFiwWMBewFiwXsBesFjAWNBe0FjAXtBewFjQWOBe4FjQXuBe0FjgWPBe8FjgXvBe4FjwWQBfAFjwXwBe8FkAWRBfEFkAXxBfAFkQWSBfIFkQXyBfEFkgWTBfMFkgXzBfIFkwWUBfQFkwX0BfMFlAWVBfUFlAX1BfQFlQWWBfYFlQX2BfUFlgWXBfcFlgX3BfYFlwWYBfgFlwX4BfcFmAWZBfkFmAX5BfgFmQWaBfoFmQX6BfkFmgWbBfsFmgX7BfoFmwWcBfwFmwX8BfsFnAWdBf0FnAX9BfwFnQWeBf4FnQX+Bf0FngWfBf8FngX/Bf4FnwWgBQAGnwUABv8FoAVBBaEFoAWhBQAGoQWiBQIGoQUCBgEGogWjBQMGogUDBgIGowWkBQQGowUEBgMGpAWlBQUGpAUFBgQGpQWmBQYGpQUGBgUGpgWnBQcGpgUHBgYGpwWoBQgGpwUIBgcGqAWpBQkGqAUJBggGqQWqBQoGqQUKBgkGqgWrBQsGqgULBgoGqwWsBQwGqwUMBgsGrAWtBQ0GrAUNBgwGrQWuBQ4GrQUOBg0GrgWvBQ8GrgUPBg4GrwWwBRAGrwUQBg8GsAWxBREGsAURBhAGsQWyBRIGsQUSBhEGsgWzBRMGsgUTBhIGswW0BRQGswUUBhMGtAW1BRUGtAUVBhQGtQW2BRYGtQUWBhUGtgW3BRcGtgUXBhYGtwW4BRgGtwUYBhcGuAW5BRkGuAUZBhgGuQW6BRoGuQUaBhkGugW7BRsGugUbBhoGuwW8BRwGuwUcBhsGvAW9BR0GvAUdBhwGvQW+BR4GvQUeBh0GvgW/BR8GvgUfBh4GvwXABSAGvwUgBh8GwAXBBSEGwAUhBiAGwQXCBSIGwQUiBiEGwgXDBSMGwgUjBiIGwwXEBSQGwwUkBiMGxAXFBSUGxAUlBiQGxQXGBSYGxQUmBiUGxgXHBScGxgUnBiYGxwXIBSgGxwUoBicGyAXJBSkGyAUpBigGyQXKBSoGyQUqBikGygXLBSsGygUrBioGywXMBSwGywUsBisGzAXNBS0GzAUtBiwGzQXOBS4GzQUuBi0GzgXPBS8GzgUvBi4GzwXQBTAGzwUwBi8G0AXRBTEG0AUxBjAG0QXSBTIG0QUyBjEG0gXTBTMG0gUzBjIG0wXUBTQG0wU0BjMG1AXVBTUG1AU1BjQG1QXWBTYG1QU2BjUG1gXXBTcG1gU3BjYG1wXYBTgG1wU4BjcG2AXZBTkG2AU5BjgG2QXaBToG2QU6BjkG2gXbBTsG2gU7BjoG2wXcBTwG2wU8BjsG3AXdBT0G3AU9BjwG3QXeBT4G3QU+Bj0G3gXfBT8G3gU/Bj4G3wXgBUAG3wVABj8G4AXhBUEG4AVBBkAG4QXiBUIG4QVCBkEG4gXjBUMG4gVDBkIG4wXkBUQG4wVEBkMG5AXlBUUG5AVFBkQG5QXmBUYG5QVGBkUG5gXnBUcG5gVHBkYG5wXoBUgG5wVIBkcG6AXpBUkG6AVJBkgG6QXqBUoG6QVKBkkG6gXrBUsG6gVLBkoG6wXsBUwG6wVMBksG7AXtBU0G7AVNBkwG7QXuBU4G7QVOBk0G7gXvBU8G7gVPBk4G7wXwBVAG7wVQBk8G8AXxBVEG8AVRBlAG8QXyBVIG8QVSBlEG8gXzBVMG8gVTBlIG8wX0BVQG8wVUBlMG9AX1BVUG9AVVBlQG9QX2BVYG9QVWBlUG9gX3BVcG9gVXBlYG9wX4BVgG9wVYBlcG+AX5BVkG+AVZBlgG+QX6BVoG+QVaBlkG+gX7BVsG+gVbBloG+wX8BVwG+wVcBlsG/AX9BV0G/AVdBlwG/QX+BV4G/QVeBl0G/gX/BV8G/gVfBl4G/wUABmAG/wVgBl8GAAahBQEGAAYBBmAGAQYCBmIGAQZiBmEGAgYDBmMGAgZjBmIGAwYEBmQGAwZkBmMGBAYFBmUGBAZlBmQGBQYGBmYGBQZmBmUGBgYHBmcGBgZnBmYGBwYIBmgGBwZoBmcGCAYJBmkGCAZpBmgGCQYKBmoGCQZqBmkGCgYLBmsGCgZrBmoGCwYMBmwGCwZsBmsGDAYNBm0GDAZtBmwGDQYOBm4GDQZuBm0GDgYPBm8GDgZvBm4GDwYQBnAGDwZwBm8GEAYRBnEGEAZxBnAGEQYSBnIGEQZyBnEGEgYTBnMGEgZzBnIGEwYUBnQGEwZ0BnMGFAYVBnUGFAZ1BnQGFQYWBnYGFQZ2BnUGFgYXBncGFgZ3BnYGFwYYBngGFwZ4BncGGAYZBnkGGAZ5BngGGQYaBnoGGQZ6BnkGGgYbBnsGGgZ7BnoGGwYcBnwGGwZ8BnsGHAYdBn0GHAZ9BnwGHQYeBn4GHQZ+Bn0GHgYfBn8GHgZ/Bn4GHwYgBoAGHwaABn8GIAYhBoEGIAaBBoAGIQYiBoIGIQaCBoEGIgYjBoMGIgaDBoIGIwYkBoQGIwaEBoMGJAYlBoUGJAaFBoQGJQYmBoYGJQaGBoUGJgYnBocGJgaHBoYGJwYoBogGJwaIBocGKAYpBokGKAaJBogGKQYqBooGKQaKBokGKgYrBosGKgaLBooGKwYsBowGKwaMBosGLAYtBo0GLAaNBowGLQYuBo4GLQaOBo0GLgYvBo8GLgaPBo4GLwYwBpAGLwaQBo8GMAYxBpEGMAaRBpAGMQYyBpIGMQaSBpEGMgYzBpMGMgaTBpIGMwY0BpQGMwaUBpMGNAY1BpUGNAaVBpQGNQY2BpYGNQaWBpUGNgY3BpcGNgaXBpYGNwY4BpgGNwaYBpcGOAY5BpkGOAaZBpgGOQY6BpoGOQaaBpkGOgY7BpsGOgabBpoGOwY8BpwGOwacBpsGPAY9Bp0GPAadBpwGPQY+Bp4GPQaeBp0GPgY/Bp8GPgafBp4GPwZABqAGPwagBp8GQAZBBqEGQAahBqAGQQZCBqIGQQaiBqEGQgZDBqMGQgajBqIGQwZEBqQGQwakBqMGRAZFBqUGRAalBqQGRQZGBqYGRQamBqUGRgZHBqcGRganBqYGRwZIBqgGRwaoBqcGSAZJBqkGSAapBqgGSQZKBqoGSQaqBqkGSgZLBqsGSgarBqoGSwZMBqwGSwasBqsGTAZNBq0GTAatBqwGTQZOBq4GTQauBq0GTgZPBq8GTgavBq4GTwZQBrAGTwawBq8GUAZRBrEGUAaxBrAGUQZSBrIGUQayBrEGUgZTBrMGUgazBrIGUwZUBrQGUwa0BrMGVAZVBrUGVAa1BrQGVQZWBrYGVQa2BrUGVgZXBrcGVga3BrYGVwZYBrgGVwa4BrcGWAZZBrkGWAa5BrgGWQZaBroGWQa6BrkGWgZbBrsGWga7BroGWwZcBrwGWwa8BrsGXAZdBr0GXAa9BrwGXQZeBr4GXQa+Br0GXgZfBr8GXga/Br4GXwZgBsAGXwbABr8GYAYBBmEGYAZhBsAGYQZiBsIGYQbCBsEGYgZjBsMGYgbDBsIGYwZkBsQGYwbEBsMGZAZlBsUGZAbFBsQGZQZmBsYGZQbGBsUGZgZnBscGZgbHBsYGZwZoBsgGZwbIBscGaAZpBskGaAbJBsgGaQZqBsoGaQbKBskGagZrBssGagbLBsoGawZsBswGawbMBssGbAZtBs0GbAbNBswGbQZuBs4GbQbOBs0GbgZvBs8GbgbPBs4GbwZwBtAGbwbQBs8GcAZxBtEGcAbRBtAGcQZyBtIGcQbSBtEGcgZzBtMGcgbTBtIGcwZ0BtQGcwbUBtMGdAZ1BtUGdAbVBtQGdQZ2BtYGdQbWBtUGdgZ3BtcGdgbXBtYGdwZ4BtgGdwbYBtcGeAZ5BtkGeAbZBtgGeQZ6BtoGeQbaBtkGegZ7BtsGegbbBtoGewZ8BtwGewbcBtsGfAZ9Bt0GfAbdBtwGfQZ+Bt4GfQbeBt0GfgZ/Bt8GfgbfBt4GfwaABuAGfwbgBt8GgAaBBuEGgAbhBuAGgQaCBuIGgQbiBuEGggaDBuMGggbjBuIGgwaEBuQGgwbkBuMGhAaFBuUGhAblBuQGhQaGBuYGhQbmBuUGhgaHBucGhgbnBuYGhwaIBugGhwboBucGiAaJBukGiAbpBugGiQaKBuoGiQbqBukGigaLBusGigbrBuoGiwaMBuwGiwbsBusGjAaNBu0GjAbtBuwGjQaOBu4GjQbuBu0GjgaPBu8GjgbvBu4GjwaQBvAGjwbwBu8GkAaRBvEGkAbxBvAGkQaSBvIGkQbyBvEGkgaTBvMGkgbzBvIGkwaUBvQGkwb0BvMGlAaVBvUGlAb1BvQGlQaWBvYGlQb2BvUGlgaXBvcGlgb3BvYGlwaYBvgGlwb4BvcGmAaZBvkGmAb5BvgGmQaaBvoGmQb6BvkGmgabBvsGmgb7BvoGmwacBvwGmwb8BvsGnAadBv0GnAb9BvwGnQaeBv4GnQb+Bv0GngafBv8Gngb/Bv4GnwagBgAHnwYAB/8GoAahBgEHoAYBBwAHoQaiBgIHoQYCBwEHogajBgMHogYDBwIHowakBgQHowYEBwMHpAalBgUHpAYFBwQHpQamBgYHpQYGBwUHpganBgcHpgYHBwYHpwaoBggHpwYIBwcHqAapBgkHqAYJBwgHqQaqBgoHqQYKBwkHqgarBgsHqgYLBwoHqwasBgwHqwYMBwsHrAatBg0HrAYNBwwHrQauBg4HrQYOBw0HrgavBg8HrgYPBw4HrwawBhAHrwYQBw8HsAaxBhEHsAYRBxAHsQayBhIHsQYSBxEHsgazBhMHsgYTBxIHswa0BhQHswYUBxMHtAa1BhUHtAYVBxQHtQa2BhYHtQYWBxUHtga3BhcHtgYXBxYHtwa4BhgHtwYYBxcHuAa5BhkHuAYZBxgHuQa6BhoHuQYaBxkHuga7BhsHugYbBxoHuwa8BhwHuwYcBxsHvAa9Bh0HvAYdBxwHvQa+Bh4HvQYeBx0Hvga/Bh8HvgYfBx4HvwbABiAHvwYgBx8HwAZhBsEGwAbBBiAHwQbCBiIHwQYiByEHwgbDBiMHwgYjByIHwwbEBiQHwwYkByMHxAbFBiUHxAYlByQHxQbGBiYHxQYmByUHxgbHBicHxgYnByYHxwbIBigHxwYoBycHyAbJBikHyAYpBygHyQbKBioHyQYqBykHygbLBisHygYrByoHywbMBiwHywYsBysHzAbNBi0HzAYtBywHzQbOBi4HzQYuBy0HzgbPBi8HzgYvBy4HzwbQBjAHzwYwBy8H0AbRBjEH0AYxBzAH0QbSBjIH0QYyBzEH0gbTBjMH0gYzBzIH0wbUBjQH0wY0BzMH1AbVBjUH1AY1BzQH1QbWBjYH1QY2BzUH1gbXBjcH1gY3BzYH1wbYBjgH1wY4BzcH2AbZBjkH2AY5BzgH2QbaBjoH2QY6BzkH2gbbBjsH2gY7BzoH2wbcBjwH2wY8BzsH3AbdBj0H3AY9BzwH3QbeBj4H3QY+Bz0H3gbfBj8H3gY/Bz4H3wbgBkAH3wZABz8H4AbhBkEH4AZBB0AH4QbiBkIH4QZCB0EH4gbjBkMH4gZDB0IH4wbkBkQH4wZEB0MH5AblBkUH5AZFB0QH5QbmBkYH5QZGB0UH5gbnBkcH5gZHB0YH5wboBkgH5wZIB0cH6AbpBkkH6AZJB0gH6QbqBkoH6QZKB0kH6gbrBksH6gZLB0oH6wbsBkwH6wZMB0sH7AbtBk0H7AZNB0wH7QbuBk4H7QZOB00H7gbvBk8H7gZPB04H7wbwBlAH7wZQB08H8AbxBlEH8AZRB1AH8QbyBlIH8QZSB1EH8gbzBlMH8gZTB1IH8wb0BlQH8wZUB1MH9Ab1BlUH9AZVB1QH9Qb2BlYH9QZWB1UH9gb3BlcH9gZXB1YH9wb4BlgH9wZYB1cH+Ab5BlkH+AZZB1gH+Qb6BloH+QZaB1kH+gb7BlsH+gZbB1oH+wb8BlwH+wZcB1sH/Ab9Bl0H/AZdB1wH/Qb+Bl4H/QZeB10H/gb/Bl8H/gZfB14H/wYAB2AH/wZgB18HAAcBB2EHAAdhB2AHAQcCB2IHAQdiB2EHAgcDB2MHAgdjB2IHAwcEB2QHAwdkB2MHBAcFB2UHBAdlB2QHBQcGB2YHBQdmB2UHBgcHB2cHBgdnB2YHBwcIB2gHBwdoB2cHCAcJB2kHCAdpB2gHCQcKB2oHCQdqB2kHCgcLB2sHCgdrB2oHCwcMB2wHCwdsB2sHDAcNB20HDAdtB2wHDQcOB24HDQduB20HDgcPB28HDgdvB24HDwcQB3AHDwdwB28HEAcRB3EHEAdxB3AHEQcSB3IHEQdyB3EHEgcTB3MHEgdzB3IHEwcUB3QHEwd0B3MHFAcVB3UHFAd1B3QHFQcWB3YHFQd2B3UHFgcXB3cHFgd3B3YHFwcYB3gHFwd4B3cHGAcZB3kHGAd5B3gHGQcaB3oHGQd6B3kHGgcbB3sHGgd7B3oHGwccB3wHGwd8B3sHHAcdB30HHAd9B3wHHQceB34HHQd+B30HHgcfB38HHgd/B34HHwcgB4AHHweAB38HIAfBBiEHIAchB4AHIQciB4IHIQeCB4EHIgcjB4MHIgeDB4IHIwckB4QHIweEB4MHJAclB4UHJAeFB4QHJQcmB4YHJQeGB4UHJgcnB4cHJgeHB4YHJwcoB4gHJweIB4cHKAcpB4kHKAeJB4gHKQcqB4oHKQeKB4kHKgcrB4sHKgeLB4oHKwcsB4wHKweMB4sHLActB40HLAeNB4wHLQcuB44HLQeOB40HLgcvB48HLgePB44HLwcwB5AHLweQB48HMAcxB5EHMAeRB5AHMQcyB5IHMQeSB5EHMgczB5MHMgeTB5IHMwc0B5QHMweUB5MHNAc1B5UHNAeVB5QHNQc2B5YHNQeWB5UHNgc3B5cHNgeXB5YHNwc4B5gHNweYB5cHOAc5B5kHOAeZB5gHOQc6B5oHOQeaB5kHOgc7B5sHOgebB5oHOwc8B5wHOwecB5sHPAc9B50HPAedB5wHPQc+B54HPQeeB50HPgc/B58HPgefB54HPwdAB6AHPwegB58HQAdBB6EHQAehB6AHQQdCB6IHQQeiB6EHQgdDB6MHQgejB6IHQwdEB6QHQwekB6MHRAdFB6UHRAelB6QHRQdGB6YHRQemB6UHRgdHB6cHRgenB6YHRwdIB6gHRweoB6cHSAdJB6kHSAepB6gHSQdKB6oHSQeqB6kHSgdLB6sHSgerB6oHSwdMB6wHSwesB6sHTAdNB60HTAetB6wHTQdOB64HTQeuB60HTgdPB68HTgevB64HTwdQB7AHTwewB68HUAdRB7EHUAexB7AHUQdSB7IHUQeyB7EHUgdTB7MHUgezB7IHUwdUB7QHUwe0B7MHVAdVB7UHVAe1B7QHVQdWB7YHVQe2B7UHVgdXB7cHVge3B7YHVwdYB7gHVwe4B7cHWAdZB7kHWAe5B7gHWQdaB7oHWQe6B7kHWgdbB7sHWge7B7oHWwdcB7wHWwe8B7sHXAddB70HXAe9B7wHXQdeB74HXQe+B70HXgdfB78HXge/B74HXwdgB8AHXwfAB78HYAdhB8EHYAfBB8AHYQdiB8IHYQfCB8EHYgdjB8MHYgfDB8IHYwdkB8QHYwfEB8MHZAdlB8UHZAfFB8QHZQdmB8YHZQfGB8UHZgdnB8cHZgfHB8YHZwdoB8gHZwfIB8cHaAdpB8kHaAfJB8gHaQdqB8oHaQfKB8kHagdrB8sHagfLB8oHawdsB8wHawfMB8sHbAdtB80HbAfNB8wHbQduB84HbQfOB80HbgdvB88HbgfPB84HbwdwB9AHbwfQB88HcAdxB9EHcAfRB9AHcQdyB9IHcQfSB9EHcgdzB9MHcgfTB9IHcwd0B9QHcwfUB9MHdAd1B9UHdAfVB9QHdQd2B9YHdQfWB9UHdgd3B9cHdgfXB9YHdwd4B9gHdwfYB9cHeAd5B9kHeAfZB9gHeQd6B9oHeQfaB9kHegd7B9sHegfbB9oHewd8B9wHewfcB9sHfAd9B90HfAfdB9wHfQd+B94HfQfeB90Hfgd/B98HfgffB94HfweAB+AHfwfgB98HgAchB4EHgAeBB+AHgQeCB+IHgQfiB+EHggeDB+MHggfjB+IHgweEB+QHgwfkB+MHhAeFB+UHhAflB+QHhQeGB+YHhQfmB+UHhgeHB+cHhgfnB+YHhweIB+gHhwfoB+cHiAeJB+kHiAfpB+gHiQeKB+oHiQfqB+kHigeLB+sHigfrB+oHiweMB+wHiwfsB+sHjAeNB+0HjAftB+wHjQeOB+4HjQfuB+0HjgePB+8HjgfvB+4HjweQB/AHjwfwB+8HkAeRB/EHkAfxB/AHkQeSB/IHkQfyB/EHkgeTB/MHkgfzB/IHkweUB/QHkwf0B/MHlAeVB/UHlAf1B/QHlQeWB/YHlQf2B/UHlgeXB/cHlgf3B/YHlweYB/gHlwf4B/cHmAeZB/kHmAf5B/gHmQeaB/oHmQf6B/kHmgebB/sHmgf7B/oHmwecB/wHmwf8B/sHnAedB/0HnAf9B/wHnQeeB/4HnQf+B/0HngefB/8Hngf/B/4HnwegBwAInwcACP8HoAehBwEIoAcBCAAIoQeiBwIIoQcCCAEIogejBwMIogcDCAIIowekBwQIowcECAMIpAelBwUIpAcFCAQIpQemBwYIpQcGCAUIpgenBwcIpgcHCAYIpweoBwgIpwcICAcIqAepBwkIqAcJCAgIqQeqBwoIqQcKCAkIqgerBwsIqgcLCAoIqwesBwwIqwcMCAsIrAetBw0IrAcNCAwIrQeuBw4IrQcOCA0IrgevBw8IrgcPCA4IrwewBxAIrwcQCA8IsAexBxEIsAcRCBAIsQeyBxIIsQcSCBEIsgezBxMIsgcTCBIIswe0BxQIswcUCBMItAe1BxUItAcVCBQItQe2BxYItQcWCBUItge3BxcItgcXCBYItwe4BxgItwcYCBcIuAe5BxkIuAcZCBgIuQe6BxoIuQcaCBkIuge7BxsIugcbCBoIuwe8BxwIuwccCBsIvAe9Bx0IvAcdCBwIvQe+Bx4IvQceCB0Ivge/Bx8IvgcfCB4IvwfAByAIvwcgCB8IwAfBByEIwAchCCAIwQfCByIIwQciCCEIwgfDByMIwgcjCCIIwwfEByQIwwckCCMIxAfFByUIxAclCCQIxQfGByYIxQcmCCUIxgfHBycIxgcnCCYIxwfIBygIxwcoCCcIyAfJBykIyAcpCCgIyQfKByoIyQcqCCkIygfLBysIygcrCCoIywfMBywIywcsCCsIzAfNBy0IzActCCwIzQfOBy4IzQcuCC0IzgfPBy8IzgcvCC4IzwfQBzAIzwcwCC8I0AfRBzEI0AcxCDAI0QfSBzII0QcyCDEI0gfTBzMI0gczCDII0wfUBzQI0wc0CDMI1AfVBzUI1Ac1CDQI1QfWBzYI1Qc2CDUI1gfXBzcI1gc3CDYI1wfYBzgI1wc4CDcI2AfZBzkI2Ac5CDgI2QfaBzoI2Qc6CDkI2gfbBzsI2gc7CDoI2wfcBzwI2wc8CDsI3AfdBz0I3Ac9CDwI3QfeBz4I3Qc+CD0I3gffBz8I3gc/CD4I3wfgB0AI3wdACD8I4AeBB+EH4AfhB0AI4QfiB0II4QdCCEEI4gfjB0MI4gdDCEII4wfkB0QI4wdECEMI5AflB0UI5AdFCEQI5QfmB0YI5QdGCEUI5gfnB0cI5gdHCEYI5wfoB0gI5wdICEcI6AfpB0kI6AdJCEgI6QfqB0oI6QdKCEkI6gfrB0sI6gdLCEoI6wfsB0wI6wdMCEsI7AftB00I7AdNCEwI7QfuB04I7QdOCE0I7gfvB08I7gdPCE4I7wfwB1AI7wdQCE8I8AfxB1EI8AdRCFAI8QfyB1II8QdSCFEI8gfzB1MI8gdTCFII8wf0B1QI8wdUCFMI9Af1B1UI9AdVCFQI9Qf2B1YI9QdWCFUI9gf3B1cI9gdXCFYI9wf4B1gI9wdYCFcI+Af5B1kI+AdZCFgI+Qf6B1oI+QdaCFkI+gf7B1sI+gdbCFoI+wf8B1wI+wdcCFsI/Af9B10I/AddCFwI/Qf+B14I/QdeCF0I/gf/B18I/gdfCF4I/wcACGAI/wdgCF8IAAgBCGEIAAhhCGAIAQgCCGIIAQhiCGEIAggDCGMIAghjCGIIAwgECGQIAwhkCGMIBAgFCGUIBAhlCGQIBQgGCGYIBQhmCGUIBggHCGcIBghnCGYIBwgICGgIBwhoCGcICAgJCGkICAhpCGgICQgKCGoICQhqCGkICggLCGsICghrCGoICwgMCGwICwhsCGsIDAgNCG0IDAhtCGwIDQgOCG4IDQhuCG0IDggPCG8IDghvCG4IDwgQCHAIDwhwCG8IEAgRCHEIEAhxCHAIEQgSCHIIEQhyCHEIEggTCHMIEghzCHIIEwgUCHQIEwh0CHMIFAgVCHUIFAh1CHQIFQgWCHYIFQh2CHUIFggXCHcIFgh3CHYIFwgYCHgIFwh4CHcIGAgZCHkIGAh5CHgIGQgaCHoIGQh6CHkIGggbCHsIGgh7CHoIGwgcCHwIGwh8CHsIHAgdCH0IHAh9CHwIHQgeCH4IHQh+CH0IHggfCH8IHgh/CH4IHwggCIAIHwiACH8IIAghCIEIIAiBCIAIIQgiCIIIIQiCCIEIIggjCIMIIgiDCIIIIwgkCIQIIwiECIMIJAglCIUIJAiFCIQIJQgmCIYIJQiGCIUIJggnCIcIJgiHCIYIJwgoCIgIJwiICIcIKAgpCIkIKAiJCIgIKQgqCIoIKQiKCIkIKggrCIsIKgiLCIoIKwgsCIwIKwiMCIsILAgtCI0ILAiNCIwILQguCI4ILQiOCI0ILggvCI8ILgiPCI4ILwgwCJAILwiQCI8IMAgxCJEIMAiRCJAIMQgyCJIIMQiSCJEIMggzCJMIMgiTCJIIMwg0CJQIMwiUCJMINAg1CJUINAiVCJQINQg2CJYINQiWCJUINgg3CJcINgiXCJYINwg4CJgINwiYCJcIOAg5CJkIOAiZCJgIOQg6CJoIOQiaCJkIOgg7CJsIOgibCJoIOwg8CJwIOwicCJsIPAg9CJ0IPAidCJwIPQg+CJ4IPQieCJ0IPgg/CJ8IPgifCJ4IPwhACKAIPwigCJ8IQAjhB0EIQAhBCKAIQQhCCKIIQQiiCKEIQghDCKMIQgijCKIIQwhECKQIQwikCKMIRAhFCKUIRAilCKQIRQhGCKYIRQimCKUIRghHCKcIRginCKYIRwhICKgIRwioCKcISAhJCKkISAipCKgISQhKCKoISQiqCKkISghLCKsISgirCKoISwhMCKwISwisCKsITAhNCK0ITAitCKwITQhOCK4ITQiuCK0ITghPCK8ITgivCK4ITwhQCLAITwiwCK8IUAhRCLEIUAixCLAIUQhSCLIIUQiyCLEIUghTCLMIUgizCLIIUwhUCLQIUwi0CLMIVAhVCLUIVAi1CLQIVQhWCLYIVQi2CLUIVghXCLcIVgi3CLYIVwhYCLgIVwi4CLcIWAhZCLkIWAi5CLgIWQhaCLoIWQi6CLkIWghbCLsIWgi7CLoIWwhcCLwIWwi8CLsIXAhdCL0IXAi9CLwIXQheCL4IXQi+CL0IXghfCL8IXgi/CL4IXwhgCMAIXwjACL8IYAhhCMEIYAjBCMAIYQhiCMIIYQjCCMEIYghjCMMIYgjDCMIIYwhkCMQIYwjECMMIZAhlCMUIZAjFCMQIZQhmCMYIZQjGCMUIZghnCMcIZgjHCMYIZwhoCMgIZwjICMcIaAhpCMkIaAjJCMgIaQhqCMoIaQjKCMkIaghrCMsIagjLCMoIawhsCMwIawjMCMsIbAhtCM0IbAjNCMwIbQhuCM4IbQjOCM0IbghvCM8IbgjPCM4IbwhwCNAIbwjQCM8IcAhxCNEIcAjRCNAIcQhyCNIIcQjSCNEIcghzCNMIcgjTCNIIcwh0CNQIcwjUCNMIdAh1CNUIdAjVCNQIdQh2CNYIdQjWCNUIdgh3CNcIdgjXCNYIdwh4CNgIdwjYCNcIeAh5CNkIeAjZCNgIeQh6CNoIeQjaCNkIegh7CNsIegjbCNoIewh8CNwIewjcCNsIfAh9CN0IfAjdCNwIfQh+CN4IfQjeCN0Ifgh/CN8IfgjfCN4IfwiACOAIfwjgCN8IgAiBCOEIgAjhCOAIgQiCCOIIgQjiCOEIggiDCOMIggjjCOIIgwiECOQIgwjkCOMIhAiFCOUIhAjlCOQIhQiGCOYIhQjmCOUIhgiHCOcIhgjnCOYIhwiICOgIhwjoCOcIiAiJCOkIiAjpCOgIiQiKCOoIiQjqCOkIigiLCOsIigjrCOoIiwiMCOwIiwjsCOsIjAiNCO0IjAjtCOwIjQiOCO4IjQjuCO0IjgiPCO8IjgjvCO4IjwiQCPAIjwjwCO8IkAiRCPEIkAjxCPAIkQiSCPIIkQjyCPEIkgiTCPMIkgjzCPIIkwiUCPQIkwj0CPMIlAiVCPUIlAj1CPQIlQiWCPYIlQj2CPUIlgiXCPcIlgj3CPYIlwiYCPgIlwj4CPcImAiZCPkImAj5CPgImQiaCPoImQj6CPkImgibCPsImgj7CPoImwicCPwImwj8CPsInAidCP0InAj9CPwInQieCP4InQj+CP0IngifCP8Ingj/CP4InwigCAAJnwgACf8IoAhBCKEIoAihCAAJoQiiCAIJoQgCCQEJogijCAMJoggDCQIJowikCAQJowgECQMJpAilCAUJpAgFCQQJpQimCAYJpQgGCQUJpginCAcJpggHCQYJpwioCAgJpwgICQcJqAipCAkJqAgJCQgJqQiqCAoJqQgKCQkJqgirCAsJqggLCQoJqwisCAwJqwgMCQsJrAitCA0JrAgNCQwJrQiuCA4JrQgOCQ0JrgivCA8JrggPCQ4JrwiwCBAJrwgQCQ8JsAixCBEJsAgRCRAJsQiyCBIJsQgSCREJsgizCBMJsggTCRIJswi0CBQJswgUCRMJtAi1CBUJtAgVCRQJtQi2CBYJtQgWCRUJtgi3CBcJtggXCRYJtwi4CBgJtwgYCRcJuAi5CBkJuAgZCRgJuQi6CBoJuQgaCRkJugi7CBsJuggbCRoJuwi8CBwJuwgcCRsJvAi9CB0JvAgdCRwJvQi+CB4JvQgeCR0Jvgi/CB8JvggfCR4JvwjACCAJvwggCR8JwAjBCCEJwAghCSAJwQjCCCIJwQgiCSEJwgjDCCMJwggjCSIJwwjECCQJwwgkCSMJxAjFCCUJxAglCSQJxQjGCCYJxQgmCSUJxgjHCCcJxggnCSYJxwjICCgJxwgoCScJyAjJCCkJyAgpCSgJyQjKCCoJyQgqCSkJygjLCCsJyggrCSoJywjMCCwJywgsCSsJzAjNCC0JzAgtCSwJzQjOCC4JzQguCS0JzgjPCC8JzggvCS4JzwjQCDAJzwgwCS8J0AjRCDEJ0AgxCTAJ0QjSCDIJ0QgyCTEJ0gjTCDMJ0ggzCTIJ0wjUCDQJ0wg0CTMJ1AjVCDUJ1Ag1CTQJ1QjWCDYJ1Qg2CTUJ1gjXCDcJ1gg3CTYJ1wjYCDgJ1wg4CTcJ2AjZCDkJ2Ag5CTgJ2QjaCDoJ2Qg6CTkJ2gjbCDsJ2gg7CToJ2wjcCDwJ2wg8CTsJ3AjdCD0J3Ag9CTwJ3QjeCD4J3Qg+CT0J3gjfCD8J3gg/CT4J3wjgCEAJ3whACT8J4AjhCEEJ4AhBCUAJ4QjiCEIJ4QhCCUEJ4gjjCEMJ4ghDCUIJ4wjkCEQJ4whECUMJ5AjlCEUJ5AhFCUQJ5QjmCEYJ5QhGCUUJ5gjnCEcJ5ghHCUYJ5wjoCEgJ5whICUcJ6AjpCEkJ6AhJCUgJ6QjqCEoJ6QhKCUkJ6gjrCEsJ6ghLCUoJ6wjsCEwJ6whMCUsJ7AjtCE0J7AhNCUwJ7QjuCE4J7QhOCU0J7gjvCE8J7ghPCU4J7wjwCFAJ7whQCU8J8AjxCFEJ8AhRCVAJ8QjyCFIJ8QhSCVEJ8gjzCFMJ8ghTCVIJ8wj0CFQJ8whUCVMJ9Aj1CFUJ9AhVCVQJ9Qj2CFYJ9QhWCVUJ9gj3CFcJ9ghXCVYJ9wj4CFgJ9whYCVcJ+Aj5CFkJ+AhZCVgJ+Qj6CFoJ+QhaCVkJ+gj7CFsJ+ghbCVoJ+wj8CFwJ+whcCVsJ/Aj9CF0J/AhdCVwJ/Qj+CF4J/QheCV0J/gj/CF8J/ghfCV4J/wgACWAJ/whgCV8JAAmhCAEJAAkBCWAJAQkCCWIJAQliCWEJAgkDCWMJAgljCWIJAwkECWQJAwlkCWMJBAkFCWUJBAllCWQJBQkGCWYJBQlmCWUJBgkHCWcJBglnCWYJBwkICWgJBwloCWcJCAkJCWkJCAlpCWgJCQkKCWoJCQlqCWkJCgkLCWsJCglrCWoJCwkMCWwJCwlsCWsJDAkNCW0JDAltCWwJDQkOCW4JDQluCW0JDgkPCW8JDglvCW4JDwkQCXAJDwlwCW8JEAkRCXEJEAlxCXAJEQkSCXIJEQlyCXEJEgkTCXMJEglzCXIJEwkUCXQJEwl0CXMJFAkVCXUJFAl1CXQJFQkWCXYJFQl2CXUJFgkXCXcJFgl3CXYJFwkYCXgJFwl4CXcJGAkZCXkJGAl5CXgJGQkaCXoJGQl6CXkJGgkbCXsJGgl7CXoJGwkcCXwJGwl8CXsJHAkdCX0JHAl9CXwJHQkeCX4JHQl+CX0JHgkfCX8JHgl/CX4JHwkgCYAJHwmACX8JIAkhCYEJIAmBCYAJIQkiCYIJIQmCCYEJIgkjCYMJIgmDCYIJIwkkCYQJIwmECYMJJAklCYUJJAmFCYQJJQkmCYYJJQmGCYUJJgknCYcJJgmHCYYJJwkoCYgJJwmICYcJKAkpCYkJKAmJCYgJKQkqCYoJKQmKCYkJKgkrCYsJKgmLCYoJKwksCYwJKwmMCYsJLAktCY0JLAmNCYwJLQkuCY4JLQmOCY0JLgkvCY8JLgmPCY4JLwkwCZAJLwmQCY8JMAkxCZEJMAmRCZAJMQkyCZIJMQmSCZEJMgkzCZMJMgmTCZIJMwk0CZQJMwmUCZMJNAk1CZUJNAmVCZQJNQk2CZYJNQmWCZUJNgk3CZcJNgmXCZYJNwk4CZgJNwmYCZcJOAk5CZkJOAmZCZgJOQk6CZoJOQmaCZkJOgk7CZsJOgmbCZoJOwk8CZwJOwmcCZsJPAk9CZ0JPAmdCZwJPQk+CZ4JPQmeCZ0JPgk/CZ8JPgmfCZ4JPwlACaAJPwmgCZ8JQAlBCaEJQAmhCaAJQQlCCaIJQQmiCaEJQglDCaMJQgmjCaIJQwlECaQJQwmkCaMJRAlFCaUJRAmlCaQJRQlGCaYJRQmmCaUJRglHCacJRgmnCaYJRwlICagJRwmoCacJSAlJCakJSAmpCagJSQlKCaoJSQmqCakJSglLCasJSgmrCaoJSwlMCawJSwmsCasJTAlNCa0JTAmtCawJTQlOCa4JTQmuCa0JTglPCa8JTgmvCa4JTwlQCbAJTwmwCa8JUAlRCbEJUAmxCbAJUQlSCbIJUQmyCbEJUglTCbMJUgmzCbIJUwlUCbQJUwm0CbMJVAlVCbUJVAm1CbQJVQlWCbYJVQm2CbUJVglXCbcJVgm3CbYJVwlYCbgJVwm4CbcJWAlZCbkJWAm5CbgJWQlaCboJWQm6CbkJWglbCbsJWgm7CboJWwlcCbwJWwm8CbsJXAldCb0JXAm9CbwJXQleCb4JXQm+Cb0JXglfCb8JXgm/Cb4JXwlgCcAJXwnACb8JYAkBCWEJYAlhCcAJYQliCcIJYQnCCcEJYgljCcMJYgnDCcIJYwlkCcQJYwnECcMJZAllCcUJZAnFCcQJZQlmCcYJZQnGCcUJZglnCccJZgnHCcYJZwloCcgJZwnICccJaAlpCckJaAnJCcgJaQlqCcoJaQnKCckJaglrCcsJagnLCcoJawlsCcwJawnMCcsJbAltCc0JbAnNCcwJbQluCc4JbQnOCc0JbglvCc8JbgnPCc4JbwlwCdAJbwnQCc8JcAlxCdEJcAnRCdAJcQlyCdIJcQnSCdEJcglzCdMJcgnTCdIJcwl0CdQJcwnUCdMJdAl1CdUJdAnVCdQJdQl2CdYJdQnWCdUJdgl3CdcJdgnXCdYJdwl4CdgJdwnYCdcJeAl5CdkJeAnZCdgJeQl6CdoJeQnaCdkJegl7CdsJegnbCdoJewl8CdwJewncCdsJfAl9Cd0JfAndCdwJfQl+Cd4JfQneCd0Jfgl/Cd8JfgnfCd4JfwmACeAJfwngCd8JgAmBCeEJgAnhCeAJgQmCCeIJgQniCeEJggmDCeMJggnjCeIJgwmECeQJgwnkCeMJhAmFCeUJhAnlCeQJhQmGCeYJhQnmCeUJhgmHCecJhgnnCeYJhwmICegJhwnoCecJiAmJCekJiAnpCegJiQmKCeoJiQnqCekJigmLCesJignrCeoJiwmMCewJiwnsCesJjAmNCe0JjAntCewJjQmOCe4JjQnuCe0JjgmPCe8JjgnvCe4JjwmQCfAJjwnwCe8JkAmRCfEJkAnxCfAJkQmSCfIJkQnyCfEJkgmTCfMJkgnzCfIJkwmUCfQJkwn0CfMJlAmVCfUJlAn1CfQJlQmWCfYJlQn2CfUJlgmXCfcJlgn3CfYJlwmYCfgJlwn4CfcJmAmZCfkJmAn5CfgJmQmaCfoJmQn6CfkJmgmbCfsJmgn7CfoJmwmcCfwJmwn8CfsJnAmdCf0JnAn9CfwJnQmeCf4JnQn+Cf0JngmfCf8Jngn/Cf4JnwmgCQAKnwkACv8JoAmhCQEKoAkBCgAKoQmiCQIKoQkCCgEKogmjCQMKogkDCgIKowmkCQQKowkECgMKpAmlCQUKpAkFCgQKpQmmCQYKpQkGCgUKpgmnCQcKpgkHCgYKpwmoCQgKpwkICgcKqAmpCQkKqAkJCggKqQmqCQoKqQkKCgkKqgmrCQsKqgkLCgoKqwmsCQwKqwkMCgsKrAmtCQ0KrAkNCgwKrQmuCQ4KrQkOCg0KrgmvCQ8KrgkPCg4KrwmwCRAKrwkQCg8KsAmxCREKsAkRChAKsQmyCRIKsQkSChEKsgmzCRMKsgkTChIKswm0CRQKswkUChMKtAm1CRUKtAkVChQKtQm2CRYKtQkWChUKtgm3CRcKtgkXChYKtwm4CRgKtwkYChcKuAm5CRkKuAkZChgKuQm6CRoKuQkaChkKugm7CRsKugkbChoKuwm8CRwKuwkcChsKvAm9CR0KvAkdChwKvQm+CR4KvQkeCh0Kvgm/CR8KvgkfCh4KvwnACSAKvwkgCh8KwAlhCcEJwAnBCSAKwQnCCSIKwQkiCiEKwgnDCSMKwgkjCiIKwwnECSQKwwkkCiMKxAnFCSUKxAklCiQKxQnGCSYKxQkmCiUKxgnHCScKxgknCiYKxwnICSgKxwkoCicKyAnJCSkKyAkpCigKyQnKCSoKyQkqCikKygnLCSsKygkrCioKywnMCSwKywksCisKzAnNCS0KzAktCiwKzQnOCS4KzQkuCi0KzgnPCS8KzgkvCi4KzwnQCTAKzwkwCi8K0AnRCTEK0AkxCjAK0QnSCTIK0QkyCjEK0gnTCTMK0gkzCjIK0wnUCTQK0wk0CjMK1AnVCTUK1Ak1CjQK1QnWCTYK1Qk2CjUK1gnXCTcK1gk3CjYK1wnYCTgK1wk4CjcK2AnZCTkK2Ak5CjgK2QnaCToK2Qk6CjkK2gnbCTsK2gk7CjoK2wncCTwK2wk8CjsK3AndCT0K3Ak9CjwK3QneCT4K3Qk+Cj0K3gnfCT8K3gk/Cj4K3wngCUAK3wlACj8K4AnhCUEK4AlBCkAK4QniCUIK4QlCCkEK4gnjCUMK4glDCkIK4wnkCUQK4wlECkMK5AnlCUUK5AlFCkQK5QnmCUYK5QlGCkUK5gnnCUcK5glHCkYK5wnoCUgK5wlICkcK6AnpCUkK6AlJCkgK6QnqCUoK6QlKCkkK6gnrCUsK6glLCkoK6wnsCUwK6wlMCksK7AntCU0K7AlNCkwK7QnuCU4K7QlOCk0K7gnvCU8K7glPCk4K7wnwCVAK7wlQCk8K8AnxCVEK8AlRClAK8QnyCVIK8QlSClEK8gnzCVMK8glTClIK8wn0CVQK8wlUClMK9An1CVUK9AlVClQK9Qn2CVYK9QlWClUK9gn3CVcK9glXClYK9wn4CVgK9wlYClcK+An5CVkK+AlZClgK+Qn6CVoK+QlaClkK+gn7CVsK+glbCloK+wn8CVwK+wlcClsK/An9CV0K/AldClwK/Qn+CV4K/QleCl0K/gn/CV8K/glfCl4K/wkACmAK/wlgCl8KAAoBCmEKAAphCmAKAQoCCmIKAQpiCmEKAgoDCmMKAgpjCmIKAwoECmQKAwpkCmMKBAoFCmUKBAplCmQKBQoGCmYKBQpmCmUKBgoHCmcKBgpnCmYKBwoICmgKBwpoCmcKCAoJCmkKCAppCmgKCQoKCmoKCQpqCmkKCgoLCmsKCgprCmoKCwoMCmwKCwpsCmsKDAoNCm0KDAptCmwKDQoOCm4KDQpuCm0KDgoPCm8KDgpvCm4KDwoQCnAKDwpwCm8KEAoRCnEKEApxCnAKEQoSCnIKEQpyCnEKEgoTCnMKEgpzCnIKEwoUCnQKEwp0CnMKFAoVCnUKFAp1CnQKFQoWCnYKFQp2CnUKFgoXCncKFgp3CnYKFwoYCngKFwp4CncKGAoZCnkKGAp5CngKGQoaCnoKGQp6CnkKGgobCnsKGgp7CnoKGwocCnwKGwp8CnsKHAodCn0KHAp9CnwKHQoeCn4KHQp+Cn0KHgofCn8KHgp/Cn4KHwogCoAKHwqACn8KIArBCSEKIAohCoAKIQoiCoIKIQqCCoEKIgojCoMKIgqDCoIKIwokCoQKIwqECoMKJAolCoUKJAqFCoQKJQomCoYKJQqGCoUKJgonCocKJgqHCoYKJwooCogKJwqICocKKAopCokKKAqJCogKKQoqCooKKQqKCokKKgorCosKKgqLCooKKwosCowKKwqMCosKLAotCo0KLAqNCowKLQouCo4KLQqOCo0KLgovCo8KLgqPCo4KLwowCpAKLwqQCo8KMAoxCpEKMAqRCpAKMQoyCpIKMQqSCpEKMgozCpMKMgqTCpIKMwo0CpQKMwqUCpMKNAo1CpUKNAqVCpQKNQo2CpYKNQqWCpUKNgo3CpcKNgqXCpYKNwo4CpgKNwqYCpcKOAo5CpkKOAqZCpgKOQo6CpoKOQqaCpkKOgo7CpsKOgqbCpoKOwo8CpwKOwqcCpsKPAo9Cp0KPAqdCpwKPQo+Cp4KPQqeCp0KPgo/Cp8KPgqfCp4KPwpACqAKPwqgCp8KQApBCqEKQAqhCqAKQQpCCqIKQQqiCqEKQgpDCqMKQgqjCqIKQwpECqQKQwqkCqMKRApFCqUKRAqlCqQKRQpGCqYKRQqmCqUKRgpHCqcKRgqnCqYKRwpICqgKRwqoCqcKSApJCqkKSAqpCqgKSQpKCqoKSQqqCqkKSgpLCqsKSgqrCqoKSwpMCqwKSwqsCqsKTApNCq0KTAqtCqwKTQpOCq4KTQquCq0KTgpPCq8KTgqvCq4KTwpQCrAKTwqwCq8KUApRCrEKUAqxCrAKUQpSCrIKUQqyCrEKUgpTCrMKUgqzCrIKUwpUCrQKUwq0CrMKVApVCrUKVAq1CrQKVQpWCrYKVQq2CrUKVgpXCrcKVgq3CrYKVwpYCrgKVwq4CrcKWApZCrkKWAq5CrgKWQpaCroKWQq6CrkKWgpbCrsKWgq7CroKWwpcCrwKWwq8CrsKXApdCr0KXAq9CrwKXQpeCr4KXQq+Cr0KXgpfCr8KXgq/Cr4KXwpgCsAKXwrACr8KYAphCsEKYArBCsAKYQpiCsIKYQrCCsEKYgpjCsMKYgrDCsIKYwpkCsQKYwrECsMKZAplCsUKZArFCsQKZQpmCsYKZQrGCsUKZgpnCscKZgrHCsYKZwpoCsgKZwrICscKaAppCskKaArJCsgKaQpqCsoKaQrKCskKagprCssKagrLCsoKawpsCswKawrMCssKbAptCs0KbArNCswKbQpuCs4KbQrOCs0KbgpvCs8KbgrPCs4KbwpwCtAKbwrQCs8KcApxCtEKcArRCtAKcQpyCtIKcQrSCtEKcgpzCtMKcgrTCtIKcwp0CtQKcwrUCtMKdAp1CtUKdArVCtQKdQp2CtYKdQrWCtUKdgp3CtcKdgrXCtYKdwp4CtgKdwrYCtcKeAp5CtkKeArZCtgKeQp6CtoKeQraCtkKegp7CtsKegrbCtoKewp8CtwKewrcCtsKfAp9Ct0KfArdCtwKfQp+Ct4KfQreCt0Kfgp/Ct8KfgrfCt4KfwqACuAKfwrgCt8KgAohCoEKgAqBCuAKgQqCCuIKgQriCuEKggqDCuMKggrjCuIKgwqECuQKgwrkCuMKhAqFCuUKhArlCuQKhQqGCuYKhQrmCuUKhgqHCucKhgrnCuYKhwqICugKhwroCucKiAqJCukKiArpCugKiQqKCuoKiQrqCukKigqLCusKigrrCuoKiwqMCuwKiwrsCusKjAqNCu0KjArtCuwKjQqOCu4KjQruCu0KjgqPCu8KjgrvCu4KjwqQCvAKjwrwCu8KkAqRCvEKkArxCvAKkQqSCvIKkQryCvEKkgqTCvMKkgrzCvIKkwqUCvQKkwr0CvMKlAqVCvUKlAr1CvQKlQqWCvYKlQr2CvUKlgqXCvcKlgr3CvYKlwqYCvgKlwr4CvcKmAqZCvkKmAr5CvgKmQqaCvoKmQr6CvkKmgqbCvsKmgr7CvoKmwqcCvwKmwr8CvsKnAqdCv0KnAr9CvwKnQqeCv4KnQr+Cv0KngqfCv8Kngr/Cv4KnwqgCgALnwoAC/8KoAqhCgELoAoBCwALoQqiCgILoQoCCwELogqjCgMLogoDCwILowqkCgQLowoECwMLpAqlCgULpAoFCwQLpQqmCgYLpQoGCwULpgqnCgcLpgoHCwYLpwqoCggLpwoICwcLqAqpCgkLqAoJCwgLqQqqCgoLqQoKCwkLqgqrCgsLqgoLCwoLqwqsCgwLqwoMCwsLrAqtCg0LrAoNCwwLrQquCg4LrQoOCw0LrgqvCg8LrgoPCw4LrwqwChALrwoQCw8LsAqxChELsAoRCxALsQqyChILsQoSCxELsgqzChMLsgoTCxILswq0ChQLswoUCxMLtAq1ChULtAoVCxQLtQq2ChYLtQoWCxULtgq3ChcLtgoXCxYLtwq4ChgLtwoYCxcLuAq5ChkLuAoZCxgLuQq6ChoLuQoaCxkLugq7ChsLugobCxoLuwq8ChwLuwocCxsLvAq9Ch0LvAodCxwLvQq+Ch4LvQoeCx0Lvgq/Ch8LvgofCx4LvwrACiALvwogCx8LwArBCiELwAohCyALwQrCCiILwQoiCyELwgrDCiMLwgojCyILwwrECiQLwwokCyMLxArFCiULxAolCyQLxQrGCiYLxQomCyULxgrHCicLxgonCyYLxwrICigLxwooCycLyArJCikLyAopCygLyQrKCioLyQoqCykLygrLCisLygorCyoLywrMCiwLywosCysLzArNCi0LzAotCywLzQrOCi4LzQouCy0LzgrPCi8LzgovCy4LzwrQCjALzwowCy8L0ArRCjEL0AoxCzAL0QrSCjIL0QoyCzEL0grTCjML0gozCzIL0wrUCjQL0wo0CzML1ArVCjUL1Ao1CzQL1QrWCjYL1Qo2CzUL1grXCjcL1go3CzYL1wrYCjgL1wo4CzcL2ArZCjkL2Ao5CzgL2QraCjoL2Qo6CzkL2grbCjsL2go7CzoL2wrcCjwL2wo8CzsL3ArdCj0L3Ao9CzwL3QreCj4L3Qo+Cz0L3grfCj8L3go/Cz4L3wrgCkAL3wpACz8L4AqBCuEK4ArhCkAL4QriCkEL4grjCkEL4wrkCkEL5ArlCkEL5QrmCkEL5grnCkEL5wroCkEL6ArpCkEL6QrqCkEL6grrCkEL6wrsCkEL7ArtCkEL7QruCkEL7grvCkEL7wrwCkEL8ArxCkEL8QryCkEL8grzCkEL8wr0CkEL9Ar1CkEL9Qr2CkEL9gr3CkEL9wr4CkEL+Ar5CkEL+Qr6CkEL+gr7CkEL+wr8CkEL/Ar9CkEL/Qr+CkEL/gr/CkEL/woAC0ELAAsBC0ELAQsCC0ELAgsDC0ELAwsEC0ELBAsFC0ELBQsGC0ELBgsHC0ELBwsIC0ELCAsJC0ELCQsKC0ELCgsLC0ELCwsMC0ELDAsNC0ELDQsOC0ELDgsPC0ELDwsQC0ELEAsRC0ELEQsSC0ELEgsTC0ELEwsUC0ELFAsVC0ELFQsWC0ELFgsXC0ELFwsYC0ELGAsZC0ELGQsaC0ELGgsbC0ELGwscC0ELHAsdC0ELHQseC0ELHgsfC0ELHwsgC0ELIAshC0ELIQsiC0ELIgsjC0ELIwskC0ELJAslC0ELJQsmC0ELJgsnC0ELJwsoC0ELKAspC0ELKQsqC0ELKgsrC0ELKwssC0ELLAstC0ELLQsuC0ELLgsvC0ELLwswC0ELMAsxC0ELMQsyC0ELMgszC0ELMws0C0ELNAs1C0ELNQs2C0ELNgs3C0ELNws4C0ELOAs5C0ELOQs6C0ELOgs7C0ELOws8C0ELPAs9C0ELPQs+C0ELPgs/C0ELPwtAC0ELQAvhCkEL" };
+  var bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  function meadowPlateGeometry(T) {
+    const geometry = new T.BufferGeometry();
+    geometry.setAttribute("position", new T.BufferAttribute(new Float32Array(bytes(data.p).buffer), 3));
+    geometry.setAttribute("color", new T.BufferAttribute(bytes(data.c), 3, true));
+    geometry.setIndex(new T.BufferAttribute(new Uint16Array(bytes(data.i).buffer), 1));
+    geometry.computeVertexNormals();
+    geometry.computeBoundingSphere();
+    return geometry;
+  }
+
+  // room-kitchen-water.js
+  function buildWaterJet(scene) {
+    const group2 = new Group();
+    group2.name = "water-stream";
+    group2.visible = false;
+    scene.add(group2);
+    const count = 20, sides = 12, vertexCount = (count + 1) * sides;
+    const geometry = new BufferGeometry();
+    const positions = new BufferAttribute(new Float32Array(vertexCount * 3), 3).setUsage(DynamicDrawUsage);
+    const normals = new BufferAttribute(new Float32Array(vertexCount * 3), 3).setUsage(DynamicDrawUsage);
+    const indices = [];
+    for (let i = 0; i < count; i++) for (let j = 0; j < sides; j++) {
+      const a = i * sides + j, b = i * sides + (j + 1) % sides, c = a + sides, d = b + sides;
+      indices.push(a, b, c, b, d, c);
+    }
+    geometry.setAttribute("position", positions);
+    geometry.setAttribute("normal", normals);
+    geometry.setIndex(indices);
+    const film = new MeshPhysicalMaterial({
+      color: 12439248,
+      transparent: true,
+      opacity: 0.47,
+      roughness: 0.14,
+      clearcoat: 0.56,
+      clearcoatRoughness: 0.17,
+      side: DoubleSide,
+      depthWrite: false
+    });
+    film.forceSinglePass = true;
+    const body = new Mesh(geometry, film);
+    body.name = "water-jet-body";
+    body.frustumCulled = false;
+    body.renderOrder = 4;
+    group2.add(body);
+    const beads = new InstancedMesh(new SphereGeometry(1, 7, 5), new MeshBasicMaterial({
+      color: 15068647,
+      transparent: true,
+      opacity: 0.59,
+      depthWrite: false
+    }), 30);
+    beads.name = "water-beads";
+    beads.frustumCulled = false;
+    beads.renderOrder = 5;
+    group2.add(beads);
+    const rippleGeometry = new TorusGeometry(1, 0.026, 5, 32);
+    const ripples = Array.from({ length: 3 }, (_, i) => {
+      const m = new Mesh(rippleGeometry, new MeshBasicMaterial({
+        color: i % 2 ? 13359834 : 15788505,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        side: DoubleSide
+      }));
+      m.name = "water-ripple-" + i;
+      m.rotation.x = -Math.PI / 2;
+      m.renderOrder = 6;
+      group2.add(m);
+      return m;
+    });
+    const transform = new Object3D(), q = new Vector3(), lo = new Vector3(), hi = new Vector3(), tangent = new Vector3(), right2 = new Vector3(), front = new Vector3(), ref = new Vector3(0, 0, 1);
+    const frac = (x) => x - Math.floor(x);
+    function center2(out, a, b, u, clock, fan) {
+      const f = u * (0.63 + 0.37 * u), envelope = Math.sin(Math.PI * u);
+      out.lerpVectors(a, b, f);
+      out.x += envelope * fan * (0.62 * Math.sin(u * 7 - clock * 11) + 0.25 * Math.sin(u * 21 - clock * 25));
+      out.z += envelope * fan * (0.41 * Math.sin(u * 9 - clock * 14) + 0.25 * Math.cos(u * 20 - clock * 32));
+      return out;
+    }
+    function tick(a, b, seconds2, force, pour) {
+      group2.visible = force > 0.012;
+      if (!group2.visible) return;
+      film.opacity = 0.27 + force * 0.25;
+      const diameter = pour ? 0.014 : 0.0115;
+      const sway = pour ? 0.012 : 45e-4;
+      for (let i = 0; i <= count; i++) {
+        const u = i / count;
+        center2(q, a, b, u, seconds2, sway);
+        center2(lo, a, b, Math.max(0, u - 0.012), seconds2, sway);
+        center2(hi, a, b, Math.min(1, u + 0.012), seconds2, sway);
+        tangent.subVectors(hi, lo).normalize();
+        right2.crossVectors(ref, tangent).normalize();
+        front.crossVectors(tangent, right2).normalize();
+        const base = diameter * (0.46 + 0.54 * force) * (1 - 0.4 * u);
+        for (let j = 0; j < sides; j++) {
+          const angle = j / sides * Math.PI * 2, k = i * sides + j;
+          const x = Math.cos(angle), z = Math.sin(angle);
+          const pulse = 1 + 0.11 * Math.sin(u * 33 - seconds2 * 38 + angle * 1.9) * Math.sin(Math.PI * u);
+          positions.setXYZ(k, q.x + base * pulse * (right2.x * x + front.x * z * 0.88), q.y + base * pulse * (right2.y * x + front.y * z * 0.88), q.z + base * pulse * (right2.z * x + front.z * z * 0.88));
+          normals.setXYZ(k, right2.x * x + front.x * z, right2.y * x + front.y * z, right2.z * x + front.z * z);
+        }
+      }
+      positions.needsUpdate = true;
+      normals.needsUpdate = true;
+      for (let i = 0; i < beads.count; i++) {
+        const seed = frac(i * 0.6180339887);
+        if (i < 17) {
+          const u = frac(seconds2 * (2.6 + seed * 0.53) + seed + i * 0.11);
+          center2(q, a, b, u, seconds2, sway);
+          const angle = i * 2.39996;
+          q.x += Math.cos(angle) * diameter * 0.79;
+          q.z += Math.sin(angle) * diameter * 0.75;
+          transform.position.copy(q);
+          const r = (12e-4 + seed * 18e-4) * force;
+          transform.scale.set(r, r * (1.4 + u * 2.7), r);
+        } else {
+          const life = frac(seconds2 * (2.45 + seed * 0.9) + seed + i * 0.07), angle = i * 2.39996 + seconds2 * 0.68;
+          const reach = (pour ? 0.06 : 0.041) * life * (0.5 + seed * 0.8) * force;
+          transform.position.set(b.x + Math.cos(angle) * reach, b.y + 1e-3 + (pour ? 0.05 : 0.032) * life * (1 - life) * 4 * force, b.z + Math.sin(angle) * reach);
+          const r = (14e-4 + seed * 24e-4) * (1 - life) * force;
+          transform.scale.set(r, r * 1.5, r);
+        }
+        transform.updateMatrix();
+        beads.setMatrixAt(i, transform.matrix);
+      }
+      beads.instanceMatrix.needsUpdate = true;
+      for (let i = 0; i < ripples.length; i++) {
+        const life = frac(seconds2 * (pour ? 2.65 : 3.7) + i / 3);
+        const m = ripples[i], r = 0.012 + life * (pour ? 0.095 : 0.043);
+        m.position.set(b.x, b.y + 28e-4 + i * 35e-5, b.z);
+        m.scale.setScalar(r);
+        m.material.opacity = (1 - life) ** 1.45 * (0.25 + force * 0.15);
+      }
+    }
+    return { tick, hide() {
+      group2.visible = false;
+    } };
+  }
+
+  // room-kitchen-sizzle.js
+  var clamp4 = MathUtils.clamp;
+  var fract = (x) => x - Math.floor(x);
+  var rim = 0.156;
+  var ringCount = 26;
+  var beadCount = 14;
+  function buildOilSizzle(pan) {
+    const root = new Group();
+    root.name = "pan-oil-sizzle";
+    root.visible = false;
+    pan.add(root);
+    const rings = new InstancedMesh(new TorusGeometry(1, 0.098, 5, 12), new MeshPhysicalMaterial({
+      color: 16178348,
+      roughness: 0.29,
+      clearcoat: 0.36,
+      transparent: true,
+      opacity: 0.36,
+      depthWrite: false
+    }), ringCount);
+    const drops = new InstancedMesh(new SphereGeometry(1, 6, 4), new MeshStandardMaterial({
+      color: 14464616,
+      roughness: 0.24,
+      transparent: true,
+      opacity: 0.56,
+      depthWrite: false
+    }), beadCount);
+    rings.name = "sizzle-contact-rings";
+    drops.name = "sizzle-oil-beads";
+    for (const m of [rings, drops]) {
+      m.instanceMatrix.setUsage(DynamicDrawUsage);
+      m.frustumCulled = false;
+      root.add(m);
+    }
+    rings.renderOrder = 3;
+    drops.renderOrder = 4;
+    const o = new Object3D(), point = new Vector2();
+    let amount = 0;
+    function hide() {
+      root.visible = false;
+      rings.count = 0;
+      drops.count = 0;
+    }
+    function reset() {
+      amount = 0;
+      hide();
+    }
+    function tick({ seconds: seconds2, dt, temperature, oiled, wet, served, sources, level, agitation, reducedMotion }) {
+      if (!oiled || wet || served || !sources.length) {
+        reset();
+        return;
+      }
+      const heat = MathUtils.smoothstep(temperature, 113, 177);
+      const desired = heat * (0.24 + 0.76 * clamp4(sources.length / 5, 0, 1));
+      amount += (desired - amount) * (1 - Math.exp(-dt * (desired > amount ? 8 : 4)));
+      if (amount < 0.018) {
+        hide();
+        return;
+      }
+      root.visible = true;
+      rings.count = Math.max(2, Math.round(ringCount * amount));
+      rings.material.opacity = 0.3 + 0.39 * amount;
+      function location2(source, angle, d) {
+        point.set(source.x + Math.cos(angle) * d, source.z + Math.sin(angle) * d);
+        if (point.lengthSq() > rim * rim) point.setLength(rim);
+      }
+      for (let i = 0; i < rings.count; i++) {
+        const seed = fract(i * 0.61803399 + 0.11), src = sources[i % sources.length];
+        const life = reducedMotion ? 0.28 + 0.42 * seed : fract(seconds2 * (1.35 + 0.96 * seed) + seed + i * 0.07);
+        location2(src, i * 2.399963 + 0.31 * seed, (src.sizzleRadius ?? src.radius) * (0.85 + 0.48 * seed));
+        const radius = (16e-4 + (19e-4 + 27e-4 * seed) * life) * Math.sin(Math.PI * Math.sqrt(life)) * (0.66 + 0.34 * amount);
+        o.position.set(point.x, level + 18e-4 + 7e-4 * seed, point.y);
+        o.rotation.set(-Math.PI / 2, 0, i * 0.73);
+        o.scale.set(radius, radius * 0.86, radius);
+        o.updateMatrix();
+        rings.setMatrixAt(i, o.matrix);
+      }
+      rings.instanceMatrix.needsUpdate = true;
+      drops.count = reducedMotion ? 0 : Math.round(beadCount * amount * clamp4((agitation - 0.13) * 1.7, 0, 0.85));
+      drops.material.opacity = 0.32 + 0.19 * amount;
+      for (let i = 0; i < drops.count; i++) {
+        const seed = fract(0.21 + i * 0.75487), src = sources[i % sources.length], life = fract(seconds2 * (2.2 + seed * 0.7) + i * 0.381);
+        location2(src, i * 2.399963, (src.sizzleRadius ?? src.radius) * 0.84 + 0.02 * life);
+        const size = (7e-4 + seed * 115e-5) * (1 - life) * (0.7 + 0.3 * amount);
+        o.position.set(point.x, level + 2e-3 + (0.016 + 0.023 * seed) * 4 * life * (1 - life), point.y);
+        o.rotation.set(0, 0, i);
+        o.scale.set(size, size * (1.05 + 0.42 * life), size);
+        o.updateMatrix();
+        drops.setMatrixAt(i, o.matrix);
+      }
+      if (drops.count) drops.instanceMatrix.needsUpdate = true;
+    }
+    reset();
+    return { tick, reset };
+  }
+
+  // room-kitchen-sauce.js
+  var clamp5 = MathUtils.clamp;
+  function bloomTexture() {
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const ctx = c.getContext("2d");
+    const g = ctx.createRadialGradient(63, 63, 3, 64, 64, 62);
+    for (const [t, a] of [[0, 0.87], [0.23, 0.61], [0.51, 0.3], [0.76, 0.12], [1, 0]]) g.addColorStop(t, "rgba(255,255,255," + a + ")");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    const tex = new CanvasTexture(c);
+    tex.colorSpace = SRGBColorSpace;
+    return tex;
+  }
+  function buildSeasoningBloom(pot) {
+    const g = new PlaneGeometry(2, 2), map = bloomTexture();
+    const tint = { soy: 8867897, vinegar: 12819555 }, layers = [];
+    const dryCenter = new Vector2(), a = new Vector2();
+    let dryMass = 0;
+    for (const kind of ["soy", "vinegar"]) {
+      const mat = new MeshBasicMaterial({
+        color: tint[kind],
+        map,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2
+      });
+      const m = new Mesh(g, mat);
+      m.rotation.x = -Math.PI / 2;
+      m.visible = false;
+      m.name = "sauce-bloom-" + kind;
+      m.renderOrder = 3;
+      pot.add(m);
+      layers.push({ kind, node: m, point: new Vector2(), mass: 0, last: 0, spread: 0 });
+    }
+    function reset() {
+      dryMass = 0;
+      dryCenter.set(0, 0);
+      for (const b of layers) {
+        b.mass = b.last = b.spread = 0;
+        b.point.set(0, 0);
+        b.node.visible = false;
+      }
+    }
+    function tick({ soy, vinegar, impact, water, level, flow, dt, served }) {
+      const amounts = { soy, vinegar };
+      if (soy + vinegar < 1e-4 || served) {
+        reset();
+        return { center: dryCenter, freshSoy: 0, freshVinegar: 0 };
+      }
+      const speed = flow.brush ? clamp5(Math.hypot(flow.dx, flow.dz) * 1.1, 0, 1) : 0;
+      const drift = clamp5((0.14 + Math.abs(flow.speed || 0) * 0.08 + speed * 0.2) * dt, 0, 1);
+      dryCenter.multiplyScalar(Math.exp(-dt * (0.025 + speed * 1.05)));
+      for (const [index, b] of layers.entries()) {
+        const amount = amounts[b.kind];
+        const add2 = Math.max(0, amount - b.last);
+        b.last = amount;
+        if (add2 > 1e-4 && impact?.id === b.kind) {
+          a.set(impact.x, impact.z);
+          if (a.lengthSq() > 0.137 ** 2) a.setLength(0.137);
+          dryCenter.lerp(a, add2 / (add2 + Math.max(0.22, dryMass * 0.62)));
+          dryMass += add2;
+          b.point.lerp(a, add2 / (add2 + Math.max(0.012, b.mass * 0.7)));
+          b.spread *= b.mass / (b.mass + add2);
+          b.mass += add2;
+        }
+        b.mass = Math.min(amount, b.mass) * Math.exp(-dt * (0.46 + speed * 1.35));
+        b.spread = Math.min(0.12, b.spread + dt * (0.019 + speed * 0.038));
+        b.point.multiplyScalar(1 - drift).rotateAround({ x: 0, y: 0 }, clamp5((flow.speed || 0) * dt * 0.21, -0.11, 0.11));
+        const node = b.node;
+        node.visible = water && b.mass > 0.026;
+        if (!node.visible) continue;
+        const radius = clamp5(0.023 + 0.023 * Math.sqrt(b.mass) + b.spread, 0.025, 0.175);
+        const maxDist = Math.max(0.013, 0.149 - radius * 0.58);
+        if (b.point.lengthSq() > maxDist ** 2) b.point.setLength(maxDist);
+        node.position.set(b.point.x, level + 18e-4 + index * 35e-5, b.point.y);
+        node.scale.set(radius, radius * (0.68 + speed * 0.16), 1);
+        node.rotation.z = b.spread * 5.4;
+        node.material.opacity = clamp5(b.mass / (1.1 + b.mass) * (0.68 - b.spread * 2.7), 0, 0.41);
+      }
+      return { center: dryCenter, freshSoy: layers[0].mass, freshVinegar: layers[1].mass };
+    }
+    return { tick, reset };
+  }
+
+  // vendor/polygon-clipping/index.mjs
+  var Zt = (W, I) => () => {
+    try {
+      return I || W((I = { exports: {} }).exports, I), I.exports;
+    } catch (rt) {
+      throw I = 0, rt;
+    }
+  };
+  var Dt = Zt((gt, at) => {
+    (function(W, I) {
+      typeof gt == "object" && typeof at < "u" ? at.exports = I() : typeof define == "function" && define.amd ? define(I) : (W = typeof globalThis < "u" ? globalThis : W || self).polygonClipping = I();
+    })(gt, (function() {
+      "use strict";
+      function W(o, t) {
+        var e, n, r, i, s = { label: 0, sent: function() {
+          if (1 & r[0]) throw r[1];
+          return r[1];
+        }, trys: [], ops: [] };
+        return i = { next: l(0), throw: l(1), return: l(2) }, typeof Symbol == "function" && (i[Symbol.iterator] = function() {
+          return this;
+        }), i;
+        function l(c) {
+          return function(u) {
+            return (function(h) {
+              if (e) throw new TypeError("Generator is already executing.");
+              for (; s; ) try {
+                if (e = 1, n && (r = 2 & h[0] ? n.return : h[0] ? n.throw || ((r = n.return) && r.call(n), 0) : n.next) && !(r = r.call(n, h[1])).done) return r;
+                switch (n = 0, r && (h = [2 & h[0], r.value]), h[0]) {
+                  case 0:
+                  case 1:
+                    r = h;
+                    break;
+                  case 4:
+                    return s.label++, { value: h[1], done: false };
+                  case 5:
+                    s.label++, n = h[1], h = [0];
+                    continue;
+                  case 7:
+                    h = s.ops.pop(), s.trys.pop();
+                    continue;
+                  default:
+                    if (r = s.trys, !((r = r.length > 0 && r[r.length - 1]) || h[0] !== 6 && h[0] !== 2)) {
+                      s = 0;
+                      continue;
+                    }
+                    if (h[0] === 3 && (!r || h[1] > r[0] && h[1] < r[3])) {
+                      s.label = h[1];
+                      break;
+                    }
+                    if (h[0] === 6 && s.label < r[1]) {
+                      s.label = r[1], r = h;
+                      break;
+                    }
+                    if (r && s.label < r[2]) {
+                      s.label = r[2], s.ops.push(h);
+                      break;
+                    }
+                    r[2] && s.ops.pop(), s.trys.pop();
+                    continue;
+                }
+                h = t.call(o, s);
+              } catch (f) {
+                h = [6, f], n = 0;
+              } finally {
+                e = r = 0;
+              }
+              if (5 & h[0]) throw h[1];
+              return { value: h[0] ? h[1] : void 0, done: true };
+            })([c, u]);
+          };
+        }
+      }
+      var I = function(o, t) {
+        this.next = null, this.key = o, this.data = t, this.left = null, this.right = null;
+      };
+      function rt(o, t) {
+        return o > t ? 1 : o < t ? -1 : 0;
+      }
+      function V2(o, t, e) {
+        for (var n = new I(null, null), r = n, i = n; ; ) {
+          var s = e(o, t.key);
+          if (s < 0) {
+            if (t.left === null) break;
+            if (e(o, t.left.key) < 0) {
+              var l = t.left;
+              if (t.left = l.right, l.right = t, (t = l).left === null) break;
+            }
+            i.left = t, i = t, t = t.left;
+          } else {
+            if (!(s > 0) || t.right === null || e(o, t.right.key) > 0 && (l = t.right, t.right = l.left, l.left = t, (t = l).right === null)) break;
+            r.right = t, r = t, t = t.right;
+          }
+        }
+        return r.right = t.left, i.left = t.right, t.left = n.right, t.right = n.left, t;
+      }
+      function it(o, t, e, n) {
+        var r = new I(o, t);
+        if (e === null) return r.left = r.right = null, r;
+        var i = n(o, (e = V2(o, e, n)).key);
+        return i < 0 ? (r.left = e.left, r.right = e, e.left = null) : i >= 0 && (r.right = e.right, r.left = e, e.right = null), r;
+      }
+      function yt(o, t, e) {
+        var n = null, r = null;
+        if (t) {
+          var i = e((t = V2(o, t, e)).key, o);
+          i === 0 ? (n = t.left, r = t.right) : i < 0 ? (r = t.right, t.right = null, n = t) : (n = t.left, t.left = null, r = t);
+        }
+        return { left: n, right: r };
+      }
+      function ot(o, t, e, n, r) {
+        if (o) {
+          n(t + (e ? "\u2514\u2500\u2500 " : "\u251C\u2500\u2500 ") + r(o) + `
+`);
+          var i = t + (e ? "    " : "\u2502   ");
+          o.left && ot(o.left, i, false, n, r), o.right && ot(o.right, i, true, n, r);
+        }
+      }
+      var st = (function() {
+        function o(t) {
+          t === void 0 && (t = rt), this._root = null, this._size = 0, this._comparator = t;
+        }
+        return o.prototype.insert = function(t, e) {
+          return this._size++, this._root = it(t, e, this._root, this._comparator);
+        }, o.prototype.add = function(t, e) {
+          var n = new I(t, e);
+          this._root === null && (n.left = n.right = null, this._size++, this._root = n);
+          var r = this._comparator, i = V2(t, this._root, r), s = r(t, i.key);
+          return s === 0 ? this._root = i : (s < 0 ? (n.left = i.left, n.right = i, i.left = null) : s > 0 && (n.right = i.right, n.left = i, i.right = null), this._size++, this._root = n), this._root;
+        }, o.prototype.remove = function(t) {
+          this._root = this._remove(t, this._root, this._comparator);
+        }, o.prototype._remove = function(t, e, n) {
+          var r;
+          return e === null ? null : n(t, (e = V2(t, e, n)).key) === 0 ? (e.left === null ? r = e.right : (r = V2(t, e.left, n)).right = e.right, this._size--, r) : e;
+        }, o.prototype.pop = function() {
+          var t = this._root;
+          if (t) {
+            for (; t.left; ) t = t.left;
+            return this._root = V2(t.key, this._root, this._comparator), this._root = this._remove(t.key, this._root, this._comparator), { key: t.key, data: t.data };
+          }
+          return null;
+        }, o.prototype.findStatic = function(t) {
+          for (var e = this._root, n = this._comparator; e; ) {
+            var r = n(t, e.key);
+            if (r === 0) return e;
+            e = r < 0 ? e.left : e.right;
+          }
+          return null;
+        }, o.prototype.find = function(t) {
+          return this._root && (this._root = V2(t, this._root, this._comparator), this._comparator(t, this._root.key) !== 0) ? null : this._root;
+        }, o.prototype.contains = function(t) {
+          for (var e = this._root, n = this._comparator; e; ) {
+            var r = n(t, e.key);
+            if (r === 0) return true;
+            e = r < 0 ? e.left : e.right;
+          }
+          return false;
+        }, o.prototype.forEach = function(t, e) {
+          for (var n = this._root, r = [], i = false; !i; ) n !== null ? (r.push(n), n = n.left) : r.length !== 0 ? (n = r.pop(), t.call(e, n), n = n.right) : i = true;
+          return this;
+        }, o.prototype.range = function(t, e, n, r) {
+          for (var i = [], s = this._comparator, l = this._root; i.length !== 0 || l; ) if (l) i.push(l), l = l.left;
+          else {
+            if (s((l = i.pop()).key, e) > 0) break;
+            if (s(l.key, t) >= 0 && n.call(r, l)) return this;
+            l = l.right;
+          }
+          return this;
+        }, o.prototype.keys = function() {
+          var t = [];
+          return this.forEach((function(e) {
+            var n = e.key;
+            return t.push(n);
+          })), t;
+        }, o.prototype.values = function() {
+          var t = [];
+          return this.forEach((function(e) {
+            var n = e.data;
+            return t.push(n);
+          })), t;
+        }, o.prototype.min = function() {
+          return this._root ? this.minNode(this._root).key : null;
+        }, o.prototype.max = function() {
+          return this._root ? this.maxNode(this._root).key : null;
+        }, o.prototype.minNode = function(t) {
+          if (t === void 0 && (t = this._root), t) for (; t.left; ) t = t.left;
+          return t;
+        }, o.prototype.maxNode = function(t) {
+          if (t === void 0 && (t = this._root), t) for (; t.right; ) t = t.right;
+          return t;
+        }, o.prototype.at = function(t) {
+          for (var e = this._root, n = false, r = 0, i = []; !n; ) if (e) i.push(e), e = e.left;
+          else if (i.length > 0) {
+            if (e = i.pop(), r === t) return e;
+            r++, e = e.right;
+          } else n = true;
+          return null;
+        }, o.prototype.next = function(t) {
+          var e = this._root, n = null;
+          if (t.right) {
+            for (n = t.right; n.left; ) n = n.left;
+            return n;
+          }
+          for (var r = this._comparator; e; ) {
+            var i = r(t.key, e.key);
+            if (i === 0) break;
+            i < 0 ? (n = e, e = e.left) : e = e.right;
+          }
+          return n;
+        }, o.prototype.prev = function(t) {
+          var e = this._root, n = null;
+          if (t.left !== null) {
+            for (n = t.left; n.right; ) n = n.right;
+            return n;
+          }
+          for (var r = this._comparator; e; ) {
+            var i = r(t.key, e.key);
+            if (i === 0) break;
+            i < 0 ? e = e.left : (n = e, e = e.right);
+          }
+          return n;
+        }, o.prototype.clear = function() {
+          return this._root = null, this._size = 0, this;
+        }, o.prototype.toList = function() {
+          return (function(t) {
+            for (var e = t, n = [], r = false, i = new I(null, null), s = i; !r; ) e ? (n.push(e), e = e.left) : n.length > 0 ? e = (e = s = s.next = n.pop()).right : r = true;
+            return s.next = null, i.next;
+          })(this._root);
+        }, o.prototype.load = function(t, e, n) {
+          e === void 0 && (e = []), n === void 0 && (n = false);
+          var r = t.length, i = this._comparator;
+          if (n && ht(t, e, 0, r - 1, i), this._root === null) this._root = lt(t, e, 0, r), this._size = r;
+          else {
+            var s = (function(l, c, u) {
+              for (var h = new I(null, null), f = h, p = l, a = c; p !== null && a !== null; ) u(p.key, a.key) < 0 ? (f.next = p, p = p.next) : (f.next = a, a = a.next), f = f.next;
+              return p !== null ? f.next = p : a !== null && (f.next = a), h.next;
+            })(this.toList(), (function(l, c) {
+              for (var u = new I(null, null), h = u, f = 0; f < l.length; f++) h = h.next = new I(l[f], c[f]);
+              return h.next = null, u.next;
+            })(t, e), i);
+            r = this._size + r, this._root = ut({ head: s }, 0, r);
+          }
+          return this;
+        }, o.prototype.isEmpty = function() {
+          return this._root === null;
+        }, Object.defineProperty(o.prototype, "size", { get: function() {
+          return this._size;
+        }, enumerable: true, configurable: true }), Object.defineProperty(o.prototype, "root", { get: function() {
+          return this._root;
+        }, enumerable: true, configurable: true }), o.prototype.toString = function(t) {
+          t === void 0 && (t = function(n) {
+            return String(n.key);
+          });
+          var e = [];
+          return ot(this._root, "", true, (function(n) {
+            return e.push(n);
+          }), t), e.join("");
+        }, o.prototype.update = function(t, e, n) {
+          var r = this._comparator, i = yt(t, this._root, r), s = i.left, l = i.right;
+          r(t, e) < 0 ? l = it(e, n, l, r) : s = it(e, n, s, r), this._root = (function(c, u, h) {
+            return u === null ? c : (c === null || ((u = V2(c.key, u, h)).left = c), u);
+          })(s, l, r);
+        }, o.prototype.split = function(t) {
+          return yt(t, this._root, this._comparator);
+        }, o.prototype[Symbol.iterator] = function() {
+          var t, e, n;
+          return W(this, (function(r) {
+            switch (r.label) {
+              case 0:
+                t = this._root, e = [], n = false, r.label = 1;
+              case 1:
+                return n ? [3, 6] : t === null ? [3, 2] : (e.push(t), t = t.left, [3, 5]);
+              case 2:
+                return e.length === 0 ? [3, 4] : [4, t = e.pop()];
+              case 3:
+                return r.sent(), t = t.right, [3, 5];
+              case 4:
+                n = true, r.label = 5;
+              case 5:
+                return [3, 1];
+              case 6:
+                return [2];
+            }
+          }));
+        }, o;
+      })();
+      function lt(o, t, e, n) {
+        var r = n - e;
+        if (r > 0) {
+          var i = e + Math.floor(r / 2), s = o[i], l = t[i], c = new I(s, l);
+          return c.left = lt(o, t, e, i), c.right = lt(o, t, i + 1, n), c;
+        }
+        return null;
+      }
+      function ut(o, t, e) {
+        var n = e - t;
+        if (n > 0) {
+          var r = t + Math.floor(n / 2), i = ut(o, t, r), s = o.head;
+          return s.left = i, o.head = o.head.next, s.right = ut(o, r + 1, e), s;
+        }
+        return null;
+      }
+      function ht(o, t, e, n, r) {
+        if (!(e >= n)) {
+          for (var i = o[e + n >> 1], s = e - 1, l = n + 1; ; ) {
+            do
+              s++;
+            while (r(o[s], i) < 0);
+            do
+              l--;
+            while (r(o[l], i) > 0);
+            if (s >= l) break;
+            var c = o[s];
+            o[s] = o[l], o[l] = c, c = t[s], t[s] = t[l], t[l] = c;
+          }
+          ht(o, t, e, l, r), ht(o, t, l + 1, n, r);
+        }
+      }
+      let D = (o, t) => o.ll.x <= t.x && t.x <= o.ur.x && o.ll.y <= t.y && t.y <= o.ur.y, ft = (o, t) => {
+        if (t.ur.x < o.ll.x || o.ur.x < t.ll.x || t.ur.y < o.ll.y || o.ur.y < t.ll.y) return null;
+        let e = o.ll.x < t.ll.x ? t.ll.x : o.ll.x, n = o.ur.x < t.ur.x ? o.ur.x : t.ur.x;
+        return { ll: { x: e, y: o.ll.y < t.ll.y ? t.ll.y : o.ll.y }, ur: { x: n, y: o.ur.y < t.ur.y ? o.ur.y : t.ur.y } };
+      }, X = Number.EPSILON;
+      X === void 0 && (X = Math.pow(2, -52));
+      let Lt = X * X, xt = (o, t) => {
+        if (-X < o && o < X && -X < t && t < X) return 0;
+        let e = o - t;
+        return e * e < Lt * o * t ? 0 : o < t ? -1 : 1;
+      };
+      class bt {
+        constructor() {
+          this.tree = new st(), this.round(0);
+        }
+        round(t) {
+          let e = this.tree.add(t), n = this.tree.prev(e);
+          if (n !== null && xt(e.key, n.key) === 0) return this.tree.remove(t), n.key;
+          let r = this.tree.next(e);
+          return r !== null && xt(e.key, r.key) === 0 ? (this.tree.remove(t), r.key) : t;
+        }
+      }
+      let H = new class {
+        constructor() {
+          this.reset();
+        }
+        reset() {
+          this.xRounder = new bt(), this.yRounder = new bt();
+        }
+        round(o, t) {
+          return { x: this.xRounder.round(o), y: this.yRounder.round(t) };
+        }
+      }(), mt = 11102230246251565e-32, P = 134217729, $t = (3 + 8 * mt) * mt;
+      function ct(o, t, e, n, r) {
+        let i, s, l, c, u = t[0], h = n[0], f = 0, p = 0;
+        h > u == h > -u ? (i = u, u = t[++f]) : (i = h, h = n[++p]);
+        let a = 0;
+        if (f < o && p < e) for (h > u == h > -u ? (s = u + i, l = i - (s - u), u = t[++f]) : (s = h + i, l = i - (s - h), h = n[++p]), i = s, l !== 0 && (r[a++] = l); f < o && p < e; ) h > u == h > -u ? (s = i + u, c = s - i, l = i - (s - c) + (u - c), u = t[++f]) : (s = i + h, c = s - i, l = i - (s - c) + (h - c), h = n[++p]), i = s, l !== 0 && (r[a++] = l);
+        for (; f < o; ) s = i + u, c = s - i, l = i - (s - c) + (u - c), u = t[++f], i = s, l !== 0 && (r[a++] = l);
+        for (; p < e; ) s = i + h, c = s - i, l = i - (s - c) + (h - c), h = n[++p], i = s, l !== 0 && (r[a++] = l);
+        return i === 0 && a !== 0 || (r[a++] = i), a;
+      }
+      function J(o) {
+        return new Float64Array(o);
+      }
+      let Mt = 22204460492503146e-32, zt = 11093356479670487e-47, Z = J(4), vt = J(8), dt = J(12), Et = J(16), $ = J(4);
+      function Bt(o, t, e, n, r, i) {
+        let s = (t - i) * (e - r), l = (o - r) * (n - i), c = s - l, u = Math.abs(s + l);
+        return Math.abs(c) >= 33306690738754716e-32 * u ? c : -(function(h, f, p, a, v, _, w) {
+          let k, M, z, B, g, y, b, d, m, E, x, S, A, R, N, O, T, L, q = h - v, j = p - v, F = f - _, U = a - _;
+          R = q * U, y = P * q, b = y - (y - q), d = q - b, y = P * U, m = y - (y - U), E = U - m, N = d * E - (R - b * m - d * m - b * E), O = F * j, y = P * F, b = y - (y - F), d = F - b, y = P * j, m = y - (y - j), E = j - m, T = d * E - (O - b * m - d * m - b * E), x = N - T, g = N - x, Z[0] = N - (x + g) + (g - T), S = R + x, g = S - R, A = R - (S - g) + (x - g), x = A - O, g = A - x, Z[1] = A - (x + g) + (g - O), L = S + x, g = L - S, Z[2] = S - (L - g) + (x - g), Z[3] = L;
+          let Y = (function(Wt, Nt) {
+            let Ot = Nt[0];
+            for (let pt = 1; pt < Wt; pt++) Ot += Nt[pt];
+            return Ot;
+          })(4, Z), K = Mt * w;
+          if (Y >= K || -Y >= K || (g = h - q, k = h - (q + g) + (g - v), g = p - j, z = p - (j + g) + (g - v), g = f - F, M = f - (F + g) + (g - _), g = a - U, B = a - (U + g) + (g - _), k === 0 && M === 0 && z === 0 && B === 0) || (K = zt * w + $t * Math.abs(Y), Y += q * B + U * k - (F * z + j * M), Y >= K || -Y >= K)) return Y;
+          R = k * U, y = P * k, b = y - (y - k), d = k - b, y = P * U, m = y - (y - U), E = U - m, N = d * E - (R - b * m - d * m - b * E), O = M * j, y = P * M, b = y - (y - M), d = M - b, y = P * j, m = y - (y - j), E = j - m, T = d * E - (O - b * m - d * m - b * E), x = N - T, g = N - x, $[0] = N - (x + g) + (g - T), S = R + x, g = S - R, A = R - (S - g) + (x - g), x = A - O, g = A - x, $[1] = A - (x + g) + (g - O), L = S + x, g = L - S, $[2] = S - (L - g) + (x - g), $[3] = L;
+          let Vt = ct(4, Z, 4, $, vt);
+          R = q * B, y = P * q, b = y - (y - q), d = q - b, y = P * B, m = y - (y - B), E = B - m, N = d * E - (R - b * m - d * m - b * E), O = F * z, y = P * F, b = y - (y - F), d = F - b, y = P * z, m = y - (y - z), E = z - m, T = d * E - (O - b * m - d * m - b * E), x = N - T, g = N - x, $[0] = N - (x + g) + (g - T), S = R + x, g = S - R, A = R - (S - g) + (x - g), x = A - O, g = A - x, $[1] = A - (x + g) + (g - O), L = S + x, g = L - S, $[2] = S - (L - g) + (x - g), $[3] = L;
+          let Xt = ct(Vt, vt, 4, $, dt);
+          R = k * B, y = P * k, b = y - (y - k), d = k - b, y = P * B, m = y - (y - B), E = B - m, N = d * E - (R - b * m - d * m - b * E), O = M * z, y = P * M, b = y - (y - M), d = M - b, y = P * z, m = y - (y - z), E = z - m, T = d * E - (O - b * m - d * m - b * E), x = N - T, g = N - x, $[0] = N - (x + g) + (g - T), S = R + x, g = S - R, A = R - (S - g) + (x - g), x = A - O, g = A - x, $[1] = A - (x + g) + (g - O), L = S + x, g = L - S, $[2] = S - (L - g) + (x - g), $[3] = L;
+          let Qt = ct(Xt, dt, 4, $, Et);
+          return Et[Qt - 1];
+        })(o, t, e, n, r, i, u);
+      }
+      let tt = (o, t) => o.x * t.y - o.y * t.x, St = (o, t) => o.x * t.x + o.y * t.y, _t = (o, t, e) => {
+        let n = Bt(o.x, o.y, t.x, t.y, e.x, e.y);
+        return n > 0 ? -1 : n < 0 ? 1 : 0;
+      }, et = (o) => Math.sqrt(St(o, o)), Gt = (o, t, e) => {
+        let n = { x: t.x - o.x, y: t.y - o.y }, r = { x: e.x - o.x, y: e.y - o.y };
+        return tt(r, n) / et(r) / et(n);
+      }, Tt = (o, t, e) => {
+        let n = { x: t.x - o.x, y: t.y - o.y }, r = { x: e.x - o.x, y: e.y - o.y };
+        return St(r, n) / et(r) / et(n);
+      }, wt = (o, t, e) => t.y === 0 ? null : { x: o.x + t.x / t.y * (e - o.y), y: e }, kt = (o, t, e) => t.x === 0 ? null : { x: e, y: o.y + t.y / t.x * (e - o.x) };
+      class G {
+        static compare(t, e) {
+          let n = G.comparePoints(t.point, e.point);
+          return n !== 0 ? n : (t.point !== e.point && t.link(e), t.isLeft !== e.isLeft ? t.isLeft ? 1 : -1 : Q.compare(t.segment, e.segment));
+        }
+        static comparePoints(t, e) {
+          return t.x < e.x ? -1 : t.x > e.x ? 1 : t.y < e.y ? -1 : t.y > e.y ? 1 : 0;
+        }
+        constructor(t, e) {
+          t.events === void 0 ? t.events = [this] : t.events.push(this), this.point = t, this.isLeft = e;
+        }
+        link(t) {
+          if (t.point === this.point) throw new Error("Tried to link already linked events");
+          let e = t.point.events;
+          for (let n = 0, r = e.length; n < r; n++) {
+            let i = e[n];
+            this.point.events.push(i), i.point = this.point;
+          }
+          this.checkForConsuming();
+        }
+        checkForConsuming() {
+          let t = this.point.events.length;
+          for (let e = 0; e < t; e++) {
+            let n = this.point.events[e];
+            if (n.segment.consumedBy === void 0) for (let r = e + 1; r < t; r++) {
+              let i = this.point.events[r];
+              i.consumedBy === void 0 && n.otherSE.point.events === i.otherSE.point.events && n.segment.consume(i.segment);
+            }
+          }
+        }
+        getAvailableLinkedEvents() {
+          let t = [];
+          for (let e = 0, n = this.point.events.length; e < n; e++) {
+            let r = this.point.events[e];
+            r !== this && !r.segment.ringOut && r.segment.isInResult() && t.push(r);
+          }
+          return t;
+        }
+        getLeftmostComparator(t) {
+          let e = /* @__PURE__ */ new Map(), n = (r) => {
+            let i = r.otherSE;
+            e.set(r, { sine: Gt(this.point, t.point, i.point), cosine: Tt(this.point, t.point, i.point) });
+          };
+          return (r, i) => {
+            e.has(r) || n(r), e.has(i) || n(i);
+            let { sine: s, cosine: l } = e.get(r), { sine: c, cosine: u } = e.get(i);
+            return s >= 0 && c >= 0 ? l < u ? 1 : l > u ? -1 : 0 : s < 0 && c < 0 ? l < u ? -1 : l > u ? 1 : 0 : c < s ? -1 : c > s ? 1 : 0;
+          };
+        }
+      }
+      let Ct = 0;
+      class Q {
+        static compare(t, e) {
+          let n = t.leftSE.point.x, r = e.leftSE.point.x, i = t.rightSE.point.x, s = e.rightSE.point.x;
+          if (s < n) return 1;
+          if (i < r) return -1;
+          let l = t.leftSE.point.y, c = e.leftSE.point.y, u = t.rightSE.point.y, h = e.rightSE.point.y;
+          if (n < r) {
+            if (c < l && c < u) return 1;
+            if (c > l && c > u) return -1;
+            let f = t.comparePoint(e.leftSE.point);
+            if (f < 0) return 1;
+            if (f > 0) return -1;
+            let p = e.comparePoint(t.rightSE.point);
+            return p !== 0 ? p : -1;
+          }
+          if (n > r) {
+            if (l < c && l < h) return -1;
+            if (l > c && l > h) return 1;
+            let f = e.comparePoint(t.leftSE.point);
+            if (f !== 0) return f;
+            let p = t.comparePoint(e.rightSE.point);
+            return p < 0 ? 1 : p > 0 ? -1 : 1;
+          }
+          if (l < c) return -1;
+          if (l > c) return 1;
+          if (i < s) {
+            let f = e.comparePoint(t.rightSE.point);
+            if (f !== 0) return f;
+          }
+          if (i > s) {
+            let f = t.comparePoint(e.rightSE.point);
+            if (f < 0) return 1;
+            if (f > 0) return -1;
+          }
+          if (i !== s) {
+            let f = u - l, p = i - n, a = h - c, v = s - r;
+            if (f > p && a < v) return 1;
+            if (f < p && a > v) return -1;
+          }
+          return i > s ? 1 : i < s || u < h ? -1 : u > h ? 1 : t.id < e.id ? -1 : t.id > e.id ? 1 : 0;
+        }
+        constructor(t, e, n, r) {
+          this.id = ++Ct, this.leftSE = t, t.segment = this, t.otherSE = e, this.rightSE = e, e.segment = this, e.otherSE = t, this.rings = n, this.windings = r;
+        }
+        static fromRing(t, e, n) {
+          let r, i, s, l = G.comparePoints(t, e);
+          if (l < 0) r = t, i = e, s = 1;
+          else {
+            if (!(l > 0)) throw new Error(`Tried to create degenerate segment at [${t.x}, ${t.y}]`);
+            r = e, i = t, s = -1;
+          }
+          let c = new G(r, true), u = new G(i, false);
+          return new Q(c, u, [n], [s]);
+        }
+        replaceRightSE(t) {
+          this.rightSE = t, this.rightSE.segment = this, this.rightSE.otherSE = this.leftSE, this.leftSE.otherSE = this.rightSE;
+        }
+        bbox() {
+          let t = this.leftSE.point.y, e = this.rightSE.point.y;
+          return { ll: { x: this.leftSE.point.x, y: t < e ? t : e }, ur: { x: this.rightSE.point.x, y: t > e ? t : e } };
+        }
+        vector() {
+          return { x: this.rightSE.point.x - this.leftSE.point.x, y: this.rightSE.point.y - this.leftSE.point.y };
+        }
+        isAnEndpoint(t) {
+          return t.x === this.leftSE.point.x && t.y === this.leftSE.point.y || t.x === this.rightSE.point.x && t.y === this.rightSE.point.y;
+        }
+        comparePoint(t) {
+          if (this.isAnEndpoint(t)) return 0;
+          let e = this.leftSE.point, n = this.rightSE.point, r = this.vector();
+          if (e.x === n.x) return t.x === e.x ? 0 : t.x < e.x ? 1 : -1;
+          let i = (t.y - e.y) / r.y, s = e.x + i * r.x;
+          if (t.x === s) return 0;
+          let l = (t.x - e.x) / r.x, c = e.y + l * r.y;
+          return t.y === c ? 0 : t.y < c ? -1 : 1;
+        }
+        getIntersection(t) {
+          let e = this.bbox(), n = t.bbox(), r = ft(e, n);
+          if (r === null) return null;
+          let i = this.leftSE.point, s = this.rightSE.point, l = t.leftSE.point, c = t.rightSE.point, u = D(e, l) && this.comparePoint(l) === 0, h = D(n, i) && t.comparePoint(i) === 0, f = D(e, c) && this.comparePoint(c) === 0, p = D(n, s) && t.comparePoint(s) === 0;
+          if (h && u) return p && !f ? s : !p && f ? c : null;
+          if (h) return f && i.x === c.x && i.y === c.y ? null : i;
+          if (u) return p && s.x === l.x && s.y === l.y ? null : l;
+          if (p && f) return null;
+          if (p) return s;
+          if (f) return c;
+          let a = ((v, _, w, k) => {
+            if (_.x === 0) return kt(w, k, v.x);
+            if (k.x === 0) return kt(v, _, w.x);
+            if (_.y === 0) return wt(w, k, v.y);
+            if (k.y === 0) return wt(v, _, w.y);
+            let M = tt(_, k);
+            if (M == 0) return null;
+            let z = { x: w.x - v.x, y: w.y - v.y }, B = tt(z, _) / M, g = tt(z, k) / M;
+            return { x: (v.x + g * _.x + (w.x + B * k.x)) / 2, y: (v.y + g * _.y + (w.y + B * k.y)) / 2 };
+          })(i, this.vector(), l, t.vector());
+          return a === null ? null : D(r, a) ? H.round(a.x, a.y) : null;
+        }
+        split(t) {
+          let e = [], n = t.events !== void 0, r = new G(t, true), i = new G(t, false), s = this.rightSE;
+          this.replaceRightSE(i), e.push(i), e.push(r);
+          let l = new Q(r, s, this.rings.slice(), this.windings.slice());
+          return G.comparePoints(l.leftSE.point, l.rightSE.point) > 0 && l.swapEvents(), G.comparePoints(this.leftSE.point, this.rightSE.point) > 0 && this.swapEvents(), n && (r.checkForConsuming(), i.checkForConsuming()), e;
+        }
+        swapEvents() {
+          let t = this.rightSE;
+          this.rightSE = this.leftSE, this.leftSE = t, this.leftSE.isLeft = true, this.rightSE.isLeft = false;
+          for (let e = 0, n = this.windings.length; e < n; e++) this.windings[e] *= -1;
+        }
+        consume(t) {
+          let e = this, n = t;
+          for (; e.consumedBy; ) e = e.consumedBy;
+          for (; n.consumedBy; ) n = n.consumedBy;
+          let r = Q.compare(e, n);
+          if (r !== 0) {
+            if (r > 0) {
+              let i = e;
+              e = n, n = i;
+            }
+            if (e.prev === n) {
+              let i = e;
+              e = n, n = i;
+            }
+            for (let i = 0, s = n.rings.length; i < s; i++) {
+              let l = n.rings[i], c = n.windings[i], u = e.rings.indexOf(l);
+              u === -1 ? (e.rings.push(l), e.windings.push(c)) : e.windings[u] += c;
+            }
+            n.rings = null, n.windings = null, n.consumedBy = e, n.leftSE.consumedBy = e.leftSE, n.rightSE.consumedBy = e.rightSE;
+          }
+        }
+        prevInResult() {
+          return this._prevInResult !== void 0 || (this.prev ? this.prev.isInResult() ? this._prevInResult = this.prev : this._prevInResult = this.prev.prevInResult() : this._prevInResult = null), this._prevInResult;
+        }
+        beforeState() {
+          if (this._beforeState !== void 0) return this._beforeState;
+          if (this.prev) {
+            let t = this.prev.consumedBy || this.prev;
+            this._beforeState = t.afterState();
+          } else this._beforeState = { rings: [], windings: [], multiPolys: [] };
+          return this._beforeState;
+        }
+        afterState() {
+          if (this._afterState !== void 0) return this._afterState;
+          let t = this.beforeState();
+          this._afterState = { rings: t.rings.slice(0), windings: t.windings.slice(0), multiPolys: [] };
+          let e = this._afterState.rings, n = this._afterState.windings, r = this._afterState.multiPolys;
+          for (let l = 0, c = this.rings.length; l < c; l++) {
+            let u = this.rings[l], h = this.windings[l], f = e.indexOf(u);
+            f === -1 ? (e.push(u), n.push(h)) : n[f] += h;
+          }
+          let i = [], s = [];
+          for (let l = 0, c = e.length; l < c; l++) {
+            if (n[l] === 0) continue;
+            let u = e[l], h = u.poly;
+            if (s.indexOf(h) === -1) if (u.isExterior) i.push(h);
+            else {
+              s.indexOf(h) === -1 && s.push(h);
+              let f = i.indexOf(u.poly);
+              f !== -1 && i.splice(f, 1);
+            }
+          }
+          for (let l = 0, c = i.length; l < c; l++) {
+            let u = i[l].multiPoly;
+            r.indexOf(u) === -1 && r.push(u);
+          }
+          return this._afterState;
+        }
+        isInResult() {
+          if (this.consumedBy) return false;
+          if (this._isInResult !== void 0) return this._isInResult;
+          let t = this.beforeState().multiPolys, e = this.afterState().multiPolys;
+          switch (C.type) {
+            case "union": {
+              let n = t.length === 0, r = e.length === 0;
+              this._isInResult = n !== r;
+              break;
+            }
+            case "intersection": {
+              let n, r;
+              t.length < e.length ? (n = t.length, r = e.length) : (n = e.length, r = t.length), this._isInResult = r === C.numMultiPolys && n < r;
+              break;
+            }
+            case "xor": {
+              let n = Math.abs(t.length - e.length);
+              this._isInResult = n % 2 == 1;
+              break;
+            }
+            case "difference": {
+              let n = (r) => r.length === 1 && r[0].isSubject;
+              this._isInResult = n(t) !== n(e);
+              break;
+            }
+            default:
+              throw new Error(`Unrecognized operation type found ${C.type}`);
+          }
+          return this._isInResult;
+        }
+      }
+      class Rt {
+        constructor(t, e, n) {
+          if (!Array.isArray(t) || t.length === 0) throw new Error("Input geometry is not a valid Polygon or MultiPolygon");
+          if (this.poly = e, this.isExterior = n, this.segments = [], typeof t[0][0] != "number" || typeof t[0][1] != "number") throw new Error("Input geometry is not a valid Polygon or MultiPolygon");
+          let r = H.round(t[0][0], t[0][1]);
+          this.bbox = { ll: { x: r.x, y: r.y }, ur: { x: r.x, y: r.y } };
+          let i = r;
+          for (let s = 1, l = t.length; s < l; s++) {
+            if (typeof t[s][0] != "number" || typeof t[s][1] != "number") throw new Error("Input geometry is not a valid Polygon or MultiPolygon");
+            let c = H.round(t[s][0], t[s][1]);
+            c.x === i.x && c.y === i.y || (this.segments.push(Q.fromRing(i, c, this)), c.x < this.bbox.ll.x && (this.bbox.ll.x = c.x), c.y < this.bbox.ll.y && (this.bbox.ll.y = c.y), c.x > this.bbox.ur.x && (this.bbox.ur.x = c.x), c.y > this.bbox.ur.y && (this.bbox.ur.y = c.y), i = c);
+          }
+          r.x === i.x && r.y === i.y || this.segments.push(Q.fromRing(i, r, this));
+        }
+        getSweepEvents() {
+          let t = [];
+          for (let e = 0, n = this.segments.length; e < n; e++) {
+            let r = this.segments[e];
+            t.push(r.leftSE), t.push(r.rightSE);
+          }
+          return t;
+        }
+      }
+      class qt {
+        constructor(t, e) {
+          if (!Array.isArray(t)) throw new Error("Input geometry is not a valid Polygon or MultiPolygon");
+          this.exteriorRing = new Rt(t[0], this, true), this.bbox = { ll: { x: this.exteriorRing.bbox.ll.x, y: this.exteriorRing.bbox.ll.y }, ur: { x: this.exteriorRing.bbox.ur.x, y: this.exteriorRing.bbox.ur.y } }, this.interiorRings = [];
+          for (let n = 1, r = t.length; n < r; n++) {
+            let i = new Rt(t[n], this, false);
+            i.bbox.ll.x < this.bbox.ll.x && (this.bbox.ll.x = i.bbox.ll.x), i.bbox.ll.y < this.bbox.ll.y && (this.bbox.ll.y = i.bbox.ll.y), i.bbox.ur.x > this.bbox.ur.x && (this.bbox.ur.x = i.bbox.ur.x), i.bbox.ur.y > this.bbox.ur.y && (this.bbox.ur.y = i.bbox.ur.y), this.interiorRings.push(i);
+          }
+          this.multiPoly = e;
+        }
+        getSweepEvents() {
+          let t = this.exteriorRing.getSweepEvents();
+          for (let e = 0, n = this.interiorRings.length; e < n; e++) {
+            let r = this.interiorRings[e].getSweepEvents();
+            for (let i = 0, s = r.length; i < s; i++) t.push(r[i]);
+          }
+          return t;
+        }
+      }
+      class It {
+        constructor(t, e) {
+          if (!Array.isArray(t)) throw new Error("Input geometry is not a valid Polygon or MultiPolygon");
+          try {
+            typeof t[0][0][0] == "number" && (t = [t]);
+          } catch {
+          }
+          this.polys = [], this.bbox = { ll: { x: Number.POSITIVE_INFINITY, y: Number.POSITIVE_INFINITY }, ur: { x: Number.NEGATIVE_INFINITY, y: Number.NEGATIVE_INFINITY } };
+          for (let n = 0, r = t.length; n < r; n++) {
+            let i = new qt(t[n], this);
+            i.bbox.ll.x < this.bbox.ll.x && (this.bbox.ll.x = i.bbox.ll.x), i.bbox.ll.y < this.bbox.ll.y && (this.bbox.ll.y = i.bbox.ll.y), i.bbox.ur.x > this.bbox.ur.x && (this.bbox.ur.x = i.bbox.ur.x), i.bbox.ur.y > this.bbox.ur.y && (this.bbox.ur.y = i.bbox.ur.y), this.polys.push(i);
+          }
+          this.isSubject = e;
+        }
+        getSweepEvents() {
+          let t = [];
+          for (let e = 0, n = this.polys.length; e < n; e++) {
+            let r = this.polys[e].getSweepEvents();
+            for (let i = 0, s = r.length; i < s; i++) t.push(r[i]);
+          }
+          return t;
+        }
+      }
+      class nt {
+        static factory(t) {
+          let e = [];
+          for (let n = 0, r = t.length; n < r; n++) {
+            let i = t[n];
+            if (!i.isInResult() || i.ringOut) continue;
+            let s = null, l = i.leftSE, c = i.rightSE, u = [l], h = l.point, f = [];
+            for (; s = l, l = c, u.push(l), l.point !== h; ) for (; ; ) {
+              let p = l.getAvailableLinkedEvents();
+              if (p.length === 0) {
+                let _ = u[0].point, w = u[u.length - 1].point;
+                throw new Error(`Unable to complete output ring starting at [${_.x}, ${_.y}]. Last matching segment found ends at [${w.x}, ${w.y}].`);
+              }
+              if (p.length === 1) {
+                c = p[0].otherSE;
+                break;
+              }
+              let a = null;
+              for (let _ = 0, w = f.length; _ < w; _++) if (f[_].point === l.point) {
+                a = _;
+                break;
+              }
+              if (a !== null) {
+                let _ = f.splice(a)[0], w = u.splice(_.index);
+                w.unshift(w[0].otherSE), e.push(new nt(w.reverse()));
+                continue;
+              }
+              f.push({ index: u.length, point: l.point });
+              let v = l.getLeftmostComparator(s);
+              c = p.sort(v)[0].otherSE;
+              break;
+            }
+            e.push(new nt(u));
+          }
+          return e;
+        }
+        constructor(t) {
+          this.events = t;
+          for (let e = 0, n = t.length; e < n; e++) t[e].segment.ringOut = this;
+          this.poly = null;
+        }
+        getGeom() {
+          let t = this.events[0].point, e = [t];
+          for (let u = 1, h = this.events.length - 1; u < h; u++) {
+            let f = this.events[u].point, p = this.events[u + 1].point;
+            _t(f, t, p) !== 0 && (e.push(f), t = f);
+          }
+          if (e.length === 1) return null;
+          let n = e[0], r = e[1];
+          _t(n, t, r) === 0 && e.shift(), e.push(e[0]);
+          let i = this.isExteriorRing() ? 1 : -1, s = this.isExteriorRing() ? 0 : e.length - 1, l = this.isExteriorRing() ? e.length : -1, c = [];
+          for (let u = s; u != l; u += i) c.push([e[u].x, e[u].y]);
+          return c;
+        }
+        isExteriorRing() {
+          if (this._isExteriorRing === void 0) {
+            let t = this.enclosingRing();
+            this._isExteriorRing = !t || !t.isExteriorRing();
+          }
+          return this._isExteriorRing;
+        }
+        enclosingRing() {
+          return this._enclosingRing === void 0 && (this._enclosingRing = this._calcEnclosingRing()), this._enclosingRing;
+        }
+        _calcEnclosingRing() {
+          let t = this.events[0];
+          for (let r = 1, i = this.events.length; r < i; r++) {
+            let s = this.events[r];
+            G.compare(t, s) > 0 && (t = s);
+          }
+          let e = t.segment.prevInResult(), n = e ? e.prevInResult() : null;
+          for (; ; ) {
+            if (!e) return null;
+            if (!n) return e.ringOut;
+            if (n.ringOut !== e.ringOut) return n.ringOut.enclosingRing() !== e.ringOut ? e.ringOut : e.ringOut.enclosingRing();
+            e = n.prevInResult(), n = e ? e.prevInResult() : null;
+          }
+        }
+      }
+      class Pt {
+        constructor(t) {
+          this.exteriorRing = t, t.poly = this, this.interiorRings = [];
+        }
+        addInterior(t) {
+          this.interiorRings.push(t), t.poly = this;
+        }
+        getGeom() {
+          let t = [this.exteriorRing.getGeom()];
+          if (t[0] === null) return null;
+          for (let e = 0, n = this.interiorRings.length; e < n; e++) {
+            let r = this.interiorRings[e].getGeom();
+            r !== null && t.push(r);
+          }
+          return t;
+        }
+      }
+      class jt {
+        constructor(t) {
+          this.rings = t, this.polys = this._composePolys(t);
+        }
+        getGeom() {
+          let t = [];
+          for (let e = 0, n = this.polys.length; e < n; e++) {
+            let r = this.polys[e].getGeom();
+            r !== null && t.push(r);
+          }
+          return t;
+        }
+        _composePolys(t) {
+          let e = [];
+          for (let n = 0, r = t.length; n < r; n++) {
+            let i = t[n];
+            if (!i.poly) if (i.isExteriorRing()) e.push(new Pt(i));
+            else {
+              let s = i.enclosingRing();
+              s.poly || e.push(new Pt(s)), s.poly.addInterior(i);
+            }
+          }
+          return e;
+        }
+      }
+      class Ft {
+        constructor(t) {
+          let e = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : Q.compare;
+          this.queue = t, this.tree = new st(e), this.segments = [];
+        }
+        process(t) {
+          let e = t.segment, n = [];
+          if (t.consumedBy) return t.isLeft ? this.queue.remove(t.otherSE) : this.tree.remove(e), n;
+          let r = t.isLeft ? this.tree.add(e) : this.tree.find(e);
+          if (!r) throw new Error(`Unable to find segment #${e.id} [${e.leftSE.point.x}, ${e.leftSE.point.y}] -> [${e.rightSE.point.x}, ${e.rightSE.point.y}] in SweepLine tree.`);
+          let i, s, l = r, c = r;
+          for (; i === void 0; ) l = this.tree.prev(l), l === null ? i = null : l.key.consumedBy === void 0 && (i = l.key);
+          for (; s === void 0; ) c = this.tree.next(c), c === null ? s = null : c.key.consumedBy === void 0 && (s = c.key);
+          if (t.isLeft) {
+            let u = null;
+            if (i) {
+              let f = i.getIntersection(e);
+              if (f !== null && (e.isAnEndpoint(f) || (u = f), !i.isAnEndpoint(f))) {
+                let p = this._splitSafely(i, f);
+                for (let a = 0, v = p.length; a < v; a++) n.push(p[a]);
+              }
+            }
+            let h = null;
+            if (s) {
+              let f = s.getIntersection(e);
+              if (f !== null && (e.isAnEndpoint(f) || (h = f), !s.isAnEndpoint(f))) {
+                let p = this._splitSafely(s, f);
+                for (let a = 0, v = p.length; a < v; a++) n.push(p[a]);
+              }
+            }
+            if (u !== null || h !== null) {
+              let f = null;
+              u === null ? f = h : h === null ? f = u : f = G.comparePoints(u, h) <= 0 ? u : h, this.queue.remove(e.rightSE), n.push(e.rightSE);
+              let p = e.split(f);
+              for (let a = 0, v = p.length; a < v; a++) n.push(p[a]);
+            }
+            n.length > 0 ? (this.tree.remove(e), n.push(t)) : (this.segments.push(e), e.prev = i);
+          } else {
+            if (i && s) {
+              let u = i.getIntersection(s);
+              if (u !== null) {
+                if (!i.isAnEndpoint(u)) {
+                  let h = this._splitSafely(i, u);
+                  for (let f = 0, p = h.length; f < p; f++) n.push(h[f]);
+                }
+                if (!s.isAnEndpoint(u)) {
+                  let h = this._splitSafely(s, u);
+                  for (let f = 0, p = h.length; f < p; f++) n.push(h[f]);
+                }
+              }
+            }
+            this.tree.remove(e);
+          }
+          return n;
+        }
+        _splitSafely(t, e) {
+          this.tree.remove(t);
+          let n = t.rightSE;
+          this.queue.remove(n);
+          let r = t.split(e);
+          return r.push(n), t.consumedBy === void 0 && this.tree.add(t), r;
+        }
+      }
+      let At = typeof process < "u" && process.env.POLYGON_CLIPPING_MAX_QUEUE_SIZE || 1e6, Ut = typeof process < "u" && process.env.POLYGON_CLIPPING_MAX_SWEEPLINE_SEGMENTS || 1e6, C = new class {
+        run(o, t, e) {
+          C.type = o, H.reset();
+          let n = [new It(t, true)];
+          for (let u = 0, h = e.length; u < h; u++) n.push(new It(e[u], false));
+          if (C.numMultiPolys = n.length, C.type === "difference") {
+            let u = n[0], h = 1;
+            for (; h < n.length; ) ft(n[h].bbox, u.bbox) !== null ? h++ : n.splice(h, 1);
+          }
+          if (C.type === "intersection") for (let u = 0, h = n.length; u < h; u++) {
+            let f = n[u];
+            for (let p = u + 1, a = n.length; p < a; p++) if (ft(f.bbox, n[p].bbox) === null) return [];
+          }
+          let r = new st(G.compare);
+          for (let u = 0, h = n.length; u < h; u++) {
+            let f = n[u].getSweepEvents();
+            for (let p = 0, a = f.length; p < a; p++) if (r.insert(f[p]), r.size > At) throw new Error("Infinite loop when putting segment endpoints in a priority queue (queue size too big).");
+          }
+          let i = new Ft(r), s = r.size, l = r.pop();
+          for (; l; ) {
+            let u = l.key;
+            if (r.size === s) {
+              let f = u.segment;
+              throw new Error(`Unable to pop() ${u.isLeft ? "left" : "right"} SweepEvent [${u.point.x}, ${u.point.y}] from segment #${f.id} [${f.leftSE.point.x}, ${f.leftSE.point.y}] -> [${f.rightSE.point.x}, ${f.rightSE.point.y}] from queue.`);
+            }
+            if (r.size > At) throw new Error("Infinite loop when passing sweep line over endpoints (queue size too big).");
+            if (i.segments.length > Ut) throw new Error("Infinite loop when passing sweep line over endpoints (too many sweep line segments).");
+            let h = i.process(u);
+            for (let f = 0, p = h.length; f < p; f++) {
+              let a = h[f];
+              a.consumedBy === void 0 && r.insert(a);
+            }
+            s = r.size, l = r.pop();
+          }
+          H.reset();
+          let c = nt.factory(i.segments);
+          return new jt(c).getGeom();
+        }
+      }();
+      var Yt = { union: function(o) {
+        for (var t = arguments.length, e = new Array(t > 1 ? t - 1 : 0), n = 1; n < t; n++) e[n - 1] = arguments[n];
+        return C.run("union", o, e);
+      }, intersection: function(o) {
+        for (var t = arguments.length, e = new Array(t > 1 ? t - 1 : 0), n = 1; n < t; n++) e[n - 1] = arguments[n];
+        return C.run("intersection", o, e);
+      }, xor: function(o) {
+        for (var t = arguments.length, e = new Array(t > 1 ? t - 1 : 0), n = 1; n < t; n++) e[n - 1] = arguments[n];
+        return C.run("xor", o, e);
+      }, difference: function(o) {
+        for (var t = arguments.length, e = new Array(t > 1 ? t - 1 : 0), n = 1; n < t; n++) e[n - 1] = arguments[n];
+        return C.run("difference", o, e);
+      } };
+      return Yt;
+    }));
+  });
+  var polygon_clipping_default = Dt();
+
+  // kitchen-physics.js
+  var cutBoard = Object.freeze({ x: -1.16, z: -2.29, y: 1.043, r: 0.098 });
+  var stoveDrop = 0.126;
+  var panBase = 1.009 - stoveDrop;
+  var panWater = 0.076;
+  var simmer = Object.freeze({
+    x: 0.58,
+    z: -2.42,
+    base: panBase,
+    bottom: 0.017,
+    rim: 0.123,
+    water: panWater,
+    oil: 0.037,
+    y: panBase + panWater + 0.011,
+    r: 0.18
+  });
+  var MAX_CUTS = 14;
+  var MAX_POINTS = 65;
+  var minArea = 13e-5;
+  var kerf = 85e-5;
+  var cross = (a, b) => a[0] * b[1] - a[1] * b[0];
+  var diff = (a, b) => [a[0] - b[0], a[1] - b[1]];
+  var clamp6 = (v, min, max) => Math.max(min, Math.min(max, v));
+  var dist = (a, b) => Math.hypot(...diff(a, b));
+  var ringArea = (ring2) => Math.abs(ring2.reduce((a, p, i) => a + cross(p, ring2[(i + 1) % ring2.length]), 0)) * 0.5;
+  function polygonArea(poly) {
+    const [outer, ...holes] = poly;
+    return ringArea(outer) - holes.reduce((sum, r) => sum + ringArea(r), 0);
+  }
+  var boardOrigins = Object.freeze({
+    tofu: Object.freeze([-0.185, -0.084]),
+    tomato: Object.freeze([0, 0]),
+    chili: Object.freeze([-0.222, 0.115]),
+    mushroom: Object.freeze([0.223, -0.063]),
+    scallion: Object.freeze([0.248, 0.192]),
+    salmon: Object.freeze([0.018, 0.215])
+  });
+  function freshPieces(kind = "tomato") {
+    const [cx, cz] = boardOrigins[kind] || boardOrigins.tomato;
+    const translate2 = (ring2) => [[...ring2.map(([x, z]) => [x + cx, z + cz])]];
+    const oval = (x, z, rx, rz, phase = 0) => Array.from({ length: 32 }, (_, i) => {
+      const a = i / 32 * Math.PI * 2, f = 1 + 0.018 * Math.cos(a * 5 + phase);
+      return [x + rx * f * Math.cos(a), z + rz * f * Math.sin(a)];
+    });
+    if (kind === "salmon") {
+      const corners = [[-0.077, -0.033], [-0.051, -0.044], [9e-3, -0.041], [0.062, -0.029], [0.08, -0.01], [0.07, 0.022], [0.033, 0.038], [-0.027, 0.043], [-0.067, 0.036], [-0.081, 0.013]];
+      return [translate2(corners.flatMap((p, i) => {
+        const q = corners[(i + 1) % corners.length];
+        return [p, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]];
+      }))];
+    }
+    if (kind === "tofu") {
+      const ring2 = [];
+      for (let k = 0; k < 4; k++) for (let j = 0; j <= 4; j++) {
+        const a = (k + j / 4) * Math.PI / 2;
+        ring2.push([(k === 0 || k === 3 ? 0.057 : -0.057) + 6e-3 * Math.cos(a), (k < 2 ? 0.038 : -0.038) + 6e-3 * Math.sin(a)]);
+      }
+      return [translate2(ring2)];
+    }
+    if (kind === "chili") {
+      const side = (sign2) => Array.from({ length: 20 }, (_, i) => {
+        const u = i / 19, r = (0.016 * (1 - u) ** 0.72 + 13e-4) * Math.min(1, 0.63 + u * 5);
+        return [-0.07 + u * 0.147, 0.038 * u * u + sign2 * r];
+      });
+      return [translate2([...side(-1), ...side(1).reverse()])];
+    }
+    if (kind === "mushroom") return [translate2(oval(-0.034, -9e-3, 0.041, 0.041, 0.8)), translate2(oval(0.035, 0.035, 0.031, 0.031, 1.4))];
+    if (kind === "scallion") return [0, 1, 2].map((i) => translate2(oval((i - 1) * 0.021, 3e-3 + i * 3e-3, 55e-4, 0.102 - i * 5e-3, i)));
+    return [translate2(Array.from({ length: 32 }, (_, i) => {
+      const a = i / 32 * Math.PI * 2, r = cutBoard.r * (0.965 + 0.04 * Math.cos(a * 5));
+      return [r * Math.cos(a), r * Math.sin(a)];
+    }))];
+  }
+  function validStroke(s) {
+    return Array.isArray(s) && s.length >= 4 && s.length <= MAX_POINTS * 2 && s.length % 2 === 0 && s.every((n) => Number.isFinite(n) && Math.abs(n) <= 0.47) && s.some((_, i) => i % 2 === 0 && Math.hypot(s[i] - s[0], s[i + 1] - s[1]) >= 0.014);
+  }
+  function strokePath(flat) {
+    if (!validStroke(flat)) return [];
+    const p = [];
+    for (let i = 0; i < flat.length; i += 2) {
+      const q = [flat[i], flat[i + 1]];
+      if (!p.length || dist(q, p.at(-1)) > 14e-4) p.push(q);
+    }
+    if (p.length >= 4 && dist(p[0], p.at(-1)) < 0.014) p[p.length - 1] = p[0];
+    return p;
+  }
+  function strokeMask(path) {
+    const masks = [];
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1], b = path[i], len = dist(a, b);
+      if (len < 15e-5) continue;
+      const d = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], n = [-d[1] * kerf, d[0] * kerf];
+      const start = [a[0] - d[0] * kerf, a[1] - d[1] * kerf], end = [b[0] + d[0] * kerf, b[1] + d[1] * kerf];
+      masks.push([[
+        [start[0] + n[0], start[1] + n[1]],
+        [end[0] + n[0], end[1] + n[1]],
+        [end[0] - n[0], end[1] - n[1]],
+        [start[0] - n[0], start[1] - n[1]]
+      ]]);
+    }
+    return masks;
+  }
+  var near = (a, b) => dist(a, b) < 1e-7;
+  function openRing(ring2) {
+    return ring2.length > 2 && near(ring2[0], ring2.at(-1)) ? ring2.slice(0, -1) : ring2;
+  }
+  function cutPieces(pieces, stroke) {
+    if (pieces.length >= 32) return pieces;
+    const masks = strokeMask(strokePath(stroke));
+    if (!masks.length) return pieces;
+    let changes = 0;
+    const next = pieces.flatMap((p) => {
+      let divided;
+      try {
+        divided = polygon_clipping_default.difference(p, ...masks).filter((q) => polygonArea(q) >= minArea);
+      } catch (_) {
+        return [p];
+      }
+      if (divided.length < 2 || pieces.length + changes + divided.length - 1 > 32) return [p];
+      changes += divided.length - 1;
+      return divided.map((poly) => poly.map(openRing));
+    });
+    return changes ? next : pieces;
+  }
+  function fishFlakeParts(entry) {
+    const [xr, zr] = [0, 1].map((i) => entry.poly[0].map((p) => p[i]));
+    const x = (Math.min(...xr) + Math.max(...xr)) * 0.5, z = (Math.min(...zr) + Math.max(...zr)) * 0.5;
+    const a = 0.61, xx = 0.23 * Math.cos(a), zz = 0.23 * Math.sin(a), bound = (n) => clamp6(n, -0.47, 0.47);
+    const split = cutPieces([entry.poly], [bound(x - xx), bound(z - zz), x, z, bound(x + xx), bound(z + zz)]);
+    if (split.length !== 2 || split.some((p) => polygonArea(p) < 36e-5)) return [entry];
+    return split.map((poly, i) => ({ ...entry, poly, id: entry.id + "~" + i, cookFrom: entry.id }));
+  }
+  function fillState() {
+    return { speed: 0, angle: 0, x: 0, z: 0, ripple: 0, rippleAge: 3, brush: null, dx: 0, dz: 0, strength: 0 };
+  }
+  function moveSpoon(flow, point) {
+    if (!Array.isArray(point) || point.length !== 2 || !point.every(Number.isFinite) || Math.hypot(...point) > simmer.r) return 0;
+    const prev = flow.brush;
+    flow.brush = point.slice();
+    flow.x = point[0];
+    flow.z = point[1];
+    if (!prev) return 0;
+    const d = diff(point, prev), dist2 = Math.hypot(...d);
+    if (dist2 < 15e-4 || dist2 > 0.15) return 0;
+    const signed = cross(prev, point) / (simmer.r * simmer.r);
+    flow.speed = clamp6(flow.speed * 0.92 + signed * 6.4, -9, 9);
+    flow.dx = clamp6(flow.dx * 0.72 + d[0] * 13, -1, 1);
+    flow.dz = clamp6(flow.dz * 0.72 + d[1] * 13, -1, 1);
+    flow.ripple = clamp6(flow.ripple * 0.8 + dist2 * 5.6, 0, 1);
+    flow.rippleAge = 0;
+    flow.strength = clamp6(flow.strength + dist2, 0, 100);
+    return dist2;
+  }
+  function releaseSpoon(flow) {
+    flow.brush = null;
+  }
+  function stepWater(flow, dt) {
+    dt = clamp6(dt, 0, 0.06);
+    flow.angle += flow.speed * dt;
+    flow.speed *= Math.exp(-1.72 * dt);
+    flow.dx *= Math.exp(-4.3 * dt);
+    flow.dz *= Math.exp(-4.3 * dt);
+    flow.ripple *= Math.exp(-2.6 * dt);
+    flow.rippleAge += dt;
+  }
+  function waterHeight(flow, x, z) {
+    const r = Math.min(1, Math.hypot(x, z) / simmer.r), edge = 1 - r ** 5;
+    const swirl = Math.abs(flow.speed) / 9;
+    const d = Math.hypot(x - flow.x, z - flow.z);
+    return edge * (-0.025 * swirl * (1 - r) ** 1.4 + 9e-3 * flow.ripple * Math.sin(d * 54 - flow.rippleAge * 19) + 0.017 * (flow.dx * x + flow.dz * z) / simmer.r);
+  }
+  function panWave(flow, x, z, level = simmer.water) {
+    const amplitude = level < simmer.water ? 0.54 : 0.87;
+    return clamp6(
+      waterHeight(flow, x, z) * amplitude,
+      simmer.bottom + 3e-3 - level,
+      simmer.rim - 0.012 - level
+    );
+  }
+  function floorLanding(point) {
+    if (!Array.isArray(point) || point.length !== 2 || !point.every(Number.isFinite)) return null;
+    let [x, z] = point;
+    x = clamp6(x, -2.73, 2.73);
+    z = clamp6(z, -1.49, 2.98);
+    if (x > -0.15 && x < 2.15 && z > -0.39 && z < 1.16) {
+      const exits = [[-0.16, z], [2.16, z], [x, -0.4], [x, 1.17]];
+      [x, z] = exits.reduce((a, b) => dist([x, z], a) <= dist([x, z], b) ? a : b);
+    }
+    return [x, z].map((n) => Number(n.toFixed(3)) || 0);
+  }
+  function makeDrop(height, restitution) {
+    const gravity = 9.81, bounce = clamp6(restitution, 0, 0.45);
+    const impact = Math.sqrt(2 * Math.max(0, height) / gravity);
+    let launch = gravity * impact * bounce;
+    const rebounds = [];
+    let end = impact;
+    for (let i = 0; i < 2 && launch > 0.19; i++, launch *= bounce) {
+      const duration2 = 2 * launch / gravity;
+      rebounds.push({ from: end, to: end + duration2, speed: launch });
+      end += duration2;
+    }
+    return { impact, end, sample(seconds2) {
+      const t = Math.max(0, seconds2);
+      if (t < impact) return Math.max(0, height - 0.5 * gravity * t * t);
+      for (const r of rebounds) {
+        if (t >= r.from && t < r.to) {
+          const offset = t - r.from;
+          return Math.max(0, r.speed * offset - 0.5 * gravity * offset * offset);
+        }
+      }
+      return 0;
+    } };
+  }
+  function freshThermal() {
+    return { temperature: 22, steam: 0, boil: 0, wasWet: false };
+  }
+  function stepThermal(sim, { heat = 0, water = false, oil = false, food = false }, delta) {
+    const dt = clamp6(delta, 0, 0.08), level = clamp6(Math.round(heat) || 0, 0, 3);
+    if (water && !sim.wasWet) sim.temperature = 22 + Math.max(0, sim.temperature - 22) * 0.22;
+    sim.wasWet = water;
+    const target = water ? [22, 92, 100, 102][level] : [22, 103, 168, 215][level];
+    const rate = level === 0 ? water ? 0.12 : 0.18 : water ? 0.128 + level * 0.067 : 0.19 + level * 0.055;
+    sim.temperature += (target - sim.temperature) * (1 - Math.exp(-rate * dt));
+    sim.boil = water ? clamp6((sim.temperature - 84) / 16, 0, 1) : 0;
+    const mist = water ? clamp6((sim.temperature - 65) / 34, 0, 0.95) : oil && food ? clamp6((sim.temperature - 92) / 120, 0, 0.63) : 0;
+    sim.steam += (mist - sim.steam) * (1 - Math.exp(-2.7 * dt));
+    return sim;
+  }
+
+  // kitchen-board.js
+  var maxOps = 180;
+  var cache = /* @__PURE__ */ new WeakMap();
+  var boardBounds = Object.freeze({ left: -0.415, right: 0.435, back: -0.18, front: 0.32 });
+  var prefix = (kind) => kind === "tomato" ? "piece-" : "piece-" + kind + "-";
+  var first = (kind) => freshPieces(kind).map((poly, i) => ({ id: prefix(kind) + (kind === "tomato" ? "origin" : "origin-" + i), kind, poly, offset: [0, 0], where: "board" }));
+  var piecePattern = /^piece-(?:(chili|mushroom|scallion|tofu|salmon)-)?(?:origin(?:-[0-9]+)?|[0-9]+-[0-9]+-[0-9]+)$/;
+  var isPiece = (id2) => typeof id2 === "string" && piecePattern.test(id2);
+  var pieceKind = (id2) => typeof id2 === "string" && piecePattern.exec(id2)?.[1] || "tomato";
+  var round = (x) => Number(x.toFixed(5)) || 0;
+  function polygonCentre(poly) {
+    const ring2 = poly[0], xs = ring2.map((p) => p[0]), zs = ring2.map((p) => p[1]);
+    return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...zs) + Math.max(...zs)) / 2];
+  }
+  var translate = (poly, dx, dz) => poly.map((ring2) => ring2.map(([x, z]) => [x + dx, z + dz]));
+  function result(pieces, op, index) {
+    if (op.t === "c") {
+      let count = pieces.length, changed = false;
+      const next = pieces.flatMap((piece, pos) => {
+        if (piece.where !== "board" || count >= 32) return [piece];
+        const divided = cutPieces([piece.poly], op.path);
+        if (divided.length === 1 || count + divided.length - 1 > 32) return [piece];
+        count += divided.length - 1;
+        changed = true;
+        return divided.map((poly2, i) => ({ ...piece, id: prefix(piece.kind) + index + "-" + pos + "-" + i, poly: poly2 }));
+      });
+      return changed ? next : pieces;
+    }
+    const target = pieces.find((p) => p.id === op.id && (p.where === "board" || p.where === "floor"));
+    if (!target) return pieces;
+    const { floor, ...base } = target;
+    if (op.t === "p" || op.t === "x") return pieces.map((p) => p === target ? { ...base, where: op.t === "p" ? "pot" : "bin" } : p);
+    if (op.t === "d") {
+      const dest = floorLanding([op.x, op.z]);
+      return dest ? pieces.map((p) => p === target ? { ...base, where: "floor", floor: dest } : p) : pieces;
+    }
+    if (op.t !== "m") return pieces;
+    const [x, z] = polygonCentre(target.poly), dx = op.x - x, dz = op.z - z;
+    if (target.where === "board" && Math.hypot(dx, dz) < 2e-3) return pieces;
+    const poly = translate(target.poly, dx, dz);
+    const b = boardBounds;
+    if (poly[0].some(([u, v]) => u < b.left || u > b.right || v < b.back || v > b.front)) return pieces;
+    try {
+      if (pieces.some((p) => p !== target && p.where === "board" && polygon_clipping_default.intersection(poly, p.poly).some((q) => polygonArea(q) > 12e-6))) return pieces;
+    } catch (_) {
+      return pieces;
+    }
+    return pieces.map((p) => p === target ? { ...base, where: "board", poly, offset: [p.offset[0] + dx, p.offset[1] + dz] } : p);
+  }
+  function validOp(op) {
+    if (!op || typeof op !== "object") return false;
+    if (op.t === "c") return validStroke(op.path);
+    if (!isPiece(op.id)) return false;
+    return op.t === "p" || op.t === "x" || op.t === "d" && !!floorLanding([op.x, op.z]) || op.t === "m" && Number.isFinite(op.x) && Number.isFinite(op.z) && Math.abs(op.x) < 0.5 && Math.abs(op.z) < 0.5;
+  }
+  function cleanBoardOps(value) {
+    if (!Array.isArray(value)) return [];
+    let cuts = 0;
+    return value.slice(0, maxOps).map((op) => {
+      if (!validOp(op) || op.t === "c" && cuts++ >= MAX_CUTS) return null;
+      if (op.t === "c") return { t: "c", path: op.path.map(round) };
+      return op.t === "p" || op.t === "x" ? { t: op.t, id: op.id } : { t: op.t, id: op.id, x: round(op.x), z: round(op.z) };
+    });
+  }
+  function replayBoard(ops, kind = "tomato") {
+    if (!Array.isArray(ops) || !ops.length) return first(kind);
+    const existing = cache.get(ops);
+    if (existing?.has(kind)) return existing.get(kind);
+    const output = ops.reduce((pieces, op, i) => validOp(op) ? result(pieces, op, i) : pieces, first(kind));
+    const entry = existing || /* @__PURE__ */ new Map();
+    entry.set(kind, output);
+    cache.set(ops, entry);
+    return output;
+  }
+  function touchesOverlap(a, b) {
+    try {
+      return polygon_clipping_default.intersection(a, b).some((q) => polygonArea(q) > 12e-6);
+    } catch (_) {
+      return true;
+    }
+  }
+  function boardEdit(ops, op, kind = "tomato") {
+    if (!validOp(op) || ops.length >= maxOps || op.t === "c" && ops.filter((x) => x?.t === "c").length >= MAX_CUTS) return null;
+    const next = op.t === "c" ? { t: "c", path: op.path.map(round) } : op.t === "p" || op.t === "x" ? { t: op.t, id: op.id } : { t: op.t, id: op.id, x: round(op.x), z: round(op.z) };
+    const before = replayBoard(ops, kind), after = result(before, next, ops.length);
+    if (after === before) return null;
+    const edited = [...ops, next];
+    cache.set(edited, /* @__PURE__ */ new Map([[kind, after]]));
+    return edited;
+  }
+
+  // kitchen-core.js
+  var vegetables = Object.freeze(["chili", "mushroom", "scallion"]);
+  var preparedFoods = Object.freeze(["shrimp", "corn", "peas"]);
+  var panAddIns = Object.freeze([...vegetables, "shrimp", "tofu", "corn", "peas", "salmon"]);
+  var ingredients = Object.freeze(["tomato", "egg", "noodles", ...panAddIns]);
+  var cuttable = Object.freeze(["tomato", ...vegetables, "tofu", "salmon"]);
+  var snackFoods = Object.freeze(["tomato", "chili", "scallion"]);
+  function eatIngredient(state, id2) {
+    if (!snackFoods.includes(id2) || !canPick(state, id2)) return null;
+    const floor = { ...state.floor };
+    delete floor[id2];
+    return { ...state, spots: { ...state.spots, [id2]: "eaten" }, floor };
+  }
+  var seasonings = Object.freeze({
+    soy: { step: 2, max: 36, unit: "\u6BEB\u5347", kind: "pour" },
+    pepper: { step: 1, max: 16, unit: "\u64AE", kind: "shake" },
+    vinegar: { step: 2, max: 32, unit: "\u6BEB\u5347", kind: "pour" }
+  });
+  var labels = Object.freeze({
+    fridge: "\u51B0\u7BB1",
+    tomato: "\u756A\u8304",
+    egg: "\u9E21\u86CB",
+    noodles: "\u9762\u6761",
+    chili: "\u5C0F\u7C73\u8FA3",
+    mushroom: "\u9999\u83C7",
+    scallion: "\u5C0F\u8471",
+    soy: "\u751F\u62BD",
+    pepper: "\u9ED1\u80E1\u6912",
+    vinegar: "\u7C73\u918B",
+    knife: "\u83DC\u5200",
+    mix: "\u9E21\u86CB\u7897",
+    knob: "\u7076\u53F0\u65CB\u94AE",
+    shrimp: "\u867E\u4EC1",
+    tofu: "\u5AE9\u8C46\u8150",
+    corn: "\u7389\u7C73\u7C92",
+    peas: "\u9752\u8C46",
+    salmon: "\u4E09\u6587\u9C7C\u67F3",
+    pot: "\u7092\u9505",
+    jug: "\u6C34\u58F6",
+    spoon: "\u9505\u94F2",
+    salt: "\u76D0\u7F50",
+    oil: "\u6CB9\u74F6",
+    faucet: "\u6C34\u9F99\u5934",
+    shells: "\u86CB\u58F3",
+    bin: "\u5783\u573E\u6876",
+    bowl: "\u9910\u7897",
+    board: "\u6848\u677F",
+    counter: "\u53F0\u9762"
+  });
+  var tips = Object.freeze([
+    "\u51B0\u7BB1\u6253\u5F00\u540E\uFF0C\u60F3\u5148\u62FF\u54EA\u6837\u5C31\u62FF\u54EA\u6837\u3002",
+    "\u756A\u8304\u653E\u4E0A\u6848\u677F\uFF1B\u62FF\u5200\u4ECE\u4E00\u8FB9\u5212\u5230\u53E6\u4E00\u8FB9\uFF0C\u4E5F\u80FD\u753B\u4E00\u4E2A\u95ED\u73AF\u6316\u51FA\u4E2D\u95F4\u7684\u5F62\u72B6\u3002",
+    "\u653E\u4E0B\u5200\u5C31\u53EF\u4EE5\u9010\u5757\u62FF\u756A\u8304\uFF1A\u653E\u5728\u6848\u677F\u522B\u5904\u3001\u7EE7\u7EED\u5207\uFF0C\u6216\u53EA\u653E\u8FD9\u4E00\u5757\u8FDB\u9505\u3002",
+    "\u6574\u9897\u9E21\u86CB\u6572\u5728\u7897\u6CBF\u6216\u9505\u6CBF\uFF1B\u86CB\u58F3\u7559\u5728\u5C0F\u789F\u4E0A\uFF0C\u53EF\u4EE5\u62FF\u53BB\u5783\u573E\u6876\u3002",
+    "\u7A7A\u6C34\u58F6\u5148\u62FF\u53BB\u6C34\u9F99\u5934\u63A5\u6C34\uFF0C\u518D\u5012\u8FDB\u9505\u3002\u98DF\u6750\u5165\u9505\u7684\u6B21\u5E8F\u7531\u4F60\u51B3\u5B9A\u3002",
+    "\u62FF\u76D0\u7F50\u51B3\u5B9A\u7528\u91CF\uFF1B\u62FF\u52FA\u5B50\u5728\u6C64\u91CC\u753B\u5708\u6216\u6765\u56DE\u63A8\u3002",
+    "\u9505\u91CC\u6709\u6C34\u3001\u6709\u98DF\u6750\u5E76\u4E14\u5F00\u4E86\u706B\uFF0C\u5C31\u80FD\u76DB\u7897\u3002"
+  ]);
+  var MAX_SALT = 80;
+  var MAX_OIL = 45;
+  var heatLevels = Object.freeze(["\u5173\u706B", "\u5C0F\u706B", "\u4E2D\u706B", "\u5927\u706B"]);
+  var tools = Object.freeze(["knife", "spoon", "salt", "oil", "jug", ...Object.keys(seasonings)]);
+  var generalSpots = ["fridge", "counter", "pot", "floor", "bin"];
+  var spotValues = Object.fromEntries(ingredients.map((id2) => [id2, id2 === "tomato" ? ["fridge", "board", "pot", "floor", "bin"] : id2 === "egg" ? ["fridge", "counter", "mix", "pot", "floor", "bin"] : cuttable.includes(id2) ? [...generalSpots, "board"] : generalSpots]));
+  var normalizeDishTitle = (value) => typeof value === "string" ? Array.from(value.trim().replace(/\s+/g, " ")).slice(0, 36).join("") : "";
+  function nameDish(state, value) {
+    const title = normalizeDishTitle(value);
+    return state.served && title !== state.title ? { ...state, title } : state;
+  }
+  function freshKitchen() {
+    return {
+      version: 4,
+      open: false,
+      spots: Object.fromEntries(ingredients.map((id2) => [id2, "fridge"])),
+      boardOps: [],
+      vegOps: { chili: [], mushroom: [], scallion: [], tofu: [], salmon: [] },
+      lastCut: [],
+      floor: {},
+      bowlSpot: "counter",
+      title: "",
+      cook: {},
+      glaze: {},
+      fishFlakes: [],
+      season: { soy: 0, pepper: 0, vinegar: 0 },
+      heat: 0,
+      hot: false,
+      water: false,
+      jugFull: false,
+      shells: "none",
+      oil: 0,
+      salt: 0,
+      stirred: 0,
+      served: false
+    };
+  }
+  function restoreKitchen(saved) {
+    const blank = freshKitchen();
+    if (!saved) return blank;
+    if (saved.version === 3) {
+      return restoreKitchen({ ...saved, version: 4, boardOps: Array.isArray(saved.cuts) ? saved.cuts.map((path) => ({ t: "c", path })) : [] });
+    }
+    if (saved.version !== 4) {
+      if (!Number.isInteger(saved.step) || saved.step < 0 || saved.step > 12) return blank;
+      const step = saved.version === 2 ? saved.step : saved.step >= 10 ? saved.step + 1 : saved.step;
+      const got = Array.isArray(saved.got) ? saved.got : [];
+      return restoreKitchen({
+        version: 4,
+        open: step === 1,
+        spots: {
+          tomato: step >= 6 ? "pot" : got.includes("tomato") ? "board" : "fridge",
+          egg: step >= 9 ? "pot" : step >= 4 ? "mix" : got.includes("egg") ? "counter" : "fridge",
+          noodles: step >= 8 ? "pot" : got.includes("noodles") ? "counter" : "fridge"
+        },
+        boardOps: Array.isArray(saved.cuts) ? saved.cuts.map((path) => ({ t: "c", path })) : [],
+        hot: step >= 5,
+        water: step >= 7,
+        served: step >= 12,
+        salt: saved.salt,
+        stirred: saved.stirred
+      });
+    }
+    for (const id2 of ingredients) {
+      const spot = saved.spots?.[id2];
+      if (!spotValues[id2].includes(spot) && !(spot === "eaten" && snackFoods.includes(id2))) continue;
+      if (spot === "floor") {
+        const landing = floorLanding(saved.floor?.[id2]);
+        if (!landing) continue;
+        blank.floor[id2] = landing;
+      }
+      blank.spots[id2] = spot;
+    }
+    for (const id2 of tools) {
+      const coords = floorLanding(saved.floor?.[id2]);
+      if (coords) blank.floor[id2] = coords;
+    }
+    if (["counter", "bin"].includes(saved.shells)) blank.shells = saved.shells;
+    else if (saved.shells === "floor") {
+      const coords = floorLanding(saved.floor?.shells);
+      if (coords) {
+        blank.shells = "floor";
+        blank.floor.shells = coords;
+      }
+    }
+    if (saved.served && ["table", "desk", "carried"].includes(saved.bowlSpot)) blank.bowlSpot = saved.bowlSpot;
+    else if (saved.served && saved.bowlSpot === "floor") {
+      const coords = floorLanding(saved.floor?.bowl);
+      if (coords) {
+        blank.bowlSpot = "floor";
+        blank.floor.bowl = coords;
+      }
+    }
+    for (const [id2, { max }] of Object.entries(seasonings))
+      if (Number.isInteger(saved.season?.[id2])) blank.season[id2] = Math.max(0, Math.min(max, saved.season[id2]));
+    const boardOps = cleanBoardOps(saved.boardOps);
+    const vegOps = Object.fromEntries(cuttable.filter((id2) => id2 !== "tomato").map((id2) => [id2, cleanBoardOps(saved.vegOps?.[id2])]));
+    const heat = Number.isInteger(saved.heat) && saved.heat >= 0 && saved.heat < heatLevels.length ? saved.heat : saved.hot === true ? 2 : 0;
+    const restored = {
+      ...blank,
+      heat,
+      cook: cleanCook(saved.cook),
+      glaze: cleanGlaze(saved.glaze),
+      fishFlakes: cleanFishFlakes(saved.fishFlakes),
+      title: saved.served ? normalizeDishTitle(saved.title) : "",
+      jugFull: saved.jugFull === true,
+      oil: Number.isInteger(saved.oil) ? Math.max(0, Math.min(MAX_OIL, saved.oil)) : 0,
+      open: saved.open === true,
+      hot: heat > 0,
+      water: saved.water === true,
+      served: saved.served === true,
+      boardOps,
+      vegOps,
+      lastCut: Array.isArray(saved.lastCut) ? cuttable.filter((id2) => saved.lastCut.includes(id2) && (id2 === "tomato" ? boardOps : vegOps[id2]).at(-1)?.t === "c") : boardOps.at(-1)?.t === "c" ? ["tomato"] : [],
+      salt: Number.isInteger(saved.salt) ? Math.max(0, Math.min(MAX_SALT, saved.salt)) : 0,
+      stirred: Number.isFinite(saved.stirred) ? Math.max(0, Math.min(80, saved.stirred)) : 0
+    };
+    if (restored.served && !saved.cook) {
+      for (const id2 of mealFoodIds(restored)) restored.cook[id2] = [1, 0];
+      for (const p of potParts(restored)) restored.cook[p.id] = [1, 0];
+    }
+    return restored;
+  }
+  var cutsFor = (state, id2) => id2 === "tomato" ? state.boardOps : state.vegOps[id2];
+  var setCuts = (state, id2, ops) => id2 === "tomato" ? { ...state, boardOps: ops } : { ...state, vegOps: { ...state.vegOps, [id2]: ops } };
+  var prepCache = /* @__PURE__ */ new WeakMap();
+  function prepView(state) {
+    const prior = prepCache.get(state);
+    if (prior) return prior;
+    const v = { board: [], pot: [], floor: [], cooked: /* @__PURE__ */ new Set() };
+    for (const id2 of cuttable) {
+      const ops = cutsFor(state, id2);
+      if (state.spots[id2] !== "board" || !ops.length) continue;
+      for (const part of replayBoard(ops, id2)) {
+        if (v[part.where]) v[part.where].push(part);
+        if (part.where === "pot") v.cooked.add(id2);
+      }
+    }
+    prepCache.set(state, v);
+    return v;
+  }
+  var boardParts = (state) => prepView(state).board;
+  var potParts = (state) => prepView(state).pot;
+  var mealVisual = (state) => {
+    const glaze = cleanGlaze(state.glaze);
+    return { v: 1, ...Object.keys(glaze).length ? { glaze } : {}, dressing: { soy: state.season.soy, vinegar: state.season.vinegar, pepper: state.season.pepper, oil: state.oil }, broken: state.stirred > 0.06 || state.water, cook: cleanCook(state.cook), ...state.fishFlakes?.length ? { fishFlakes: state.fishFlakes.slice() } : {}, cuts: potParts(state).map(({ id: id2, kind, poly, offset }) => ({ id: id2, kind, poly, offset })) };
+  };
+  var floorParts = (state) => prepView(state).floor;
+  var onBoardPolys = (state, except) => cuttable.flatMap((id2) => id2 !== except && state.spots[id2] === "board" ? replayBoard(cutsFor(state, id2), id2).filter((p) => p.where === "board").map((p) => p.poly) : []);
+  var canUseKnife = (state) => !state.served && cuttable.some((id2) => state.spots[id2] === "board" && (!cutsFor(state, id2).length || replayBoard(cutsFor(state, id2), id2).some((p) => p.where === "board")));
+  function movePart(state, id2, op) {
+    const kind = pieceKind(id2);
+    const ops = boardEdit(cutsFor(state, kind), op, kind);
+    if (!ops) return null;
+    if (op.t === "m") {
+      const next = replayBoard(ops, kind).find((p) => p.id === id2);
+      if (onBoardPolys(state, kind).some((p) => touchesOverlap(p, next.poly))) return null;
+    }
+    return setCuts({ ...state, lastCut: [] }, kind, ops);
+  }
+  var foodInPot = (state, id2) => state.spots[id2] === "pot" || prepView(state).cooked.has(id2);
+  var hasTomato = (state) => foodInPot(state, "tomato");
+  var vesselContents = (state) => ({
+    water: state.water,
+    oil: state.oil > 0,
+    ...Object.fromEntries(ingredients.map((id2) => [id2, foodInPot(state, id2)]))
+  });
+  var mealFoodIds = (state) => ingredients.filter((id2) => foodInPot(state, id2));
+  function mealDetails(state) {
+    const food = mealFoodIds(state).map((id2) => labels[id2]);
+    const flavor = [];
+    if (state.oil) flavor.push("\u98DF\u7528\u6CB9 " + state.oil + " \u6BEB\u5347");
+    if (state.salt) flavor.push("\u76D0 " + state.salt / 4 + " \u514B");
+    for (const [id2, spec] of Object.entries(seasonings))
+      if (state.season[id2]) flavor.push(labels[id2] + " " + state.season[id2] + " " + spec.unit);
+    return { food, flavor, water: state.water };
+  }
+  var canServe = (state) => !state.served && (state.water || state.oil > 0 && state.stirred > 0.06) && state.hot && ingredients.some((id2) => foodInPot(state, id2));
+  var dishType = (state) => !state.water && state.oil > 0 ? "kitchen-fry" : hasTomato(state) && state.spots.egg === "pot" && state.spots.noodles === "pot" ? "tomato-noodles" : "kitchen-soup";
+  var dishName = (id2) => ({ "tomato-noodles": "\u756A\u8304\u9E21\u86CB\u9762", "kitchen-fry": "\u4E00\u76D8\u5C0F\u7092", "kitchen-soup": "\u4E00\u7897\u70ED\u6C64" })[id2] || "\u4E00\u4EFD\u9910\u70B9";
+  function canPick(state, id2) {
+    if (id2 === "bowl") return state.served;
+    if (id2 === "shells") return state.shells === "counter" || state.shells === "floor";
+    if (isPiece(id2)) return boardParts(state).some((p) => p.id === id2) || floorParts(state).some((p) => p.id === id2);
+    if (state.served && !ingredients.includes(id2)) return false;
+    if (cuttable.includes(id2) && state.spots[id2] === "board" && cutsFor(state, id2).length) return false;
+    const spot = state.spots[id2];
+    if (spot) return spot !== "eaten" && spot !== "mix" && spot !== "pot" && spot !== "bin" && (spot !== "fridge" || state.open);
+    return tools.includes(id2) || id2 === "pot" || id2 === "mix" && state.spots.egg === "mix";
+  }
+  function dropTargets(state, item) {
+    if (item === "bowl") return state.served ? ["table", "serve-counter"] : [];
+    if (item === "shells") return canPick(state, item) ? ["bin"] : [];
+    if (state.served) return (ingredients.includes(item) || isPiece(item)) && canPick(state, item) ? ["bin"] : [];
+    if (isPiece(item)) return canPick(state, item) ? ["board", "pot", "bin"] : [];
+    if (item === "tomato") return [state.spots.tomato === "board" ? null : "board", state.open && state.spots.tomato !== "fridge" ? "fridge" : null, "pot", "bin"].filter(Boolean);
+    if (item === "egg") return [state.spots.egg === "counter" ? null : "counter", "mix", state.open && state.spots.egg !== "fridge" ? "fridge" : null, "pot", "bin"].filter(Boolean);
+    if (item === "noodles" || panAddIns.includes(item)) return [
+      state.spots[item] === "counter" ? null : "counter",
+      cuttable.includes(item) && state.spots[item] !== "board" ? "board" : null,
+      state.open && state.spots[item] !== "fridge" ? "fridge" : null,
+      "pot",
+      "bin"
+    ].filter(Boolean);
+    if (item === "mix") return ["pot"];
+    if (item === "jug") return state.jugFull ? state.water ? [] : ["pot"] : ["faucet"];
+    if (item === "pot") return ["bowl"];
+    return [];
+  }
+  function kitchenAction(state, used, where = null, position = null) {
+    if (!where) {
+      if (used === "fridge") return { ...state, open: !state.open };
+      if (used === "knob" && !state.served) {
+        const heat = [2, 0, 3, 1][state.heat] ?? 0;
+        return { ...state, heat, hot: heat > 0 };
+      }
+      return null;
+    }
+    if (!canPick(state, used)) return null;
+    if (used === "bowl") {
+      if (where === "floor") {
+        const coords = floorLanding(position);
+        return coords ? { ...state, bowlSpot: "floor", floor: { ...state.floor, bowl: coords } } : null;
+      }
+      if (!["table", "serve-counter", "desk", "carried"].includes(where)) return null;
+      const bowlSpot = where === "serve-counter" ? "counter" : where;
+      if (state.bowlSpot === bowlSpot) return state;
+      const floor = { ...state.floor };
+      delete floor.bowl;
+      return { ...state, bowlSpot, floor };
+    }
+    if (where === "rest") {
+      if (!tools.includes(used)) return null;
+      if (!state.floor[used]) return state;
+      const floor = { ...state.floor };
+      delete floor[used];
+      return { ...state, floor };
+    }
+    if (where === "floor") {
+      const coords = floorLanding(position);
+      if (!coords) return null;
+      if (used === "shells") return { ...state, shells: "floor", floor: { ...state.floor, shells: coords } };
+      if (isPiece(used)) {
+        return movePart(state, used, { t: "d", id: used, x: coords[0], z: coords[1] });
+      }
+      if (tools.includes(used)) return { ...state, floor: { ...state.floor, [used]: coords } };
+      if (!ingredients.includes(used)) return null;
+      return { ...state, spots: { ...state.spots, [used]: "floor" }, floor: { ...state.floor, [used]: coords } };
+    }
+    if (!dropTargets(state, used).includes(where)) return null;
+    if (isPiece(used)) {
+      if (where === "board") {
+        const p = boardParts(state).find((part) => part.id === used) || floorParts(state).find((part) => part.id === used);
+        if (!position) return p.where === "board" ? state : null;
+        const [x, z] = position, old = polygonCentre(p.poly);
+        if (p.where === "board" && Math.hypot(x - old[0], z - old[1]) < 2e-3) return state;
+        return movePart(state, used, { t: "m", id: used, x, z });
+      }
+      return movePart(state, used, { t: where === "bin" ? "x" : "p", id: used });
+    }
+    if (used === "pot") return canServe(state) ? { ...state, served: true, bowlSpot: "counter" } : null;
+    if (used === "jug") return where === "faucet" ? { ...state, jugFull: true } : { ...state, water: true, jugFull: false };
+    if (used === "shells") {
+      const floor = { ...state.floor };
+      delete floor.shells;
+      return { ...state, shells: "bin", floor };
+    }
+    if (used === "mix") return { ...state, spots: { ...state.spots, egg: "pot" } };
+    if (ingredients.includes(used)) {
+      if (where === "board" && replayBoard([], used).some((a) => onBoardPolys(state, used).some((b) => touchesOverlap(a.poly, b)))) return null;
+      const floor = { ...state.floor };
+      delete floor[used];
+      const shells = used === "egg" && ["mix", "pot"].includes(where) ? "counter" : state.shells;
+      return { ...state, spots: { ...state.spots, [used]: where }, shells, floor };
+    }
+    return null;
+  }
+  function freeCut(state, stroke) {
+    if (!canUseKnife(state)) return null;
+    let next = state;
+    const changed = [];
+    for (const id2 of cuttable) {
+      if (state.spots[id2] !== "board") continue;
+      const ops = boardEdit(cutsFor(state, id2), { t: "c", path: stroke }, id2);
+      if (ops) {
+        next = setCuts(next, id2, ops);
+        changed.push(id2);
+      }
+    }
+    return changed.length ? { ...next, lastCut: changed } : null;
+  }
+  function undoCut(state) {
+    if (state.served || !state.lastCut.length) return null;
+    let next = state;
+    for (const id2 of state.lastCut) {
+      const ops = cutsFor(state, id2);
+      if (state.spots[id2] !== "board" || ops.at(-1)?.t !== "c") return null;
+      next = setCuts(next, id2, ops.slice(0, -1));
+    }
+    return { ...next, lastCut: [] };
+  }
+  function shakeSalt(state, amount = 1) {
+    if (state.served || !Number.isInteger(amount) || amount < 1 || state.salt >= MAX_SALT) return null;
+    return { ...state, salt: Math.min(MAX_SALT, state.salt + amount) };
+  }
+  function recordMix(state, travel) {
+    if (state.served || !state.water && !state.oil || !Number.isFinite(travel) || travel <= 0) return null;
+    return { ...state, stirred: Math.min(80, state.stirred + travel) };
+  }
+  function pourOil(state, ml = 3) {
+    if (state.served || !Number.isInteger(ml) || ml < 1 || state.oil >= MAX_OIL) return null;
+    return { ...state, oil: Math.min(MAX_OIL, state.oil + ml) };
+  }
+  function addSeasoning(state, id2) {
+    const spec = seasonings[id2];
+    if (!spec || state.served || state.season[id2] >= spec.max) return null;
+    return { ...state, season: { ...state.season, [id2]: Math.min(spec.max, state.season[id2] + spec.step) } };
+  }
+
+  // room-kitchen-hands.js
+  function add(g, geo, mat, x = 0, y = 0, z = 0) {
+    const m = new Mesh(geo, mat);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    g.add(m);
+    return m;
+  }
+  var sample = (i, k = 0) => {
+    const n = Math.sin(i * 71.73 + k * 113.17) * 17963.91;
+    return n - Math.floor(n);
+  };
+  function skinTexture(kind) {
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 256;
+    const x = c.getContext("2d"), w = c.width, h = c.height, egg = kind === "egg";
+    const pixels = x.createImageData(w, h);
+    for (let y = 0; y < h; y++) for (let u = 0; u < w; u++) {
+      const a = u / w * Math.PI * 2, b = y / h * Math.PI;
+      const cloud = Math.sin(a * 3 + Math.sin(b * 5) * 0.83) * 0.46 + Math.cos(a * 8 + b * 6) * 0.2 + Math.sin(a * 17 + Math.cos(b * 14)) * 0.1 + Math.cos(a * 37 + b * 31) * 0.05;
+      const shoulder2 = (Math.max(0, 1 - y / h) * 0.95) ** 5, j = (y * w + u) * 4;
+      const grain = ((Math.imul(u + 1, 73856093) ^ Math.imul(y + 5, 19349663)) >>> 0) % 29 / 29 - 0.5;
+      const ch = egg ? [175 + cloud * 17, 126 + cloud * 15, 88 + cloud * 11] : [156 + cloud * 24 + shoulder2 * 13, 44 + cloud * 18 + shoulder2 * 19, 25 + cloud * 9 + shoulder2 * 9];
+      for (let k = 0; k < 3; k++) pixels.data[j + k] = ch[k] + grain * (egg ? 7 : 5);
+      pixels.data[j + 3] = 255;
+    }
+    x.putImageData(pixels, 0, 0);
+    for (let i = 0; i < (egg ? 1100 : 2100); i++) {
+      const r = sample(i, 7), u = sample(i, 6) * w, v = sample(i, 5) * h;
+      x.fillStyle = egg ? i % 4 === 0 ? "#70432c48" : "#79513c24" : i % 5 === 0 ? "#f9c4822e" : "#ff96571c";
+      const d = (egg ? 0.31 : 0.23) + r * r * (egg ? 1.25 : 0.67);
+      x.beginPath();
+      x.ellipse(u, v, d, d * 0.73, 0, 0, Math.PI * 2);
+      x.fill();
+    }
+    const tex = new CanvasTexture(c);
+    tex.colorSpace = SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+  function poreMap() {
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const x = c.getContext("2d"), d = x.createImageData(128, 128);
+    for (let i = 0; i < 16384; i++) {
+      const v = 132 + (sample(i, 11) - 0.5) * 62 + 9 * Math.sin(i * 0.07);
+      d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = v;
+      d.data[i * 4 + 3] = 255;
+    }
+    x.putImageData(d, 0, 0);
+    const t = new CanvasTexture(c);
+    t.anisotropy = 4;
+    return t;
+  }
+  function tomatoBody(r = 0.096) {
+    const geo = new SphereGeometry(1, 52, 36), p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)], a = Math.atan2(z, x);
+      const lobe = 1 + 0.039 * Math.cos(a * 5 + 0.36) + 0.024 * Math.sin(a * 3) + 0.025 * y * Math.cos(a);
+      const shoulders = 1 + 0.07 * y - 0.045 * y * y;
+      const dimple = 0.023 * (r / 0.096) * Math.max(0, y) ** 13;
+      p.setXYZ(i, x * r * lobe * shoulders, r * (0.81 + 0.86 * y) - dimple + 3e-3 * Math.sin(a * 3) * Math.sqrt(Math.max(0, 1 - y * y)), z * r * lobe * shoulders * 0.96);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+  function buildProduce(tomato, egg, noodles) {
+    const bump = poreMap();
+    const red = new MeshPhysicalMaterial({
+      map: skinTexture("tomato"),
+      bumpMap: bump,
+      bumpScale: 71e-5,
+      roughness: 0.37,
+      clearcoat: 0.25,
+      clearcoatRoughness: 0.3
+    });
+    add(tomato, tomatoBody(), red, 0, 4e-3, 0);
+    const leafMaterial = new MeshStandardMaterial({ roughness: 0.69, vertexColors: true, side: DoubleSide });
+    const veinMaterial = new MeshStandardMaterial({ color: 7365943, roughness: 0.78 });
+    for (let k = 0; k < 5; k++) {
+      const a = k * Math.PI * 2 / 5 + sample(k, 3) * 0.25, len = 0.033 + sample(k, 7) * 0.024;
+      const points = [], cols = [], idx = [], veins = [];
+      for (let j = 0; j <= 9; j++) {
+        const t = j / 9, along = 7e-3 + len * t, half = (35e-4 + 78e-4 * Math.sin(t * Math.PI)) * (1 - t) + 6e-4;
+        const sway = 35e-4 * Math.sin(t * 2.2 + k), yy = 0.143 + 0.015 * Math.sin(t * Math.PI * 1.32) + 3e-3 * Math.cos(k * 1.8) * t;
+        for (const across of [-1, 0, 1]) {
+          const d = across * half + sway;
+          points.push(Math.cos(a) * along - Math.sin(a) * d, yy + 24e-4 * Math.abs(across) * Math.sin(t * 3), Math.sin(a) * along + Math.cos(a) * d);
+          const c = new Color(across === 0 ? 7894592 : k % 2 ? 4870955 : 5464119);
+          c.multiplyScalar(0.78 + 0.31 * sample(j, k));
+          cols.push(c.r, c.g, c.b);
+        }
+        veins.push(new Vector3(points.at(-6), yy + 5e-4, points.at(-4)));
+        if (j < 9) for (let b = 0; b < 2; b++) {
+          const i = j * 3 + b;
+          idx.push(i, i + 3, i + 1, i + 1, i + 3, i + 4);
+        }
+      }
+      const g = new BufferGeometry();
+      g.setAttribute("position", new Float32BufferAttribute(points, 3));
+      g.setAttribute("color", new Float32BufferAttribute(cols, 3));
+      g.setIndex(idx);
+      g.computeVertexNormals();
+      add(tomato, g, leafMaterial);
+      add(tomato, new TubeGeometry(new CatmullRomCurve3(veins), 9, 58e-5, 4, false), veinMaterial);
+    }
+    add(tomato, new CylinderGeometry(34e-4, 58e-4, 0.025, 14), veinMaterial, 1e-3, 0.151, -1e-3).rotation.z = 0.23;
+    const shell = new MeshPhysicalMaterial({
+      map: skinTexture("egg"),
+      bumpMap: bump,
+      bumpScale: 1e-3,
+      roughness: 0.67,
+      clearcoat: 0.031
+    });
+    const shellProfile = Array.from({ length: 37 }, (_, i) => {
+      const a = i / 36 * Math.PI, q = Math.cos(a);
+      return new Vector2(0.045 * Math.sin(a) * (1 + 0.19 * q), 2e-3 + 0.061 * (1 - q) - 0.052);
+    });
+    const eggMesh = add(egg, new LatheGeometry(shellProfile, 48), shell, 0, 0.052, 0);
+    eggMesh.rotation.set(0.11, 0, -0.29);
+    for (const [batch, hue] of [13475930, 14858867, 14265443].entries()) {
+      const positions = [], normals = [];
+      for (let i = batch; i < 54; i += 3) {
+        const a = i * 2.39996, r = 0.032 * Math.sqrt(i / 54);
+        const yy = 0.038 + Math.sin(a) * r * 0.86, zz = Math.cos(a) * r * 1.28;
+        const length = 0.103 + sample(i, 3) * 0.017;
+        const points = [-1, -0.52, 0, 0.52, 1].map((t, j) => new Vector3(
+          t * length,
+          yy + 17e-4 * Math.sin(i * 1.7 + j),
+          zz + 28e-4 * Math.cos(i + j * 0.86)
+        ));
+        const tube = new TubeGeometry(new CatmullRomCurve3(points), 8, 23e-4 + sample(i, 8) * 64e-5, 5, false);
+        const attr = tube.attributes, p = attr.position, n = attr.normal;
+        for (const index of tube.index.array) {
+          positions.push(p.getX(index), p.getY(index), p.getZ(index));
+          normals.push(n.getX(index), n.getY(index), n.getZ(index));
+        }
+        tube.dispose();
+      }
+      const geo = new BufferGeometry();
+      geo.setAttribute("position", new Float32BufferAttribute(positions, 3));
+      geo.setAttribute("normal", new Float32BufferAttribute(normals, 3));
+      add(noodles, geo, new MeshStandardMaterial({ color: hue, roughness: 0.86 }));
+    }
+    const paper = new MeshStandardMaterial({ color: 10191726, roughness: 0.95, side: DoubleSide, bumpMap: bump, bumpScale: 17e-4 });
+    const band = add(noodles, new CylinderGeometry(0.037, 0.037, 0.044, 32, 1, true), paper, 0, 0.037, 0);
+    band.rotation.z = Math.PI / 2;
+    band.scale.set(0.86, 1, 1.2);
+    const hem = add(noodles, new BoxGeometry(0.028, 2e-3, 0.022), new MeshStandardMaterial({ color: 12954250, roughness: 0.95 }), 3e-3, 0.069, 6e-3);
+    hem.rotation.y = 0.17;
+    const bounds = new Box3(), part = new Box3();
+    for (const root of [tomato, egg, noodles]) {
+      root.updateWorldMatrix(true, true);
+      bounds.makeEmpty();
+      const visible = root.children.filter((o) => o.isMesh && o.material.visible);
+      for (const o of visible) bounds.union(part.setFromObject(o, true));
+      if (!bounds.isEmpty()) {
+        const y = root.getWorldPosition(new Vector3()).y - bounds.min.y;
+        for (const o of visible) o.position.y += y;
+      }
+    }
+  }
+  function buildVegetable(id2, root, cooked = false) {
+    if (id2 === "chili") {
+      const positions = [], setSkin = [], indices = [], colors2 = [], uv = [];
+      const rows = 44, sides = 18, hue = new Color(), red = new Color(cooked ? 10956330 : 12793895);
+      for (let j = 0; j <= rows; j++) {
+        const u = j / rows, x = -0.07 + u * 0.147, lift = 0.014 + 0.021 * Math.sin(u * 1.86), curve = 0.038 * u * u;
+        const r = (0.017 * (1 - u) ** 0.73 + 16e-4) * Math.min(1, 0.55 + u * 5);
+        for (let k = 0; k < sides; k++) {
+          const a = k / sides * Math.PI * 2, sz = r * (1 + 0.065 * Math.sin(u * 10 + a * 3));
+          positions.push(x, lift + Math.cos(a) * sz * 0.86, curve + Math.sin(a) * sz);
+          const patch = 0.33 + 0.67 * (0.5 + 0.5 * Math.sin(u * 23 + a * 1.7)) ** 1.6;
+          const dent = Math.exp(-((u - 0.36 - 0.07 * Math.sin(a * 2)) ** 2) / 27e-4) * (0.42 + 0.58 * Math.cos(a + 0.45) ** 2);
+          const wr = 0.94 + 0.032 * Math.sin(u * 53 + a * 4 + 0.97 * Math.sin(a * 3 + u * 17)) * patch - 0.16 * dent - 0.035 * Math.sin(u * 18 - a * 2) ** 2;
+          setSkin.push(x * 0.965, lift * 0.86 + Math.cos(a) * sz * 0.8 * wr, curve * 1.11 + Math.sin(a) * sz * wr);
+          uv.push(u, k / sides);
+          hue.copy(red).multiplyScalar(0.73 + 0.28 * Math.sin(a * 0.5 + u * 3) ** 2 + 0.13 * sample(j, k));
+          colors2.push(hue.r, hue.g, hue.b);
+          if (j < rows) {
+            const p = j * sides + k, q = j * sides + (k + 1) % sides;
+            indices.push(p, q, p + sides, q, q + sides, p + sides);
+          }
+        }
+      }
+      const g = new BufferGeometry();
+      g.setAttribute("position", new Float32BufferAttribute(positions, 3));
+      g.setAttribute("color", new Float32BufferAttribute(colors2, 3));
+      g.setIndex(indices);
+      g.computeVertexNormals();
+      g.setAttribute("uv", new Float32BufferAttribute(uv, 2));
+      const wilted = g.clone();
+      wilted.setAttribute("position", new Float32BufferAttribute(setSkin, 3));
+      wilted.computeVertexNormals();
+      g.morphAttributes.position = [wilted.attributes.position];
+      g.morphAttributes.normal = [wilted.attributes.normal];
+      wilted.dispose();
+      const pepper = add(root, g, new MeshPhysicalMaterial({
+        vertexColors: true,
+        roughness: 0.37,
+        clearcoat: 0.29,
+        side: DoubleSide,
+        bumpMap: poreMap(),
+        bumpScale: 36e-5
+      }));
+      pepper.name = "chili-skin";
+      pepper.userData.heatWrinkle = true;
+      const stem = new CatmullRomCurve3([new Vector3(-0.065, 0.018, 0), new Vector3(-0.083, 0.021, -4e-3), new Vector3(-0.095, 0.033, -9e-3)]);
+      add(root, new TubeGeometry(stem, 9, 36e-4, 7, false), new MeshStandardMaterial({ color: 6780743, roughness: 0.66 }));
+    } else if (id2 === "mushroom") {
+      for (const [x, z, size] of [[-0.034, -9e-3, 1], [0.035, 0.035, 0.78]]) {
+        const m = new Group();
+        root.add(m);
+        m.position.set(x, 0, z);
+        m.scale.setScalar(size);
+        const attach = (profile, mat) => add(m, new LatheGeometry(profile.map((p2) => new Vector2(...p2)), 48), mat);
+        const silk = new MeshStandardMaterial({ color: cooked ? 12886396 : 14270625, bumpMap: poreMap(), bumpScale: 44e-5, roughness: 0.72 });
+        const stem = attach([[0, 2e-3], [0.01, 2e-3], [0.014, 5e-3], [0.014, 0.012], [0.012, 0.022], [0.01, 0.032], [0.011, 0.038], [0.014, 0.042], [0, 0.045]], silk);
+        const vertices = stem.geometry.attributes.position;
+        for (let i = 0; i < vertices.count; i++) {
+          const x2 = vertices.getX(i), y = vertices.getY(i), z2 = vertices.getZ(i), a = Math.atan2(z2, x2);
+          const u = y / 0.045, k = 1 + 0.064 * Math.sin(a * 5 + u * 0.8) + 0.025 * Math.cos(a * 9 - u * 1.4);
+          vertices.setXYZ(i, x2 * k + 4e-3 * u * u, y, z2 * k - 2e-3 * u * u);
+        }
+        stem.geometry.computeVertexNormals();
+        stem.name = "shiitake-fibrous-stem";
+        const cap = [[0, 0.039], [9e-3, 0.036], [0.016, 0.034], [0.025, 0.031], [0.034, 0.03], [0.04, 0.031], [0.044, 0.034], [0.045, 0.038], [0.043, 0.043], [0.038, 0.049], [0.032, 0.054], [0.024, 0.059], [0.015, 0.062], [7e-3, 0.063], [0, 0.063]];
+        const top2 = attach(cap, new MeshStandardMaterial({ color: 16777215, vertexColors: true, bumpMap: poreMap(), bumpScale: 105e-5, roughness: 0.76 }));
+        const p = top2.geometry.attributes.position, shade = [], coffee = new Color(cooked ? 8805699 : 7754048), wheat = new Color(13084288), tint = new Color();
+        for (let i = 0; i < p.count; i++) {
+          const x2 = p.getX(i), y = p.getY(i), z2 = p.getZ(i), r = Math.hypot(x2, z2), a = Math.atan2(z2, x2), rim2 = r / 0.045;
+          const wave = 0.06 * Math.sin(a * 5 + size) + 0.028 * Math.cos(a * 9);
+          p.setXYZ(i, x2 * (1 + wave * rim2), y + (31e-4 * Math.sin(a * 4) + 22e-4 * Math.cos(a * 7 + size)) * rim2, z2 * (1 + wave * rim2));
+          const fissure = Math.max(0, Math.sin(a * 7 + r * 380 + 0.55 * Math.sin(a * 5 - r * 240))) ** 7;
+          const gill = MathUtils.smoothstep(y, 0.032, 0.052);
+          tint.copy(wheat).lerp(coffee, gill * 0.83).lerp(wheat, (0.12 + 0.24 * fissure) * gill + rim2 * 0.13);
+          shade.push(tint.r, tint.g, tint.b);
+        }
+        top2.geometry.setAttribute("color", new Float32BufferAttribute(shade, 3));
+        top2.geometry.computeVertexNormals();
+        top2.name = "shiitake-cap";
+        top2.rotation.z = -0.05;
+        const ribs = new MeshStandardMaterial({ color: 13150865, roughness: 0.81, side: DoubleSide });
+        const pos = [], ix = [];
+        for (let i = 0; i < 54; i++) {
+          const a = (i + 0.16 * Math.sin(i * 2.4)) * Math.PI * 2 / 54, start = pos.length / 3, extent = 0.039 + 2e-3 * Math.sin(i * 2.4);
+          for (let j = 0; j <= 5; j++) {
+            const t = j / 5, inner = i % 3 === 0 ? 0.012 : 0.02, r = inner + (extent - inner) * t, wave = a + 0.045 * Math.sin(t * 3.1);
+            const x2 = r * Math.cos(wave), z2 = r * Math.sin(wave), y = 0.034 - 6e-3 * Math.sin(Math.PI * t);
+            pos.push(x2, y, z2, x2, y - (i % 3 === 0 ? 21e-4 : 135e-5) * Math.sin(0.2 + Math.PI * t * 0.92), z2);
+            if (j < 5) {
+              const k = start + j * 2;
+              ix.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
+            }
+          }
+        }
+        const gills = new BufferGeometry();
+        gills.setAttribute("position", new Float32BufferAttribute(pos, 3));
+        gills.setIndex(ix);
+        gills.computeVertexNormals();
+        const g = add(m, gills, ribs);
+        g.castShadow = false;
+        g.name = "shiitake-gills";
+      }
+    } else if (id2 === "scallion") {
+      const palette = [14280121, 9743733, cooked ? 5864771 : 4550464].map((color2) => new MeshStandardMaterial({ color: color2, roughness: 0.66 }));
+      const roots = new MeshStandardMaterial({ color: 11245434, roughness: 0.83 });
+      for (let i = 0; i < 3; i++) {
+        const x = (i - 1) * 0.022, y = 0.012 + i * 4e-3;
+        const p = [
+          new Vector3(x, y, 0.096),
+          new Vector3(x + 2e-3, y + 4e-3, 0.04),
+          new Vector3(x - 4e-3, y + 0.011, -0.019),
+          new Vector3(x + 5e-3, y + 0.023, -0.091 + i * 0.013)
+        ];
+        const tube = new TubeGeometry(new CatmullRomCurve3(p), 16, 53e-4 - i * 35e-5, 8, false);
+        tube.clearGroups();
+        const step = 8 * 6;
+        tube.addGroup(0, step * 5, 0);
+        tube.addGroup(step * 5, step * 4, 1);
+        tube.addGroup(step * 9, step * 7, 2);
+        add(root, tube, palette);
+        for (let j = 0; j < 3; j++) {
+          const filament = new CatmullRomCurve3([p[0], new Vector3(x + j * 15e-4 - 2e-3, y - 2e-3, 0.104), new Vector3(x + j * 2e-3 - 3e-3, y, 0.113)]);
+          const hair = add(root, new TubeGeometry(filament, 4, 55e-5, 4, false), roots);
+          hair.castShadow = false;
+        }
+      }
+    } else if (id2 === "shrimp") {
+      let point = function(t, a, done) {
+        const angle = -1.38 + t * (2.82 + 1.17 * done), r = 0.031 - 6e-3 * t - 4e-3 * done;
+        const bevel = Math.min(1, 0.2 + Math.sin(Math.PI * Math.min(1, t / 0.18) * 0.5) * 0.8, 0.3 + (1 - t) * 8);
+        const band = (0.5 + 0.5 * Math.cos(2 * Math.PI * (t * 7 + 0.08 * Math.sin(a)))) ** 6;
+        const w = (0.0135 - 72e-4 * t + 27e-4 * Math.sin(t * Math.PI)) * bevel * (1 - 0.085 * band) * (1 + 0.08 * done);
+        return [(r + Math.cos(a) * w) * Math.cos(angle), 0.014 + Math.sin(a) * w * 0.82 + done * 3e-3 * Math.sin(t * Math.PI), (r + Math.cos(a) * w) * Math.sin(angle)];
+      };
+      const rows = 48, around = 20, raw = [], set = [], cols = [], indices = [], uv = [], pigment = [];
+      const pearl = new Color(12827825), spine = new Color(9600629), milk = new Color(16770759), coral = new Color(15632482);
+      const blend = new Color(), cookedColors = [];
+      for (let k = 0; k <= rows; k++) for (let l = 0; l <= around; l++) {
+        const t = k / rows, a = l / around * Math.PI * 2;
+        raw.push(...point(t, a, 0));
+        set.push(...point(t, a, 1));
+        uv.push(t, l / around);
+        const dorsal = (0.5 + 0.5 * Math.cos(a)) * 0.65 + 0.35 * Math.max(0, Math.sin(a));
+        const vein = (0.5 + 0.5 * Math.cos(2 * Math.PI * (t * 7 + 0.1 * Math.sin(a)))) ** 4;
+        const speck = sample(k, l) * 0.047, mark = Math.min(1, (vein * 0.59 + dorsal * 0.32 + speck) * (0.63 + t * 0.37));
+        blend.copy(pearl).lerp(spine, mark * 0.72);
+        cols.push(blend.r, blend.g, blend.b);
+        blend.copy(milk).lerp(coral, Math.min(1, mark + Math.max(0, t - 0.74) * 1.3));
+        cookedColors.push(blend.r, blend.g, blend.b);
+        if (k < rows && l < around) {
+          const p = k * (around + 1) + l;
+          indices.push(p, p + around + 1, p + 1, p + 1, p + around + 1, p + around + 2);
+        }
+      }
+      const geo = new BufferGeometry();
+      geo.setAttribute("position", new Float32BufferAttribute(raw, 3));
+      geo.setAttribute("color", new Float32BufferAttribute(cols, 3));
+      geo.setAttribute("uv", new Float32BufferAttribute(uv, 2));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      const cookedGeo = geo.clone();
+      cookedGeo.setAttribute("position", new Float32BufferAttribute(set, 3));
+      cookedGeo.computeVertexNormals();
+      geo.morphAttributes.position = [cookedGeo.attributes.position];
+      geo.morphAttributes.normal = [cookedGeo.attributes.normal];
+      const shell = new MeshPhysicalMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.4, clearcoat: 0.29, clearcoatRoughness: 0.47 });
+      const fanMat = new MeshPhysicalMaterial({ color: 15051913, side: DoubleSide, roughness: 0.41, clearcoat: 0.18 });
+      for (const [x, z, size, twist] of [[-0.034, -0.017, 1, 0.18], [0.033, 0.022, 0.8, -0.62]]) {
+        const body = new Group();
+        body.position.set(x, 0, z);
+        body.rotation.y = twist;
+        body.scale.setScalar(size);
+        root.add(body);
+        const shellMesh = add(body, geo, shell);
+        shellMesh.name = "prawn-abdomen";
+        shellMesh.userData.prawnFlesh = { raw: cols, set: cookedColors };
+        const tail = new Group();
+        body.add(tail);
+        tail.userData.prawnFan = true;
+        for (const side of [-1, 0, 1]) {
+          const shape = new Shape();
+          shape.moveTo(0, 0);
+          shape.bezierCurveTo(-25e-4, 35e-4, -48e-4, 0.011, -1e-3, 0.013);
+          shape.bezierCurveTo(27e-4, 0.012, 38e-4, 6e-3, 0, 0);
+          const leaf = add(tail, new ShapeGeometry(shape, 10), fanMat);
+          leaf.rotation.x = Math.PI / 2;
+          leaf.rotation.z = side * 0.54;
+          leaf.position.x = side * 19e-4;
+        }
+        const a = 1.44;
+        tail.position.set(0.025 * Math.cos(a), 0.014, 0.025 * Math.sin(a));
+        tail.rotation.y = -a;
+        if (cooked) shellMesh.morphTargetInfluences[0] = 1;
+      }
+      cookedGeo.dispose();
+    } else if (id2 === "salmon") {
+      const [ox, oz] = boardOrigins.salmon, ring2 = freshPieces("salmon")[0][0], shape = new Shape();
+      ring2.forEach(([x, z], i) => shape[i ? "lineTo" : "moveTo"](x - ox, oz - z));
+      shape.closePath();
+      const body = refineCut(new ExtrudeGeometry(shape, { depth: 0.027, bevelSize: 3e-3, bevelThickness: 2e-3, bevelSegments: 2 }), 9e-3);
+      body.rotateX(-Math.PI / 2);
+      const p = body.attributes.position, u = body.attributes.uv, groups = body.groups.slice();
+      body.clearGroups();
+      for (const g of groups) for (let i = g.start; i < g.start + g.count; i += 3) {
+        const y = Math.max(p.getY(i), p.getY(i + 1), p.getY(i + 2));
+        const id3 = y < 2e-3 ? 2 : g.materialIndex === 0 ? 0 : 1;
+        const prev = body.groups.at(-1);
+        if (prev && prev.materialIndex === id3 && prev.start + prev.count === i) prev.count += 3;
+        else body.addGroup(i, 3, id3);
+        for (let j = i; j < i + 3; j++) {
+          const x = p.getX(j), z = p.getZ(j), h = p.getY(j);
+          p.setY(j, 25e-4 + h * (0.83 + 0.17 * Math.cos((x + 0.012) * 21) + 0.1 * Math.sin(z * 29)));
+          u.setXY(j, 0.5 + x / 0.175, id3 === 1 ? Math.max(0, Math.min(1, h / 0.031)) : 0.5 - z / 0.104);
+        }
+      }
+      body.computeVertexNormals();
+      const flesh = new MeshPhysicalMaterial({ map: vegetableFace("salmon"), roughness: 0.38, clearcoat: 0.21 });
+      const edge = new MeshPhysicalMaterial({ map: cutEdgeTexture("salmon"), roughness: 0.51, bumpMap: poreMap(), bumpScale: 44e-5 });
+      const skin = new MeshStandardMaterial({ map: salmonSkin(), roughness: 0.54, metalness: 0.13 });
+      skin.userData.contact = 1;
+      flesh.userData.fishFlesh = edge.userData.fishFlesh = true;
+      addSalmonFlake(body, 0.027, (i) => [p.getX(i), p.getZ(i)]);
+      const fillet = add(root, body, [flesh, edge, skin]);
+      fillet.name = "salmon-fillet";
+      fillet.userData.heatWrinkle = "salmon";
+    } else if (id2 === "tofu") {
+      const body = new BoxGeometry(0.03, 0.025, 0.028, 10, 9, 10), positions = body.attributes.position;
+      const v = new Vector3();
+      for (let i = 0; i < positions.count; i++) {
+        v.fromBufferAttribute(positions, i);
+        const x = MathUtils.clamp(v.x, -0.013, 0.013), y = MathUtils.clamp(v.y, -0.0105, 0.0105), z = MathUtils.clamp(v.z, -0.012, 0.012);
+        const wav = 38e-5 * Math.sin(x * 587 + z * 229) * Math.cos(y * 421 - z * 391);
+        v.sub(new Vector3(x, y, z)).normalize().multiplyScalar(235e-5 + wav).add(new Vector3(x, y, z));
+        positions.setXYZ(i, v.x + 23e-5 * Math.sin(z * 312), v.y, v.z + 25e-5 * Math.sin(y * 440 + x * 178));
+      }
+      body.computeVertexNormals();
+      const texture = cutEdgeTexture("tofu"), pore = poreMap();
+      const faces = [0.54, 0.54, 0.19, 1, 0.54, 0.54].map((contact, i) => {
+        const m = new MeshStandardMaterial({
+          color: cooked ? 15187330 : i === 2 ? 16774623 : 15918795,
+          map: texture,
+          bumpMap: pore,
+          bumpScale: 59e-5,
+          roughness: 0.74
+        });
+        m.userData.contact = contact;
+        return m;
+      });
+      const block = add(root, body, faces, 0, 0.024, 0);
+      block.scale.set(4.2, 1.92, 3.14);
+      block.name = "porous-tofu-block";
+    } else if (id2 === "corn" || id2 === "peas") {
+      const corn = id2 === "corn", seed = new SphereGeometry(1, 18, 14), p = seed.attributes.position, colors2 = [];
+      for (let j = 0; j < p.count; j++) {
+        const x = p.getX(j), y = p.getY(j), z = p.getZ(j);
+        const seam = Math.exp(-((x - 0.18 * y) ** 2 / 0.029 + (z - 0.91) ** 2 / 0.14));
+        if (corn) {
+          const widen = 0.84 + 0.23 * y;
+          p.setXYZ(j, x * widen * (1 + 0.08 * Math.abs(z)), y * 0.95 + 0.08 * x * x, z * (0.88 + 0.1 * y) - 0.13 * seam);
+        } else p.setXYZ(j, x * (1 + 0.022 * y), y + 0.018 * x, z - 0.08 * seam);
+        const hilum = Math.exp(-(x * x / 0.13 + (y + 0.32) ** 2 / 0.074 + (z - 0.86) ** 2 / 0.15));
+        colors2.push(1 - 0.1 * hilum, 1 - 0.14 * seam - 0.16 * hilum, 1 - 0.19 * hilum);
+      }
+      seed.setAttribute("color", new Float32BufferAttribute(colors2, 3));
+      seed.computeVertexNormals();
+      const tones = (corn ? [15247919, 16766058, 16039491] : [6588741, 7969612, 9352284]).map((color2) => new MeshPhysicalMaterial({ color: color2, vertexColors: true, roughness: cooked ? 0.4 : 0.55, clearcoat: corn ? 0.21 : 0.12 }));
+      for (let i = 0; i < 17; i++) {
+        const a = i * 2.39996, r = 0.046 * Math.sqrt(i / 17);
+        const o = add(root, seed, tones[i % 3], Math.cos(a) * r, 9e-3 + (i < 5 ? 0.011 : 0), Math.sin(a) * r * 0.73);
+        const k = 0.86 + 0.2 * sample(i, 3);
+        o.scale.set((corn ? 0.01 : 87e-4) * k, (corn ? 7e-3 : 84e-4) * k, (corn ? 62e-4 : 83e-4) * k);
+        o.rotation.y = a + 0.7;
+      }
+    }
+  }
+  function tomatoSection() {
+    const c = document.createElement("canvas");
+    c.width = c.height = 768;
+    const x = c.getContext("2d"), C = 256;
+    x.scale(1.5, 1.5);
+    const grain = (i, s = 0) => (Math.sin(i * 71.73 + s * 113.17) * 17963.91 % 1 + 1) % 1;
+    const base = x.createRadialGradient(244, 226, 18, C, C, 280);
+    base.addColorStop(0, "#d36349");
+    base.addColorStop(0.4, "#bf5036");
+    base.addColorStop(0.78, "#c65940");
+    base.addColorStop(1, "#882c25");
+    x.fillStyle = base;
+    x.fillRect(0, 0, 512, 512);
+    x.save();
+    x.translate(C, C);
+    for (const [radius, col, w] of [[231, "#a4332a", 9], [218, "#cd6949", 6], [209, "#b94d3b", 2.4]]) {
+      x.strokeStyle = col;
+      x.lineWidth = w;
+      x.beginPath();
+      x.arc(0, 0, radius, 0, Math.PI * 2);
+      x.stroke();
+    }
+    for (let cell = 0; cell < 5; cell++) {
+      x.save();
+      x.rotate(cell * Math.PI * 2 / 5 + 0.19 + grain(cell) * 0.22);
+      x.scale(0.91 + grain(cell, 2) * 0.16, 0.85 + grain(cell, 1) * 0.27);
+      const shape = new Path2D();
+      shape.moveTo(34, -3);
+      shape.bezierCurveTo(62, -39, 126, -95, 170, -75);
+      shape.bezierCurveTo(209, -55, 206, 42, 173, 66);
+      shape.bezierCurveTo(136, 94, 65, 28, 34, -3);
+      shape.closePath();
+      const gel = x.createLinearGradient(38, -53, 192, 80);
+      gel.addColorStop(0, "#941c22");
+      gel.addColorStop(0.34, "#b52c29");
+      gel.addColorStop(0.66, "#c83724");
+      gel.addColorStop(1, "#d95c37");
+      x.fillStyle = gel;
+      x.fill(shape);
+      x.strokeStyle = "#df98707a";
+      x.lineWidth = 2.4;
+      x.stroke(shape);
+      x.save();
+      x.clip(shape);
+      for (let i = 0; i < 53; i++) {
+        const u = 62 + grain(i, cell) * 137, v = -75 + grain(i + 71, cell) * 152;
+        x.fillStyle = i % 4 === 0 ? "#f78344aa" : i % 4 === 1 ? "#83252b77" : "#ffb27f3b";
+        x.beginPath();
+        x.ellipse(u, v, 1 + grain(i + 43) * 4.1, 1 + grain(i + 66) * 2.1, grain(i + 92) * 4, 0, Math.PI * 2);
+        x.fill();
+      }
+      for (let i = 0; i < 12; i++) {
+        const u = 78 + grain(i, cell + 12) * 112, v = -58 + grain(i + 85, cell + 13) * 119;
+        x.save();
+        x.translate(u, v);
+        x.rotate(grain(i + 43, cell) * 6);
+        x.fillStyle = "#802127";
+        x.beginPath();
+        x.ellipse(1, 2, 6.8, 4.3, 0, 0, Math.PI * 2);
+        x.fill();
+        x.fillStyle = "#dbbb82";
+        x.beginPath();
+        x.moveTo(-5, 0);
+        x.bezierCurveTo(-2, -4, 7, -4, 6, 0);
+        x.bezierCurveTo(5, 3, -2, 3, -5, 0);
+        x.fill();
+        x.strokeStyle = "#ead6988a";
+        x.lineWidth = 0.8;
+        x.beginPath();
+        x.moveTo(-3, -0.5);
+        x.lineTo(3, -1.3);
+        x.stroke();
+        x.restore();
+      }
+      x.restore();
+      x.restore();
+    }
+    const heart = x.createRadialGradient(-5, -4, 0, 0, 0, 39);
+    heart.addColorStop(0, "#f6a167");
+    heart.addColorStop(0.56, "#e8875a");
+    heart.addColorStop(1, "#dd5f44");
+    x.fillStyle = heart;
+    x.beginPath();
+    for (let i = 0; i < 40; i++) {
+      const a = i / 40 * Math.PI * 2, r = 26 + 6 * Math.cos(a * 5);
+      x[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r);
+    }
+    x.closePath();
+    x.fill();
+    x.restore();
+    for (let i = 0; i < 1400; i++) {
+      const u = grain(i, 1) * 512, v = grain(i + 8, 2) * 512;
+      x.fillStyle = i % 3 === 0 ? "#ffe3c322" : "#83222c22";
+      x.fillRect(u, v, 1.3, 1.2);
+    }
+    const tex = new CanvasTexture(c);
+    tex.colorSpace = SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+  function salmonSkin() {
+    const c = document.createElement("canvas");
+    c.width = 384;
+    c.height = 192;
+    const x = c.getContext("2d"), base = x.createLinearGradient(0, 0, 0, 192);
+    base.addColorStop(0, "#4d5556");
+    base.addColorStop(0.49, "#7e8380");
+    base.addColorStop(1, "#aaa597");
+    x.fillStyle = base;
+    x.fillRect(0, 0, 384, 192);
+    x.lineWidth = 0.78;
+    for (let j = -1; j < 22; j++) for (let i = -1; i < 44; i++) {
+      const u = i * 9 + j % 2 * 4.5, v = j * 9;
+      x.strokeStyle = sample(i + 2, j + 22) > 0.73 ? "#e9e0cb50" : "#333e4260";
+      x.beginPath();
+      x.ellipse(u, v, 4.1, 4.6, -0.2, 0.15, 2.95);
+      x.stroke();
+    }
+    const t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  }
+  function addSalmonFlake(g, depth, original, scale = 1) {
+    const p = g.attributes.position, n = g.attributes.normal, d = [], normal = [], v = new Vector3(), step = 38e-5;
+    function relief(x, z, y) {
+      const wave = x * 361 + z * 138 + 0.64 * Math.sin(z * 82 + x * 28) + 0.31 * Math.sin(x * 112 - z * 36);
+      const seam = Math.max(0, Math.cos(wave)) ** 4;
+      const overlap = (0.5 + 0.5 * Math.sin(wave + 0.55)) ** 1.4;
+      const patch = 0.51 + 0.49 * Math.sin(z * 87 + x * 47) ** 2;
+      return MathUtils.smoothstep(y, 3e-3, depth * 0.78) * depth * (0.045 * overlap - 0.077 * seam) * patch;
+    }
+    for (let i = 0; i < p.count; i++) {
+      const y = p.getY(i), [x, z] = original(i);
+      const f = y <= 3e-3 ? 0 : relief(x, z, y);
+      d.push(p.getX(i), y + f, p.getZ(i));
+      if (y <= 3e-3) {
+        normal.push(n.getX(i), n.getY(i), n.getZ(i));
+        continue;
+      }
+      const dx = (relief(x + step, z, y) - relief(x - step, z, y)) / (2 * step * scale);
+      const dz = (relief(x, z + step, y) - relief(x, z - step, y)) / (2 * step * scale);
+      const dy = (relief(x, z, y + step) - relief(x, z, y - step)) / (2 * step);
+      const ny = n.getY(i) / Math.max(0.7, 1 + dy);
+      v.set(n.getX(i) - ny * dx, ny, n.getZ(i) - ny * dz).normalize();
+      normal.push(v.x, v.y, v.z);
+    }
+    g.morphAttributes.position = [new Float32BufferAttribute(d, 3)];
+    g.morphAttributes.normal = [new Float32BufferAttribute(normal, 3)];
+  }
+  function salmonFlesh(ctx, w, h, section) {
+    const base = ctx.createLinearGradient(0, 0, w, h);
+    base.addColorStop(0, "#cb6250");
+    base.addColorStop(0.58, "#f19b75");
+    base.addColorStop(1, "#df7859");
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, w, h);
+    let stride = -w * 0.08;
+    for (let i = 0; i < 26; i++) {
+      stride += w * (0.029 + 0.031 * sample(i, 5));
+      const bow = 0.04 * w * (sample(i, 7) - 0.5), twist = (sample(i, 4) - 0.5) * 0.046 * w;
+      const path = (t) => stride + t * (section ? -0.084 : -0.162) * w + bow * Math.sin(Math.PI * t) + twist * (Math.sin(t * 3.2 + i * 0.21) - 0.4);
+      const fracture = 0.32 + 0.36 * sample(i, 11), end = i % 5 === 0 ? 0.82 + 0.15 * sample(i, 6) : 1.03;
+      const line = (start, stop, shift) => {
+        ctx.beginPath();
+        for (let j = 0; j <= 20; j++) {
+          const t = start + (stop - start) * j / 20;
+          ctx[j ? "lineTo" : "moveTo"](path(t) + shift, t * h);
+        }
+        ctx.stroke();
+      };
+      ctx.lineWidth = 0.9 + sample(i, 8) * (section ? 1.6 : 2.6);
+      ctx.strokeStyle = i % 4 ? "#ffdeb8a8" : "#ffeacc83";
+      line(-0.04, fracture, 0);
+      line(fracture + 0.013 + 0.031 * sample(i, 12), end, (-1 + sample(i, 13) * 2) * 1.8);
+      if (i % 3 !== 0) {
+        ctx.lineWidth = 0.36 + 0.7 * sample(i, 22);
+        ctx.strokeStyle = "#ffcea475";
+        line(0.24 + 0.13 * sample(i, 24), 0.69 + 0.13 * sample(i, 25), 2 + sample(i, 26) * 3);
+      }
+    }
+    for (let i = 0; i < 720; i++) {
+      ctx.fillStyle = i % 3 ? "#c9664a17" : "#ffe2bd25";
+      ctx.fillRect(sample(i, 31) * w, sample(i, 32) * h, 0.35 + sample(i, 33), 0.42 + sample(i, 35) * 1.1);
+    }
+  }
+  function vegetableFace(kind) {
+    const c = document.createElement("canvas");
+    c.width = 384;
+    c.height = 384;
+    const x = c.getContext("2d"), p = x.createLinearGradient(16, 30, 354, 326);
+    if (kind === "salmon") {
+      salmonFlesh(x, 384, 384, false);
+      const t2 = new CanvasTexture(c);
+      t2.colorSpace = SRGBColorSpace;
+      t2.anisotropy = 4;
+      return t2;
+    }
+    const stops = kind === "tofu" ? ["#ede4ce", "#fff9e8", "#ded3b9"] : kind === "chili" ? ["#c23929", "#e48657", "#bd422f"] : kind === "mushroom" ? ["#8a644d", "#debf9b", "#ad7f59"] : ["#516b46", "#a2b884", "#dae4b3"];
+    stops.forEach((shade, i) => p.addColorStop(i / 2, shade));
+    x.fillStyle = p;
+    x.fillRect(0, 0, 384, 384);
+    if (kind === "mushroom") for (let i = 0; i < 90; i++) {
+      const a = i * 2.39996;
+      x.strokeStyle = i % 3 ? "#674b374a" : "#f5ddbb91";
+      x.lineWidth = 1.15;
+      x.beginPath();
+      x.moveTo(192 + Math.cos(a) * 34, 187 + Math.sin(a) * 30);
+      x.quadraticCurveTo(192 + Math.cos(a + 0.04) * 94, 187 + Math.sin(a + 0.04) * 82, 192 + Math.cos(a) * 204, 187 + Math.sin(a) * 180);
+      x.stroke();
+    }
+    for (let i = 0; i < 700; i++) {
+      const u = sample(i, 12) * 384, v = sample(i, 18) * 384;
+      x.fillStyle = i % 3 ? "#fff3ba16" : "#673b3323";
+      if (kind === "chili" && i < 46) {
+        x.save();
+        x.translate(u, v);
+        x.rotate(sample(i, 19) * 6);
+        x.fillStyle = "#dcb987ad";
+        x.beginPath();
+        x.ellipse(0, 0, 3 + sample(i, 13) * 3, 2.4, 0, 0, Math.PI * 2);
+        x.fill();
+        x.restore();
+      } else x.fillRect(u, v, kind === "scallion" ? 1.1 : 2.2, kind === "scallion" ? 10 : 1.2);
+    }
+    const t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  }
+  function refineCut(src, spacing = 0.022) {
+    const p = src.attributes.position, out = [], g = new BufferGeometry();
+    function split(a, b, c, n) {
+      const d = (p2, q) => (p2[0] - q[0]) ** 2 + (p2[1] - q[1]) ** 2;
+      const ab = d(a, b), bc = d(b, c), ca = d(c, a);
+      if (n < 7 && Math.max(ab, bc, ca) > spacing ** 2) {
+        if (bc > ab && bc >= ca) [a, b, c] = [b, c, a];
+        else if (ca > ab && ca > bc) [a, b, c] = [c, a, b];
+        const m = a.map((v, k) => (v + b[k]) * 0.5);
+        split(a, m, c, n + 1);
+        split(m, b, c, n + 1);
+      } else out.push(...a, ...b, ...c);
+    }
+    for (const group2 of src.groups) {
+      const start = out.length / 3, read = (i) => [p.getX(i), p.getY(i), p.getZ(i)];
+      for (let i = group2.start; i < group2.start + group2.count; i += 3) split(read(i), read(i + 1), read(i + 2), 0);
+      g.addGroup(start, out.length / 3 - start, group2.materialIndex);
+    }
+    g.setAttribute("position", new Float32BufferAttribute(out, 3));
+    g.setAttribute("uv", new Float32BufferAttribute(new Float32Array(out.length / 3 * 2), 2));
+    src.dispose();
+    return g;
+  }
+  function cutEdgeTexture(kind) {
+    const c = document.createElement("canvas");
+    c.width = 384;
+    c.height = 128;
+    const x = c.getContext("2d"), pal = { tofu: "#f4e9d3", tomato: "#c25239", chili: "#e9905a", mushroom: "#e8d3b5", scallion: "#b3c992" };
+    if (kind === "salmon") {
+      salmonFlesh(x, 384, 128, true);
+      const t2 = new CanvasTexture(c);
+      t2.colorSpace = SRGBColorSpace;
+      t2.anisotropy = 4;
+      return t2;
+    }
+    x.fillStyle = pal[kind];
+    x.fillRect(0, 0, 384, 128);
+    if (kind === "tofu" || kind === "mushroom") {
+      const shade = x.createLinearGradient(0, 0, 0, 128);
+      shade.addColorStop(0, kind === "tofu" ? "#fff9e493" : "#fff1cd64");
+      shade.addColorStop(0.6, "#fff9e400");
+      shade.addColorStop(1, "#84694752");
+      x.fillStyle = shade;
+      x.fillRect(0, 0, 384, 128);
+    }
+    for (let i = 0; i < 220; i++) {
+      const u = sample(i, 7) * 384, v = sample(i, 9) * 128;
+      x.beginPath();
+      if (kind === "tofu") {
+        const r = 0.36 + sample(i, 2) ** 2 * 2.65, z = 0.45 + sample(i, 6) * 0.94;
+        x.fillStyle = i % 3 ? "#b39a795c" : "#fff4dabc";
+        x.ellipse(u, v, r, z, i * 0.43, 0, Math.PI * 2);
+        x.fill();
+        if (i % 3 === 0) {
+          x.fillStyle = "#fffae399";
+          x.beginPath();
+          x.ellipse(u + 0.54, v - 0.63, r * 0.55, z * 0.33, i * 0.43, 0, Math.PI * 2);
+          x.fill();
+        }
+      } else if (kind === "scallion") {
+        if (i > 20) break;
+        x.strokeStyle = i % 2 ? "#edf0be" : "#8aa975";
+        x.lineWidth = 1.7;
+        x.ellipse(190, 61, 6 + i * 8, 3 + i * 3, 0.03, 0, Math.PI * 2);
+        x.stroke();
+      } else if (kind === "mushroom") {
+        x.strokeStyle = i % 3 ? "#977a545c" : "#fff0cb97";
+        x.lineWidth = 0.42 + sample(i, 4) * 0.78;
+        const from = sample(i, 5) * 49, len = 40 + sample(i, 6) * 55, curve = sample(i, 9) * 11 - 5.5;
+        x.moveTo(u, from);
+        x.bezierCurveTo(u - 2, from + len * 0.32, u + curve, from + len * 0.68, u + curve * 0.44, from + len);
+        x.stroke();
+      } else {
+        x.strokeStyle = i % 3 ? "#f6ba8366" : "#9e342d55";
+        x.moveTo(u, v);
+        x.quadraticCurveTo(u + 4, v + 3, u + 7 + sample(i, 2) * 11, v - 2);
+        x.stroke();
+      }
+    }
+    const t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    return t;
+  }
+  function buildCutSurfaces(boardGroup, potGroup, bowlGroup, floorGroup) {
+    const texture = tomatoSection(), flesh = new MeshPhysicalMaterial({
+      map: texture,
+      color: 15717834,
+      roughness: 0.46,
+      clearcoat: 0.19,
+      clearcoatRoughness: 0.35
+    });
+    const skin = new MeshPhysicalMaterial({ color: 11093296, roughness: 0.41, clearcoat: 0.2 });
+    const pulpSide = new MeshPhysicalMaterial({ map: cutEdgeTexture("tomato"), roughness: 0.39, clearcoat: 0.17 });
+    const styleColors = { salmon: [9080454, 16237992, 0.03], tofu: [15195588, 16773333, 0.047], chili: [11023917, 14252365, 0.019], mushroom: [8543816, 12819572, 0.023], scallion: [6456400, 11124090, 0.01] };
+    const styles = Object.fromEntries(Object.entries(styleColors).map(([id2, [outside, inside, height]]) => {
+      const map = vegetableFace(id2);
+      const [ox, oz] = boardOrigins[id2];
+      const rim2 = freshPieces(id2).flatMap((p) => p.flatMap((ring2) => ring2.map(([x, z], i) => {
+        const [u, v] = ring2[(i + 1) % ring2.length];
+        return [x - ox, z - oz, u - x, v - z];
+      })));
+      function onSkin(x, z) {
+        const margin = id2 === "scallion" ? 17e-4 : 35e-4;
+        return rim2.some(([u, v, dx, dz]) => {
+          const t = MathUtils.clamp(((x - u) * dx + (z - v) * dz) / Math.max(1e-9, dx * dx + dz * dz), 0, 1);
+          return Math.hypot(x - u - t * dx, z - v - t * dz) < margin;
+        });
+      }
+      const mats = [
+        new MeshPhysicalMaterial({ map, roughness: 0.52, clearcoat: 0.13 }),
+        new MeshStandardMaterial({ color: id2 === "salmon" ? 16777215 : outside, map: id2 === "salmon" ? salmonSkin() : null, roughness: 0.51 }),
+        new MeshStandardMaterial({ map: cutEdgeTexture(id2), roughness: id2 === "mushroom" ? 0.72 : 0.46 })
+      ];
+      if (id2 === "salmon") {
+        mats[0].userData.fishFlesh = mats[2].userData.fishFlesh = true;
+      }
+      if (id2 === "tofu" || id2 === "mushroom") {
+        mats[2].bumpMap = mats[2].map;
+        mats[2].bumpScale = id2 === "tofu" ? 55e-5 : 72e-5;
+      }
+      return [id2, { map, height, outside: onSkin, mats }];
+    }));
+    const boardObjects = /* @__PURE__ */ new Map();
+    function clear(g) {
+      g.traverse((n) => {
+        if (n !== g) {
+          n.geometry?.dispose();
+          if (n.userData.ownedFinish) [].concat(n.material).forEach((m) => m.dispose());
+        }
+      });
+      g.clear();
+    }
+    function piece(parent, datum, height, scale) {
+      const { poly, offset, kind } = datum;
+      const style = styles[kind], origin = boardOrigins[kind] || boardOrigins.tomato;
+      const center2 = polygonCentre(poly), [cx, cz] = center2;
+      const shape = new Shape();
+      const trace = (target, ring2) => {
+        for (const [i, [x, z]] of ring2.entries()) target[i ? "lineTo" : "moveTo"]((x - cx) * scale, -(z - cz) * scale);
+        target.closePath();
+        return target;
+      };
+      trace(shape, poly[0]);
+      shape.holes = poly.slice(1).map((ring2) => trace(new Path(), ring2));
+      const outer = poly[0], xs = outer.map((p) => p[0]), zs = outer.map((p) => p[1]);
+      const small = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) * scale;
+      const bevel = Math.max(9e-5, Math.min(small * 0.042, kind === "scallion" ? 31e-5 : 43e-5));
+      const depth = style ? style.height * (height / 0.034) : height;
+      const geo = refineCut(new ExtrudeGeometry(shape, { depth, steps: 1, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2 }), kind === "salmon" && scale < 1 ? 8e-3 : 0.022);
+      geo.rotateX(-Math.PI / 2);
+      const uv = geo.getAttribute("uv"), v = geo.getAttribute("position");
+      const original = (i) => [v.getX(i) / scale + cx - offset[0] - origin[0], v.getZ(i) / scale + cz - offset[1] - origin[1]];
+      function heightAt(x, z) {
+        let h;
+        if (kind === "tomato") h = 0.42 + 0.88 * Math.sqrt(Math.max(0, 1 - (x * x + z * z) / 0.097 ** 2));
+        else if (kind === "chili") h = 0.23 + 0.87 * Math.max(0, 1 - (x + 0.07) / 0.15);
+        else if (kind === "mushroom") {
+          const d = Math.min(Math.hypot(x + 0.034, z + 9e-3) / 0.042, Math.hypot(x - 0.035, z - 0.035) / 0.032);
+          h = 0.34 + 0.98 * Math.sqrt(Math.max(0, 1 - d * d));
+        } else if (kind === "salmon") h = 0.94 + 0.11 * Math.cos((x + 0.012) * 21) + 0.1 * Math.sin(z * 29);
+        else if (kind === "tofu") h = 0.99 + 0.012 * Math.sin(x * 95) * Math.cos(z * 110);
+        else h = 0.7 + 0.3 * Math.cos((z + 0.01) * 14);
+        return h;
+      }
+      for (let i = 0; i < uv.count; i++) {
+        const [x, z] = original(i);
+        const y = v.getY(i);
+        const h = heightAt(x, z);
+        v.setY(i, y * h);
+        uv.setXY(i, 0.5 + x / 0.207, 0.5 - z / 0.207);
+      }
+      const groups = geo.groups.map((g) => ({ ...g }));
+      geo.clearGroups();
+      for (const g of groups) {
+        if (g.materialIndex === 0 && kind !== "salmon") {
+          geo.addGroup(g.start, g.count, 0);
+          continue;
+        }
+        let start = g.start, active = null;
+        for (let i = g.start; i < g.start + g.count; i += 3) {
+          const radius = Math.min(...[i, i + 1, i + 2].map((j) => Math.hypot(...original(j))));
+          const id2 = kind === "salmon" ? Math.max(v.getY(i), v.getY(i + 1), v.getY(i + 2)) <= 5e-4 ? 1 : g.materialIndex === 0 ? 0 : 2 : style ? [i, i + 1, i + 2].every((j) => style.outside(...original(j))) ? 1 : 2 : radius > 0.084 ? 1 : 2;
+          if (id2 === 2) {
+            const ax = v.getX(i + 1) - v.getX(i), ay = v.getY(i + 1) - v.getY(i), az = v.getZ(i + 1) - v.getZ(i);
+            const bx = v.getX(i + 2) - v.getX(i), by = v.getY(i + 2) - v.getY(i), bz = v.getZ(i + 2) - v.getZ(i);
+            const nx = ay * bz - az * by, nz = ax * by - ay * bx, len = Math.hypot(nx, nz);
+            const tx = len > 1e-11 ? nz / len : 1, tz = len > 1e-11 ? -nx / len : 0;
+            for (let j = i; j < i + 3; j++) {
+              const [x, z] = original(j);
+              uv.setXY(j, 0.5 + (x * tx + z * tz) / 0.21, Math.min(1, Math.max(0, v.getY(j) / (depth * 1.24))));
+            }
+          }
+          if (active === null) active = id2;
+          if (id2 !== active) {
+            geo.addGroup(start, i - start, active);
+            start = i;
+            active = id2;
+          }
+        }
+        if (active !== null) geo.addGroup(start, g.start + g.count - start, active);
+      }
+      geo.computeVertexNormals();
+      const normal = geo.attributes.normal, n = new Vector3(), step = 65e-5;
+      for (const g of geo.groups.filter((g2) => g2.materialIndex === 0)) for (let i = g.start; i < g.start + g.count; i++) if (v.getY(i) > 0) {
+        const [x, z] = original(i), k = depth / (2 * step * scale);
+        n.set(-(heightAt(x + step, z) - heightAt(x - step, z)) * k, 1, -(heightAt(x, z + step) - heightAt(x, z - step)) * k).normalize();
+        normal.setXYZ(i, n.x, n.y, n.z);
+      }
+      const mats = style?.mats || [flesh, skin, pulpSide];
+      const local = scale < 1 ? mats.map((m, i) => {
+        const copy = m.clone();
+        copy.userData.contact = i === 0 ? 0.28 : i === 1 ? 0.75 : 0.53;
+        return copy;
+      }) : mats;
+      const fish = kind === "salmon" && scale < 1;
+      if (fish) addSalmonFlake(geo, depth, original, scale);
+      const mesh2 = add(parent, geo, local, cx, 3e-3, cz);
+      if (fish) mesh2.userData.heatWrinkle = "salmon";
+      mesh2.userData.portionKind = kind;
+      mesh2.userData.area = polygonArea(poly);
+      mesh2.userData.ownedFinish = scale < 1;
+      return mesh2;
+    }
+    function portions(parent, entries, whole, bowl, flakes = []) {
+      if (flakes.length) entries = entries.flatMap((e) => e.kind === "salmon" && flakes.includes(e.id) ? fishFlakeParts(e) : [e]);
+      if (whole) {
+        const tomato = add(parent, tomatoBody(0.064), skin.clone(), 0.014, 0, -0.015);
+        tomato.userData.ownedFinish = true;
+        tomato.userData.portionKind = "tomato";
+        tomato.scale.y = 0.72;
+        tomato.userData.floatPhase = 0;
+        tomato.userData.wholeTomato = true;
+      }
+      entries.forEach((entry, i) => {
+        const a = i * 2.4 + 0.42, r = (entries.length === 1 ? 0.026 : 0.033 + 0.085 * Math.sqrt(i / Math.max(1, entries.length - 1))) * (bowl ? 0.9 : 1);
+        const platedFish = bowl && entry.kind === "salmon";
+        const o = piece(parent, entry, platedFish ? 0.022 : 0.016, platedFish ? 0.78 : 0.53);
+        o.position.set(Math.cos(a) * r, bowl ? 3e-3 + i % 3 * 1e-3 : 0, Math.sin(a) * r);
+        o.rotation.y = a;
+        o.userData.floatPhase = i * 0.63;
+        o.userData.foodPiece = entry.id;
+        if (entry.cookFrom) o.userData.cookFrom = entry.cookFrom;
+      });
+    }
+    let knownOps = null, knownVeg = null, knownSpots = null, knownServed = null, knownFlakes = null;
+    return {
+      boardObjects,
+      portions,
+      update(state, board, pot, ground) {
+        if (knownOps === state.boardOps && knownVeg === state.vegOps && knownSpots === state.spots && knownServed === state.served && knownFlakes === state.fishFlakes) return false;
+        knownOps = state.boardOps;
+        knownVeg = state.vegOps;
+        knownSpots = state.spots;
+        knownServed = state.served;
+        knownFlakes = state.fishFlakes;
+        clear(boardGroup);
+        clear(potGroup);
+        clear(bowlGroup);
+        clear(floorGroup);
+        boardObjects.clear();
+        for (const entry of board) boardObjects.set(entry.id, piece(boardGroup, entry, 0.034, 1));
+        for (const datum of ground) {
+          const item = piece(floorGroup, datum, 0.034, 1);
+          item.position.set(datum.floor[0], 5e-3, datum.floor[1]);
+          boardObjects.set(datum.id, item);
+        }
+        const whole = state.spots.tomato === "pot";
+        portions(state.served ? bowlGroup : potGroup, pot, whole, state.served, state.fishFlakes);
+        return true;
+      },
+      dispose(retain = /* @__PURE__ */ new Set()) {
+        if (!retain.has(texture)) texture.dispose();
+        flesh.dispose();
+        skin.dispose();
+        if (!retain.has(pulpSide.map)) pulpSide.map.dispose();
+        pulpSide.dispose();
+        for (const v of Object.values(styles)) {
+          if (!retain.has(v.map)) v.map.dispose();
+          v.mats.forEach((m) => {
+            if (m.map && m.map !== v.map && !retain.has(m.map)) m.map.dispose();
+            m.dispose();
+          });
+        }
+      }
+    };
+  }
+  var finishes = {
+    salmon: [16767944, 0.27, 0.93, 0.92],
+    shrimp: [16768960, 0.16, 0.91, 0.89],
+    tofu: [16248282, 0.28, 0.97, 0.88],
+    mushroom: [8543299, 0.43, 0.79, 0.67],
+    tomato: [11027502, 0.37, 0.89, 0.64],
+    chili: [11093040, 0.26, 0.89, 0.79],
+    scallion: [7574871, 0.34, 0.9, 0.65],
+    corn: [16762180, 0.53, 1.02, 0.98],
+    peas: [8432210, 0.48, 1.035, 1.02],
+    noodles: [15322253, 0.44, 1.05, 0.82]
+  };
+  var lookCache = /* @__PURE__ */ new WeakMap();
+  var sear = new Color(12024638);
+  var eggCream = new Color(16776172);
+  var setGold = new Color(14924883);
+  function toastMaterial(m) {
+    const amount = { value: 0 }, fishCook = { value: 0 }, glazeFilm = { value: 0 }, glazeTone = { value: 0 };
+    amount.fishCook = fishCook;
+    amount.glazeFilm = glazeFilm;
+    amount.glazeTone = glazeTone;
+    m.onBeforeCompile = (shader) => {
+      shader.uniforms.foodToast = amount;
+      shader.uniforms.fishCook = fishCook;
+      shader.uniforms.glazeFilm = glazeFilm;
+      shader.uniforms.glazeTone = glazeTone;
+      shader.vertexShader = "varying vec3 foodLocal;\n" + shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nfoodLocal=position;");
+      shader.fragmentShader = "varying vec3 foodLocal;uniform float foodToast;uniform float fishCook;uniform float glazeFilm;uniform float glazeTone;\n" + shader.fragmentShader.replace(
+        "#include <color_fragment>",
+        "#include <color_fragment>\nvec3 q=foodLocal*207.0;float grain=0.5+0.23*sin(q.x+1.7*sin(q.z))+0.15*cos(q.z*2.3+q.y)+0.11*sin(dot(q,vec3(3.13,1.71,2.67)));float toast=foodToast*smoothstep(0.47,0.83,grain+foodToast*.12);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.96,.56,.37)*(.88+.12*grain),fishCook*.62);diffuseColor.rgb*=mix(vec3(1.),vec3(.60,.38,.22),toast);float lower=1.-smoothstep(.002,.031,foodLocal.y+sin(q.z*.83+q.x*.36)*.004);float drip=glazeFilm*(.24+.76*lower)*smoothstep(.26,.78,grain);vec3 sauce=mix(vec3(.88,.67,.40),vec3(.37,.16,.073),glazeTone);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.54+sauce*.42,drip*.86);"
+      ).replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.25,drip*.84);");
+    };
+    m.customProgramCacheKey = () => "kitchen-toast-glaze-2";
+    m.needsUpdate = true;
+    return amount;
+  }
+  function foodLook(root, kind, heat = [0, 0], glaze = null) {
+    const spec = finishes[kind];
+    if (!spec) return;
+    let a = lookCache.get(root);
+    if (!a) {
+      const mats = /* @__PURE__ */ new Set(), joints = [];
+      root.traverse((o) => {
+        for (const m of [].concat(o.material || [])) if (m.color) mats.add(m);
+        if (o.userData.heatWrinkle || o.userData.prawnFlesh || o.userData.prawnFan) joints.push(o);
+      });
+      a = { scale: root.scale.clone(), mats: [...mats].map((m) => [m, m.color.clone(), m.roughness ?? 0.6, ["tofu", "tomato", "mushroom", "chili", "salmon"].includes(kind) ? toastMaterial(m) : null]), joints, to: new Color(spec[0]) };
+      lookCache.set(root, a);
+    }
+    const done = Math.round(heat[0] * 64) / 64, brown = Math.round(heat[1] * 64) / 64;
+    const coat = Math.round((glaze?.[0] || 0) * 48) / 48, tone = Math.round((glaze?.[1] || 0) * 32) / 32;
+    if (a.d === done && a.b === brown && a.coat === coat && a.tone === tone) return;
+    a.coat = coat;
+    a.tone = tone;
+    a.d = done;
+    a.b = brown;
+    root.scale.copy(a.scale);
+    root.scale.x *= 1 + (spec[2] - 1) * done;
+    root.scale.z *= 1 + (spec[2] - 1) * done;
+    root.scale.y *= 1 + (spec[3] - 1) * done;
+    for (const [m, base, r, toast] of a.mats) {
+      if (toast) {
+        toast.value = brown * (m.userData.contact ?? 0.7);
+        toast.fishCook.value = m.userData.fishFlesh ? done : 0;
+        toast.glazeFilm.value = coat;
+        toast.glazeTone.value = tone;
+      }
+      m.color.copy(base).lerp(a.to, done * spec[1]).lerp(sear, brown * (m.userData.contact ?? 0.64));
+      m.roughness = Math.max(0.24, r - 0.15 * done + 0.19 * brown);
+    }
+    for (const o of a.joints) {
+      if (o.userData.heatWrinkle) {
+        o.morphTargetInfluences[0] = o.userData.heatWrinkle === "salmon" ? MathUtils.smoothstep(done, 0.37, 0.98) : done;
+        continue;
+      }
+      const f = o.userData.prawnFlesh;
+      if (f) {
+        o.morphTargetInfluences[0] = done;
+        const colors2 = o.geometry.attributes.color;
+        if (o.geometry.userData.cookBand !== done) {
+          for (let i = 0; i < colors2.array.length; i++) colors2.array[i] = f.raw[i] + (f.set[i] - f.raw[i]) * done;
+          colors2.needsUpdate = true;
+          o.geometry.userData.cookBand = done;
+        }
+      } else {
+        const angle = 1.44 + 1.17 * done, r = 0.025 - 4e-3 * done;
+        o.position.set(r * Math.cos(angle), 0.014, r * Math.sin(angle));
+        o.rotation.y = -angle;
+      }
+    }
+  }
+  function eggLook(egg, pair = [0, 0], broken = true, wet = false) {
+    const [done, brown] = pair;
+    const u = broken ? MathUtils.smoothstep(done, 0.45, 0.84) : 0;
+    const solid = egg.curds.children[0], changes = egg.curdsPalette;
+    const toastAmount = Math.round(MathUtils.smoothstep(brown, 0.025, 0.73) * 32) / 32;
+    if (changes && !wet && egg.lastToast !== toastAmount) {
+      const buffer = solid.geometry.attributes.color;
+      for (let i = 0; i < buffer.array.length; i++) buffer.array[i] = changes.base[i] + (changes.toast[i] - changes.base[i]) * toastAmount;
+      buffer.needsUpdate = true;
+      egg.lastToast = toastAmount;
+      solid.material.roughness = 0.46 + 0.13 * toastAmount;
+      solid.material.clearcoat = 0.16 - 0.08 * toastAmount;
+    }
+    egg.raw.visible = u < 0.995;
+    egg.cooked.visible = u > 0.035;
+    egg.curds.visible = !wet;
+    egg.ribbons.visible = wet;
+    egg.raw.scale.setScalar(egg.size * (1 - u * 0.84));
+    egg.cooked.scale.setScalar(egg.size * (0.24 + 0.76 * u));
+    egg.white.opacity = 0.48 + 0.51 * Math.min(1, done * 1.36);
+    egg.white.color.setHex(14998730).lerp(eggCream, done).lerp(sear, brown * 0.26);
+    egg.yolk.scale.y = 0.46 - 0.18 * done;
+    egg.yolk.material.color.setHex(15638827).lerp(setGold, done);
+  }
+  function buildChefKnife(group2) {
+    const bladeGrain = poreMap();
+    const steel = new MeshPhysicalMaterial({
+      color: 13224143,
+      metalness: 0.54,
+      roughness: 0.31,
+      clearcoat: 0.29,
+      bumpMap: bladeGrain,
+      bumpScale: 24e-5
+    });
+    const edge = new MeshStandardMaterial({ color: 15265527, metalness: 0.36, roughness: 0.23 });
+    const walnut = new MeshStandardMaterial({ color: 5322290, roughness: 0.53 });
+    const gripShade = new MeshStandardMaterial({ color: 7689546, roughness: 0.56 });
+    const pin = new MeshStandardMaterial({ color: 13215094, metalness: 0.49, roughness: 0.31 });
+    function extrude(shape, depth, bevel, material2) {
+      const geo = new ExtrudeGeometry(shape, { depth, steps: 1, bevelEnabled: !!bevel, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 12 });
+      geo.translate(0, 0, -depth / 2);
+      const uv = geo.attributes.uv, p = geo.attributes.position;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) + 0.153) / 0.315, (p.getY(i) + 2e-3) / 0.062);
+      return add(group2, geo, material2);
+    }
+    const stations = [
+      [-0.017, 0.01, 0.058, 36e-4],
+      [0.036, 8e-3, 0.056, 342e-5],
+      [0.085, 9e-3, 0.054, 315e-5],
+      [0.109, 0.011, 0.053, 272e-5],
+      [0.127, 0.017, 0.051, 22e-4],
+      [0.142, 0.026, 0.048, 151e-5],
+      [0.15, 0.033, 0.044, 88e-5],
+      [0.156, 0.038, 0.041, 34e-5]
+    ];
+    const sections = stations.map(([x, heel, spine, w]) => {
+      const y = heel + (spine - heel) * 0.23, t = Math.min(36e-5, w * 0.38);
+      return [
+        [x, heel, -t],
+        [x, y, -w * 0.86],
+        [x, spine - 1e-3, -w],
+        [x, spine, -w * 0.73],
+        [x, spine, w * 0.73],
+        [x, spine - 1e-3, w],
+        [x, y, w * 0.86],
+        [x, heel, t]
+      ];
+    });
+    const pos = [], uvs = [], bladeGeo = new BufferGeometry();
+    function tri(a, b, c) {
+      for (const p of [a, b, c]) {
+        pos.push(...p);
+        uvs.push((p[0] + 0.02) / 0.179, p[1] / 0.06);
+      }
+    }
+    for (let k = 0; k < 8; k++) {
+      const start = pos.length / 3, j = (k + 1) % 8;
+      for (let i = 0; i < sections.length - 1; i++) {
+        const a = sections[i], b = sections[i + 1];
+        tri(a[k], b[k], a[j]);
+        tri(a[j], b[k], b[j]);
+      }
+      bladeGeo.addGroup(start, pos.length / 3 - start, k === 0 || k >= 6 ? 1 : 0);
+    }
+    const capStart = pos.length / 3;
+    for (let k = 1; k < 7; k++) {
+      const a = sections[0], b = sections.at(-1);
+      tri(a[0], a[k], a[k + 1]);
+      tri(b[0], b[k + 1], b[k]);
+    }
+    bladeGeo.addGroup(capStart, pos.length / 3 - capStart, 0);
+    bladeGeo.setAttribute("position", new Float32BufferAttribute(pos, 3));
+    bladeGeo.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+    let volume = 0;
+    for (let i = 0; i < pos.length; i += 9) {
+      const [ax, ay, az, bx, by, bz, cx, cy, cz] = pos.slice(i, i + 9);
+      volume += ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx);
+    }
+    if (volume < 0) {
+      const pp = bladeGeo.attributes.position, uu = bladeGeo.attributes.uv;
+      for (let i = 0; i < pp.count; i += 3) {
+        pp.setXYZ(i + 1, pos[i * 3 + 6], pos[i * 3 + 7], pos[i * 3 + 8]);
+        pp.setXYZ(i + 2, pos[i * 3 + 3], pos[i * 3 + 4], pos[i * 3 + 5]);
+        uu.setXY(i + 1, uvs[i * 2 + 4], uvs[i * 2 + 5]);
+        uu.setXY(i + 2, uvs[i * 2 + 2], uvs[i * 2 + 3]);
+      }
+    }
+    bladeGeo.computeVertexNormals();
+    add(group2, bladeGeo, [steel, edge]).name = "chef-knife-solid-blade";
+    const grip = new Shape();
+    grip.moveTo(-0.025, 0.025);
+    grip.quadraticCurveTo(-0.048, 0.016, -0.066, 0.018);
+    grip.lineTo(-0.122, 0.019);
+    grip.quadraticCurveTo(-0.147, 0.021, -0.15, 0.034);
+    grip.quadraticCurveTo(-0.146, 0.049, -0.123, 0.052);
+    grip.quadraticCurveTo(-0.06, 0.056, -0.025, 0.049);
+    grip.closePath();
+    extrude(grip, 0.018, 4e-3, walnut);
+    add(group2, new BoxGeometry(0.019, 0.027, 0.025), steel, -0.025, 0.037, 0);
+    for (const x of [-0.125, -0.09, -0.055]) {
+      const dot = add(group2, new CylinderGeometry(31e-4, 31e-4, 0.029, 12), pin, x, 0.036, 0);
+      dot.rotation.x = Math.PI / 2;
+    }
+    for (const side of [-1, 1]) {
+      const line = add(group2, new BoxGeometry(0.072, 9e-4, 1e-3), gripShade, -0.092, 0.045, side * 0.011);
+      line.rotation.z = -0.021;
+    }
+  }
+  function eggPores() {
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#888";
+    ctx.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 430; i++) {
+      const x = sample(i, 7) * 128, y = sample(i, 8) * 128, r = 0.25 + sample(i, 9) ** 3 * 1.3;
+      ctx.fillStyle = i % 4 ? "#6669" : "#adadad7a";
+      ctx.beginPath();
+      ctx.ellipse(x, y, r, r * 0.62, i, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const t = new CanvasTexture(c);
+    t.wrapS = t.wrapT = RepeatWrapping;
+    t.anisotropy = 4;
+    return t;
+  }
+  function buildEggContents(parent, scale = 1) {
+    const white = new MeshPhysicalMaterial({ color: 16117472, transparent: true, opacity: 0.76, roughness: 0.38, depthWrite: false });
+    const gold = new MeshPhysicalMaterial({ color: 14588965, roughness: 0.3, clearcoat: 0.22 });
+    const raw = new Group(), cooked = new Group();
+    parent.add(raw, cooked);
+    raw.scale.setScalar(scale);
+    cooked.scale.setScalar(scale);
+    const shape = new Shape();
+    for (let i = 0; i <= 48; i++) {
+      const a = i / 48 * Math.PI * 2, r = 0.068 * (1 + 0.14 * Math.cos(a * 3 + 0.4) + 0.08 * Math.sin(a * 5));
+      shape[i ? "lineTo" : "moveTo"](r * Math.cos(a), r * Math.sin(a) * 0.76);
+    }
+    shape.closePath();
+    const geo = new ShapeGeometry(shape, 48);
+    geo.rotateX(-Math.PI / 2);
+    add(raw, geo, white, 0, 1e-3, 0);
+    const yolk = add(raw, new SphereGeometry(0.029, 22, 14), gold, 8e-3, 5e-3, -6e-3);
+    yolk.scale.y = 0.45;
+    const curds = new Group(), ribbons = new Group();
+    cooked.add(curds, ribbons);
+    ribbons.visible = false;
+    const silk = new MeshStandardMaterial({ color: 16770212, side: DoubleSide, roughness: 0.48 });
+    for (let k = 0; k < 6; k++) {
+      const pos = [], idx2 = [], phase = k * 2.4, rad = 0.026 + k * 8e-3;
+      for (let j = 0; j <= 16; j++) {
+        const t = j / 16, a = phase + t * 2.3, w = 1e-3 + 7e-3 * Math.sin(t * Math.PI) ** 0.7;
+        for (const sign2 of [-1, 1]) pos.push((rad + sign2 * w) * Math.cos(a), 7e-3 + 6e-3 * Math.sin(a * 2) + sign2 * w * 0.31, (rad + sign2 * w) * Math.sin(a));
+        if (j < 16) {
+          const b = j * 2;
+          idx2.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+        }
+      }
+      const geom = new BufferGeometry();
+      geom.setAttribute("position", new Float32BufferAttribute(pos, 3));
+      geom.setIndex(idx2);
+      geom.computeVertexNormals();
+      add(ribbons, geom, silk);
+    }
+    const blob = new SphereGeometry(1, 36, 24), p = blob.attributes.position, idx = blob.index.array, tex = blob.attributes.uv;
+    const pts = [], colors2 = [], toastColors = [], tri = [], uv = [];
+    const golden = new Color(16037950), cream = new Color(16771491), whiteFold = new Color(16773316);
+    const toast = new Color(12150818), c = new Color(), edge = new Color();
+    for (let k = 0; k < 18; k++) {
+      const crumb = k >= 11, phase = k * 2.39996;
+      const rad = crumb ? 0.024 + 0.076 * sample(k, 2) : 0.079 * Math.sqrt(k / 11);
+      const yaw = phase + 0.7, width = crumb ? 5e-3 + 9e-3 * sample(k, 8) : 0.016 + 0.016 * sample(k, 8);
+      const length = crumb ? 7e-3 + 9e-3 * sample(k, 9) : 0.024 + 0.017 * sample(k, 9);
+      const height = crumb ? 24e-4 + 4e-3 * sample(k, 6) : 6e-3 + 0.01 * sample(k, 6);
+      const start = pts.length / 3, lip = 0.39 + 0.15 * sample(k, 4), bias = 0.15 + 0.44 * sample(k, 5);
+      for (let j = 0; j < p.count; j++) {
+        const x = p.getX(j), y = p.getY(j), z = p.getZ(j), a = Math.atan2(z, x), side = Math.sqrt(Math.max(0, 1 - y * y));
+        const flute = 1 + side * (0.12 * Math.cos(a * 3 + k) + 0.08 * Math.sin(a * 5 - k));
+        const plane = lip + 0.074 * Math.sin(z * 6 + k) + 0.056 * y;
+        const tear = MathUtils.smoothstep(x, plane - 0.07, plane + 0.15);
+        const foldY = y + 0.31 * z + 0.09 * Math.cos(z * 7 + x * 2 + k);
+        const ridge2 = Math.cos(foldY * (crumb ? 8.5 : 13.4) + k * 0.6);
+        const notch = 0.035 * Math.sin(z * 20 - y * 9 + k) + 0.095 * ridge2 - 0.025 * Math.cos(z * 15);
+        const cut = plane + (x - plane) * 0.16 + notch;
+        const u = MathUtils.lerp(x * flute, cut, tear * 0.94) * length, v = z * width * (flute + 0.12 * x * tear);
+        const sheet = x * (8.3 + bias * 4.4) + z * (2.8 - bias * 6.2) + 1.16 * Math.sin(z * 5.3 + k * 0.7) + k * 0.8;
+        const sweep = Math.sin(sheet), band = MathUtils.smoothstep(sweep, -0.48, 0.5);
+        const patch = 0.42 + 0.58 * MathUtils.smoothstep(Math.sin(z * 5.8 - x * 2 + k), -0.78, 0.82);
+        const shoulder2 = MathUtils.smoothstep(y, -0.18, 0.64) * patch;
+        const fold = height * 0.31 * side * Math.cos(x * 6.1 + z * 2.5 + k) + height * 0.13 * side * Math.sin(z * 6 + k * 3) + height * shoulder2 * (band - 0.48) * 0.37;
+        const lift = height + k % 3 * 16e-4 + (k < 3 ? 3e-3 : 0);
+        const h = Math.max(1e-3, y * height + lift + fold + 14e-4 * y * x);
+        pts.push(Math.cos(phase) * rad + Math.cos(yaw) * u - Math.sin(yaw) * v, h, Math.sin(phase) * rad + Math.sin(yaw) * u + Math.cos(yaw) * v);
+        const yolkMix = 0.37 + 0.2 * y + 0.17 * Math.sin(a * 2 + k) * side;
+        c.copy(golden).lerp(cream, Math.max(0.035, Math.min(0.92, yolkMix)));
+        const stripe = MathUtils.smoothstep(ridge2, 0.1, 0.87);
+        const face = tear * (0.06 + 0.74 * stripe) * (0.58 + 0.42 * Math.sin(z * 5.2 + k) ** 2);
+        const membrane = MathUtils.smoothstep(sweep, 0.28, 0.83) * shoulder2 * (1 - tear) * (0.26 + bias * 0.2);
+        c.lerp(whiteFold, Math.min(1, face + membrane));
+        const mottle = Math.sin(x * 12 + z * 17 + k * 0.36) + 0.45 * Math.cos(z * 19 - x * 6 + k);
+        const contact = (0.66 - 0.36 * y) * (0.1 + 0.9 * MathUtils.smoothstep(mottle, 0.16, 0.87)) * (1 - 0.58 * tear);
+        edge.copy(c).lerp(toast, Math.min(0.94, contact));
+        colors2.push(c.r, c.g, c.b);
+        toastColors.push(edge.r, edge.g, edge.b);
+        uv.push(tex.getX(j) + sample(k, 11), tex.getY(j) + sample(k, 12));
+      }
+      for (const i of idx) tri.push(start + i);
+    }
+    blob.dispose();
+    const folds = new BufferGeometry();
+    folds.setAttribute("position", new Float32BufferAttribute(pts, 3));
+    folds.setAttribute("color", new Float32BufferAttribute(colors2, 3));
+    folds.setIndex(tri);
+    folds.computeVertexNormals();
+    folds.setAttribute("uv", new Float32BufferAttribute(uv, 2));
+    const scramble = new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.47, clearcoat: 0.11, clearcoatRoughness: 0.53, bumpMap: eggPores(), bumpScale: 8e-4 });
+    const flakes = add(curds, folds, scramble);
+    flakes.name = "folded-egg-curds";
+    return { raw, cooked, yolk, white, curds, ribbons, curdsPalette: { base: colors2, toast: toastColors }, size: scale };
+  }
+  function buildEggShells(parent) {
+    const outside = new MeshStandardMaterial({ map: skinTexture("egg"), roughness: 0.67, side: FrontSide });
+    const inside = new MeshStandardMaterial({ color: 14732214, roughness: 0.86, side: BackSide });
+    function half(which) {
+      const g = new Group();
+      parent.add(g);
+      const geo = new SphereGeometry(1, 26, 15, 0, Math.PI * 2, 0, Math.PI / 2), p = geo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i), t = Math.atan2(z, x);
+        const jag = Math.pow(Math.max(0, 1 - y), 6) * (0.055 * Math.sin(t * 7 + which) + 0.072 * Math.sin(t * 11));
+        p.setXYZ(i, x * 0.04, (y + jag) * (0.045 + 4e-3 * which), z * 0.038);
+      }
+      geo.computeVertexNormals();
+      add(g, geo, outside);
+      const lining = add(g, geo.clone(), inside);
+      lining.scale.setScalar(0.96);
+      return g;
+    }
+    return [half(-1), half(1)];
+  }
+  function buildSoupSurface(pot, material2, base = simmer.water) {
+    const bands = 7, rays = 36, radius = simmer.r + 6e-3;
+    const verts = [0, base, 0], indices = [];
+    for (let band = 1; band <= bands; band++) for (let i = 0; i < rays; i++) {
+      const angle = i / rays * Math.PI * 2, r = radius * band / bands;
+      verts.push(Math.cos(angle) * r, base, Math.sin(angle) * r);
+    }
+    const idx = (band, i) => 1 + (band - 1) * rays + i % rays;
+    for (let i = 0; i < rays; i++) indices.push(0, idx(1, i + 1), idx(1, i));
+    for (let band = 1; band < bands; band++) for (let i = 0; i < rays; i++) {
+      const a = idx(band, i), b = idx(band, i + 1), c = idx(band + 1, i), d = idx(band + 1, i + 1);
+      indices.push(a, b, c, b, d, c);
+    }
+    const geometry = new BufferGeometry();
+    const points = new Float32BufferAttribute(verts, 3);
+    geometry.setAttribute("position", points);
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    const surface = new Mesh(geometry, material2);
+    surface.receiveShadow = true;
+    pot.add(surface);
+    return { surface, apply(flow) {
+      for (let i = 0; i < points.count; i++) points.setY(i, base + panWave(flow, points.getX(i), points.getZ(i), base));
+      points.needsUpdate = true;
+      geometry.computeVertexNormals();
+    } };
+  }
+  var seasoningProfiles = {
+    oil: { color: 14592562, opacity: 0.92, r: 49e-4, spread: 0.014 },
+    soy: { color: 5843992, opacity: 0.97, r: 35e-4, spread: 0.012 },
+    vinegar: { color: 15318657, opacity: 0.72, r: 31e-4, spread: 0.015 },
+    salt: { color: 16773340, r: 0, spread: 0.042 },
+    pepper: { color: 6705220, r: 0, spread: 0.039 }
+  };
+  function buildSeasoningFlow(scene) {
+    const n = 16, sides = 8, vertices = new Float32BufferAttribute(new Float32Array((n + 1) * sides * 3), 3);
+    const geometry = new BufferGeometry(), indices = [];
+    vertices.setUsage(DynamicDrawUsage);
+    geometry.setAttribute("position", vertices);
+    for (let j = 0; j < n; j++) for (let i = 0; i < sides; i++) {
+      const a = j * sides + i, b = j * sides + (i + 1) % sides;
+      indices.push(a, a + sides, b, b, a + sides, b + sides);
+    }
+    geometry.setIndex(indices);
+    const stream = add(scene, geometry, new MeshPhysicalMaterial({
+      roughness: 0.19,
+      clearcoat: 0.76,
+      transparent: true,
+      depthWrite: false,
+      side: DoubleSide
+    }));
+    stream.name = "seasoning-stream";
+    stream.castShadow = false;
+    stream.visible = false;
+    stream.frustumCulled = false;
+    stream.renderOrder = 4;
+    const particles = new InstancedMesh(new IcosahedronGeometry(1, 0), new MeshStandardMaterial({
+      roughness: 0.49,
+      emissive: 2695452,
+      emissiveIntensity: 0.32
+    }), 64);
+    particles.count = 0;
+    particles.name = "seasoning-drops";
+    particles.frustumCulled = false;
+    particles.instanceMatrix.setUsage(DynamicDrawUsage);
+    scene.add(particles);
+    const rings = Array.from({ length: 5 }, (_, i) => {
+      const m = add(scene, new TorusGeometry(1, 0.038, 5, 24), new MeshBasicMaterial({
+        color: 16042627,
+        transparent: true,
+        depthWrite: false,
+        opacity: 0
+      }), 0, 0, 0);
+      m.name = "seasoning-ring-" + i;
+      m.rotation.x = -Math.PI / 2;
+      m.castShadow = false;
+      m.visible = false;
+      m.renderOrder = 5;
+      return { mesh: m, born: -10, x: 0, z: 0, wet: false };
+    });
+    const pose = new Object3D(), ink = new Color(), drops = [];
+    let flight = null, serial = 0, ringIndex = 0;
+    function update(now, id2, mouth, landing, started, until, wet) {
+      const sec = now * 1e-3, profile = seasoningProfiles[id2], active = !!profile && now < until, gravity = 9.81;
+      if (profile && mouth) {
+        const height = Math.max(0.01, mouth.y - landing.y), travel = Math.sqrt(2 * height / gravity);
+        if (flight?.started !== started) flight = { started, last: started * 1e-3 - 0.015 };
+        const elapsed = Math.max(0, (now - started) * 1e-3), tail = Math.max(0, (now - until) * 1e-3);
+        const head = Math.min(travel, elapsed), back = Math.min(travel, tail);
+        stream.visible = profile.r > 0 && head - back > 7e-3;
+        if (stream.visible) {
+          stream.material.color.setHex(profile.color);
+          stream.material.opacity = profile.opacity;
+          for (let j = 0; j <= n; j++) {
+            const u = j / n, t = back + (head - back) * u, k = t / travel;
+            const radius = profile.r * (1 - 0.43 * k) * (0.87 + 0.13 * Math.sin(u * 13 - sec * 22)) * (active ? 1 : 0.79);
+            const x = MathUtils.lerp(mouth.x, landing.x, k) + Math.sin(k * 19 - sec * 16) * k * 16e-4;
+            const y = mouth.y - 0.5 * gravity * t * t, z = MathUtils.lerp(mouth.z, landing.z, k);
+            for (let i = 0; i < sides; i++) {
+              const a = i / sides * Math.PI * 2;
+              vertices.setXYZ(j * sides + i, x + radius * Math.cos(a), y, z + radius * Math.sin(a));
+            }
+          }
+          vertices.needsUpdate = true;
+          geometry.computeVertexNormals();
+        }
+        const step = profile.r ? 0.061 : 0.026;
+        const stop = Math.min(sec, until * 1e-3);
+        flight.last = Math.max(flight.last, stop - 0.09);
+        while (flight.last + step <= stop) {
+          const born = flight.last += step, grain = !profile.r;
+          for (let j = 0; j < (grain ? 4 : 1); j++) {
+            const seed = ++serial, a = sample(seed, 1) * Math.PI * 2, spread = profile.spread * Math.sqrt(sample(seed, 2));
+            const dx = Math.cos(a) * spread, dz = Math.sin(a) * spread;
+            const scale = (grain ? id2 === "salt" ? 28e-4 : 21e-4 : profile.r) * (0.5 + 0.65 * sample(seed, 3));
+            drops.push({
+              born,
+              x: mouth.x,
+              y: mouth.y,
+              z: mouth.z,
+              vx: (landing.x + dx - mouth.x) / travel,
+              vz: (landing.z + dz - mouth.z) / travel,
+              travel,
+              scale,
+              grain,
+              seed,
+              wet,
+              id: id2
+            });
+          }
+        }
+        if (drops.length > 64) drops.splice(0, drops.length - 64);
+      } else {
+        stream.visible = false;
+        flight = null;
+      }
+      let count = 0;
+      for (let i = drops.length - 1; i >= 0; i--) {
+        const p = drops[i], t = sec - p.born;
+        if (t >= p.travel) {
+          const x = p.x + p.vx * p.travel, z = p.z + p.vz * p.travel;
+          if (!p.grain && t - p.travel < 0.09) {
+            const ring2 = rings[ringIndex++ % rings.length];
+            Object.assign(ring2, { born: p.born + p.travel, x, z, wet: p.wet });
+            ring2.mesh.material.color.setHex(p.wet ? 16111015 : seasoningProfiles[p.id].color);
+          }
+          if (!p.grain || t >= p.travel + (p.wet ? 0.08 : 0.52)) {
+            drops.splice(i, 1);
+            continue;
+          }
+          pose.position.set(x, p.y - 0.5 * gravity * p.travel * p.travel + 18e-4, z);
+          pose.scale.setScalar(p.scale * (1 - (t - p.travel) / (p.wet ? 0.08 : 0.52)));
+        } else {
+          pose.position.set(p.x + p.vx * t, p.y - 0.5 * gravity * t * t, p.z + p.vz * t);
+          pose.scale.set(p.scale, p.scale * (p.grain ? 1 : 1.55 + t), p.scale);
+        }
+        pose.rotation.set(t * 9 + p.seed, t * 5, p.seed * 2.7);
+        pose.updateMatrix();
+        particles.setMatrixAt(count, pose.matrix);
+        particles.setColorAt(count++, ink.setHex(seasoningProfiles[p.id].color).multiplyScalar(0.78 + sample(p.seed) * 0.32));
+      }
+      particles.count = count;
+      particles.visible = count > 0;
+      particles.instanceMatrix.needsUpdate = true;
+      if (particles.instanceColor) particles.instanceColor.needsUpdate = true;
+      for (const { mesh: mesh2, born, x, z, wet: isWet } of rings) {
+        const age2 = (sec - born) / (isWet ? 0.34 : 0.39);
+        mesh2.visible = age2 >= 0 && age2 < 1;
+        if (mesh2.visible) {
+          mesh2.position.set(x, landing.y + 32e-4, z);
+          mesh2.scale.setScalar(7e-3 + age2 * (isWet ? 0.04 : 0.024));
+          mesh2.material.opacity = (1 - age2) ** 2 * (isWet ? 0.57 : 0.32);
+        }
+      }
+    }
+    return { update, clear() {
+      flight = null;
+      drops.length = 0;
+      particles.count = 0;
+      particles.visible = false;
+      stream.visible = false;
+      for (const ring2 of rings) {
+        ring2.born = -10;
+        ring2.mesh.visible = false;
+      }
+    } };
+  }
+
+  // room-kitchen-model.js
+  var V = (x, y, z) => new Vector3(x, y, z);
+  var color = (c, extra = {}) => new MeshStandardMaterial({ color: c, roughness: 0.64, ...extra });
+  var basic = (c, extra = {}) => new MeshBasicMaterial({ color: c, ...extra });
+  function mesh(g, geometry, material2, x, y, z, shadow = true) {
+    const m = new Mesh(geometry, material2);
+    m.position.set(x, y, z);
+    m.castShadow = shadow;
+    m.receiveShadow = true;
+    g.add(m);
+    return m;
+  }
+  var box = (g, w, h, d, m, x, y, z, shadow = true) => mesh(g, new BoxGeometry(w, h, d), m, x, y, z, shadow);
+  var cyl = (g, rt, rb, h, m, x, y, z, n = 30) => mesh(g, new CylinderGeometry(rt, rb, h, n), m, x, y, z);
+  var round2 = (g, r, m, x, y, z) => mesh(g, new SphereGeometry(r, 22, 14), m, x, y, z);
+  var group = (g, x, y, z) => {
+    const base = new Group();
+    base.position.set(x, y, z);
+    g.add(base);
+    return base;
+  };
+  function ring(g, r, t, m, x, y, z) {
+    const o = mesh(g, new TorusGeometry(r, t, 10, 40), m, x, y, z);
+    o.rotation.x = -Math.PI / 2;
+    return o;
+  }
+  function paint(w, h, draw) {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    draw(c.getContext("2d"), w, h);
+    const t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  }
+  function kitchenReflections() {
+    const t = paint(256, 128, (c, w, h) => {
+      const sky = c.createLinearGradient(0, 0, 0, h);
+      for (const [a, tint] of [[0, "#b8a999"], [0.32, "#dbd3cc"], [0.5, "#937d75"], [0.61, "#61564e"], [1, "#483934"]]) sky.addColorStop(a, tint);
+      c.fillStyle = sky;
+      c.fillRect(0, 0, w, h);
+      for (const x of [63, 153]) {
+        const g = c.createRadialGradient(x, 34, 1, x, 34, 21);
+        g.addColorStop(0, "#fff2d9");
+        g.addColorStop(0.36, "#ffdeb69c");
+        g.addColorStop(1, "#ffdeb600");
+        c.fillStyle = g;
+        c.fillRect(x - 22, 12, 44, 44);
+      }
+      c.fillStyle = "#f4dfbe";
+      c.fillRect(172, 56, 37, 2);
+    });
+    t.mapping = EquirectangularReflectionMapping;
+    return t;
+  }
+  function oak() {
+    return paint(768, 768, (ctx, w, h) => {
+      const tones = ["#8b6958", "#977665", "#886957", "#a1816d", "#94725e", "#775849"];
+      for (let row = 0; row < 16; row++) {
+        const y = row * h / 16, height = h / 16, cuts = [0, 120 + row * 193 % 320, 505 + row * 89 % 157, w];
+        for (let j = 0; j < cuts.length - 1; j++) {
+          const x = cuts[j], length = cuts[j + 1] - x, t = tones[(row * 5 + j * 3) % tones.length];
+          ctx.fillStyle = t;
+          ctx.fillRect(x, y, length, height);
+          const grad = ctx.createLinearGradient(x, y, x + length, y + height);
+          grad.addColorStop(0, "#35271b1e");
+          grad.addColorStop(0.55, "#f9cd8d19");
+          grad.addColorStop(1, "#2e20192c");
+          ctx.fillStyle = grad;
+          ctx.fillRect(x, y, length, height);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x, y, length, height);
+          ctx.clip();
+          const node = x + length * (0.24 + 0.42 * Math.abs(Math.sin(row * 2.01 + j))), grainY = y + height * 0.52;
+          for (let i = 0; i < 33; i++) {
+            ctx.strokeStyle = i % 5 === 0 ? "#43271958" : i % 3 === 0 ? "#e5c3a040" : "#65453329";
+            ctx.lineWidth = 0.58 + i % 4 * 0.17;
+            ctx.beginPath();
+            for (let k = 0; k <= 40; k++) {
+              const px2 = x + length * k / 40, base = y + 2 + i * 1.39;
+              const warp = Math.exp(-Math.pow((px2 - node) / (length * 0.21), 2)) * Math.sin((base - grainY) * 0.18) * 4.4;
+              const py2 = base + warp + 1.8 * Math.sin(k * 0.18 + row * 0.7 + i * 0.21) + 0.64 * Math.sin(k * 0.53 + row + i * 0.29);
+              ctx[k ? "lineTo" : "moveTo"](px2, py2);
+            }
+            ctx.stroke();
+          }
+          if ((row + j) % 4 === 0) for (let k = 0; k < 4; k++) {
+            ctx.beginPath();
+            ctx.strokeStyle = "#50312052";
+            ctx.ellipse(node, grainY, 3 + k * 4.6, 0.7 + k * 1.12, -0.05, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+          ctx.fillStyle = "#36291e6d";
+          ctx.fillRect(x, y, 1.5, height);
+          ctx.fillRect(x, y, length, 1.35);
+          ctx.fillStyle = "#e2c0a12d";
+          ctx.fillRect(x + 2, y + 1.3, length - 2, 0.75);
+        }
+      }
+    });
+  }
+  function choppingGrain() {
+    return paint(640, 384, (ctx, w, h) => {
+      for (let band = 0; band < 8; band++) {
+        const y = band * h / 8;
+        const grad = ctx.createLinearGradient(0, y, w, y + h / 8);
+        grad.addColorStop(0, band % 3 === 0 ? "#a97753" : "#b68965");
+        grad.addColorStop(0.65, band % 2 ? "#c79a71" : "#bb8a60");
+        grad.addColorStop(1, "#b3815b");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, y, w, h / 8);
+        ctx.fillStyle = "#73432644";
+        ctx.fillRect(0, y, w, 1.7);
+        for (let i = 0; i < 13; i++) {
+          const y0 = y + 3 + i * 3.4;
+          ctx.strokeStyle = i % 4 === 0 ? "#83502b34" : "#f5c39739";
+          ctx.lineWidth = i % 6 === 0 ? 1.2 : 0.6;
+          ctx.beginPath();
+          ctx.moveTo(0, y0);
+          ctx.bezierCurveTo(w * 0.28, y0 + Math.cos(i + band) * 3, w * 0.71, y0 - 3, w, y0);
+          ctx.stroke();
+        }
+      }
+      for (let i = 0; i < 65; i++) {
+        const x = w * (0.22 + i * 17 % 59 / 105), y = h * (0.29 + i * 23 % 47 / 104), d = 2 + i % 13;
+        ctx.strokeStyle = i % 3 === 0 ? "#784c3522" : "#ffe2be37";
+        ctx.lineWidth = 0.62;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + d, y + Math.sin(i * 0.67) * d);
+        ctx.stroke();
+      }
+    });
+  }
+  function roundedBoard(w, d, r) {
+    const a = w * 0.5, b = d * 0.5, o = new Shape();
+    o.moveTo(-a + r, -b);
+    o.lineTo(a - r, -b);
+    o.quadraticCurveTo(a, -b, a, -b + r);
+    o.lineTo(a, b - r);
+    o.quadraticCurveTo(a, b, a - r, b);
+    o.lineTo(-a + r, b);
+    o.quadraticCurveTo(-a, b, -a, b - r);
+    o.lineTo(-a, -b + r);
+    o.quadraticCurveTo(-a, -b, -a + r, -b);
+    o.closePath();
+    return o;
+  }
+  function soft(g, w, h, d, r, m, x, y, z) {
+    const e = Math.min(h * 0.22, d * 0.23, r * 0.43), inner = Math.max(1e-3, r - e);
+    const geo = new ExtrudeGeometry(roundedBoard(w - e * 2, h - e * 2, inner), {
+      depth: d - e * 2,
+      curveSegments: 5,
+      steps: 1,
+      bevelEnabled: true,
+      bevelSegments: 2,
+      bevelSize: e,
+      bevelThickness: e
+    });
+    geo.translate(0, 0, -(d - e * 2) * 0.5);
+    return mesh(g, geo, m, x, y, z);
+  }
+  function lineTube(parent, xyz, r, mat) {
+    const path = new CatmullRomCurve3(xyz.map((p) => V(...p)));
+    return mesh(parent, new TubeGeometry(path, 22, r, 9, false), mat, 0, 0, 0);
+  }
+  function basinGeometry() {
+    const rows = [
+      [0.883, 0.686, 0.06, 0.973],
+      [0.853, 0.656, 0.057, 0.97],
+      [0.82, 0.619, 0.064, 0.955],
+      [0.794, 0.599, 0.069, 0.934],
+      [0.761, 0.569, 0.077, 0.854],
+      [0.71, 0.514, 0.085, 0.82],
+      [0.608, 0.421, 0.082, 0.806],
+      [0.415, 0.285, 0.06, 0.804],
+      [0.13, 0.117, 0.027, 0.798],
+      [6e-3, 5e-3, 1e-3, 0.798]
+    ];
+    const n = 64, vertices = [], indices = [], uv = [];
+    for (const [w, d, r, y] of rows)
+      for (const p of roundedBoard(w, d, r).getSpacedPoints(n).slice(0, -1)) {
+        vertices.push(p.x, y, -p.y);
+        uv.push(p.x * 1.11 + 0.5, 0.5 - p.y * 1.49);
+      }
+    for (let j = 0; j < rows.length - 1; j++) for (let i = 0; i < n; i++) {
+      const a = j * n + i, b = j * n + (i + 1) % n, c = a + n, d = b + n;
+      indices.push(a, c, b, b, c, d);
+    }
+    const geo = new BufferGeometry();
+    geo.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+    geo.setIndex(indices);
+    geo.setAttribute("uv", new Float32BufferAttribute(uv, 2));
+    geo.computeVertexNormals();
+    return geo;
+  }
+  function brushed() {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 128;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#a6a6a6";
+    ctx.fillRect(0, 0, 256, 128);
+    for (let i = 0; i < 128; i++) {
+      const a = 0.06 + 0.14 * (0.5 + 0.5 * Math.sin(i * 71.8));
+      ctx.fillStyle = i % 3 ? "rgba(220,220,220," + a + ")" : "rgba(61,61,61," + a + ")";
+      ctx.fillRect(0, i, 256, 1);
+    }
+    const t = new CanvasTexture(c);
+    t.anisotropy = 4;
+    return t;
+  }
+  function backsplash() {
+    return paint(768, 512, (ctx, w, h) => {
+      ctx.fillStyle = "#c4b6a8";
+      ctx.fillRect(0, 0, w, h);
+      for (let row = 0; row < 8; row++) for (let col = -1; col < 6; col++) {
+        const x = col * w / 5 + (row % 2 ? w / 10 : 0), y = row * h / 8, m = (row * 7 + col + 21) % 5;
+        const g = ctx.createLinearGradient(x, y, x + w / 5, y + h / 8);
+        g.addColorStop(0, ["#f5e9dc", "#efe4d8", "#fbf1e5", "#f4e9e0", "#f4e6d9"][m]);
+        g.addColorStop(0.62, ["#eadbd0", "#f5e9dd", "#eee0d4", "#f0e2d9", "#ecdecf"][m]);
+        g.addColorStop(1, "#d7c7ba");
+        ctx.fillStyle = g;
+        ctx.fillRect(x + 1.7, y + 1.7, w / 5 - 3.4, h / 8 - 3.4);
+        ctx.fillStyle = "#fff5";
+        ctx.fillRect(x + 3, y + 3, w / 5 - 6, 1.2);
+        for (let i = 0; i < 32; i++) {
+          ctx.fillStyle = i % 2 ? "#a88d741c" : "#fff6e62d";
+          ctx.fillRect(x + 4 + (i * 53 + row * 9) % 140, y + 5 + (i * 41 + col * 13 + 130) % 48, 1.2, 0.65);
+        }
+      }
+    });
+  }
+  function stone() {
+    return paint(512, 512, (ctx, w, h) => {
+      ctx.fillStyle = "#e9ddd0";
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 880; i++) {
+        ctx.fillStyle = i % 3 === 0 ? "#a98f7833" : "#fff6e947";
+        ctx.fillRect(i * 97.49 % w, i * i * 37.37 % h, 0.5 + i % 3 * 0.53, 0.6 + i % 2 * 0.6);
+      }
+      for (let j = 0; j < 5; j++) for (let k = 0; k < 3; k++) {
+        ctx.strokeStyle = k === 0 ? "#c4a78e42" : k === 1 ? "#fbf1e580" : "#a9877531";
+        ctx.lineWidth = k === 0 ? 3.8 : k === 1 ? 1.05 : 0.48;
+        const line = j * h / 5 + k * 2.3, phase = j * 1.91;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 5) {
+          const y = line + 0.18 * x + 16 * Math.sin(x * 0.024 + phase) + 5.2 * Math.sin(x * 0.084 + phase);
+          ctx[x ? "lineTo" : "moveTo"](x, y);
+        }
+        ctx.stroke();
+      }
+    });
+  }
+  function tag(label2, ink = "#eadec8", paper = "#56445b") {
+    return paint(512, 128, (ctx, w, h) => {
+      ctx.fillStyle = paper;
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "#be9e79";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(12, 12, w - 24, h - 24);
+      ctx.font = "600 45px Georgia, system-ui";
+      ctx.fillStyle = ink;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label2, w / 2, h / 2 + 3);
+    });
+  }
+  function nameplate(g, label2, x, y, z, w, h) {
+    return mesh(g, new PlaneGeometry(w, h), basic(16777215, { map: tag(label2), toneMapped: false }), x, y, z, false);
+  }
+  function dish(g, m, x, y, z, scale = 1) {
+    const b = group(g, x, y, z);
+    b.scale.setScalar(scale);
+    const profile = [
+      [0, 9e-3],
+      [0.082, 9e-3],
+      [0.11, 0.015],
+      [0.111, 0.024],
+      [0.145, 0.045],
+      [0.17, 0.075],
+      [0.192, 0.117],
+      [0.198, 0.129],
+      [0.196, 0.137],
+      [0.189, 0.141],
+      [0.182, 0.133],
+      [0.174, 0.115],
+      [0.15, 0.072],
+      [0.128, 0.052],
+      [0.086, 0.045],
+      [0, 0.045]
+    ];
+    mesh(b, new LatheGeometry(profile.map(([r, h]) => new Vector2(r, h)), 56), m, 0, 0, 0);
+    ring(b, 0.191, 31e-4, color(11374236, { roughness: 0.32 }), 0, 0.137, 0);
+    ring(b, 0.178, 16e-4, color(13217454, { roughness: 0.43 }), 0, 0.095, 0).castShadow = false;
+    return b;
+  }
+  function strands(g, r, y, m) {
+    for (let i = 0; i < 12; i++) {
+      const a = i * 2.39996, d = r * (0.24 + 0.54 * (i * 7 % 11) / 11), cx = 0.15 * r * Math.cos(a), cz = 0.17 * r * Math.sin(a);
+      const pts = [];
+      for (let j = 0; j <= 18; j++) {
+        const f = j / 18, t = a + f * (3.7 + 0.24 * (i % 6)), rad = d * (0.87 + 0.12 * Math.sin(2 * t + i)) + 0.11 * r * f;
+        pts.push(V(
+          cx + Math.cos(t) * rad + 0.01 * Math.sin(1.7 * t + i),
+          y + 5e-3 * (1 + Math.sin(t * 2 + i)) + 9e-3 * (1 - d / r) * Math.sin(Math.PI * f),
+          cz + Math.sin(t) * rad * 0.92
+        ));
+      }
+      mesh(g, new TubeGeometry(new CatmullRomCurve3(pts), 29, 39e-4 + 34e-5 * (i % 4), 7, false), m, 0, 0, 0);
+    }
+  }
+  function surfaceSeasoning(parent, r, y) {
+    const root = group(parent, 0, y, 0), pose = new Object3D();
+    function scatter(n, geo, mat, seed, size) {
+      const m = new InstancedMesh(geo, mat, n);
+      root.add(m);
+      for (let i = 0; i < n; i++) {
+        const a = i * 2.399963 + seed, rr = r * Math.sqrt(((i * 17 + seed) % n + 0.4) / n), w = size * (0.56 + 0.38 * (1 + Math.sin(i * 3.7)));
+        pose.position.set(rr * Math.cos(a), 8e-4, rr * Math.sin(a));
+        pose.rotation.set(0, a, 0);
+        pose.scale.set(w, w * 0.17, w * (0.65 + 0.24 * Math.cos(i)));
+        pose.updateMatrix();
+        m.setMatrixAt(i, pose.matrix);
+      }
+      m.count = 0;
+      return m;
+    }
+    const oil = scatter(31, new SphereGeometry(1, 14, 7), color(15184461, { roughness: 0.16, transparent: true, opacity: 0.69, depthWrite: false }), 5, 56e-4);
+    const pepper = scatter(37, new IcosahedronGeometry(1, 0), color(4733230, { roughness: 0.84 }), 3, 21e-4);
+    return (d = {}, wet = true) => {
+      root.position.y = wet ? y : y * 0.5;
+      oil.count = wet ? Math.min(31, Math.ceil((d.oil || 0) * 0.8)) : 0;
+      pepper.count = Math.min(37, Math.ceil((d.pepper || 0) * 2.4));
+    };
+  }
+  function fryPlate(parent) {
+    const plate = group(parent, 0, 0, 0);
+    const glaze = new MeshPhysicalMaterial({ color: 16777215, vertexColors: true, roughness: 0.37, clearcoat: 0.26, clearcoatRoughness: 0.4 });
+    mesh(plate, meadowPlateGeometry(three_module_min_exports), glaze, 0, 0, 0).name = "blender-meadow-plate";
+    return plate;
+  }
+  function finishFry(root, kind, [done, brown], d) {
+    if (!d) return;
+    const oil = Math.min(1, (d.oil || 0) / 22), soy = Math.min(1, (d.soy || 0) / 30);
+    const warmth = new Color(kind === "shrimp" || kind === "egg" || kind === "salmon" ? 14261077 : 10906168);
+    const used = /* @__PURE__ */ new Set();
+    root.traverse((n) => {
+      for (const m of [].concat(n.material || [])) {
+        if (used.has(m) || !m.color) continue;
+        used.add(m);
+        m.color.lerp(warmth, soy * (0.075 + done * 0.12));
+        m.roughness = MathUtils.lerp(m.roughness, 0.31, oil * (0.25 + done * 0.24) * (1 - brown * 0.4));
+        if (m.isMeshPhysicalMaterial) {
+          m.clearcoat = Math.max(m.clearcoat, oil * 0.32);
+          m.clearcoatRoughness = 0.42;
+        }
+      }
+    });
+  }
+  function emptyMealModel(g) {
+    const materials = /* @__PURE__ */ new Set(), textures = /* @__PURE__ */ new Set(), geos = /* @__PURE__ */ new Set();
+    g.traverse((n) => {
+      if (n.geometry) geos.add(n.geometry);
+      [].concat(n.material || []).forEach((m) => materials.add(m));
+      if (n.isInstancedMesh) n.dispose();
+    });
+    materials.forEach((m) => {
+      Object.values(m).forEach((t) => {
+        if (t?.isTexture) textures.add(t);
+      });
+      m.dispose();
+    });
+    geos.forEach((v) => v.dispose());
+    textures.forEach((v) => v.dispose());
+    g.clear();
+  }
+  function buildRoomMeal(parent, meal) {
+    const dry = meal.dish === "kitchen-fry", plate = dry ? fryPlate(parent) : dish(parent, color(15525102, { roughness: 0.28 }), 0, 0, 0, 0.98);
+    const visual = meal.visual, d = visual?.dressing, food = new Set(meal.food), cuts = visual?.cuts || [], sliced = new Set(cuts.map((p) => p.kind));
+    const base = dry ? 0.024 : 0.095;
+    const ceramic = dry && plate.getObjectByName("blender-meadow-plate"), ray = ceramic ? new Raycaster() : null;
+    const start = V(), normal = V(), pos = V();
+    if (ray) {
+      plate.updateWorldMatrix(true, true);
+      normal.set(0, -1, 0).transformDirection(plate.matrixWorld);
+    }
+    function seatOnPlate(part, node) {
+      if (!ray) return;
+      part.updateWorldMatrix(true, false);
+      start.set(node.position.x, 0.18, node.position.z);
+      part.localToWorld(start);
+      ray.set(start, normal);
+      const foot = ray.intersectObject(ceramic, false)[0];
+      if (!foot) return;
+      pos.copy(foot.point);
+      part.worldToLocal(pos);
+      if (!node.geometry.boundingBox) node.geometry.computeBoundingBox();
+      node.position.y = pos.y - node.geometry.boundingBox.min.y * node.scale.y + 15e-5;
+    }
+    const level = (id2) => visual ? visual.cook?.[id2] || [0, 0] : [1, 0.1];
+    if (cuts.length) {
+      const cutGroup = group(plate, 0, base + 3e-3, 0), dummy = () => new Group();
+      const factory = buildCutSurfaces(dummy(), dummy(), dummy(), dummy());
+      factory.portions(cutGroup, cuts, false, true, visual?.fishFlakes);
+      cutGroup.name = "bowl-cut-pieces";
+      for (const node of cutGroup.children) {
+        const { portionKind: kind, foodPiece: id2, cookFrom } = node.userData, pair = level(cookFrom || id2);
+        if (dry) {
+          node.position.x *= 0.76;
+          node.position.z *= 0.76;
+        }
+        foodLook(node, kind, pair, visual?.glaze?.[cookFrom || id2]);
+        if (dry) {
+          seatOnPlate(cutGroup, node);
+          finishFry(node, kind, pair, d);
+        }
+      }
+      const maps = /* @__PURE__ */ new Set();
+      cutGroup.traverse((n) => [].concat(n.material || []).forEach((m) => {
+        if (m.map) maps.add(m.map);
+      }));
+      factory.dispose(maps);
+    }
+    if (meal.dish !== "kitchen-fry") {
+      const d2 = visual?.dressing || {}, broth = new Color(15326400);
+      if (food.has("tomato") || sliced.has("tomato")) broth.lerp(new Color(13003584), 0.6);
+      if (food.has("egg")) broth.lerp(new Color(14990466), 0.25);
+      broth.lerp(new Color(6569771), Math.min(0.72, (d2.soy || 0) * 0.019)).lerp(new Color(12163693), (d2.vinegar || 0) * 6e-3);
+      cyl(plate, 0.157, 0.138, 0.01, color(broth, { roughness: 0.21, transparent: true, opacity: 0.71, depthWrite: false }), 0, 0.091, 0, 48);
+      const meniscus = ring(plate, 0.156, 15e-4, color(broth.clone().lerp(new Color(16773057), 0.28), { roughness: 0.17 }), 0, 0.096, 0);
+      meniscus.castShadow = false;
+      surfaceSeasoning(plate, 0.144, 0.096)(d2);
+    }
+    if (dry && d?.pepper) surfaceSeasoning(plate, 0.093, 0.06)(d, false);
+    if (food.has("noodles") || !food.size && meal.dish === "tomato-noodles") {
+      const pasta = group(plate, 0, base, 0);
+      strands(pasta, 0.153, 5e-3, color(15186537, { roughness: 0.48 }));
+      foodLook(pasta, "noodles", level("noodles"));
+    }
+    if (food.has("tomato") && !sliced.has("tomato") && visual) {
+      const m = mesh(plate, tomatoBody(0.06), color(11290673), -0.064, base - 8e-3, -0.026);
+      m.scale.y = 0.72;
+      foodLook(m, "tomato", level("tomato"));
+    }
+    if (food.has("tomato") && !visual) {
+      const skin = color(12341303, { roughness: 0.5 }), flesh = color(14849116, { roughness: 0.48 });
+      for (let i = 0; i < 5; i++) {
+        const a = i * 2.39996, x = 0.084 * Math.cos(a), z = 0.084 * Math.sin(a);
+        const wedge = mesh(plate, new CylinderGeometry(0.024, 0.027, 0.012, 18, 1, false, 0, Math.PI * 1.25), [skin, flesh, flesh], x, 0.102, z);
+        wedge.rotation.set(i * 0.09, a, 0.14);
+      }
+    }
+    if (food.has("egg")) {
+      const eggGroup = group(plate, -0.013, dry ? 0.023 : 0.093, -0.012), e = buildEggContents(eggGroup, 1.08), pair = level("egg");
+      eggLook(e, pair, visual ? !!visual.broken : true, !dry);
+      if (dry) finishFry(eggGroup, "egg", pair, d);
+    }
+    const sides = panAddIns.filter((id2) => food.has(id2) && !sliced.has(id2));
+    for (const [i, id2] of sides.entries()) {
+      const a = i * 2.39996, r = dry ? 0.048 : sides.length === 1 ? 0.071 : 0.068;
+      const part = group(plate, Math.cos(a) * r, base, Math.sin(a) * r);
+      part.rotation.y = a + 0.3;
+      part.scale.setScalar(sides.length < 3 ? 0.98 : 0.88);
+      buildVegetable(id2, part, false);
+      if (id2 === "peas" || id2 === "corn") {
+        part.position.x = 0;
+        part.position.z = 0;
+        for (const [j, kernel] of part.children.entries()) {
+          const mixWithEgg = dry && food.has("egg");
+          const t = j * 2.39996 + i + 0.6 * Math.sin(j);
+          const rr = mixWithEgg ? j % 4 === 0 ? 0.035 : 0.072 + 0.058 * Math.sqrt(j / 17) : dry ? 0.017 + 0.088 * Math.sqrt(j / 17) : 0.022 + 0.105 * Math.sqrt(j / 17);
+          kernel.position.set(rr * Math.cos(t), 4e-3 + 3e-3 * Math.sin(j * 0.9) + (dry ? Math.max(0, rr - 0.078) * 0.24 : 0), rr * Math.sin(t) * 0.88);
+        }
+      }
+      const pair = level(id2);
+      foodLook(part, id2, pair, visual?.glaze?.[id2]);
+      if (dry) {
+        if (id2 === "peas" || id2 === "corn") for (const kernel of part.children) seatOnPlate(part, kernel);
+        finishFry(part, id2, pair, d);
+      }
+    }
+    return plate;
+  }
+  function buildKitchenScene() {
+    const scene = new Scene();
+    scene.background = new Color(5325651);
+    scene.environment = kitchenReflections();
+    scene.environmentIntensity = 0.48;
+    const wall = color(15524063), lilac = color(8876950), lightLilac = color(11310519), shadow = color(5719652);
+    const wood = color(14072733, { map: oak(), roughness: 0.78 });
+    const brush = brushed();
+    const copper = color(12820855, { metalness: 0.54, roughness: 0.37, roughnessMap: brush });
+    const brassEdge = color(14071691, { metalness: 0.55, roughness: 0.28 });
+    const sinkMetal = color(10721937, { metalness: 0.45, roughness: 0.39, roughnessMap: brush, side: DoubleSide });
+    const slab = stone(), marble = new MeshPhysicalMaterial({ color: 15852763, map: slab, roughness: 0.49, clearcoat: 0.16, clearcoatRoughness: 0.41 });
+    const ivory = color(16050907, { roughness: 0.46 }), iron = color(3945792, { metalness: 0.34, roughness: 0.44 });
+    const green = color(6451530);
+    const dough = color(16043385), porcelain = new MeshPhysicalMaterial({ color: 15656162, roughness: 0.3, clearcoat: 0.4, clearcoatRoughness: 0.34 });
+    const soupMat = new MeshPhysicalMaterial({
+      color: 11978183,
+      roughness: 0.23,
+      clearcoat: 0.21,
+      transparent: true,
+      opacity: 0.46,
+      depthWrite: false
+    });
+    const clearTint = new Color(11978183), tomatoTint = new Color(12876622), eggTint = new Color(14796957);
+    const targets = /* @__PURE__ */ new Map(), props = /* @__PURE__ */ new Map();
+    const bg = group(scene, 0, 0, 0);
+    const floor = mesh(bg, new PlaneGeometry(6.4, 7), wood, 0, -0.012, -0.13, false);
+    floor.rotation.x = -Math.PI / 2;
+    box(bg, 6.5, 3.12, 0.18, wall, 0, 1.55, -3.08, false);
+    box(bg, 0.2, 3.12, 6.84, wall, -3.21, 1.55, 0.26, false);
+    box(bg, 0.2, 3.12, 6.84, wall, 3.21, 1.55, 0.26, false);
+    box(bg, 6.5, 3.12, 0.17, wall, 0, 1.55, 3.63, false);
+    const exitTrim = color(5782613, { roughness: 0.57 }), exitWood = color(9861531, { roughness: 0.52 });
+    const exitDoor = box(bg, 1.24, 2.31, 0.095, exitWood, -0.63, 1.155, 3.49);
+    targets.set("exit", exitDoor);
+    for (const x of [-1.285, 0.025]) box(bg, 0.085, 2.4, 0.145, exitTrim, x, 1.2, 3.45);
+    box(bg, 1.39, 0.088, 0.147, exitTrim, -0.63, 2.362, 3.45);
+    for (const y of [0.57, 1.58]) soft(bg, 1.012, 0.78, 0.024, 0.035, lightLilac, -0.63, y, 3.431);
+    soft(bg, 0.15, 0.027, 0.073, 9e-3, brassEdge, -0.2, 1.04, 3.4);
+    nameplate(bg, "\u8D70\u5ECA", -0.63, 2.04, 3.43, 0.27, 0.093).rotation.y = Math.PI;
+    box(bg, 6.49, 0.12, 6.96, color(14866140), 0, 3.12, 0.22, false);
+    for (const x of [-3.09, 3.09]) box(bg, 0.065, 0.14, 6.7, shadow, x, 0.07, 0.23, false);
+    const tile = mesh(bg, new PlaneGeometry(4.5, 1.02), color(16776440, { map: backsplash(), roughness: 0.52 }), 0.56, 1.46, -2.976, false);
+    tile.castShadow = false;
+    const cabinets = group(scene, 0, 0, 0);
+    soft(cabinets, 4.58, 0.7, 1.12, 0.017, shadow, 0.55, 0.391, -2.43);
+    box(cabinets, 1.78, 0.17, 1.1, shadow, -0.84, 0.805, -2.43);
+    box(cabinets, 1.18, 0.118, 1.1, shadow, 0.64, 0.761, -2.43);
+    box(cabinets, 0.45, 0.17, 1.1, shadow, 1.46, 0.805, -2.43);
+    box(cabinets, 0.27, 0.17, 1.1, shadow, 2.702, 0.805, -2.43);
+    const skirting = color(4339527, { roughness: 0.73 });
+    box(cabinets, 4.45, 0.113, 0.045, skirting, 0.53, 0.073, -1.84);
+    box(cabinets, 4.37, 0.014, 0.029, copper, 0.54, 0.136, -1.794);
+    const doors = [-0.99, -0.22, 0.56, 1.34, 2.12];
+    for (const x of doors) {
+      soft(cabinets, 0.733, 0.68, 0.049, 0.022, lilac, x, 0.471, -1.837);
+      soft(cabinets, 0.629, 0.563, 0.029, 0.023, lightLilac, x, 0.468, -1.813);
+      soft(cabinets, 0.538, 0.478, 0.014, 0.018, lilac, x, 0.465, -1.793);
+      for (const dx of [-0.07, 0.07]) cyl(cabinets, 0.013, 0.012, 0.023, copper, x + dx, 0.68, -1.774).rotation.x = Math.PI * 0.5;
+      lineTube(cabinets, [
+        [x - 0.073, 0.682, -1.778],
+        [x - 0.065, 0.682, -1.745],
+        [x, 0.687, -1.73],
+        [x + 0.065, 0.682, -1.745],
+        [x + 0.073, 0.682, -1.779]
+      ], 85e-4, brassEdge);
+    }
+    soft(cabinets, 1.78, 0.098, 1.2, 0.025, marble, -0.84, 0.916, -2.41);
+    const stoveDeck = soft(cabinets, 1.19, 0.098, 1.2, 0.025, marble, 0.645, 0.916 - stoveDrop, -2.41);
+    stoveDeck.name = "lower-stove-deck";
+    soft(cabinets, 0.455, 0.098, 1.2, 0.025, marble, 1.4675, 0.916, -2.41);
+    soft(cabinets, 0.287, 0.098, 1.2, 0.024, marble, 2.697, 0.916, -2.41);
+    for (const z of [-2.88, -1.94]) soft(cabinets, 0.887, 0.098, 0.268, 0.018, marble, 2.12, 0.916, z);
+    const basin = mesh(cabinets, basinGeometry(), sinkMetal, 2.12, 0, -2.41);
+    basin.name = "sink-basin";
+    basin.castShadow = false;
+    const rim2 = roundedBoard(0.837, 0.64, 0.065).getSpacedPoints(72).slice(0, -1).map((p) => V(p.x, 0, -p.y));
+    mesh(
+      cabinets,
+      new TubeGeometry(new CatmullRomCurve3(rim2, true), 78, 48e-4, 7, true),
+      brassEdge,
+      2.12,
+      0.974,
+      -2.41,
+      false
+    );
+    ring(cabinets, 0.047, 5e-3, copper, 2.12, 0.803, -2.405);
+    cyl(cabinets, 0.039, 0.04, 6e-3, iron, 2.12, 0.802, -2.405, 24);
+    const drain = new Shape();
+    drain.absarc(0, 0, 0.038, 0, Math.PI * 2, false);
+    for (let row = 0; row < 3; row++) {
+      const n = row === 0 ? 1 : row === 1 ? 7 : 13;
+      for (let i = 0; i < n; i++) {
+        const a = (i + row % 2 * 0.5) * Math.PI * 2 / n, rr = row * 0.0129, hole = new Path();
+        hole.absarc(rr * Math.cos(a), rr * Math.sin(a), row ? 24e-4 : 41e-4, 0, Math.PI * 2, true);
+        drain.holes.push(hole);
+      }
+    }
+    const grateGeo = new ShapeGeometry(drain, 10);
+    grateGeo.rotateX(-Math.PI / 2);
+    const grate = mesh(cabinets, grateGeo, sinkMetal, 2.12, 0.8065, -2.405, false);
+    grate.name = "sink-strainer";
+    cyl(cabinets, 0.055, 0.063, 0.02, brassEdge, 2.14, 0.975, -2.852);
+    cyl(cabinets, 0.03, 0.043, 0.062, copper, 2.14, 1.01, -2.852);
+    const faucetPath = new CatmullRomCurve3([
+      V(2.14, 1.015, -2.852),
+      V(2.14, 1.275, -2.852),
+      V(2.14, 1.377, -2.793),
+      V(2.14, 1.358, -2.657),
+      V(2.14, 1.266, -2.59),
+      V(2.14, 1.214, -2.59)
+    ]);
+    mesh(cabinets, new TubeGeometry(faucetPath, 44, 0.018, 15, false), copper, 0, 0, 0);
+    cyl(cabinets, 0.02, 0.02, 0.026, brassEdge, 2.14, 1.218, -2.59);
+    cyl(cabinets, 0.012, 0.013, 2e-3, iron, 2.14, 1.203, -2.59);
+    ring(cabinets, 0.017, 22e-4, brassEdge, 2.14, 1.235, -2.59);
+    for (let i = -2; i <= 2; i++) {
+      const span = 2 * Math.sqrt(0.0105 ** 2 - (i * 38e-4) ** 2);
+      box(cabinets, span, 65e-5, 7e-4, sinkMetal, 2.14, 1.2017, -2.59 + i * 38e-4, false);
+      box(cabinets, 7e-4, 65e-5, span, sinkMetal, 2.14 + i * 38e-4, 1.2018, -2.59, false);
+    }
+    cyl(cabinets, 0.028, 0.036, 0.073, copper, 2.28, 1.002, -2.83);
+    const tapLever = group(cabinets, 2.28, 1.048, -2.83);
+    cyl(tapLever, 0.015, 0.019, 0.024, brassEdge, 0, 0, 0);
+    lineTube(tapLever, [[0, 0.013, 0], [5e-3, 0.014, 0.068], [0.012, 0.025, 0.112]], 68e-4, brassEdge);
+    targets.set("faucet", box(cabinets, 0.28, 0.43, 0.35, new MeshBasicMaterial({ visible: false }), 2.14, 1.23, -2.61, false));
+    const wallShelf = group(bg, 0.57, 1.99, -2.889);
+    wallShelf.name = "kitchen-solid-wall";
+    const ash = color(11047301, { map: oak(), roughness: 0.73 });
+    soft(wallShelf, 2.07, 0.06, 0.27, 0.014, ash, 0, 0, 0.053);
+    for (const x of [-0.78, 0.78]) {
+      lineTube(wallShelf, [[x, -0.175, -0.048], [x, -0.08, -0.012], [x, -0.026, 0.127]], 0.01, copper);
+    }
+    const lightBar = basic(15781798);
+    soft(wallShelf, 1.56, 0.012, 0.021, 4e-3, lightBar, 0, -0.035, 0.119).castShadow = false;
+    const softTask = new PointLight(16638405, 2.17, 2.6, 2);
+    softTask.position.set(0.53, 1.88, -2.66);
+    scene.add(softTask);
+    for (const [x, r, h, c] of [[-0.72, 0.083, 0.142, 13544859], [-0.46, 0.074, 0.188, 11575459], [0.62, 0.092, 0.204, 9538164]]) {
+      const shape = [[0, 0], [r * 0.87, 0], [r, 0.014], [r, h * 0.65], [r * 0.95, h * 0.89], [r * 0.79, h], [r * 0.71, h], [0, h]];
+      mesh(wallShelf, new LatheGeometry(shape.map(([r2, y]) => new Vector2(r2, y)), 34), color(c, { roughness: 0.38 }), x, 0.03, 0.055);
+      cyl(wallShelf, r * 0.81, r * 0.84, 0.024, copper, x, h + 0.042, 0.055, 24);
+    }
+    const ribbed = soft(wallShelf, 0.39, 0.507, 0.027, 0.033, color(10779744, { map: choppingGrain(), roughness: 0.73 }), 0.2, 0.244, -0.03);
+    ribbed.rotation.z = -0.062;
+    ring(wallShelf, 0.011, 16e-4, brassEdge, 0.187, 0.446, -0.012).rotation.x = 0;
+    const led = basic(16768178);
+    soft(bg, 1.4, 0.071, 0.35, 0.012, shadow, 2.55, 2.075, -2.784);
+    box(bg, 1.18, 0.013, 0.026, led, 2.55, 2.035, -2.655, false);
+    const ceramic = [12555388, 11576505, 9346432];
+    const jars = [2.2, 2.56, 2.87];
+    for (let i = 0; i < jars.length; i++) {
+      const x = jars[i], r = [0.087, 0.081, 0.094][i], h = [0.187, 0.218, 0.149][i];
+      const mat = new MeshPhysicalMaterial({ color: ceramic[i], roughness: 0.43, clearcoat: 0.38, clearcoatRoughness: 0.24 });
+      const profile = [
+        [0, 0],
+        [r * 0.71, 0],
+        [r * 0.76, 4e-3],
+        [r * 0.76, 9e-3],
+        [r * 0.91, 0.013],
+        [r * 0.98, h * 0.16],
+        [r, h * 0.27],
+        [r * 0.99, h * 0.71],
+        [r * 0.96, h * 0.81],
+        [r * 0.91, h * 0.88],
+        [r * 0.81, h * 0.93],
+        [r * 0.8, h],
+        [r * 0.73, h + 2e-3],
+        [r * 0.7, h],
+        [0, h]
+      ];
+      mesh(bg, new LatheGeometry(profile.map(([r2, y]) => new Vector2(r2, y)), 32), mat, x, 2.112, -2.72);
+      cyl(bg, r * 0.86, r * 0.86, 0.024, copper, x, 2.112 + h + 0.012, -2.72, 26);
+      const band = basic(15261126);
+      ring(bg, r * 0.982, 25e-4, band, x, 2.112 + h * 0.26, -2.72).castShadow = false;
+      round2(bg, 0.012, brassEdge, x, 2.112 + h + 0.032, -2.72).scale.y = 0.67;
+    }
+    for (const x of [-0.63, 1.53]) {
+      cyl(bg, 0.064, 0.07, 0.024, brassEdge, x, 3.048, -0.8, 26);
+      cyl(bg, 0.01, 0.01, 0.44, iron, x, 2.82, -0.8, 16);
+      const shape = [[0.185, 7e-3], [0.193, 0.02], [0.187, 0.042], [0.157, 0.097], [0.105, 0.161], [0.05, 0.201], [0.028, 0.207]];
+      const shade = mesh(
+        bg,
+        new LatheGeometry(shape.map(([r, y]) => new Vector2(r, y)), 48),
+        color(11902125, { side: DoubleSide, roughness: 0.58 }),
+        x,
+        2.48,
+        -0.8,
+        false
+      );
+      ring(bg, 0.186, 5e-3, copper, x, 2.492, -0.8).castShadow = false;
+      ring(bg, 0.052, 4e-3, brassEdge, x, 2.68, -0.8).castShadow = false;
+      round2(bg, 0.057, led, x, 2.486, -0.8).scale.y = 0.56;
+    }
+    const cold = group(scene, -2.52, 0, -2.43);
+    const cool = new MeshPhysicalMaterial({ color: 12891086, roughness: 0.4, clearcoat: 0.34, clearcoatRoughness: 0.23 }), lining = color(15787745), edge = color(6642289);
+    soft(cold, 0.93, 2.2, 0.115, 0.026, lilac, 0, 1.13, -0.45);
+    for (const x of [-0.435, 0.435]) {
+      soft(cold, 0.102, 2.21, 0.81, 0.023, lilac, x, 1.13, -0.046);
+      soft(cold, 0.025, 2.05, 0.73, 0.011, lining, x * 0.86, 1.15, -0.044);
+    }
+    soft(cold, 0.95, 0.13, 0.83, 0.024, lilac, 0, 2.224, -0.05);
+    soft(cold, 0.95, 0.17, 0.83, 0.024, lilac, 0, 0.13, -0.05);
+    box(cold, 0.76, 1.92, 0.02, lining, 0, 1.2, -0.369);
+    const shelfMat = new MeshPhysicalMaterial({ color: 13618117, roughness: 0.29, clearcoat: 0.36 });
+    const runners = group(cold, 0, 0, 0);
+    for (const y of [0.48, 0.8, 1.1, 1.4]) {
+      soft(runners, 0.76, 0.044, 0.68, 0.012, shelfMat, 0, y, -0.02);
+      soft(runners, 0.76, 0.022, 0.031, 8e-3, ivory, 0, y - 9e-3, 0.327);
+      for (const x of [-0.36, 0.36]) box(cold, 0.038, 0.035, 0.64, lining, x, y - 0.038, -0.03);
+    }
+    soft(runners, 0.385, 0.022, 0.308, 0.012, shelfMat, -0.018, 1.69, -0.02);
+    soft(runners, 0.385, 0.02, 0.022, 5e-3, ivory, -0.018, 1.689, 0.135);
+    for (const x of [-0.192, 0.158]) box(cold, 0.033, 0.027, 0.28, lining, x, 1.666, -0.018);
+    soft(cold, 0.022, 0.38, 0.037, 9e-3, led, -0.357, 1.78, -0.285).castShadow = false;
+    const hinge = group(cold, -0.46, 0, 0.38);
+    const door = soft(hinge, 0.92, 2.12, 0.12, 0.037, cool, 0.46, 1.15, 0.014);
+    soft(hinge, 0.842, 0.617, 0.03, 0.025, lightLilac, 0.46, 1.849, 0.084);
+    soft(hinge, 0.842, 1.402, 0.03, 0.025, lightLilac, 0.46, 0.8, 0.084);
+    for (const y of [0.15, 2.14]) soft(hinge, 0.813, 0.028, 0.023, 9e-3, edge, 0.46, y, -0.048);
+    for (const x of [0.055, 0.865]) soft(hinge, 0.025, 2.021, 0.024, 9e-3, edge, x, 1.15, -0.048);
+    for (const [y, length] of [[1.13, 0.29], [1.89, 0.19]]) {
+      lineTube(hinge, [
+        [0.779, y - length * 0.5, 0.105],
+        [0.785, y - length * 0.4, 0.146],
+        [0.788, y, 0.159],
+        [0.785, y + length * 0.4, 0.146],
+        [0.779, y + length * 0.5, 0.105]
+      ], 0.0115, copper);
+    }
+    soft(hinge, 0.925, 0.027, 0.129, 0.011, edge, 0.46, 1.57, 0.027);
+    soft(hinge, 0.106, 0.028, 5e-3, 6e-3, brassEdge, 0.169, 2.029, 0.104).castShadow = false;
+    targets.set("fridge", door);
+    const fridgeLight = new PointLight(16771795, 0, 1.25, 2);
+    fridgeLight.position.set(-2.54, 1.58, -2.27);
+    scene.add(fridgeLight);
+    const work = group(scene, 0, 0, 0);
+    const boardGeo = new ExtrudeGeometry(roundedBoard(0.91, 0.55, 0.049), {
+      depth: 0.038,
+      bevelEnabled: true,
+      bevelSize: 4e-3,
+      bevelThickness: 4e-3,
+      bevelSegments: 2,
+      curveSegments: 8
+    });
+    boardGeo.rotateX(-Math.PI / 2);
+    const uv = boardGeo.attributes.uv, positions = boardGeo.attributes.position;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (positions.getX(i) + 0.46) / 0.92, (positions.getZ(i) + 0.28) / 0.56);
+    mesh(work, boardGeo, color(14863283, { map: choppingGrain(), roughness: 0.77 }), -1.15, 0.969, -2.22);
+    const gutter = roundedBoard(0.797, 0.44, 0.045).getSpacedPoints(48).slice(0, -1).map((p) => V(p.x, 0, -p.y));
+    mesh(
+      work,
+      new TubeGeometry(new CatmullRomCurve3(gutter, true), 64, 28e-4, 6, true),
+      color(8412229, { roughness: 0.86 }),
+      -1.15,
+      1.01,
+      -2.22,
+      false
+    );
+    const cook = group(work, 0, -stoveDrop, 0);
+    const glassTop = new MeshPhysicalMaterial({ color: 2697011, roughness: 0.24, clearcoat: 0.45, metalness: 0.14 });
+    soft(cook, 1.09, 0.039, 0.76, 0.017, glassTop, 0.64, 0.979, -2.36);
+    soft(cook, 1.098, 0.011, 0.775, 0.015, iron, 0.64, 0.971, -2.36);
+    const heat = ring(cook, 0.237, 8e-3, basic(15622198, { transparent: true, opacity: 0 }), 0.58, 1.006, -2.42);
+    const print = color(9011595, { roughness: 0.55 });
+    ring(cook, 0.223, 36e-4, print, 0.58, 1.001, -2.42).castShadow = false;
+    ring(cook, 0.258, 2e-3, print, 0.58, 1.001, -2.42).castShadow = false;
+    for (let i = 0; i < 7; i++) {
+      const a = i * Math.PI / 6, p = box(
+        cook,
+        3e-3,
+        1e-3,
+        9e-3,
+        print,
+        1.015 + Math.cos(a) * 0.064,
+        1.002,
+        -2.06 + Math.sin(a) * 0.064,
+        false
+      );
+      p.rotation.y = Math.PI / 2 - a;
+    }
+    const knob = cyl(cook, 0.045, 0.051, 0.038, ivory, 1.015, 1.007, -2.06, 30);
+    ring(cook, 0.043, 24e-4, copper, 1.015, 1.023, -2.06).castShadow = false;
+    const needle = soft(cook, 0.011, 8e-3, 0.039, 4e-3, copper, 1.015, 1.031, -2.06);
+    const pilot = round2(cook, 6e-3, basic(6438723), 0.882, 1.005, -2.01);
+    pilot.scale.y = 0.29;
+    pilot.castShadow = false;
+    targets.set("knob", knob);
+    const corner = group(scene, 0.99, 0.75, 0.35);
+    soft(corner, 1.8, 0.105, 0.97, 0.029, marble, 0, 0.05, 0);
+    soft(corner, 1.69, 0.053, 0.87, 0.018, wood, 0, -7e-3, 0);
+    for (const x of [-0.72, 0.72]) for (const z of [-0.36, 0.36]) {
+      soft(corner, 0.086, 0.75, 0.086, 0.013, wood, x, -0.35, z);
+      soft(corner, 0.088, 0.032, 0.088, 8e-3, copper, x, -0.706, z);
+    }
+    soft(corner, 1.57, 0.058, 0.57, 0.013, shadow, 0, -0.48, 0);
+    const tableTap = box(corner, 1.74, 0.08, 0.91, new MeshBasicMaterial({ visible: false }), 0, 0.103, 0, false);
+    targets.set("table", tableTap);
+    const herb = group(corner, 0.63, 0.104, -0.28);
+    herb.scale.setScalar(0.76);
+    const clay = color(11834754, { roughness: 0.69 });
+    mesh(herb, new LatheGeometry([[0, 0], [0.072, 0], [0.085, 0.024], [0.098, 0.115], [0.106, 0.148], [0.103, 0.163], [0.092, 0.164], [0.081, 0.13], [0, 0.122]].map(([r, y]) => new Vector2(r, y)), 34), clay, 0, 0, 0);
+    ring(herb, 0.099, 3e-3, color(13940385), 0, 0.151, 0);
+    cyl(herb, 0.089, 0.084, 0.013, color(4536619, { roughness: 0.98 }), 0, 0.135, 0);
+    const plantStem = color(6648140, { roughness: 0.76 });
+    for (let i = 0; i < 8; i++) {
+      const a = i * 2.3999, d = 0.062 + i % 3 * 0.028, yy = 0.21 + i % 4 * 0.033;
+      const px2 = d * Math.cos(a), pz2 = d * Math.sin(a);
+      lineTube(herb, [[0, 0.144, 0], [px2 * 0.36, yy - 0.042, pz2 * 0.38], [px2, yy, pz2]], 29e-4, plantStem);
+      const blade = new Shape();
+      blade.moveTo(0, 0);
+      blade.bezierCurveTo(0.018, 1e-3, 0.034, 0.032, 0, 0.075);
+      blade.bezierCurveTo(-0.026, 0.051, -0.016, 7e-3, 0, 0);
+      const geo = new ShapeGeometry(blade, 14), p = geo.attributes.position;
+      for (let j = 0; j < p.count; j++) {
+        const x = p.getX(j), y = p.getY(j);
+        p.setXYZ(j, x, y, -x * x * 9 + y * y * 4);
+      }
+      geo.computeVertexNormals();
+      const leaf = mesh(herb, geo, color(i % 2 === 0 ? 7241810 : 8226649, { side: DoubleSide, roughness: 0.66 }), px2, yy, pz2);
+      leaf.rotation.set(0.48 + Math.sin(a) * 0.12, -a, 0.67 * Math.cos(a));
+      leaf.castShadow = false;
+    }
+    const runner = paint(256, 128, (ctx, w, h) => {
+      ctx.fillStyle = "#938193";
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < w; i += 2) {
+        ctx.fillStyle = i % 6 ? "#f4dccf18" : "#523b5326";
+        ctx.fillRect(i, 0, 0.9, h);
+      }
+      for (let i = 0; i < h; i += 3) {
+        ctx.fillStyle = i % 9 ? "#dac3ae1c" : "#5850672c";
+        ctx.fillRect(0, i, w, 0.8);
+      }
+      ctx.strokeStyle = "#d2b6ad";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(9, 9, w - 18, h - 18);
+      ctx.strokeStyle = "#69576d";
+      ctx.lineWidth = 1.1;
+      ctx.strokeRect(14, 14, w - 28, h - 28);
+    });
+    const rug = mesh(bg, new PlaneGeometry(2.38, 0.72), color(10914717, { map: runner, roughness: 1 }), 0.09, 3e-3, -1.214, false);
+    rug.rotation.x = -Math.PI / 2;
+    const dishMat = color(16047048, { roughness: 0.36 });
+    const linen = mesh(corner, new PlaneGeometry(0.73, 0.58), color(11969460, { map: runner, roughness: 1, side: DoubleSide }), 0, 0.106, 0.015, false);
+    linen.rotation.set(-Math.PI / 2, 0, -0.028);
+    const folded = soft(corner, 0.27, 0.01, 0.22, 6e-3, color(11903927, { roughness: 0.94 }), -0.62, 0.112, 0.24);
+    folded.rotation.y = 0.16;
+    const sharedLeft = group(corner, 0.24, 0.095, -0.2), sharedRight = group(corner, -0.3, 0.095, -0.2);
+    sharedLeft.scale.setScalar(0.83);
+    sharedRight.scale.setScalar(0.83);
+    const sharedBowls = { mine: sharedLeft, incoming: sharedRight };
+    const clear = new MeshBasicMaterial({ visible: false });
+    function prop(name2, xyz, hit, draw) {
+      const g = group(scene, ...xyz);
+      draw(g);
+      props.set(name2, g);
+      targets.set(name2, box(g, ...hit, clear, 0, hit[1] * 0.39, 0, false));
+      return g;
+    }
+    const tomatoProp = prop("tomato", [-2.7, 1.163, -2.35], [0.28, 0.23, 0.26], () => {
+    });
+    const cutPieces2 = group(scene, cutBoard.x, 1.014, cutBoard.z);
+    const eggProp = prop("egg", [-2.43, 1.693, -2.18], [0.11, 0.142, 0.111], () => {
+    });
+    const noodlesProp = prop("noodles", [-2.59, 0.603, -2.26], [0.28, 0.13, 0.19], () => {
+    });
+    buildProduce(tomatoProp, eggProp, noodlesProp);
+    const veggieHomes = {
+      chili: [-2.41, 1.163, -2.15],
+      mushroom: [-2.7, 1.693, -2.34],
+      scallion: [-2.38, 0.603, -2.21],
+      shrimp: [-2.212, 1.693, -2.24],
+      tofu: [-2.824, 1.693, -2.17],
+      corn: [-2.203, 1.163, -2.19],
+      peas: [-2.207, 0.603, -2.27],
+      salmon: [-2.54, 1.693, -2.2]
+    };
+    const veggieHit = {
+      chili: [0.198, 0.068, 0.104],
+      mushroom: [0.171, 0.08, 0.16],
+      scallion: [0.101, 0.07, 0.24],
+      shrimp: [0.153, 0.085, 0.112],
+      tofu: [0.12, 0.08, 0.109],
+      corn: [0.118, 0.066, 0.107],
+      peas: [0.12, 0.065, 0.107],
+      salmon: [0.168, 0.064, 0.094]
+    };
+    const veggieProps = Object.fromEntries(panAddIns.map((id2) => [id2, prop(id2, veggieHomes[id2], veggieHit[id2], (o) => buildVegetable(id2, o))]));
+    const cuttableProps = { tomato: tomatoProp, ...veggieProps };
+    const prepMeshes = Object.fromEntries(Object.entries(cuttableProps).map(([id2, p]) => [id2, p.children.filter((o) => o !== targets.get(id2))]));
+    const boardHomes = Object.fromEntries(cuttable.map((id2) => [id2, [cutBoard.x + boardOrigins[id2][0], 1.014, cutBoard.z + boardOrigins[id2][1]]]));
+    const restingKnife = prop("knife", [-1.42, 0.977, -1.881], [0.33, 0.096, 0.145], buildChefKnife);
+    restingKnife.rotation.x = -Math.PI / 2;
+    const boardDrop = group(scene, -1.15, 1.015, -2.22);
+    targets.set("board", box(boardDrop, 0.875, 0.082, 0.54, clear, 0, 0, 0, false));
+    props.set("board", boardDrop);
+    const counterDrop = group(scene, -0.49, 0.978, -2.03);
+    targets.set("counter", box(counterDrop, 0.5, 0.09, 0.28, clear, 0, 0, 0, false));
+    props.set("counter", counterDrop);
+    const mix = prop("mix", [-0.63, 0.971, -2.31], [0.39, 0.18, 0.4], (o) => dish(o, porcelain, 0, 0, 0));
+    const beaten = group(mix, 0, 0.058, 0);
+    const bowlEgg = buildEggContents(beaten, 0.88);
+    bowlEgg.cooked.visible = false;
+    const shellDish = group(scene, -0.42, 0.974, -2.6);
+    const shellDishMesh = dish(shellDish, porcelain, 0, 0, 0, 0.54);
+    const looseShells = prop("shells", [-0.42, 1.013, -2.6], [0.2, 0.11, 0.14], (o) => {
+      const [left2, right2] = buildEggShells(o);
+      left2.position.set(-0.047, 0.026, -0.011);
+      left2.rotation.set(-1.86, 0.48, 0.23);
+      right2.position.set(0.043, 0.025, 0.014);
+      right2.rotation.set(-1.86, -0.72, -0.27);
+    });
+    let binLid;
+    const bin = prop("bin", [2.71, 0, -0.9], [0.41, 0.55, 0.42], (o) => {
+      const stainless = color(7567236, { roughness: 0.36, metalness: 0.58 });
+      const walls = [[0, 0.017], [0.154, 0.017], [0.17, 0.045], [0.185, 0.418], [0.182, 0.435], [0.171, 0.435], [0.158, 0.062], [0, 0.048]];
+      mesh(o, new LatheGeometry(walls.map(([r, y]) => new Vector2(r, y)), 40), stainless, 0, 0, 0);
+      const liner = [[0, 0.052], [0.147, 0.052], [0.16, 0.087], [0.173, 0.412], [0.173, 0.423], [0.168, 0.423], [0.157, 0.087], [0, 0.061]];
+      mesh(o, new LatheGeometry(liner.map(([r, y]) => new Vector2(r, y)), 34), iron, 0, 0, 0);
+      cyl(o, 0.158, 0.158, 0.037, iron, 0, 0.024, 0);
+      ring(o, 0.177, 0.014, iron, 0, 0.434, 0);
+      binLid = group(o, 0, 0.436, -0.18);
+      const lid = [[0, -0.012], [0.17, -0.012], [0.185, -7e-3], [0.193, 3e-3], [0.188, 0.013], [0.174, 0.021], [0, 0.022]];
+      mesh(binLid, new LatheGeometry(lid.map(([r, y]) => new Vector2(r, y)), 40), stainless, 0, 0, 0.18);
+      ring(binLid, 0.186, 28e-4, brassEdge, 0, 0.011, 0.18).castShadow = false;
+      soft(o, 0.096, 0.031, 0.13, 0.013, iron, 0, 0.037, 0.171);
+      for (const x of [-0.025, 0, 0.025]) soft(o, 4e-3, 3e-3, 0.072, 13e-4, brassEdge, x, 0.055, 0.187).castShadow = false;
+    });
+    const jug = prop("jug", [1.31, 0.97, -2.67], [0.22, 0.3, 0.25], (o) => {
+      const profile = [
+        [0, 5e-3],
+        [0.057, 5e-3],
+        [0.071, 0.013],
+        [0.078, 0.038],
+        [0.079, 0.083],
+        [0.083, 0.179],
+        [0.082, 0.208],
+        [0.076, 0.224],
+        [0.069, 0.223],
+        [0.068, 0.047],
+        [0, 0.034]
+      ];
+      const body = new LatheGeometry(profile.map(([r, y]) => new Vector2(r, y)), 48), p = body.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i), front = Math.max(0, x / 0.084) ** 10 * Math.max(0, (y - 0.177) / 0.048) ** 2;
+        p.setXYZ(i, x + 0.012 * front, y + 9e-3 * front, z);
+      }
+      body.computeVertexNormals();
+      mesh(o, body, porcelain, 0, 0, 0);
+      ring(o, 0.073, 25e-4, brassEdge, 0, 0.218, 0).castShadow = false;
+      ring(o, 0.078, 13e-4, color(11705248), 0, 0.074, 0).castShadow = false;
+      lineTube(o, [[-0.061, 0.194, 0], [-0.114, 0.18, 0], [-0.131, 0.139, 0], [-0.111, 0.086, 0], [-0.071, 0.076, 0]], 92e-4, porcelain);
+      const contents = cyl(o, 0.068, 0.068, 9e-3, new MeshPhysicalMaterial({
+        color: 12110800,
+        roughness: 0.25,
+        transparent: true,
+        opacity: 0.72,
+        depthWrite: false
+      }), 0, 0.177, 0);
+      contents.name = "jugWater";
+      contents.visible = false;
+    });
+    const pot = prop("pot", [simmer.x, simmer.base, simmer.z], [0.52, 0.215, 0.51], (o) => {
+      const profile = [
+        [0, 0],
+        [0.154, 3e-3],
+        [0.194, 0.017],
+        [0.219, 0.049],
+        [0.234, 0.104],
+        [0.232, simmer.rim],
+        [0.226, simmer.rim + 1e-3],
+        [0.221, 0.115],
+        [0.203, 0.063],
+        [0.182, 0.03],
+        [0.148, simmer.bottom],
+        [0, simmer.bottom]
+      ];
+      const panGeo = new LatheGeometry(profile.map(([r, h]) => new Vector2(r, h)), 64);
+      const outside = [], inside = [], old = panGeo.index.array, step = profile.length - 1;
+      for (let i = 0; i < old.length; i += 6) {
+        const into = i / 6 % step >= 5 ? inside : outside;
+        for (let j = 0; j < 6; j++) into.push(old[i + j]);
+      }
+      panGeo.setIndex(outside.concat(inside));
+      panGeo.addGroup(0, outside.length, 0);
+      panGeo.addGroup(outside.length, inside.length, 1);
+      const castMetal = color(5393997, { roughness: 0.6, metalness: 0.59, roughnessMap: brush });
+      const cookingFinish = new MeshPhysicalMaterial({ color: 6841185, roughness: 0.56, metalness: 0.49, clearcoat: 0.11, clearcoatRoughness: 0.46, roughnessMap: brush });
+      const pan = mesh(o, panGeo, [castMetal, cookingFinish], 0, 0, 0);
+      pan.name = "pan-shell";
+      ring(o, 0.229, 35e-4, brassEdge, 0, simmer.rim, 0);
+      const baseRing = ring(o, 0.156, 26e-4, iron, 0, 6e-3, 0);
+      baseRing.name = "pan-base-ring";
+      baseRing.castShadow = false;
+      for (const side of [-1, 1]) {
+        const rivet = round2(o, 8e-3, brassEdge, side * 0.209, 0.079, side * 0.023);
+        rivet.scale.x = 0.5;
+        rivet.name = "pan-inner-rivet";
+        rivet.castShadow = false;
+      }
+      const loop = ring(o, 0.046, 8e-3, copper, -0.258, 0.089, 0);
+      loop.scale.set(0.82, 1.04, 1);
+      const grip = group(o, 0.21, 0.08, 7e-3);
+      grip.rotation.z = 0.095;
+      function turned(name2, profile2, mat) {
+        const geo = new LatheGeometry(profile2.map(([along, r]) => new Vector2(r, along)), 32);
+        geo.rotateZ(-Math.PI / 2);
+        geo.scale(1, 0.77, 1);
+        const uv2 = geo.attributes.uv;
+        for (let i = 0; i < uv2.count; i++) uv2.setXY(i, uv2.getY(i), uv2.getX(i));
+        const m = mesh(grip, geo, mat, 0, 0, 0);
+        m.name = name2;
+        return m;
+      }
+      turned("pan-ferrule", [[0, 0], [0, 0.016], [0.023, 0.018], [0.054, 0.018], [0.062, 0.022], [0.078, 0.022], [0.08, 0.019], [0.08, 0]], copper);
+      turned("pan-walnut-grip", [
+        [0.077, 0],
+        [0.077, 0.018],
+        [0.085, 0.022],
+        [0.102, 0.025],
+        [0.134, 0.024],
+        [0.178, 0.022],
+        [0.215, 0.023],
+        [0.263, 0.027],
+        [0.285, 0.027],
+        [0.296, 0.024],
+        [0.302, 0.016],
+        [0.304, 0]
+      ], color(12883572, { map: choppingGrain(), roughness: 0.54 }));
+      for (const [x, r] of [[0.117, 0.0245], [0.259, 0.0266]]) cyl(grip, 41e-4, 41e-4, 17e-4, brassEdge, x, 0.77 * r, 0, 16).castShadow = false;
+    });
+    const { surface: liquid, apply: applySoup } = buildSoupSurface(pot, soupMat);
+    liquid.name = "pot-water";
+    const waterJet = buildWaterJet(scene);
+    let jugWork = null, tint = 0, thermal = freshThermal();
+    const bubbles = new InstancedMesh(
+      new SphereGeometry(1, 8, 5),
+      new MeshPhysicalMaterial({ color: 15918285, roughness: 0.26, transparent: true, opacity: 0.51, depthWrite: false }),
+      28
+    );
+    bubbles.name = "pan-bubbles";
+    bubbles.frustumCulled = false;
+    pot.add(bubbles);
+    const bubblePose = new Object3D();
+    const oilMat = new MeshPhysicalMaterial({
+      color: 12821107,
+      roughness: 0.2,
+      clearcoat: 0.69,
+      clearcoatRoughness: 0.21,
+      transparent: true,
+      opacity: 0.27,
+      depthWrite: false
+    });
+    const { surface: oilFilm, apply: applyOil } = buildSoupSurface(pot, oilMat, simmer.oil);
+    oilFilm.name = "pot-oil";
+    const sizzle = buildOilSizzle(pot), sizzleSources = [];
+    const middleSources = { egg: { x: -0.015, z: 8e-3, radius: 0.06 }, noodles: { x: 0.022, z: -0.018, radius: 0.08 } };
+    const vinegarTint = new Color(13804387), soyTint = new Color(6370591), sauceTint = new Color();
+    const sauceMat = new MeshPhysicalMaterial({
+      color: vinegarTint,
+      roughness: 0.17,
+      clearcoat: 0.73,
+      transparent: true,
+      opacity: 0.66,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1
+    });
+    const puddleShape = new CircleGeometry(1, 54), puddleVertices = puddleShape.attributes.position;
+    for (let i = 1; i < puddleVertices.count; i++) {
+      const x = puddleVertices.getX(i), y = puddleVertices.getY(i), a = Math.atan2(y, x);
+      const r = 1 + 0.042 * Math.sin(3 * a + 0.6) + 0.024 * Math.cos(5 * a + 2);
+      puddleVertices.setXY(i, x * r, y * r);
+    }
+    puddleShape.computeBoundingSphere();
+    const saucePool = mesh(pot, puddleShape, sauceMat, 0, 0, 0, false);
+    saucePool.name = "pot-seasoning-pool";
+    saucePool.rotation.x = -Math.PI / 2;
+    saucePool.renderOrder = 2;
+    saucePool.visible = false;
+    const grainsShape = new IcosahedronGeometry(1, 0), grainPose = new Object3D();
+    const potGrains = Object.fromEntries([["salt", 15852242], ["pepper", 4665381]].map(([id2, tint2]) => {
+      const o = new InstancedMesh(grainsShape, color(tint2, { roughness: 0.82 }), 72);
+      o.name = "pot-" + id2 + "-grains";
+      o.count = 0;
+      o.frustumCulled = false;
+      pot.add(o);
+      return [id2, o];
+    }));
+    const settledSeason = { soy: 0, vinegar: 0, salt: 0, pepper: 0 }, sauceBloom = buildSeasoningBloom(pot), sauceImpact = { id: "", x: 0, z: 0 };
+    function settleSeasoning(state, dt, flow, waterStart, oilShown, blend) {
+      const airborne = seasoning && seasoningTime < seasoning.started + 218 ? seasoning.id : null;
+      for (const id2 of Object.keys(settledSeason)) {
+        const target = id2 === "salt" ? state.salt : state.season[id2];
+        if (!target) settledSeason[id2] = 0;
+        else if (id2 !== airborne) settledSeason[id2] += (target - settledSeason[id2]) * (1 - Math.exp(-dt * 11));
+      }
+      const { soy, vinegar, salt, pepper } = settledSeason, amount = soy + vinegar;
+      const aqueous = waterStart > 0, waterLevel = aqueous ? waterStart + amount * 23e-5 * blend : 0;
+      const dry = simmer.bottom + 26e-4;
+      const level = Math.max(oilShown ? simmer.oil + 14e-4 : dry, dry + 22e-5 * amount);
+      saucePool.visible = !aqueous && amount > 0.04 && !state.served;
+      const reach = Math.min(0.158, 0.035 * Math.sqrt(amount));
+      if (seasoning) {
+        sauceImpact.id = seasoning.id;
+        sauceImpact.x = seasoning.at.x - simmer.x;
+        sauceImpact.z = seasoning.at.z - simmer.z;
+      }
+      const bloom = sauceBloom.tick({ soy, vinegar, impact: seasoning ? sauceImpact : null, water: aqueous, level: waterLevel, flow, dt, served: state.served });
+      const offset = Math.max(0, 0.146 - reach * 0.83);
+      const shift = Math.min(1, offset / Math.max(1e-5, bloom.center.length()));
+      const cx = bloom.center.x * shift, cz = bloom.center.y * shift;
+      if (saucePool.visible) {
+        sauceMat.color.copy(vinegarTint).lerp(soyTint, soy / amount);
+        sauceMat.opacity = 0.69 + Math.min(0.18, soy * 9e-3);
+        saucePool.scale.set(reach, reach * (0.86 + 0.12 * Math.min(1, Math.abs(flow.speed) * 0.4)), 1);
+        saucePool.position.x = cx;
+        saucePool.position.z = cz;
+        saucePool.position.y = level + 1e-3 * Math.sin(seasoningTime * 9e-3) * flow.ripple;
+      }
+      for (const [id2, o] of Object.entries(potGrains)) {
+        const count = id2 === "salt" ? aqueous || amount > 0.75 ? 0 : Math.round(salt * 5) : Math.round(pepper * 8);
+        o.count = Math.min(72, count);
+        o.visible = o.count > 0 && !state.served;
+        if (!o.visible) continue;
+        const radius = aqueous ? 0.15 : oilShown ? 0.121 : 0.135;
+        for (let i = 0; i < o.count; i++) {
+          const angle = i * 2.399963 + flow.angle * 0.49, d = radius * Math.sqrt((i * 43 + 13) % 73 / 73);
+          const x = Math.cos(angle) * d, z = Math.sin(angle) * d;
+          const grainLevel = aqueous ? waterLevel : Math.hypot(x - cx, z - cz) < reach ? level : oilShown ? simmer.oil : dry;
+          const wave = aqueous ? panWave(flow, x, z, simmer.water) : 0;
+          const size = (id2 === "salt" ? 19e-4 : 145e-5) * (1 + i * 11 % 13 * 0.046);
+          grainPose.position.set(x, grainLevel + wave + 7e-4, z);
+          grainPose.rotation.set(i * 0.43, i * 2.6, i * 0.78);
+          grainPose.scale.set(size, size * 0.63, size * 0.86);
+          grainPose.updateMatrix();
+          o.setMatrixAt(i, grainPose.matrix);
+        }
+        o.instanceMatrix.needsUpdate = true;
+      }
+      return { soy: Math.max(0, soy - bloom.freshSoy * 0.88), vinegar: Math.max(0, vinegar - bloom.freshVinegar * 0.78), waterLevel, level: saucePool.visible ? level : 0, reach, cx, cz, amount, soyShare: amount > 0 ? soy / amount : 0 };
+    }
+    const shelfTop = 1.055;
+    soft(work, 0.394, 0.035, 0.178, 0.01, wood, 0.268, shelfTop - 0.0175, -2.886);
+    soft(work, 0.383, 0.012, 0.012, 3e-3, brassEdge, 0.268, shelfTop + 3e-3, -2.801).castShadow = false;
+    for (const x of [0.118, 0.419]) soft(work, 0.023, 0.092, 0.035, 9e-3, copper, x, shelfTop - 0.063, -2.945);
+    const seasoningFlow = buildSeasoningFlow(scene);
+    let seasoning = null, seasoningTime = 0;
+    const bottleSpecs = {
+      oil: {
+        at: [-0.445, 0.97, -2.875],
+        r: 0.061,
+        h: 0.289,
+        tint: 8419137,
+        cap: 11370304,
+        ink: "#4b4b2b",
+        paper: "#eee4b0",
+        trim: "#a29351",
+        name: "\u98DF\u7528\u6CB9",
+        en: "COOKING OIL",
+        sill: 0.133
+      },
+      soy: {
+        at: [-0.145, 0.967, -2.74],
+        r: 0.069,
+        h: 0.232,
+        tint: 4794393,
+        cap: 8665909,
+        ink: "#652d28",
+        paper: "#f0dbb9",
+        trim: "#aa664d",
+        name: "\u751F\u62BD",
+        en: "LIGHT SOY",
+        sill: 0.102
+      },
+      vinegar: {
+        at: [0.169, shelfTop, -2.886],
+        r: 0.056,
+        h: 0.219,
+        tint: 10778693,
+        cap: 8800555,
+        ink: "#62422b",
+        paper: "#eddfbc",
+        trim: "#b99166",
+        name: "\u7C73\u918B",
+        en: "RICE VINEGAR",
+        sill: 0.09
+      },
+      pepper: {
+        at: [0.365, shelfTop, -2.886],
+        r: 0.055,
+        h: 0.152,
+        tint: 5983043,
+        cap: 3682610,
+        ink: "#40312a",
+        paper: "#dcd0bd",
+        trim: "#8a7560",
+        name: "\u9ED1\u80E1\u6912",
+        en: "BLACK PEPPER",
+        sill: 0.077
+      },
+      salt: {
+        at: [1.591, 0.969, -2.28],
+        r: 0.06,
+        h: 0.175,
+        tint: 15194574,
+        cap: 10257821,
+        ink: "#574059",
+        paper: "#f3ebec",
+        trim: "#a483a5",
+        name: "\u6D77\u76D0",
+        en: "SEA SALT",
+        sill: 0.084
+      }
+    };
+    for (const [id2, spec] of Object.entries(bottleSpecs)) {
+      const { at, r, h, tint: tint2, cap, ink, paper: paper2, trim, name: name2, en, sill } = spec;
+      const shaker = id2 === "salt" || id2 === "pepper", neck = r * (shaker ? 0.8 : id2 === "oil" ? 0.37 : 0.43);
+      const hit = id2 === "oil" ? [0.19, 0.34, 0.17] : id2 === "salt" ? [0.16, 0.25, 0.16] : [0.176, h + 0.035, 0.158];
+      prop(id2, at, hit, (o) => {
+        const plinth = h * 0.062, shoulder2 = shaker ? h * 0.77 : id2 === "oil" ? h * 0.57 : h * 0.62;
+        const profile = [
+          [0, 0],
+          [r * 0.8, 0],
+          [r * 0.95, plinth * 0.34],
+          [r, plinth],
+          [r, shoulder2],
+          [r * 0.97, shoulder2 + 8e-3],
+          [r * 0.83, h * 0.75],
+          [neck * 1.04, h * 0.846],
+          [neck, h * 0.913],
+          [0, h * 0.913]
+        ];
+        mesh(
+          o,
+          new LatheGeometry(profile.map((p) => new Vector2(...p)), 40),
+          new MeshPhysicalMaterial({
+            color: tint2,
+            roughness: id2 === "salt" ? 0.34 : 0.24,
+            clearcoat: 0.73,
+            clearcoatRoughness: 0.24
+          }),
+          0,
+          0,
+          0
+        );
+        const capMat = color(cap, { metalness: id2 === "oil" || shaker ? 0.36 : 0.1, roughness: 0.34 });
+        const collar = neck * (shaker ? 1.09 : 1.12), capY = h * 0.927;
+        cyl(o, collar, collar, 0.023, capMat, 0, capY, 0, 36);
+        ring(o, collar * 0.989, 16e-4, capMat, 0, capY - 9e-3, 0).castShadow = false;
+        const flutes = shaker ? 24 : 18;
+        const grooves = new InstancedMesh(new BoxGeometry(19e-4, 0.015, 17e-4), capMat, flutes), groovePose = new Object3D();
+        for (let i = 0; i < flutes; i++) {
+          const a = i / flutes * Math.PI * 2;
+          groovePose.position.set(Math.sin(a) * collar, capY, Math.cos(a) * collar);
+          groovePose.rotation.y = a;
+          groovePose.updateMatrix();
+          grooves.setMatrixAt(i, groovePose.matrix);
+        }
+        grooves.receiveShadow = true;
+        o.add(grooves);
+        const mouthY = capY + (shaker ? 0.014 : id2 === "oil" ? 0.041 : 0.026);
+        if (shaker) {
+          cyl(o, collar * 0.99, collar, 5e-3, capMat, 0, mouthY - 2e-3, 0, 36);
+          for (let i = 0, n = id2 === "salt" ? 7 : 5; i < n; i++) {
+            const a = i * Math.PI * 2 / (n - 1), d = i === 0 ? 0 : collar * 0.49;
+            const radius = id2 === "salt" ? 25e-4 : 31e-4;
+            cyl(o, radius, radius, 9e-4, iron, d * Math.cos(a), mouthY + 1e-3, d * Math.sin(a), 12).castShadow = false;
+          }
+        } else {
+          const spout = neck * (id2 === "oil" ? 0.46 : 0.59);
+          cyl(o, spout * 0.9, neck * 0.85, mouthY - capY - 9e-3, id2 === "oil" ? brassEdge : capMat, 0, (mouthY + capY + 9e-3) * 0.5, 0, 28);
+          ring(o, spout * 0.84, 2e-3, id2 === "oil" ? brassEdge : capMat, 0, mouthY, 0).castShadow = false;
+          cyl(o, spout * 0.71, spout * 0.71, 9e-4, iron, 0, mouthY - 1e-3, 0, 24).castShadow = false;
+        }
+        const nozzle = group(o, 0, mouthY + 1e-3, 0);
+        nozzle.name = "seasoning-mouth-" + id2;
+        const map = paint(384, 256, (ctx, w, H) => {
+          ctx.fillStyle = paper2;
+          ctx.fillRect(0, 0, w, H);
+          ctx.strokeStyle = trim;
+          ctx.lineWidth = 3;
+          ctx.strokeRect(10, 10, w - 20, H - 20);
+          ctx.strokeStyle = trim;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(48, 59);
+          ctx.lineTo(w - 48, 59);
+          ctx.stroke();
+          ctx.fillStyle = ink;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = "600 21px Georgia, serif";
+          ctx.fillText("LITTLE KITCHEN", w / 2, 37);
+          ctx.font = '700 83px "Microsoft YaHei",sans-serif';
+          ctx.fillText(name2, w / 2, 124);
+          ctx.font = "600 25px Georgia, serif";
+          ctx.fillText(en, w / 2, 190);
+          ctx.fillStyle = trim;
+          ctx.fillRect(w * 0.35, 219, w * 0.3, 4);
+        });
+        const labelArc = id2 === "oil" ? 1.98 : 1.78;
+        mesh(
+          o,
+          new CylinderGeometry(r + 12e-4, r + 12e-4, shaker ? 0.07 : 0.085, 22, 1, true, -labelArc / 2, labelArc),
+          color(16777215, { map, roughness: 0.79 }),
+          0,
+          sill,
+          0,
+          false
+        );
+        ring(o, r * 0.974, 19e-4, color(tint2, { roughness: 0.32 }), 0, plinth + 4e-3, 0).castShadow = false;
+      });
+    }
+    const diced = group(pot, 0, 0.15, 0), cooked = group(pot, 0, 0, 0), eggInPot = group(cooked, 0, 0.148, 0);
+    const panEgg = buildEggContents(eggInPot);
+    panEgg.raw.name = "pot-egg-raw";
+    panEgg.cooked.name = "pot-egg-cooked";
+    const veggieOffsets = [[-0.068, 0.058], [0.066, 0.028], [0.011, -0.09], [-0.059, -0.069], [0.069, -0.052], [6e-3, 0.066], [0.012, 4e-3], [1e-3, -0.025]];
+    const veggieLayer = (parent) => Object.fromEntries(panAddIns.map((id2, i) => {
+      const [x, z] = veggieOffsets[i], g = group(parent, x, 0, z);
+      g.scale.setScalar(0.71);
+      g.name = "meal-food-" + id2;
+      buildVegetable(id2, g, false);
+      g.visible = false;
+      return [id2, g];
+    }));
+    const veggiesInPot = veggieLayer(cooked);
+    const noodlesInPot = group(cooked, 0, 0, 0);
+    noodlesInPot.name = "pot-noodles";
+    strands(noodlesInPot, 0.153, 7e-3, dough.clone());
+    const eggAction = group(scene, 0, 0, 0), spill = group(eggAction, 0, 0, 0), splitting = group(eggAction, 0, 0, 0);
+    const eggDrop = buildEggContents(spill, 0.72);
+    eggDrop.cooked.visible = false;
+    const [shellLeft, shellRight] = buildEggShells(splitting);
+    eggAction.name = "egg-crack";
+    splitting.name = "egg-shell-split";
+    eggAction.visible = false;
+    let crack = null;
+    const spoon = prop("spoon", [1.37, 1.014, -2.11], [0.34, 0.1, 0.18], (o) => {
+      soft(o, 0.211, 0.023, 0.024, 8e-3, color(6834489, { roughness: 0.65 }), -0.035, 0.023, 0);
+      cyl(o, 45e-4, 45e-4, 2e-3, brassEdge, -0.096, 0.036, 0, 12);
+      cyl(o, 45e-4, 45e-4, 2e-3, brassEdge, -0.014, 0.036, 0, 12);
+      const face = roundedBoard(0.11, 0.074, 0.012);
+      for (const y of [-0.02, 0, 0.02]) {
+        const hole = new Path();
+        hole.absellipse(4e-3, y, 0.027, 35e-4, 0, Math.PI * 2, true, 0);
+        face.holes.push(hole);
+      }
+      const blade = new ExtrudeGeometry(face, { depth: 28e-4, bevelSize: 8e-4, bevelThickness: 6e-4, bevelSegments: 2, curveSegments: 8 });
+      blade.rotateX(-Math.PI / 2);
+      const vp = blade.attributes.position;
+      for (let i = 0; i < vp.count; i++) {
+        const x = vp.getX(i), z = vp.getZ(i);
+        vp.setY(i, vp.getY(i) + 34e-4 * (z / 0.037) ** 2 - 0.06 * x);
+      }
+      blade.computeVertexNormals();
+      mesh(o, blade, color(11117218, { metalness: 0.58, roughness: 0.32, roughnessMap: brush }), 0.115, 0.017, 0);
+      lineTube(o, [[0.05, 0.022, 0], [0.067, 0.021, 0], [0.083, 0.018, 0]], 5e-3, iron);
+    });
+    const trace = new BufferGeometry();
+    const tracePoints = new Float32BufferAttribute(new Float32Array((MAX_POINTS + 1) * 3), 3);
+    trace.setAttribute("position", tracePoints);
+    const guide = new Line(trace, new LineBasicMaterial({ color: 16769961, transparent: true, opacity: 0.86, depthTest: false }));
+    guide.frustumCulled = false;
+    guide.visible = false;
+    guide.renderOrder = 6;
+    scene.add(guide);
+    const guideEnd = round2(scene, 6e-3, basic(16770465, { depthTest: false }), 0, 0, 0, false);
+    guideEnd.visible = false;
+    guideEnd.renderOrder = 7;
+    let kitchenCeramic;
+    const bowl = prop("bowl", [-0.185, 0.949, -2.14], [0.48, 0.22, 0.46], (o) => {
+      kitchenCeramic = dish(o, porcelain, 0, 0, 0, 1.17);
+    });
+    const dryDisplay = group(bowl, 0, 0, 0);
+    dryDisplay.scale.setScalar(1.17);
+    dryDisplay.visible = false;
+    let dryRecipeState = null, dryRecipeKey = "";
+    const bowlHome = V(-0.185, 0.949, -2.14), bowlTable = V(0.99, 0.852, 0.27);
+    targets.set("serve-counter", box(scene, 0.48, 0.12, 0.41, clear, bowlHome.x, 0.997, bowlHome.z, false));
+    const served = group(bowl, 0, 0, 0);
+    const platedVeg = veggieLayer(served);
+    for (const g of Object.values(platedVeg)) g.position.y = 0.119;
+    const dressBowl = surfaceSeasoning(served, 0.16, 0.122);
+    const platedBroth = cyl(served, 0.174, 0.15, 0.016, soupMat, 0, 0.114, 0);
+    const platedNoodles = group(served, 0, 0, 0), platedSlices = group(served, 0, 0, 0), platedEgg = group(served, 0, 0, 0);
+    strands(platedNoodles, 0.151, 0.129, dough.clone());
+    platedEgg.position.y = 0.121;
+    const servedEgg = buildEggContents(platedEgg, 0.85);
+    diced.name = "pan-cut-pieces";
+    platedSlices.name = "bowl-cut-pieces";
+    platedSlices.position.y = 0.12;
+    const floorCut = group(scene, 0, 0, 0);
+    const pieces = buildCutSurfaces(cutPieces2, diced, platedSlices, floorCut);
+    function setSharedDishes(mine, incoming) {
+      for (const [name2, meal] of Object.entries({ mine, incoming })) {
+        const g = sharedBowls[name2];
+        if (g.userData.meal === meal) continue;
+        const recipe = meal ? JSON.stringify([meal.dish, meal.food, meal.visual]) : null;
+        g.userData.meal = meal;
+        if (g.userData.recipe === recipe) continue;
+        if (g.children.length) emptyMealModel(g);
+        g.userData.recipe = recipe;
+        g.visible = !!meal;
+        if (meal) buildRoomMeal(g, meal);
+      }
+    }
+    const vapour = paint(64, 64, (ctx, w, h) => {
+      const g = ctx.createRadialGradient(w * 0.5, h * 0.55, 1, w * 0.5, h * 0.5, w * 0.49);
+      g.addColorStop(0, "#fff5e8b5");
+      g.addColorStop(0.5, "#fff5e85f");
+      g.addColorStop(1, "#fff5e800");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+    });
+    const steam = Array.from({ length: 8 }, (_, i) => {
+      const a = new Sprite(new SpriteMaterial({ map: vapour, transparent: true, depthWrite: false, opacity: 0 }));
+      a.scale.setScalar(0.14 + i * 0.01);
+      scene.add(a);
+      return a;
+    });
+    const beam = new DirectionalLight(16769212, 2.38);
+    beam.position.set(-1.35, 3.02, -0.64);
+    beam.target.position.set(0.47, 0.82, -2.28);
+    beam.castShadow = true;
+    beam.shadow.mapSize.set(1024, 1024);
+    beam.shadow.camera.left = -3.4;
+    beam.shadow.camera.right = 3.4;
+    beam.shadow.camera.top = 3.1;
+    beam.shadow.camera.bottom = -3.1;
+    beam.shadow.camera.far = 10;
+    beam.shadow.camera.updateProjectionMatrix();
+    beam.shadow.bias = -45e-5;
+    beam.shadow.normalBias = 0.02;
+    beam.shadow.radius = 2.2;
+    const fill2 = new DirectionalLight(15194367, 0.8);
+    fill2.position.set(2.8, 2.8, 2.4);
+    scene.add(new HemisphereLight(16773602, 8614250, 0.88), beam, beam.target, fill2);
+    const bulb = new PointLight(16767142, 8.6, 5, 2);
+    bulb.position.set(0.8, 2.31, -0.8);
+    scene.add(bulb);
+    let motion = null, drag = null, registered = [];
+    const falls = /* @__PURE__ */ new Map();
+    const forgetCopy = (node) => {
+      if (node) {
+        scene.remove(node);
+        if (node.userData.ownsGeometry) node.geometry.dispose();
+      }
+    };
+    const destinations = {
+      tomato: [-1.16, 1.014, -2.29],
+      egg: [-0.69, 1.015, -2.06],
+      noodles: [-0.099, 0.969, -2.2],
+      chili: [-0.793, 0.971, -2.5],
+      mushroom: [-0.49, 0.97, -2.19],
+      scallion: [-0.345, 0.969, -2.01],
+      shrimp: [-0.78, 0.971, -2.74],
+      tofu: [-0.61, 0.971, -2.73],
+      corn: [-0.95, 0.971, -2.62],
+      peas: [-0.97, 0.971, -2.76],
+      salmon: [-0.57, 0.971, -2.45]
+    };
+    const fridgePos = {
+      tofu: [-2.78, 1.443, -2.168],
+      shrimp: [-2.3, 1.443, -2.181],
+      salmon: [-2.54, 1.718, -2.398],
+      tomato: [-2.73, 1.143, -2.205],
+      egg: [-2.48, 1.143, -2.205],
+      chili: [-2.26, 1.143, -2.205],
+      mushroom: [-2.75, 0.843, -2.215],
+      corn: [-2.51, 0.843, -2.2],
+      peas: [-2.275, 0.843, -2.2],
+      noodles: [-2.69, 0.523, -2.22],
+      scallion: [-2.36, 0.523, -2.22]
+    };
+    const packs = {}, packHits = {}, basket = color(13153173), paper = color(15524811), mint = color(10799542);
+    const film = new MeshPhysicalMaterial({ color: 15137007, roughness: 0.19, transparent: true, opacity: 0.16, depthWrite: false });
+    const packSpec = {
+      tofu: [0.225, 0.195, 0.076, "\u5AE9\u8C46\u8150", 7375988],
+      shrimp: [0.218, 0.195, 0.074, "\u867E\u4EC1", 12482925],
+      salmon: [0.202, 0.171, 0.069, "\u4E09\u6587\u9C7C\u67F3", 13534046],
+      tomato: [0.237, 0.191, 0.036, "\u756A\u8304", 11103325],
+      egg: [0.148, 0.164, 0.048, "\u9C9C\u9E21\u86CB", 11243878],
+      chili: [0.184, 0.168, 0.045, "\u5C0F\u7C73\u8FA3", 11298898],
+      mushroom: [0.194, 0.196, 0.06, "\u9C9C\u9999\u83C7", 9465430],
+      corn: [0.192, 0.168, 0.061, "\u7389\u7C73\u7C92", 13015366],
+      peas: [0.195, 0.168, 0.061, "\u9752\u8C46", 7377508],
+      noodles: [0.303, 0.218, 0.065, "\u9C9C\u9762\u6761", 11967064],
+      scallion: [0.168, 0.274, 0.041, "\u5C0F\u8471", 8561025]
+    };
+    for (const [id2, [w, d, h, title, tint2]] of Object.entries(packSpec)) {
+      const [x, y, z] = fridgePos[id2], g = group(scene, x, y - 0.017, z);
+      packs[id2] = g;
+      g.name = "fridge-pack-" + id2;
+      const labelHit = box(g, Math.min(w * 0.86, 0.152), 0.046, 7e-3, clear, 0, 0.019, d / 2 + 5e-3, false);
+      labelHit.userData.pantryId = id2;
+      packHits[id2] = labelHit;
+      const sealed = ["tofu", "shrimp", "corn", "peas", "noodles", "salmon"].includes(id2), rim3 = sealed ? mint : basket;
+      soft(g, w, 0.021, d, 8e-3, sealed ? paper : basket, 0, 2e-3, 0);
+      for (const side of [-1, 1]) {
+        box(g, 7e-3, h, d, sealed ? film : rim3, side * (w - 7e-3) / 2, h / 2, 0);
+        box(g, 9e-3, 6e-3, d, rim3, side * w / 2, h, 0);
+        box(g, w, h, 6e-3, sealed ? film : paper, 0, h / 2, side * (d - 6e-3) / 2);
+        box(g, w, 5e-3, 9e-3, rim3, 0, h, side * d / 2);
+      }
+      if (sealed) {
+        const seal = new PlaneGeometry(w - 0.01, d - 8e-3, 14, 10);
+        seal.rotateX(-Math.PI / 2);
+        const v = seal.attributes.position;
+        for (let i = 0; i < v.count; i++) {
+          const u = v.getX(i) / (w - 0.01) + 0.5, t = v.getZ(i) / (d - 8e-3) + 0.5, span = Math.sin(Math.PI * u) * Math.sin(Math.PI * t);
+          v.setY(i, span * (18e-4 + 12e-4 * Math.sin(11 * u + 8 * t)) + 1e-3 * span * Math.sin(24 * (u - t)));
+        }
+        seal.computeVertexNormals();
+        mesh(g, seal, film, 0, h + 2e-3, 0, false).name = "pantry-seal";
+      }
+      const tex = paint(256, 72, (ctx, W, H) => {
+        ctx.fillStyle = "#fff6df";
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#" + tint2.toString(16).padStart(6, "0");
+        ctx.fillRect(0, 0, 15, H);
+        ctx.fillStyle = "#483d38";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "bold 44px sans-serif";
+        ctx.fillText(title, W / 2, H / 2);
+      });
+      tex.colorSpace = SRGBColorSpace;
+      mesh(g, new PlaneGeometry(Math.min(w * 0.86, 0.152), 0.044), basic(16777215, { map: tex }), 0, 0.019, d / 2 + 5e-3, false);
+    }
+    const toolHomes = new Map(tools.map((id2) => [id2, props.get(id2).position.clone()]));
+    const toolFloorY = (id2) => id2 === "knife" ? 0.057 : id2 === "spoon" ? 0.013 : id2 === "shells" ? 0.018 : 4e-3;
+    function startCrack(target) {
+      if (crack) return;
+      const center2 = target === "pot" ? V(simmer.x, simmer.base + simmer.rim - 0.012, simmer.z) : V(-0.63, 1.082, -2.31);
+      const whole = visualCopy("egg", true);
+      crack = { target, center: center2, whole, t: 0 };
+      eggAction.visible = true;
+    }
+    function clearCrack() {
+      if (crack?.whole) forgetCopy(crack.whole);
+      crack = null;
+      eggAction.visible = false;
+    }
+    function tickCrack(dt) {
+      if (!crack) return;
+      const { center: center2, whole } = crack, t = crack.t;
+      crack.t += dt;
+      if (t >= 0.88) {
+        clearCrack();
+        return;
+      }
+      if (whole) {
+        whole.visible = t < 0.24;
+        whole.position.copy(center2);
+        whole.position.x += 0.115 * (1 - Math.min(1, t / 0.24));
+        whole.position.y += 0.05 + 0.055 * Math.cos(t / 0.24 * Math.PI);
+        whole.rotation.z = -0.44 + t * 1.2;
+      }
+      const open = Math.max(0, Math.min(1, (t - 0.24) / 0.38));
+      eggAction.position.copy(center2);
+      splitting.visible = t >= 0.24;
+      shellLeft.position.set(-0.025 - 0.057 * open, 0.07 + 0.02 * open, 0);
+      shellRight.position.set(0.025 + 0.058 * open, 0.07 + 0.016 * open, 0);
+      shellLeft.rotation.set(-0.7, 0, 0.87 + 1.4 * open);
+      shellRight.rotation.set(0.7, 0, -0.87 - 1.4 * open);
+      spill.visible = t >= 0.29 && t < 0.68;
+      spill.position.set(0.013, 0.079 - 0.49 * Math.max(0, t - 0.29) ** 1.45, 0);
+      spill.scale.y = 0.8 + open * 0.32;
+    }
+    function jugPose(kind, progress) {
+      jugWork = { kind, progress };
+      if (kind === "fill") dragTo("jug", V(2.14, 0.857, -2.585), 0, 0);
+      else dragTo("jug", V(simmer.x - 0.237, simmer.y + 0.288, simmer.z), 0, -1.64);
+    }
+    function stopJug() {
+      jugWork = null;
+      waterJet.hide();
+      cancelDrag();
+    }
+    const bodies = /* @__PURE__ */ new Map(), spoonPressure = /* @__PURE__ */ new Map();
+    function placeBody(b) {
+      const o = b.node, p = b.frame;
+      if (!o) return;
+      o.position.x = p ? (b.x - p.position.x) / p.scale.x : b.x;
+      o.position.z = p ? (b.z - p.position.z) / p.scale.z : b.z;
+      o.rotation.y = b.angle + b.turn;
+      if (b.rollX !== void 0) {
+        o.rotation.x = b.rollX;
+        o.rotation.z = b.rollZ;
+      }
+    }
+    function moveFood(node, key, kind, dt, flow, wet, frame = null) {
+      let b = bodies.get(key);
+      const home = node.userData.panHome ||= [node.position.x, node.position.z, node.rotation.y];
+      if (!b) {
+        const radius = frame ? 7e-3 : node.userData.foodPiece ? Math.min(0.037, Math.max(9e-3, Math.sqrt(node.userData.area || 2e-3) * 0.24)) : kind === "tomato" ? 0.035 : 0.026;
+        b = {
+          x: frame ? frame.position.x + home[0] * frame.scale.x : home[0],
+          z: frame ? frame.position.z + home[1] * frame.scale.z : home[1],
+          vx: 0,
+          vz: 0,
+          turn: 0,
+          angle: home[2],
+          kind,
+          radius
+        };
+        bodies.set(key, b);
+      }
+      b.frame = frame;
+      b.node = node;
+      moveMorsel(b, flow, wet, dt);
+      placeBody(b);
+    }
+    function update(state, now, delta, reducedMotion, flow) {
+      const { spots } = state, contents = vesselContents(state);
+      const dt = Math.min(0.06, Math.max(0, delta));
+      tickCrack(dt);
+      const hasFood = contents.tomato || contents.egg || contents.noodles || panAddIns.some((id2) => contents[id2]);
+      stepThermal(thermal, { heat: state.served ? 0 : state.heat, water: contents.water, oil: contents.oil, food: hasFood }, dt);
+      for (const n of ["knife", "mix", "jug", "pot", "spoon", "salt", "bowl"]) props.get(n).visible = true;
+      for (const [id2, home] of toolHomes) {
+        const o = props.get(id2), at = state.floor[id2];
+        o.visible = true;
+        if (at) o.position.set(at[0], toolFloorY(id2), at[1]);
+        else o.position.copy(home);
+      }
+      const shellOnFloor = state.shells === "floor", shellSpot = state.floor.shells;
+      looseShells.position.set(shellOnFloor ? shellSpot[0] : -0.42, shellOnFloor ? toolFloorY("shells") : 1.016, shellOnFloor ? shellSpot[1] : -2.6);
+      looseShells.visible = (shellOnFloor || state.shells === "counter") && !crack;
+      shellDishMesh.visible = state.shells === "counter" || !!crack;
+      const throwing = Array.from(falls.values()).some((f) => f.target === "bin");
+      bin.userData.isOpen = throwing;
+      binLid.rotation.x = MathUtils.lerp(binLid.rotation.x, throwing ? -1.12 : 0, Math.min(1, dt * 13));
+      props.get("jug").getObjectByName("jugWater").visible = state.jugFull;
+      const filling = jugWork?.kind === "fill", pouring = jugWork?.kind === "pour";
+      const phase = jugWork?.progress || 0;
+      const volume = MathUtils.clamp((phase - 0.08) / 0.79, 0, 1);
+      const edge2 = jugWork ? Math.min(1, phase * 9, (1 - phase) * 8) : 0;
+      tapLever.rotation.y = MathUtils.lerp(tapLever.rotation.y, filling ? 0.67 : 0, Math.min(1, dt * 16));
+      const waterInHand = drag?.getObjectByName("jugWater");
+      if (waterInHand) {
+        waterInHand.visible = filling ? volume > 0.035 : pouring ? volume < 0.97 : state.jugFull;
+        waterInHand.position.y = filling ? 0.052 + 0.122 * volume : pouring ? 0.175 - 0.117 * volume : 0.177;
+        const filmRadius = filling ? 0.93 + 0.07 * volume : pouring ? 1 - 0.073 * volume : 1;
+        waterInHand.scale.set(filmRadius, 1, filmRadius);
+      }
+      const fullWaterY = simmer.base + simmer.water;
+      const bottomY = fullWaterY - (1 - volume) * 0.05;
+      if (filling) waterJet.tick(V(2.14, 1.203, -2.59), V(2.14, 0.907 + 0.125 * volume, -2.585), now / 1e3, edge2, false);
+      else if (pouring) {
+        waterJet.tick(V(simmer.x - 0.014, simmer.y + 0.27, simmer.z), V(simmer.x, bottomY, simmer.z), now / 1e3, edge2, true);
+        flow.x = 0;
+        flow.z = 0;
+        flow.ripple = Math.max(flow.ripple, edge2 * 0.42);
+        flow.rippleAge = now * 1e-3 % 1;
+      } else waterJet.hide();
+      const priorHinge = hinge.rotation.y;
+      hinge.rotation.y = MathUtils.lerp(hinge.rotation.y, state.open ? -1.53 : 0, reducedMotion ? 1 : 1 - Math.exp(-delta * 10));
+      fridgeLight.intensity = 0.64 * MathUtils.smoothstep(-hinge.rotation.y, 0.025, 0.52);
+      const rail = MathUtils.smoothstep(-hinge.rotation.y, 0.95, 1.5) * 0.237;
+      runners.position.z = rail;
+      for (const [n, g] of Object.entries({ tomato: tomatoProp, egg: eggProp, noodles: noodlesProp, ...veggieProps })) {
+        if (spots[n] === "floor") {
+          const [x, z] = state.floor[n];
+          g.position.set(x, n === "egg" ? 6e-3 : 3e-3, z);
+        } else g.position.fromArray(spots[n] === "fridge" ? fridgePos[n] : spots[n] === "board" ? boardHomes[n] : destinations[n]);
+        packs[n].position.z = fridgePos[n][2] + rail;
+        if (spots[n] === "fridge") g.position.z += rail;
+        packs[n].visible = state.open && spots[n] === "fridge" && drag?.userData.kitchenDrag !== n;
+        g.visible = spots[n] === "fridge" ? state.open : !["mix", "pot", "bin", "eaten"].includes(spots[n]);
+      }
+      const board = boardParts(state), potContents = potParts(state);
+      const wet = !!contents.water;
+      const heatFood = (id2, kind, thin = 1) => {
+        if (state.served) return state.cook[id2] || [0, 0];
+        const pair = state.cook[id2] ||= [0, 0];
+        if (!falls.has(id2) && !(kind === "egg" && crack) && dt > 0) warmPortion(pair, kind, thermal.temperature, wet, dt, thin);
+        return pair;
+      };
+      const changedCuts = pieces.update(state, board, potContents, floorParts(state));
+      if (changedCuts) {
+        for (const id2 of registered) {
+          targets.delete(id2);
+          props.delete(id2);
+        }
+        registered = [];
+        for (const [id2, object] of pieces.boardObjects) {
+          targets.set(id2, object);
+          props.set(id2, object);
+          registered.push(id2);
+        }
+      }
+      for (const object of pieces.boardObjects.values()) object.visible = true;
+      cutPieces2.visible = board.length > 0;
+      for (const id2 of cuttable) for (const mesh2 of prepMeshes[id2])
+        mesh2.visible = spots[id2] !== "board" || !cutsFor(state, id2).length;
+      beaten.visible = spots.egg === "mix" && (!crack || crack.t > 0.68);
+      const preview = pouring && volume > 0.025;
+      liquid.visible = (contents.water || preview) && !state.served;
+      const waterStart = preview ? simmer.water + bottomY - fullWaterY : simmer.water;
+      liquid.scale.set(preview ? 0.57 + 0.43 * volume : 1, 1, preview ? 0.57 + 0.43 * volume : 1);
+      diced.visible = (contents.tomato || potContents.length > 0) && !state.served;
+      const changing = contents.water && thermal.temperature > 47 && (contents.tomato || contents.egg || panAddIns.some((id2) => contents[id2]));
+      tint = MathUtils.lerp(tint, changing ? 1 : 0, dt * (changing ? 0.56 : 2.5));
+      oilFilm.visible = state.oil > 0 && !state.water && !state.served;
+      const amount = MathUtils.clamp(state.oil / 45, 0, 1);
+      const filmed = 0.4 + 0.57 * Math.sqrt(amount);
+      oilFilm.scale.set(filmed, 1, filmed);
+      oilMat.opacity = 0.15 + 0.18 * Math.sqrt(amount);
+      const sauce = settleSeasoning(state, dt, flow, liquid.visible ? waterStart : 0, oilFilm.visible, preview ? volume : 1);
+      function glazeFor(id2, kind, node, portion = false) {
+        if (!glazeFoods.includes(kind)) return null;
+        if (!state.served && !contents.water && saucePool.visible && node.visible) {
+          const d = Math.hypot(node.position.x - sauce.cx, node.position.z - sauce.cz);
+          const depth = Math.min(1, sauce.amount / 3.5), extent = portion ? MathUtils.clamp(Math.sqrt(node.userData.area || 0) * 0.26, 0.01, 0.021) : 0.03;
+          const contact = depth * (1 - MathUtils.smoothstep(d, Math.max(3e-3, sauce.reach * 0.44), sauce.reach + extent));
+          if (contact > 0.015) (state.glaze ||= {})[id2] = coatSurface(state.glaze?.[id2], contact, sauce.soyShare, dt, kind);
+        }
+        return state.glaze?.[id2];
+      }
+      const { waterLevel } = sauce;
+      liquid.position.y = liquid.visible ? waterLevel - simmer.water : 0;
+      soupMat.color.copy(clearTint).lerp(contents.tomato || contents.chili ? tomatoTint : eggTint, tint * 0.86);
+      if (sauce.vinegar + sauce.soy > 0) {
+        sauceTint.copy(vinegarTint).lerp(soyTint, sauce.soy / (sauce.vinegar + sauce.soy));
+        soupMat.color.lerp(sauceTint, Math.min(0.64, sauce.vinegar * 9e-3 + sauce.soy * 0.019));
+      }
+      soupMat.opacity = preview ? 0.21 + 0.25 * volume : 0.46 + tint * 0.32;
+      const foodBed = liquid.visible ? waterLevel : oilFilm.visible ? simmer.oil : simmer.bottom + 4e-3;
+      diced.position.y = foodBed - 5e-4;
+      tickSeasoning(now, dt, Math.max(foodBed, sauce.level), liquid.visible || oilFilm.visible || saucePool.visible, flow);
+      cooked.visible = !state.served;
+      noodlesInPot.visible = contents.noodles;
+      noodlesInPot.position.y = foodBed;
+      for (const id2 of panAddIns) {
+        const g = veggiesInPot[id2];
+        g.visible = spots[id2] === "pot" && !falls.has(id2);
+        g.position.y = foodBed + (state.hot ? 3e-3 * Math.sin(now * 0.016) : 0);
+        platedVeg[id2].visible = spots[id2] === "pot";
+        if (spots[id2] === "pot") {
+          const pair = heatFood(id2, id2);
+          foodLook(state.served ? platedVeg[id2] : g, id2, pair, glazeFor(id2, id2, g));
+          if (!state.served) {
+            if (id2 === "corn" || id2 === "peas") g.children.forEach((grain, i) => moveFood(grain, id2 + i, id2, dt, flow, wet, g));
+            else moveFood(g, id2, id2, dt, flow, wet);
+          }
+        }
+      }
+      const eggReady = contents.egg && (!crack || crack.t > 0.68) && motion?.verb !== "mix";
+      eggInPot.visible = eggReady;
+      if (contents.egg) {
+        const pair = heatFood("egg", "egg");
+        eggLook(panEgg, pair, state.stirred > 0.06 || wet, wet);
+        eggLook(servedEgg, pair, state.stirred > 0.06 || wet, wet);
+      }
+      eggInPot.position.y = foodBed + 8e-3;
+      if (contents.noodles) {
+        const pair = heatFood("noodles", "noodles");
+        foodLook(noodlesInPot, "noodles", pair);
+        foodLook(platedNoodles, "noodles", pair);
+      }
+      if (liquid.visible) applySoup(flow);
+      if (oilFilm.visible) applyOil(flow);
+      const heatedFish = /* @__PURE__ */ new Set();
+      for (const o of (state.served ? platedSlices : diced).children) {
+        const kind = o.userData.portionKind, id2 = o.userData.foodPiece || kind;
+        if (!kind) continue;
+        const thin = o.userData.foodPiece ? Math.min(0.94, 0.44 + Math.sqrt(o.userData.area || 5e-3) * 3.7) : 1;
+        const cookedFrom = o.userData.cookFrom;
+        const pair = cookedFrom && heatedFish.has(cookedFrom) ? state.cook[cookedFrom] : heatFood(cookedFrom || id2, kind, thin);
+        if (cookedFrom) heatedFish.add(cookedFrom);
+        foodLook(o, kind, pair, cookedFrom ? state.glaze?.[cookedFrom] : glazeFor(id2, kind, o, true));
+        if (!state.served && !wet && kind === "salmon" && !cookedFrom && !state.fishFlakes?.includes(id2)) {
+          const level = flakePressure(spoonPressure.get(id2) || 0, pair[0], flow, Math.hypot(o.position.x - flow.x, o.position.z - flow.z), dt);
+          spoonPressure.set(id2, level);
+          if (level >= 1) {
+            const raw = potContents.find((p) => p.id === id2);
+            if (raw && fishFlakeParts(raw).length === 2) {
+              state.fishFlakes = [...state.fishFlakes || [], id2];
+              const body = bodies.get(id2);
+              if (body) for (const j of [0, 1]) {
+                const side = j === 0 ? 1 : -1, span = 0.011 * side;
+                const offset = (dir) => span * dir;
+                bodies.set(id2 + "~" + j, { ...body, node: null, x: body.x + offset(0.57), z: body.z - offset(0.82), vx: body.vx + span * 8, vz: body.vz - span * 7, radius: body.radius * 0.73 });
+              }
+              bodies.delete(id2);
+              spoonPressure.delete(id2);
+              continue;
+            }
+            spoonPressure.set(id2, 0);
+          }
+        }
+        if (!state.served) {
+          moveFood(o, id2, kind, dt, flow, wet);
+          o.position.y = panWave(flow, o.position.x, o.position.z, foodBed) + 2e-3;
+          o.rotation.z = (wet ? 0.13 : 0.045) * flow.ripple * Math.sin(flow.angle + (o.userData.floatPhase || 0));
+        }
+      }
+      if (!state.served && bodies.size > 1) {
+        separateMorsels(bodies.values());
+        for (const b of bodies.values()) placeBody(b);
+      }
+      const plated = state.served;
+      sizzleSources.length = 0;
+      if (!plated && oilFilm.visible) {
+        for (const body of bodies.values()) {
+          if (sizzleSources.length >= 12) break;
+          const n = body.node;
+          if (n?.parent && n.visible && n.parent.visible && (!body.frame || body.frame.parent?.visible)) {
+            body.sizzleRadius = body.kind === "salmon" && !n.userData.foodPiece ? Math.max(0.045, body.radius) : body.radius;
+            sizzleSources.push(body);
+          }
+        }
+        if (eggReady) sizzleSources.push(middleSources.egg);
+        if (noodlesInPot.visible) sizzleSources.push(middleSources.noodles);
+      }
+      sizzle.tick({
+        seconds: now * 1e-3,
+        dt,
+        temperature: thermal.temperature,
+        oiled: oilFilm.visible,
+        wet,
+        served: plated,
+        sources: sizzleSources,
+        level: foodBed,
+        agitation: flow.brush ? Math.hypot(flow.dx, flow.dz) : 0,
+        reducedMotion
+      });
+      if (plated && state.bowlSpot === "floor" && state.floor.bowl) bowl.position.set(state.floor.bowl[0], 0.01, state.floor.bowl[1]);
+      else bowl.position.copy(plated && state.bowlSpot === "table" ? bowlTable : bowlHome);
+      const dryPlated = plated && dishType(state) === "kitchen-fry";
+      if (dryRecipeState !== state) {
+        dryRecipeState = state;
+        const recipe = dryPlated ? { dish: "kitchen-fry", food: mealFoodIds(state), visual: mealVisual(state) } : null;
+        const key = recipe ? JSON.stringify(recipe) : "";
+        if (key !== dryRecipeKey) {
+          emptyMealModel(dryDisplay);
+          dryRecipeKey = key;
+          if (recipe) buildRoomMeal(dryDisplay, recipe);
+        }
+      }
+      kitchenCeramic.visible = !dryPlated;
+      dryDisplay.visible = dryPlated;
+      served.visible = plated && !dryPlated;
+      heat.material.opacity = state.hot && !plated ? 0.14 + state.heat * 0.15 + 0.057 * Math.sin(now * 8e-3) : 0;
+      needle.rotation.y = MathUtils.lerp(needle.rotation.y, state.heat * 0.58, Math.min(1, dt * 13));
+      bubbles.visible = contents.water && !plated && thermal.boil > 0.09;
+      if (bubbles.visible) {
+        const count = Math.ceil(bubbles.count * thermal.boil);
+        for (let i = 0; i < bubbles.count; i++) {
+          const s = now * (67e-5 + i % 7 * 9e-5) + i * 0.618, u = s - Math.floor(s), a = i * 2.39996;
+          const r = 0.016 + 0.129 * Math.sqrt(i * 0.672137 % 1);
+          bubblePose.position.set(r * Math.cos(a), waterLevel - 8e-3 + u * 0.019, r * Math.sin(a));
+          const size = i < count ? (2e-3 + 6e-3 * Math.sin(u * Math.PI)) * thermal.boil : 0;
+          bubblePose.scale.set(size, size * (0.75 + 0.35 * u), size);
+          bubblePose.updateMatrix();
+          bubbles.setMatrixAt(i, bubblePose.matrix);
+        }
+        bubbles.instanceMatrix.needsUpdate = true;
+      }
+      pilot.material.color.setHex(state.hot ? 15768171 : 6438723);
+      platedBroth.visible = contents.water;
+      if (plated) {
+        dressBowl({ ...state.season, oil: state.oil }, contents.water);
+        const floor2 = contents.water ? 0.119 : 0.058;
+        platedEgg.position.y = floor2;
+        platedSlices.position.y = floor2;
+        platedNoodles.position.y = contents.water ? 0 : -0.061;
+        for (const id2 of panAddIns) platedVeg[id2].position.y = floor2;
+      }
+      platedNoodles.visible = contents.noodles;
+      platedEgg.visible = contents.egg;
+      platedSlices.visible = contents.tomato || potContents.length > 0;
+      const steamOpacity = plated ? Math.min(0.26, thermal.steam) : thermal.steam * (wet ? 1 : 0.83);
+      for (const [i, s] of steam.entries()) {
+        const t = reducedMotion ? i / steam.length : (now * 48e-5 + i * 0.153) % 1;
+        const origin = plated ? bowl.position : pot.position;
+        s.visible = steamOpacity > 0.023;
+        const activeSource = !plated && !wet && sizzleSources.length ? sizzleSources[i % sizzleSources.length] : null;
+        const dx = (activeSource?.x || 0) * (0.82 - 0.25 * t), dz = (activeSource?.z || 0) * (0.82 - 0.25 * t);
+        s.position.set(origin.x + dx + Math.sin(i + t * 5) * (0.025 + 0.062 * t), origin.y + (activeSource ? 0.11 : 0.21) + t * 0.43, origin.z + dz + Math.cos(i + t * 4) * 0.053);
+        s.material.opacity = Math.sin(t * Math.PI) * 0.35 * steamOpacity;
+        s.scale.set(0.1 + t * 0.15, 0.14 + t * 0.18, 1);
+      }
+      if (motion) {
+        const f = Math.min(1, (now - motion.start) / 400), src = motion.mesh;
+        src.position.lerpVectors(motion.from, motion.to, f);
+        src.position.y += Math.sin(Math.PI * f) * 0.19;
+        src.rotation.z = motion.verb === "knife" ? -0.4 + Math.sin(f * Math.PI) * 0.6 : Math.sin(f * Math.PI) * 1.02;
+        if (f >= 1) {
+          forgetCopy(src);
+          motion = null;
+        } else if (props.has(motion.verb)) props.get(motion.verb).visible = false;
+      }
+      const wasFalling = falls.size > 0;
+      for (const [id2, fall] of falls) {
+        const time = fall.elapsed;
+        fall.elapsed += MathUtils.clamp(delta, 0, 0.08);
+        if (time >= fall.path.end) {
+          if (fall.target === "pot" && (state.water || state.oil > 0)) {
+            flow.x = fall.to.x - simmer.x;
+            flow.z = fall.to.z - simmer.z;
+            flow.rippleAge = 0;
+            const volume2 = { tofu: 0.95, tomato: 1, peas: 0.35, corn: 0.4, scallion: 0.33, shrimp: 0.6 }[id2] ?? 0.56;
+            flow.ripple = Math.max(flow.ripple, Math.min(1, volume2 * Math.sqrt((fall.from.y - fall.to.y) / 0.43)) * (state.water ? 1 : 0.45));
+          }
+          forgetCopy(fall.mesh);
+          falls.delete(id2);
+          continue;
+        }
+        const t = Math.min(1, time / Math.max(0.016, fall.path.impact));
+        fall.mesh.position.lerpVectors(fall.from, fall.to, t);
+        fall.mesh.position.y = fall.to.y + fall.path.sample(time);
+        const turn = id2 === "bowl" ? 0.11 : fall.target === "floor" ? 0.68 : 0.33;
+        fall.mesh.rotation.set((id2 === "knife" ? -Math.PI / 2 : 0) + Math.sin(t * Math.PI) * turn, turn * Math.sin(t * Math.PI), turn * Math.sin(2 * t * Math.PI));
+        if (props.has(id2)) props.get(id2).visible = false;
+        if (fall.target === "pot") {
+          if (id2 === "noodles") noodlesInPot.visible = false;
+          else if (veggiesInPot[id2]) veggiesInPot[id2].visible = false;
+        }
+      }
+      if (!state.served) {
+        diced.children.forEach((o) => {
+          o.visible = !falls.has(o.userData.foodPiece || (o.userData.wholeTomato ? "tomato" : null));
+        });
+      }
+      if (plated && ["desk", "carried"].includes(state.bowlSpot)) bowl.visible = false;
+      if (drag?.userData.kitchenDrag && props.has(drag.userData.kitchenDrag)) props.get(drag.userData.kitchenDrag).visible = false;
+      return changedCuts || Math.abs(priorHinge - hinge.rotation.y) > 0.012 || !!motion || wasFalling || !!crack || !!jugWork || !!throwing;
+    }
+    function visualCopy(id2, temporaryGeometry = false) {
+      const g = props.get(id2);
+      if (!g) return null;
+      const o = g.clone(true);
+      o.visible = true;
+      if (temporaryGeometry && isPiece(id2)) {
+        o.geometry = o.geometry.clone();
+        o.userData.ownsGeometry = true;
+      }
+      scene.add(o);
+      return o;
+    }
+    function cancelDrag() {
+      if (drag) {
+        forgetCopy(drag);
+        drag = null;
+      }
+      guide.visible = false;
+      guideEnd.visible = false;
+      endSeasoning(0, true);
+    }
+    function bladeLine(path, pending = false) {
+      const points = path.slice(0, MAX_POINTS);
+      points.forEach((p, i) => tracePoints.setXYZ(i, p.x, p.y + 0.049, p.z));
+      trace.setDrawRange(0, points.length);
+      tracePoints.needsUpdate = true;
+      guide.visible = points.length > 1;
+      guide.material.opacity = pending ? 0.55 : 0.86;
+      guideEnd.visible = pending && guide.visible;
+      if (guideEnd.visible) {
+        guideEnd.position.copy(points.at(-1));
+        guideEnd.position.y += 0.049;
+      }
+    }
+    function dragTo(id2, point, angle = null, tilt = 0) {
+      if (drag && drag.userData.kitchenDrag !== id2) {
+        forgetCopy(drag);
+        drag = null;
+      }
+      if (!drag) {
+        drag = visualCopy(id2);
+        if (drag) drag.userData.kitchenDrag = id2;
+      }
+      if (drag) {
+        drag.userData.aim = true;
+        drag.scale.setScalar(1);
+        drag.position.copy(point);
+        drag.position.y += angle === null ? 0.05 : 0;
+        if (angle !== null) {
+          drag.rotation.set(0, -angle, tilt, "YXZ");
+          const [tipX, tipY] = id2 === "spoon" ? [0.114, 0.022] : id2 === "knife" ? [0.09, 9e-3] : [0, 0];
+          const along = tipX * Math.cos(tilt) - tipY * Math.sin(tilt);
+          drag.position.x -= Math.cos(angle) * along;
+          drag.position.z -= Math.sin(angle) * along;
+          drag.position.y -= tipX * Math.sin(tilt) + tipY * Math.cos(tilt);
+        }
+      }
+    }
+    const hand = V(), handRotation = new Quaternion(), pourRotation = new Quaternion(), scratchRotation = new Quaternion(), pourEuler = new Euler(0, 0, 0, "YXZ");
+    const nozzleWorld = V(), nozzleOffset = V(), seasonLanding = V(), seasonTiltStart = V(), axisY = V(0, 1, 0), axisZ = V(0, 0, 1);
+    function startSeasoning(point, now, id2) {
+      if (seasoning?.id !== id2 || seasoning.released || now > seasoning.until + 380) {
+        seasoning = {
+          id: id2,
+          aim: point.clone(),
+          at: point.clone(),
+          started: seasoningTime,
+          until: now + 340,
+          stop: null,
+          snapped: false,
+          returning: false,
+          wrist: 0
+        };
+      } else {
+        seasoning.aim.copy(point);
+        seasoning.until = now + 340;
+        seasoning.returning = false;
+      }
+    }
+    function aimSeasoning(point) {
+      if (seasoning && !seasoning.returning) seasoning.aim.copy(point);
+    }
+    function endSeasoning(now, abort = false) {
+      if (abort) {
+        seasoning = null;
+        seasoningFlow.clear();
+        return;
+      }
+      if (seasoning) {
+        seasoning.released = true;
+        seasoning.until = Math.min(seasoning.until, now);
+      }
+    }
+    function tickSeasoning(now, dt, bed, wet, flow) {
+      const clock = seasoningTime += dt * 1e3;
+      seasonLanding.set(simmer.x, simmer.base + bed, simmer.z);
+      if (!seasoning || !drag) {
+        seasoningFlow.update(clock, null, null, seasonLanding, 0, 0, wet);
+        return;
+      }
+      const a = seasoning;
+      if (a.stop === null && now >= a.until && clock >= a.started + 145) a.stop = clock;
+      if (a.stop !== null && clock > a.stop + 310) {
+        a.returning = true;
+        seasoningFlow.update(clock, null, null, seasonLanding, 0, 0, wet);
+        return;
+      }
+      const shaker = a.id === "pepper" || a.id === "salt", tilt = shaker ? -2.77 : -1.85;
+      a.at.lerp(a.aim, 1 - Math.exp(-dt * 22));
+      seasonLanding.x = a.at.x;
+      seasonLanding.z = a.at.z;
+      const active = a.stop === null, shake = active && shaker ? Math.sin(clock * 0.038) * 0.24 : 0;
+      const nozzle = drag.getObjectByName("seasoning-mouth-" + a.id);
+      const time = Math.min(1, Math.max(0, (clock - a.started) / 85));
+      if (!a.snapped) {
+        seasonTiltStart.copy(drag.position);
+        pourRotation.copy(drag.quaternion);
+        a.snapped = true;
+      }
+      const u = 1 - (1 - time) ** 3;
+      nozzleWorld.set(a.at.x + (shaker ? -0.02 : -0.038), seasonLanding.y + (shaker ? 0.255 : 0.235), a.at.z - 0.013);
+      pourEuler.set(shake * 0.34, -0.11, tilt + shake);
+      drag.quaternion.copy(pourRotation).slerp(handRotation.setFromEuler(pourEuler), u);
+      drag.scale.setScalar(0.94 + 0.06 * u);
+      nozzleOffset.copy(nozzle.position).multiplyScalar(drag.scale.x).applyQuaternion(drag.quaternion);
+      drag.position.copy(nozzleWorld).sub(nozzleOffset).lerp(seasonTiltStart, 1 - u);
+      drag.userData.aim = true;
+      nozzle.getWorldPosition(nozzleWorld);
+      const ready = a.started + 56;
+      seasoningFlow.update(clock, a.id, nozzleWorld, seasonLanding, ready, a.stop ?? clock + 1, wet);
+      if (active && wet && !shaker && clock > ready + 180) {
+        flow.x = seasonLanding.x - simmer.x;
+        flow.z = seasonLanding.z - simmer.z;
+        flow.ripple = Math.max(flow.ripple, 0.17);
+      }
+    }
+    function carry(id2, camera, bite = 0) {
+      if (!id2) {
+        if (drag) cancelDrag();
+        return;
+      }
+      if (drag?.userData.kitchenDrag === id2 && drag.userData.aim && !seasoning?.returning) return;
+      if (drag && drag.userData.kitchenDrag !== id2) cancelDrag();
+      if (!drag) {
+        drag = visualCopy(id2);
+        if (drag) drag.userData.kitchenDrag = id2;
+      }
+      if (drag) {
+        const scale = id2 === "pot" ? 0.67 : 0.94;
+        hand.set(0.27 - 0.22 * bite, -0.245 + 0.16 * bite, -0.63 + 0.39 * bite).applyQuaternion(camera.quaternion).add(camera.position);
+        handRotation.copy(camera.quaternion).multiply(scratchRotation.setFromAxisAngle(axisY, id2 === "knife" ? -0.54 : 0.18)).multiply(scratchRotation.setFromAxisAngle(axisZ, id2 === "knife" ? 0.13 : 0.04));
+        if (seasoning?.returning && seasoning.id === id2) {
+          const a = seasoning;
+          a.wrist += 1;
+          drag.position.lerp(hand, 0.31);
+          drag.quaternion.slerp(handRotation, 0.31);
+          drag.scale.setScalar(MathUtils.lerp(drag.scale.x, scale, 0.31));
+          if (drag.position.distanceToSquared(hand) > 1e-4 && a.wrist < 10) return;
+          seasoning = null;
+        }
+        drag.userData.aim = false;
+        drag.scale.setScalar(scale);
+        drag.position.copy(hand);
+        drag.quaternion.copy(handRotation);
+      }
+    }
+    function animate(from, to, at, point = null) {
+      if (!to || !props.has(from) || !props.has(to)) return;
+      if (motion) forgetCopy(motion.mesh);
+      const original = props.get(from), held = drag?.userData.kitchenDrag === from ? drag : original;
+      const o = visualCopy(from, true);
+      if (!o) return;
+      const src = held.getWorldPosition(new Vector3()), dest = point?.clone() || props.get(to).getWorldPosition(new Vector3());
+      if (isPiece(from) && to === "board") dest.y = 1.018;
+      else dest.y += 0.13;
+      motion = { mesh: o, from: src, to: dest, start: at, verb: from };
+    }
+    function dropFood(id2, target, point = null) {
+      const original = props.get(id2);
+      if (!original) return;
+      const held = drag?.userData.kitchenDrag === id2 ? drag : original;
+      const src = held.getWorldPosition(new Vector3()), o = visualCopy(id2, true);
+      if (!o) return;
+      let dest;
+      if (target === "table") dest = bowlTable.clone();
+      else if (target === "serve-counter") dest = bowlHome.clone();
+      else if (target === "bin") dest = V(bin.position.x, 0.3, bin.position.z);
+      else if (target === "rest") dest = toolHomes.get(id2)?.clone();
+      else if (target === "floor") dest = point && V(point.x, toolHomes.has(id2) || id2 === "shells" ? toolFloorY(id2) : id2 === "egg" ? 6e-3 : 3e-3, point.z);
+      else if (target === "pot") {
+        const dx = (point?.x ?? simmer.x) - simmer.x, dz = (point?.z ?? simmer.z) - simmer.z;
+        const k = Math.min(1, 0.136 / (Math.hypot(dx, dz) || 1));
+        dest = V(simmer.x + dx * k, simmer.y, simmer.z + dz * k);
+      } else if (target === "board") dest = point ? V(point.x, 1.017, point.z) : V(...boardHomes[id2]);
+      else dest = V(...destinations[id2]);
+      if (!dest) {
+        forgetCopy(o);
+        return;
+      }
+      const horizontal = Math.hypot(src.x - dest.x, src.z - dest.z);
+      if (target !== "floor" && horizontal > 0.38) {
+        src.x = dest.x;
+        src.z = dest.z;
+      } else if (horizontal > 0.38) {
+        src.x = dest.x + (src.x - dest.x) * 0.38 / horizontal;
+        src.z = dest.z + (src.z - dest.z) * 0.38 / horizontal;
+      }
+      src.y = dest.y + MathUtils.clamp(src.y - dest.y, 0.2, target === "floor" ? 1.6 : 0.57);
+      const elasticity = { peas: 0.38, corn: 0.22, tomato: 0.23, tofu: 0.025, shrimp: 0.07, noodles: 0.04, egg: 0.1, knife: 0.07, bowl: 0.055, spoon: 0.15 };
+      const bounce = target === "pot" || target === "bin" ? 0 : (elasticity[id2] ?? 0.13) * (target === "floor" ? 1 : 0.73);
+      o.position.copy(src);
+      o.rotation.set(0, 0, 0);
+      falls.set(id2, { from: src, to: dest, elapsed: 0, path: makeDrop(src.y - dest.y, bounce), mesh: o, target });
+    }
+    function clearFalls() {
+      for (const f of falls.values()) forgetCopy(f.mesh);
+      falls.clear();
+      bodies.clear();
+      spoonPressure.clear();
+      sizzle.reset();
+      sauceBloom.reset();
+      clearCrack();
+      stopJug();
+      tint = 0;
+      thermal = freshThermal();
+    }
+    return {
+      scene,
+      targets,
+      packHits,
+      props,
+      beam,
+      sharedBowls,
+      update,
+      dragTo,
+      cancelDrag,
+      animate,
+      bladeLine,
+      carry,
+      dropFood,
+      clearFalls,
+      setSharedDishes,
+      startCrack,
+      jugPose,
+      stopJug,
+      heatStatus(state) {
+        const level = heatLevels[state.heat] || heatLevels[0];
+        if (!state.heat) return thermal.temperature > 48 ? "\u5173\u706B \xB7 \u8FD8\u6709\u4F59\u6E29" : "\u5173\u706B";
+        if (thermal.boil > 0.72) return level + " \xB7 \u6C34\u5728\u6CB8\u817E";
+        if (thermal.boil > 0.14) return level + " \xB7 \u6C34\u5728\u8F7B\u8F7B\u5192\u6CE1";
+        if (!state.water && thermal.temperature > 120) return level + " \xB7 \u9505\u5DF2\u70ED";
+        return level + " \xB7 \u6B63\u5728\u5347\u6E29";
+      },
+      isFalling: (id2) => falls.has(id2) || id2 === "shells" && !!crack,
+      restingPoint: (id2) => toolHomes.get(id2)?.clone(),
+      get falling() {
+        return falls.size + (crack ? 1 : 0);
+      },
+      startSeasoning,
+      aimSeasoning,
+      endSeasoning,
+      releaseMaterials() {
+        cancelDrag();
+        clearFalls();
+        pieces.dispose();
+        scene.environment?.dispose();
+        scene.environment = null;
+      }
+    };
+  }
+
+  // room-kitchen-delivery.js
+  var deliveryBounds = Object.freeze([-4.82, -3.47, -3.97, -3.23]);
+  function mountRoomDelivery(scene, camera, box3, dispose, role, reducedMotion = false) {
+    const furniture = new Group();
+    scene.add(furniture);
+    const walnut = new MeshStandardMaterial({ color: 8938359, roughness: 0.65 });
+    const trim = new MeshStandardMaterial({ color: 11439984, roughness: 0.42, metalness: 0.28 });
+    const mat = new MeshStandardMaterial({ color: 8942231, roughness: 0.91 });
+    const deskX = -4.14, deskZ = -3.59;
+    box3(furniture, [1.35, 0.065, 0.7], walnut, [deskX, 0.8325, deskZ]);
+    box3(furniture, [1.28, 0.053, 0.062], walnut, [deskX, 0.773, deskZ + 0.29]);
+    for (const x of [deskX - 0.56, deskX + 0.56]) for (const z of [deskZ - 0.25, deskZ + 0.25]) {
+      box3(furniture, [0.059, 0.808, 0.061], walnut, [x, 0.408, z]);
+      box3(furniture, [0.063, 0.04, 0.065], trim, [x, 0.027, z]);
+    }
+    const roomSpots = {
+      lynn: { own: new Vector3(deskX - 0.238, 0.871, deskZ + 0.035), gift: new Vector3(deskX + 0.241, 0.871, deskZ + 0.035) },
+      david: { own: new Vector3(davidRoomX + 2.25, 0.879, 2.465), gift: new Vector3(davidRoomX + 2.78, 0.879, 2.46) }
+    };
+    const wovenEdge = new MeshStandardMaterial({ color: 11574183, roughness: 0.96 });
+    for (const { own, gift } of Object.values(roomSpots)) {
+      for (const at of [own, gift]) {
+        const g = new Group();
+        g.position.copy(at);
+        furniture.add(g);
+        const center2 = new Mesh(new CylinderGeometry(0.199, 0.199, 25e-4, 56), mat);
+        const hem = new Mesh(new TorusGeometry(0.194, 12e-4, 5, 48), wovenEdge);
+        center2.position.y = -25e-4;
+        center2.receiveShadow = true;
+        hem.position.y = -11e-4;
+        hem.rotation.x = -Math.PI / 2;
+        g.add(center2, hem);
+      }
+    }
+    const other = role === "lynn" ? "david" : "lynn", look = new Raycaster(), ndc = new Vector2(), hand = new Vector3(), facing = new Euler(0, 0, 0, "YXZ");
+    const zones = {};
+    for (const [id2, { own, gift }] of Object.entries(roomSpots)) {
+      const hit = box3(
+        furniture,
+        [1.13, 0.48, 0.67],
+        new MeshBasicMaterial({ visible: false }),
+        [(own.x + gift.x) / 2, own.y + 0.1, own.z]
+      );
+      hit.castShadow = false;
+      hit.receiveShadow = false;
+      zones[id2] = hit;
+    }
+    const plates = /* @__PURE__ */ new Map();
+    function display(key, meal, point, visible = true) {
+      const previous = plates.get(key), signature = meal ? previous?.ref === meal ? previous.signature : JSON.stringify([meal.dish, meal.food, meal.visual]) : null;
+      if (previous && previous.signature !== signature) {
+        previous.mesh.removeFromParent();
+        dispose(previous.mesh);
+        plates.delete(key);
+      }
+      if (!meal) return;
+      let slot = plates.get(key);
+      if (!slot) {
+        const mesh2 = buildRoomMeal(scene, meal);
+        mesh2.name = "room-meal-" + key;
+        slot = { signature, mesh: mesh2 };
+        plates.set(key, slot);
+      }
+      slot.ref = meal;
+      slot.mesh.visible = visible;
+      if (point) slot.mesh.position.copy(point);
+    }
+    function sync(plate, position, incoming, outgoing, inKitchen) {
+      const carried = position === "carried", visible = !inKitchen;
+      if (carried && visible) {
+        hand.set(0.247, -0.445, -0.94).applyQuaternion(camera.quaternion).add(camera.position);
+      }
+      display("local", carried || position === "desk" ? plate : null, carried ? hand : roomSpots[role].own, visible);
+      const dish2 = plates.get("local")?.mesh;
+      if (dish2) {
+        facing.setFromQuaternion(camera.quaternion, "YXZ");
+        dish2.rotation.set(carried && !reducedMotion ? MathUtils.clamp(facing.x * 0.13, -0.07, 0.07) : 0, carried ? facing.y : 0, 0, "YXZ");
+      }
+      display("incoming", incoming, roomSpots[role].gift, visible);
+      display("outgoing", outgoing, roomSpots[other].gift, visible);
+    }
+    function near2(free, point = null) {
+      const zone = suiteZone(camera.position.x);
+      if (!free || zone === "hall") return null;
+      const at = roomSpots[zone].own;
+      if (camera.position.distanceToSquared(at) > 2.25 ** 2) return null;
+      if (point) {
+        camera.updateMatrixWorld();
+        look.setFromCamera(ndc.set(point.x, point.y), camera);
+        if (!look.intersectObject(zones[zone]).length) return null;
+      }
+      return zone;
+    }
+    let taster = null;
+    function endTaste() {
+      if (taster) {
+        taster.removeFromParent();
+        dispose(taster);
+        taster = null;
+      }
+    }
+    function taste(meal, eye, world, u) {
+      if (!taster) {
+        taster = buildRoomMeal(world, meal);
+        taster.name = "tasting-bowl";
+      }
+      taster.position.set(0.17 - 0.11 * u, -0.29 + 0.11 * u, -0.65 + 0.29 * u).applyQuaternion(eye.quaternion).add(eye.position);
+      facing.setFromQuaternion(eye.quaternion, "YXZ");
+      const tilt = meal.dish === "kitchen-fry" ? 0.3 : 0.15;
+      taster.rotation.set(MathUtils.clamp(facing.x * 0.22, -0.13, 0.13) + tilt * u, facing.y, 0, "YXZ");
+      taster.scale.setScalar(0.86);
+    }
+    return { sync, near: near2, roomSpots, taste, endTaste, destroy() {
+      endTaste();
+      for (const { mesh: mesh2 } of plates.values()) {
+        mesh2.removeFromParent();
+        dispose(mesh2);
+      }
+      plates.clear();
+      furniture.removeFromParent();
+      dispose(furniture);
+    } };
+  }
+
+  // room-kitchen.js
+  var center = davidRoomX / 2;
+  var doorZ = hallZ + 1.02 - 0.07;
+  var make = (tag2, text, cls) => {
+    const node = document.createElement(tag2);
+    if (text) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  };
+  var names2 = { lynn: "Lynn", david: "David" };
+  var uid3 = () => globalThis.crypto?.randomUUID?.() || "kitchen-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+  function buildEntrance(scene, box3) {
+    const g = new Group();
+    g.position.set(center, 0, doorZ);
+    g.rotation.y = Math.PI;
+    scene.add(g);
+    const material2 = (color2, roughness = 0.59, metalness = 0) => new MeshStandardMaterial({ color: color2, roughness, metalness });
+    const trim = material2(5126219), wood = material2(9006995), recess = material2(7033975), brass = material2(12490869, 0.38, 0.68);
+    const glass = new MeshStandardMaterial({ color: 11772081, emissive: 10644835, emissiveIntensity: 0.24, roughness: 0.39 });
+    const door = box3(g, [1.24, 2.3, 0.086], wood, [0, 1.15, 0.013]);
+    for (const x of [-0.676, 0.676]) box3(g, [0.092, 2.46, 0.161], trim, [x, 1.23, 0.02]);
+    box3(g, [1.45, 0.107, 0.16], trim, [0, 2.406, 0.018]);
+    box3(g, [1.31, 0.04, 0.224], brass, [0, 0.02, 0.074]);
+    for (const y of [0.54, 1.56]) {
+      box3(g, [1.012, 0.82, 0.034], recess, [0, y, 0.063]);
+      box3(g, [0.898, 0.7, 0.039], y > 1 ? glass : wood, [0, y, 0.076]);
+    }
+    for (const x of [-0.226, 0, 0.226]) box3(g, [0.021, 0.72, 0.017], trim, [x, 1.56, 0.101]);
+    box3(g, [0.9, 0.021, 0.017], trim, [0, 1.56, 0.108]);
+    box3(g, [0.086, 0.19, 0.024], brass, [-0.476, 1.04, 0.088]);
+    box3(g, [0.16, 0.023, 0.073], brass, [-0.421, 1.073, 0.137]);
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 120;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#422f47";
+    ctx.fillRect(0, 0, 512, 120);
+    ctx.strokeStyle = "#ccab80";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(12, 12, 488, 96);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#f9e4c7";
+    ctx.font = "600 48px system-ui";
+    ctx.fillText("\u5C0F  \u53A8  \u623F", 256, 61);
+    const map = new CanvasTexture(c);
+    map.colorSpace = SRGBColorSpace;
+    const sign2 = new Mesh(new PlaneGeometry(0.81, 0.194), new MeshBasicMaterial({ map, toneMapped: false }));
+    sign2.position.set(0, 2.612, 0.078);
+    g.add(sign2);
+    return door;
+  }
+  var css = `
+.kitchen-review-invite:not([hidden]){position:absolute;z-index:12;left:50%;bottom:64px;transform:translateX(-50%);padding:9px 15px;border:1px solid #c7a9b5;border-radius:16px;color:#493347;background:#fff4dc;cursor:pointer;max-width:80%;pointer-events:auto}
+.kitchen-journal{box-sizing:border-box;width:min(380px,92%);max-height:80%;overflow:auto;border:1px solid #dbc9b9;border-radius:18px;padding:22px;background:#fff9ef;color:#3d2c38;font:15px/1.5 system-ui}.kitchen-journal::backdrop{background:#24192f85}.kitchen-journal h3{margin:.15em 0}.kitchen-journal form{float:right}.kitchen-journal small{display:block;color:#77596a}.kitchen-journal fieldset{display:flex;gap:7px;flex-wrap:wrap;border:0;padding:5px 0}.kitchen-journal fieldset label{cursor:pointer;white-space:nowrap}.kitchen-journal textarea{box-sizing:border-box;width:100%;font:inherit}.kitchen-journal button{border:1px solid #bfa4ad;border-radius:8px;padding:5px 10px;color:#493547;background:#f8edef;cursor:pointer}.kitchen-journal article{border-top:1px solid #dccbc2;padding:.65em 0}.kitchen-journal article p{white-space:pre-wrap;overflow-wrap:anywhere;margin:.25em 0}
+.kitchen-entry{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);z-index:6;pointer-events:auto;min-height:40px}
+.kitchen-ui{position:absolute;z-index:9;inset:0;color:#fff3e8;font:14px/1.4 system-ui;pointer-events:none}
+.kitchen-ui [hidden],.kitchen-entry[hidden],.kitchen-ui[hidden]{display:none}
+.kitchen-ui button,.kitchen-ui :is(textarea,input),.kitchen-ui .kitchen-table{pointer-events:auto}
+.kitchen-ui button{color:inherit;font:750 12px system-ui;background:#392d43e6;border:1px solid #f1d6bf70;border-radius:13px;min-height:40px;padding:7px 13px;cursor:pointer}
+.kitchen-ui button:disabled{opacity:.55;cursor:default}.kitchen-ui button:focus-visible{outline:2px solid #fff3b9;outline-offset:2px}
+.kitchen-ui [data-exit]{position:absolute;top:11px;left:11px}
+.kitchen-ui :is([data-setdown],[data-name-dish]){position:absolute;right:11px;bottom:11px;background:#f4dfbd;color:#413343;border-color:#ffffe5;font-weight:800;min-height:44px}
+.kitchen-ui [data-snack]{position:absolute;right:11px;bottom:63px}.kitchen-delivery [data-eat-hint]{bottom:80px}
+.kitchen-ui.has-held .kitchen-hint{max-width:min(48%,calc(100% - 224px))}
+[data-kitchen-aim] .room-3d-hud>i{border-color:#fff2c9;box-shadow:0 0 0 3px #fff0c53b,0 0 11px #fff5c775}
+.kitchen-hint{position:absolute;margin:0;left:50%;bottom:11px;transform:translateX(-50%);width:max-content;max-width:62%;box-sizing:border-box;text-align:center;padding:7px 12px;border-radius:16px;background:#33263cdb;border:1px solid #e2c7b166;font-size:12px}
+.kitchen-table{position:absolute;right:11px;top:11px;width:min(274px,78%);max-height:68%;overflow:auto;background:#302438ee;border:1px solid #f0d5bd80;border-radius:14px;padding:12px}
+.kitchen-table p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;font-size:12px}.kitchen-table h3{margin:0 0 7px}
+.kitchen-table :is(input,textarea){box-sizing:border-box;width:100%;resize:vertical;min-height:55px;background:#fffbf8;color:#432f4c;border:1px solid #f2dbbd;border-radius:8px;padding:7px;font:inherit;margin:6px 0}
+.kitchen-table :is(label,input){display:block}.kitchen-table input{min-height:42px}.kitchen-table-actions{display:flex;flex-wrap:wrap;gap:6px}
+.room-3d-stage[data-kitchen-mode] .room-3d-hud>:not(.room-joystick):not(i){visibility:hidden}
+.kitchen-delivery [data-delivery-open]{position:absolute;bottom:12px;right:12px;background:#f4dfbd;color:#413343;border-color:#fff2d6}
+.kitchen-delivery .kitchen-table{top:54px}
+.kitchen-delivery [data-carry-hint]{bottom:52px;max-width:min(64%,385px)}
+.kitchen-delivery h3{font-size:15px}
+.kitchen-ui [data-guide-open]{position:absolute;right:10px;top:10px;min-height:44px}
+.kitchen-guide{box-sizing:border-box;width:100%;margin-top:8px;padding:9px 12px;border-radius:12px;background:#f7edf9;color:#382946;border:1px solid #dcc8e6;font:14px/1.4 system-ui}
+.room-3d-stage:fullscreen .kitchen-guide{position:absolute;z-index:11;top:58px;left:10px;width:min(250px,calc(100% - 20px));background:#f7edf9ed}
+.kitchen-guide button{font:700 12px system-ui;padding:7px 11px;border-radius:10px;border:1px solid #b49dc6;background:#f4e9f8;color:#382946;cursor:pointer}
+.kitchen-guide button:focus-visible{outline:2px solid #8557b5;outline-offset:2px}
+.kitchen-guide button:disabled{opacity:.55}
+.kitchen-guide p{margin:2px 0 6px;color:#3d2e48;font-size:13px}
+.kitchen-guide strong{display:block;color:#694883;font-size:12px}
+.kitchen-guide-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.kitchen-guide-actions button{min-height:44px}
+.kitchen-guide-actions [data-guide-action]{color:#33263b;background:#f1dab8;border-color:#cbaa80}
+.kitchen-guide-mark{position:absolute;inline-size:44px;block-size:44px;transform:translate(-50%,-50%);border:2px solid #ffe6a1;border-radius:50%;box-shadow:0 0 12px #ffb969;pointer-events:none}
+.kitchen-near{position:absolute;right:10px;top:61px;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-inline-size:calc(100% - 20px)}
+.kitchen-near button{min-height:44px}
+.kitchen-ui [data-status]{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:max-content;max-width:80%;margin:0;padding:6px 10px;border-radius:8px;background:#38283df0;color:#fff2dc;font-size:12px;pointer-events:none}
+.kitchen-guide[hidden],.kitchen-guide-mark[hidden],.kitchen-near[hidden],.kitchen-ui [data-status][hidden]{display:none!important}
+@media(max-width:600px){
+  .monster-room:has(>.room-3d-stage[data-kitchen-mode]){min-height:clamp(318px,57svh,450px)}
+  .kitchen-hint{left:auto;right:9px;transform:none;max-width:calc(100% - 116px);font-size:11px}
+  .kitchen-ui.has-held .kitchen-hint{right:9px;bottom:64px;max-width:calc(100% - 116px)}
+  .kitchen-ui.has-held:has([data-snack]:not([hidden])) .kitchen-hint{bottom:112px}
+  .kitchen-ui .kitchen-table{box-sizing:border-box;width:min(300px,calc(100% - 24px));max-height:calc(100% - 118px);overscroll-behavior:contain}
+  .kitchen-delivery .kitchen-table{max-height:calc(100% - 136px)}
+  .kitchen-table :is(textarea,input){font-size:16px}
+  .kitchen-table-actions button{min-height:44px}
+}
+`;
+  function mountRoomKitchen({ scene, stage, hud, canvas, renderer, roomCamera, box: box3, disposeScene, windowTexture, role = "lynn", api, reducedMotion, onToggle }) {
+    let active = false, model = null, selected = null, pointer = null, shareId = null, note = "", remote = {}, netBusy = false, dead = false;
+    let state = freshKitchen(), flow = fillState(), notice = "", until = 0, jugTask = null, deskNote = "";
+    let yaw = 0, pitch = -0.075, aspect = 1, aimedItem = null, aimAfter = 0, walkCycle = 0, eyeSway = 0;
+    const key = "lynn:kitchen:v1:" + role;
+    try {
+      const draft = JSON.parse(sessionStorage.getItem(key));
+      state = restoreKitchen(draft?.state);
+      shareId = draft?.shareId || null;
+      note = draft?.note || "";
+      deskNote = draft?.deskNote || "";
+    } catch {
+    }
+    const save = () => {
+      try {
+        sessionStorage.setItem(key, JSON.stringify({ state, shareId, note, deskNote }));
+      } catch {
+      }
+    };
+    const c = new PerspectiveCamera(55, 1, 0.055, 30);
+    c.rotation.order = "YXZ";
+    const walkPos = new Vector3(-0.63, 1.57, 2.34);
+    const ray = new Raycaster(), ndc = new Vector2(), plane = new Plane(new Vector3(0, 1, 0), 0);
+    const tmp3 = new Vector3(), hallDoor = buildEntrance(scene, box3);
+    const preventKitchenMenu = (e) => {
+      if (active) e.preventDefault();
+    };
+    canvas.addEventListener("contextmenu", preventKitchenMenu);
+    const entry = make("button", "\u8FDB\u5165\u5C0F\u53A8\u623F", "room-light-trigger kitchen-entry");
+    entry.type = "button";
+    entry.hidden = true;
+    const style = make("style");
+    style.textContent = css;
+    stage.append(style);
+    hud.append(entry);
+    const ui = make("div", null, "kitchen-ui");
+    ui.hidden = true;
+    ui.innerHTML = '<button type="button" data-exit>\u2190 \u8FD4\u56DE\u8D70\u5ECA</button><p class="kitchen-hint"></p><button type="button" data-snack hidden>\u5403\u6389</button><button type="button" data-setdown hidden>\u653E\u4E0B</button><button type="button" data-name-dish hidden>\u7ED9\u83DC\u8D77\u540D</button><form class="kitchen-table" aria-label="\u7ED9\u83DC\u8D77\u540D" hidden><h3>\u7ED9\u83DC\u8D77\u4E2A\u540D\u5B57</h3><p data-meal-details></p><label for="lynn-kitchen-dish-name">\u83DC\u540D</label><input id="lynn-kitchen-dish-name" data-dish-title type="text" maxlength="72" placeholder="\u6BD4\u5982\uFF1A\u5C0F\u7C73\u8FA3\u7092\u9E21\u86CB"><div class="kitchen-table-actions"><button type="submit">\u4FDD\u5B58\u83DC\u540D</button><button type="button" data-close-name>\u5173\u95ED</button><button type="button" data-new-dish>\u6536\u7897\uFF0C\u5F00\u65B0\u4E00\u9505</button></div></form><aside class="kitchen-table" aria-label="\u5171\u7528\u9910\u684C" hidden><h3>\u7ED9\u5BF9\u65B9\u7559\u4E00\u4EFD</h3><p data-incoming></p><p data-outgoing></p><textarea aria-label="\u7ED9\u5BF9\u65B9\u7559\u53E5\u8BDD" placeholder="\u7ED9\u5BF9\u65B9\u7559\u53E5\u8BDD"></textarea><div class="kitchen-table-actions"><button type="button" data-put>\u7559\u4E00\u4EFD</button><button type="button" data-take hidden>\u6536\u4E0B</button><button type="button" data-shared-eat hidden>\u5403\u8FD9\u4EFD\u83DC</button><button type="button" data-close>\u5173\u95ED</button></div><p role="status" data-kitchen-net></p></aside>';
+    ui.insertAdjacentHTML("beforeend", '<button type="button" data-guide-open>\u6599\u7406\u6307\u5F15</button><section class="kitchen-guide" aria-label="\u756A\u8304\u7092\u86CB\u4E0A\u624B\u6307\u5F15" hidden><strong></strong><p></p><div class="kitchen-guide-actions"><button type="button" data-guide-action></button><button type="button" data-guide-skip>\u8DF3\u8FC7</button></div></section><i class="kitchen-guide-mark" aria-hidden="true" hidden></i><div class="kitchen-near" aria-label="\u9644\u8FD1\u53EF\u64CD\u4F5C\u7269\u4EF6" hidden><button type="button" data-near-action></button></div><p data-status role="status" hidden></p>');
+    stage.append(ui);
+    const find = (s) => ui.querySelector(s);
+    const table = find("aside.kitchen-table"), field = table.querySelector("textarea"), netStatus = find("[data-kitchen-net]"), hint = find(".kitchen-hint"), setdown = find("[data-setdown]");
+    const naming = find("form"), dishInput = find("[data-dish-title]"), nameButton = find("[data-name-dish]");
+    const guide = find(".kitchen-guide"), guideOpen = find("[data-guide-open]"), guideAction = find("[data-guide-action]"), guideSkip = find("[data-guide-skip]"), mark = find(".kitchen-guide-mark"), closeAction = find("[data-near-action]"), cookingStatus = find("[data-status]");
+    const sceneFrame = stage.closest(".monster-room");
+    function dockGuide() {
+      if (document.fullscreenElement === stage || !sceneFrame) stage.append(guide);
+      else sceneFrame.insertAdjacentElement("afterend", guide);
+    }
+    dockGuide();
+    document.addEventListener("fullscreenchange", dockGuide);
+    const stations = { fridge: [-2.23, -0.98], stove: [-0.1, -1.29], table: [-0.48, 0.36] };
+    const guideKey = "lynn:kitchen-intro:v1:" + role;
+    let guideShown = true, guidedStir = null, normalAction = null;
+    try {
+      guideShown = localStorage.getItem(guideKey) !== "seen";
+    } catch {
+    }
+    const dock = new Vector3(), projection = new Vector3();
+    const setText = (node, value) => {
+      if (node.textContent !== value) node.textContent = value;
+    };
+    function dismissGuide() {
+      guideShown = false;
+      try {
+        localStorage.setItem(guideKey, "seen");
+      } catch {
+      }
+      updateUI();
+      guideOpen.focus({ preventScroll: true });
+    }
+    guideSkip.onclick = dismissGuide;
+    guideOpen.onclick = () => {
+      guideShown = !guideShown;
+      if (!guideShown) {
+        dismissGuide();
+        return;
+      }
+      updateUI();
+      guideAction.focus({ preventScroll: true });
+    };
+    function guidePlan() {
+      if (state.served) {
+        if (state.bowlSpot === "table" || myDesk()) return [5, "\u83DC\u5DF2\u7ECF\u4E0A\u684C\u3002\u63A5\u4E0B\u6765\u53EF\u4EE5\u7ED9\u5B83\u8D77\u540D\u3001\u8BD5\u5403\uFF0C\u6216\u8005\u81EA\u7531\u6599\u7406\u3002", "\u5F00\u59CB\u81EA\u7531\u6599\u7406", "done", null, null];
+        return selected === "bowl" ? [5, "\u628A\u9910\u7897\u653E\u5230\u9910\u684C\u4E0A\u3002", "\u653E\u5230\u9910\u684C", "table", "table", "table"] : [5, "\u7AEF\u8D77\u521A\u76DB\u597D\u7684\u83DC\u3002", "\u7AEF\u8D77\u9910\u7897", "bowl", "bowl", "stove"];
+      }
+      if (selected === "pot") return [4, "\u5BF9\u7740\u9910\u7897\u76DB\u51FA\u3002", "\u76DB\u5230\u9910\u7897", "bowl", "bowl", "stove"];
+      if (selected === "tomato" || selected === "egg") return [3, selected === "egg" ? "\u5728\u9505\u8FB9\u6572\u5F00\u9E21\u86CB\u3002" : "\u628A\u756A\u8304\u653E\u5165\u9505\u91CC\u3002", selected === "egg" ? "\u628A\u9E21\u86CB\u6572\u8FDB\u9505" : "\u628A\u756A\u8304\u653E\u8FDB\u9505", "pot", "pot", "stove"];
+      const missing = ["tomato", "egg"].find((x) => !mealFoodIds(state).includes(x) && canPick({ ...state, open: true }, x));
+      if (missing && !selected) {
+        if (!state.open) return [1, "\u5148\u6253\u5F00\u51B0\u7BB1\u3002\u4ECA\u5929\u505A\u756A\u8304\u7092\u86CB\uFF0C\u756A\u8304\u4E5F\u53EF\u4EE5\u5148\u653E\u4E0A\u6848\u677F\u5207\u3002", "\u6253\u5F00\u51B0\u7BB1", "fridge", "fridge", "fridge"];
+        return [2, missing === "tomato" ? "\u4ECE\u51B0\u7BB1\u91CC\u62FF\u4E00\u4E2A\u756A\u8304\u3002" : "\u518D\u4ECE\u51B0\u7BB1\u91CC\u62FF\u4E00\u4E2A\u9E21\u86CB\u3002", missing === "tomato" ? "\u62FF\u756A\u8304" : "\u62FF\u9E21\u86CB", missing, missing, state.spots[missing] === "fridge" ? "fridge" : "stove"];
+      }
+      if (selected === "oil") return [3, "\u5F80\u9505\u91CC\u5012\u4E00\u70B9\u6CB9\u3002", "\u5012\u4E00\u70B9\u6CB9", "dose", "pot", "stove"];
+      if (selected === "spoon") return [3, "\u7FFB\u52A8\u9505\u91CC\u7684\u98DF\u6750\uFF0C\u4E5F\u53EF\u4EE5\u7528\u624B\u6307\u5728\u9505\u91CC\u62D6\u52A8\u3002", "\u7FFB\u7092\u4E00\u4E0B", "stir", "pot", "stove"];
+      if (selected) return [3, "\u5148\u653E\u4E0B\u624B\u91CC\u7684\u7269\u54C1\uFF0C\u518D\u63A5\u7740\u505A\u3002", "\u653E\u4E0B" + label2(selected), "put", null, null];
+      if (!state.hot) return [3, "\u8F6C\u52A8\u7076\u53F0\u65CB\u94AE\u5F00\u706B\u3002", "\u5F00\u706B", "knob", "knob", "stove"];
+      if (!state.oil && !state.water) return [3, "\u5148\u62FF\u6CB9\u74F6\u3002", "\u62FF\u6CB9\u74F6", "oil", "oil", "stove"];
+      if (!canServe(state)) return [3, "\u62FF\u9505\u94F2\u7FFB\u7092\u51E0\u4E0B\u3002", "\u62FF\u9505\u94F2", "spoon", "spoon", "stove"];
+      return [4, "\u5173\u6389\u6307\u5F15\u4E5F\u53EF\u4EE5\u7EE7\u7EED\u81EA\u7531\u505A\u83DC\u3002\u73B0\u5728\u7AEF\u8D77\u7092\u9505\u51C6\u5907\u76DB\u76D8\u3002", "\u7AEF\u8D77\u7092\u9505", "pot", "pot", "stove"];
+    }
+    function atStation(place) {
+      if (!place) return true;
+      const [x, z] = stations[place];
+      return Math.hypot(walkPos.x - x, walkPos.z - z) < 0.72;
+    }
+    const stationNames = { fridge: "\u51B0\u7BB1", stove: "\u7089\u53F0", table: "\u9910\u684C" };
+    function face(target) {
+      const fallback = target === "fridge" ? [stations.fridge[0], 1.43, -2.2] : target === "table" ? [0.99, 0.84, 0.27] : [simmer.x, simmer.y, simmer.z];
+      const obj = model.targets.get(target);
+      if (obj) obj.getWorldPosition(dock);
+      else dock.set(...fallback);
+      const dx = dock.x - walkPos.x, dz = dock.z - walkPos.z;
+      if (Math.hypot(dx, dz) < 0.05) return;
+      yaw = Math.atan2(-dx, -dz);
+      pitch = Math.atan2(dock.y - walkPos.y, Math.hypot(dx, dz));
+      pose();
+    }
+    function gotoStation(place, target) {
+      const [x, z] = stations[place];
+      walkPos.set(x, 1.57, z);
+      eyeSway = 0;
+      face(target);
+      updateUI();
+    }
+    guideAction.onclick = () => {
+      if (!active || bite || jugTask || guidedStir) return;
+      const [, , , id2, target, station] = guidePlan();
+      if (id2 === "done") {
+        dismissGuide();
+        return;
+      }
+      if (id2 === "put") {
+        setdown.click();
+        return;
+      }
+      if (!atStation(station)) {
+        gotoStation(station, target);
+        return;
+      }
+      if (id2 === "dose") {
+        if (dose("oil", new Vector3(simmer.x, simmer.y, simmer.z))) {
+          model.endSeasoning(performance.now() + 250);
+          model.dropFood("oil", "rest");
+          selected = null;
+          updateUI();
+        }
+        return;
+      }
+      if (id2 === "stir") {
+        if (!state.oil && !state.water) {
+          show("\u5148\u5F80\u9505\u91CC\u5012\u6CB9\u6216\u52A0\u6C34\u3002");
+          return;
+        }
+        guidedStir = { elapsed: 0, travel: 0 };
+        guideAction.disabled = true;
+        return;
+      }
+      interact(id2);
+    };
+    closeAction.onclick = () => {
+      if (normalAction) {
+        interact(normalAction);
+        canvas.focus({ preventScroll: true });
+      }
+    };
+    function updateGuide() {
+      if (!active) return;
+      guideOpen.setAttribute("aria-expanded", String(guideShown));
+      const panelOpen = !table.hidden || !naming.hidden;
+      guideOpen.hidden = panelOpen;
+      guide.hidden = !guideShown || panelOpen;
+      const [step, hintText, button, , target, station] = guidePlan();
+      if (!guide.hidden) {
+        setText(guide.querySelector("strong"), step + " / 5 \xB7 \u756A\u8304\u7092\u86CB");
+        setText(guide.querySelector("p"), hintText);
+        setText(guideAction, atStation(station) ? button : "\u5230" + stationNames[station] + "\u65C1");
+        setText(guideSkip, step === 5 && state.bowlSpot === "table" ? "\u5173\u95ED" : "\u8DF3\u8FC7");
+        guideAction.disabled = !!(jugTask || guidedStir || bite);
+      }
+      const chosen = aimedItem && ["fridge", "knob", "pot", "table", "bowl"].includes(aimedItem) ? aimedItem : !selected ? atStation("fridge") ? "fridge" : atStation("stove") ? "pot" : null : null;
+      normalAction = chosen;
+      closeAction.parentElement.hidden = guideShown || panelOpen || !chosen;
+      if (chosen) setText(closeAction, chosen === "fridge" ? state.open ? "\u5173\u95ED\u51B0\u7BB1" : "\u6253\u5F00\u51B0\u7BB1" : chosen === "pot" ? selected ? "\u653E\u8FDB\u7092\u9505" : canServe(state) ? "\u7AEF\u8D77\u7092\u9505" : "\u67E5\u770B\u7092\u9505" : chosen === "knob" ? "\u8C03\u706B\u529B" : chosen === "bowl" ? "\u7AEF\u8D77\u9910\u7897" : "\u64CD\u4F5C\u9910\u684C");
+      mark.hidden = true;
+      if (!guide.hidden && target && model?.targets.has(target)) {
+        model.targets.get(target).getWorldPosition(projection);
+        projection.project(c);
+        if (projection.z > -1 && projection.z < 1 && Math.abs(projection.x) < 0.91 && Math.abs(projection.y) < 0.88) {
+          mark.hidden = false;
+          mark.style.left = 50 + 50 * projection.x + "%";
+          mark.style.top = 50 - 50 * projection.y + "%";
+        }
+      }
+      cookingStatus.hidden = !notice || panelOpen;
+      if (notice) setText(cookingStatus, notice);
+    }
+    const roomDish = () => state.title ? "\u300A" + state.title + "\u300B" : dishName(dishType(state));
+    const sharedDish = (item) => item.title ? "\u300A" + item.title + "\u300B" : dishName(item.dish);
+    const other = role === "lynn" ? "david" : "lynn";
+    const delivery = mountRoomDelivery(scene, roomCamera, box3, disposeScene, role, reducedMotion);
+    const deliveryUI = make("div", null, "kitchen-ui kitchen-delivery");
+    stage.append(deliveryUI);
+    deliveryUI.innerHTML = '<p class="kitchen-hint" data-eat-hint role="status" hidden></p><p class="kitchen-hint" data-carry-hint hidden></p><button type="button" data-delivery-open hidden></button><aside class="kitchen-table" aria-label="\u623F\u95F4\u9910\u684C" hidden><h3 data-desk-heading></h3><p data-desk-meals></p><div data-desk-compose hidden><label>\u83DC\u540D<input type="text" data-delivery-title maxlength="72" placeholder="\u7ED9\u8FD9\u9053\u83DC\u8D77\u4E2A\u540D\u5B57"></label><label>\u7559\u53E5\u8BDD<textarea data-delivery-note placeholder="\u53EF\u4EE5\u7559\u7A7A"></textarea></label></div><div class="kitchen-table-actions"><button type="button" data-desk-set hidden>\u653E\u5728\u6211\u7684\u684C\u4E0A</button><button type="button" data-desk-send hidden></button><button type="button" data-desk-take hidden>\u6536\u4E0B\u8FD9\u4EFD\u83DC</button><button type="button" data-desk-eat hidden>\u5403\u81EA\u5DF1\u7684\u83DC</button><button type="button" data-gift-eat hidden>\u5403\u5BF9\u65B9\u505A\u7684\u83DC</button><button type="button" data-desk-pick hidden>\u91CD\u65B0\u7AEF\u8D77</button><button type="button" data-desk-clear hidden>\u6536\u7897\uFF0C\u5F00\u65B0\u4E00\u9505</button><button type="button" data-desk-close>\u5173\u95ED</button></div><p data-desk-status role="status"></p></aside>';
+    const dfind = (s) => deliveryUI.querySelector(s), deliveryPanel = dfind("aside"), deliveryOpen = dfind("[data-delivery-open]");
+    const carryHint = dfind("[data-carry-hint]"), roomTitle = dfind("[data-delivery-title]"), roomNote = dfind("[data-delivery-note]");
+    const journal = mountTastingJournal({ stage, role, api, dishName, canvas });
+    journal.attach(table);
+    journal.attach(deliveryPanel);
+    const deskStatus = dfind("[data-desk-status]");
+    let tableZone = null, nearDesk = null, nextDeliveryCheck = 0, cachedState = null, cachedMeal = null;
+    const carrying = () => state.served && state.bowlSpot === "carried";
+    const myDesk = () => state.served && state.bowlSpot === "desk";
+    const roomServing = (m) => m?.destination === "room" && !m.takenAt ? m : null;
+    let bite = null;
+    function readyGift(m, place) {
+      return m?.destination === place && !m.eatenAt ? m : null;
+    }
+    const openCard = (z) => remote.cards?.[z]?.note;
+    const atWork = (zone) => !!zone && (carrying() || openCard(zone) || (zone === role ? myDesk() || remote.incoming?.destination === "room" : remote.mine?.destination === "room"));
+    function plate() {
+      if (cachedState !== state) {
+        cachedState = state;
+        cachedMeal = state.served ? { dish: dishType(state), food: mealFoodIds(state), visual: mealVisual(state) } : null;
+      }
+      return cachedMeal;
+    }
+    function closeDelivery(focus = true) {
+      deliveryPanel.hidden = true;
+      tableZone = null;
+      deskStatus.textContent = "";
+      if (focus) canvas.focus({ preventScroll: true });
+    }
+    function clearMeal() {
+      model?.clearFalls();
+      state = freshKitchen();
+      flow = fillState();
+      shareId = null;
+      note = "";
+      deskNote = "";
+      field.value = "";
+      save();
+    }
+    function renderDelivery() {
+      if (!tableZone) return;
+      const own = tableZone === role, carried = carrying(), onDesk = own && myDesk(), incoming = own ? roomServing(remote.incoming) : null;
+      const outgoing = own ? null : roomServing(remote.mine);
+      dfind("[data-desk-heading]").textContent = names2[tableZone] + " \u7684\u684C\u4E0A";
+      const lines = [];
+      if (carried) lines.push("\u624B\u91CC\u7AEF\u7740" + roomDish() + "\u3002");
+      if (onDesk) lines.push("\u653E\u5728\u684C\u4E0A\uFF1A" + roomDish());
+      const card = remote.cards?.[tableZone];
+      if (card?.note) lines.push(names2[tableZone] + " \u7684\u684C\u8FB9\u4FBF\u7B7E \xB7 " + card.title + "\n" + card.note);
+      else if (onDesk && deskNote) lines.push("\u684C\u8FB9\u4FBF\u7B7E\uFF1A" + deskNote);
+      const last = own ? remote.incoming : remote.mine;
+      if (last?.destination === "room" && last.takenAt) lines.push(sharedDish(last) + (last.eatenAt ? " \xB7 \u5DF2\u4EAB\u7528" : " \xB7 \u5DF2\u6536\u4E0B") + (last.note ? "\n" + last.note : ""));
+      if (incoming) lines.push(names2[other] + " \u9001\u6765\u4E86" + sharedDish(incoming) + "\u3002" + (incoming.note ? "\n" + incoming.note : ""));
+      if (outgoing) lines.push("\u4F60\u7559\u4E0B\u4E86" + sharedDish(outgoing) + "\uFF0C\u7B49 " + names2[other] + " \u6765\u6536\u3002" + (outgoing.note ? "\n" + outgoing.note : ""));
+      dfind("[data-desk-meals]").textContent = lines.join("\n\n") || "\u684C\u4E0A\u6682\u65F6\u6CA1\u6709\u65B0\u9910\u70B9\u3002";
+      dfind("[data-desk-compose]").hidden = !carried;
+      dfind("[data-desk-set]").hidden = !carried || !own;
+      const send = dfind("[data-desk-send]");
+      send.hidden = !api || !carried || own;
+      send.textContent = "\u653E\u4E0B\u5E76\u9001\u7ED9 " + names2[other];
+      send.disabled = !api || netBusy || !!(remote.mine && !remote.mine.takenAt && remote.mine.id !== shareId);
+      if (carried && !own && !api && !deskStatus.textContent) deskStatus.textContent = "\u767B\u5F55\u540E\u53EF\u4EE5\u628A\u9910\u70B9\u9001\u7ED9\u5BF9\u65B9\u3002";
+      if (carried && !own && remote.mine && !remote.mine.takenAt && remote.mine.id !== shareId && !deskStatus.textContent)
+        deskStatus.textContent = "\u5BF9\u65B9\u8FD8\u6709\u4E00\u4EFD\u5F85\u6536\uFF0C\u5148\u628A\u624B\u4E0A\u7684\u83DC\u5E26\u56DE\u53BB\u5427\u3002";
+      const take = dfind("[data-desk-take]");
+      take.hidden = !incoming;
+      take.disabled = netBusy || !api;
+      dfind("[data-desk-pick]").hidden = !onDesk;
+      dfind("[data-desk-clear]").hidden = !onDesk;
+      dfind("[data-desk-set]").disabled = netBusy;
+      dfind("[data-desk-eat]").hidden = !own || !(onDesk || carried);
+      const ge = dfind("[data-gift-eat]");
+      ge.hidden = !own || !readyGift(remote.incoming, "room");
+      ge.disabled = netBusy;
+    }
+    function refreshRoom() {
+      if (!api || netBusy) return;
+      nextDeliveryCheck = performance.now() + 3e4;
+      network(async () => {
+        remote = await api("/room/kitchen");
+        return "";
+      }, deskStatus);
+    }
+    function openDelivery(zone) {
+      if (bite || !atWork(zone)) return false;
+      tableZone = zone;
+      roomTitle.value = state.title;
+      roomNote.value = note;
+      deskStatus.textContent = "";
+      deliveryPanel.hidden = false;
+      renderDelivery();
+      refreshRoom();
+      return true;
+    }
+    function applyRoomDraft() {
+      state = nameDish(state, roomTitle.value);
+      note = roomNote.value;
+      field.value = note;
+      save();
+    }
+    roomTitle.oninput = applyRoomDraft;
+    roomNote.oninput = applyRoomDraft;
+    deliveryOpen.onclick = () => openDelivery(nearDesk);
+    dfind("[data-desk-close]").onclick = () => closeDelivery();
+    dfind("[data-desk-set]").onclick = () => {
+      if (!carrying() || tableZone !== role || delivery.near(true) !== role || netBusy) return;
+      applyRoomDraft();
+      const text = note.trim();
+      const place = () => {
+        deskNote = text;
+        state = kitchenAction(state, "bowl", "desk");
+        save();
+        closeDelivery();
+      };
+      if (!api) {
+        if (text) {
+          deskStatus.textContent = "\u7559\u8A00\u8FD8\u6CA1\u53D1\u51FA\u3002\u8FDE\u63A5\u540E\u91CD\u8BD5\uFF0C\u83DC\u548C\u8349\u7A3F\u90FD\u5728\u3002";
+          return;
+        }
+        place();
+        return;
+      }
+      network(async () => {
+        const { card } = await api("/room/kitchen/card", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: roomDish(), note: text }) });
+        remote.cards = { ...remote.cards, [role]: card };
+        place();
+      }, deskStatus);
+    };
+    dfind("[data-desk-pick]").onclick = () => {
+      if (!myDesk() || tableZone !== role) return;
+      note = deskNote;
+      field.value = note;
+      state = kitchenAction(state, "bowl", "carried");
+      save();
+      closeDelivery();
+    };
+    dfind("[data-desk-clear]").onclick = () => {
+      if (myDesk() && tableZone === role) {
+        clearMeal();
+        closeDelivery();
+      }
+    };
+    dfind("[data-desk-send]").onclick = () => network(async () => {
+      if (!carrying() || tableZone !== other || delivery.near(true) !== other) return;
+      applyRoomDraft();
+      await postMeal("room");
+      clearMeal();
+      return "\u9910\u70B9\u5DF2\u7ECF\u9001\u5230 " + names2[other] + " \u7684\u623F\u95F4\u3002";
+    }, deskStatus);
+    dfind("[data-desk-take]").onclick = () => network(async () => {
+      const dish2 = roomServing(remote.incoming);
+      if (tableZone !== role || !dish2) return;
+      await takeMeal(dish2.id);
+      return "\u4F60\u6536\u4E0B\u4E86" + sharedDish(dish2) + "\u3002";
+    }, deskStatus);
+    function updateDelivery(free, now) {
+      delivery.sync(plate(), state.bowlSpot, roomServing(remote.incoming), roomServing(remote.mine), active);
+      deliveryUI.hidden = active;
+      if (active) return;
+      nearDesk = delivery.near(free);
+      if (tableZone && nearDesk !== tableZone && !netBusy) closeDelivery(false);
+      deliveryOpen.hidden = !atWork(nearDesk) || !deliveryPanel.hidden;
+      if (bite) deliveryOpen.hidden = true;
+      if (!deliveryOpen.hidden) deliveryOpen.textContent = carrying() ? nearDesk === role ? "\u5728\u81EA\u5DF1\u7684\u684C\u4E0A\u653E\u4E0B" : "\u9001\u5230 " + names2[nearDesk] + " \u7684\u684C\u4E0A" : "\u67E5\u770B" + names2[nearDesk] + " \u7684\u9910\u684C";
+      carryHint.hidden = !carrying() || !deliveryPanel.hidden;
+      if (!carryHint.hidden) {
+        const text = roomDish() + " \xB7 \u7AEF\u5230\u623F\u95F4\u684C\u8FB9\u518D\u653E\u4E0B";
+        if (carryHint.textContent !== text) carryHint.textContent = text;
+      }
+      if (!nextDeliveryCheck || nearDesk && now >= nextDeliveryCheck) refreshRoom();
+      tickBite(now, false);
+    }
+    function interactRoom(free, point = { x: 0, y: 0 }) {
+      if (!deliveryPanel.hidden) {
+        closeDelivery();
+        return true;
+      }
+      return openDelivery(delivery.near(free, point));
+    }
+    const closeName = () => {
+      naming.hidden = true;
+      canvas.focus({ preventScroll: true });
+    };
+    nameButton.onclick = () => {
+      if (!state.served || selected || myDesk()) return;
+      const actual = mealDetails(state);
+      find("[data-meal-details]").textContent = "\u5165\u9505\uFF1A" + actual.food.join("\u3001") + (actual.water ? "\uFF08\u52A0\u4E86\u6C34\uFF09" : "") + "\n\u8C03\u5473\uFF1A" + (actual.flavor.join("\u3001") || "\u6CA1\u6709\u52A0\u8C03\u6599") + (panSummary() ? "\n\u51FA\u9505\u65F6\uFF1A" + panSummary() : "");
+      table.hidden = true;
+      naming.hidden = false;
+      dishInput.value = state.title;
+      dishInput.focus({ preventScroll: true });
+    };
+    find("[data-close-name]").onclick = closeName;
+    naming.onsubmit = (e) => {
+      e.preventDefault();
+      state = nameDish(state, dishInput.value);
+      save();
+      closeName();
+      show(state.title ? "\u83DC\u540D\u5DF2\u4FDD\u5B58\uFF1A" + roomDish() : "\u5DF2\u6062\u590D\u9ED8\u8BA4\u83DC\u540D\u3002");
+      renderTable();
+    };
+    find("[data-new-dish]").onclick = () => {
+      clearMeal();
+      closeName();
+      show("\u9910\u7897\u6536\u597D\u4E86\uFF0C\u53EF\u4EE5\u5F00\u65B0\u4E00\u9505\u3002");
+    };
+    field.value = note;
+    field.oninput = () => {
+      note = field.value;
+      save();
+    };
+    const label2 = (id2) => isPiece(id2) ? labels[pieceKind(id2)] + "\u5757" : labels[id2] || "\u9910\u684C";
+    const loose = (id2) => id2 === "shells" || id2 === "bowl" || ingredients.includes(id2) || tools.includes(id2) || isPiece(id2);
+    const food = (id2) => ingredients.includes(id2) || isPiece(id2);
+    const show = (s, ms = 2200) => {
+      notice = s;
+      until = performance.now() + ms;
+      updateUI();
+    };
+    function panSummary() {
+      const groups = /* @__PURE__ */ new Map();
+      for (const [id2, level] of Object.entries(state.cook)) {
+        const label3 = labels[isPiece(id2) ? pieceKind(id2) : id2], phase = phaseName(level);
+        if (!groups.has(label3)) groups.set(label3, /* @__PURE__ */ new Set());
+        groups.get(label3).add(phase);
+      }
+      return [...groups].map(([id2, phases]) => id2 + "\uFF1A" + [...phases].join("/")).join(" \xB7 ");
+    }
+    function contextual(id2) {
+      if (!id2) return "";
+      if (id2 === "exit") return selected === "bowl" ? "\u7AEF\u7740\u83DC\u51FA\u95E8" : "\u70B9\u95E8\u8FD4\u56DE\u8D70\u5ECA";
+      if (selected) {
+        const what = label2(selected);
+        if (id2 === "bin") return "\u70B9\u5783\u573E\u6876\u4E22\u6389" + what;
+        if (id2 === "pot") return selected === "jug" ? state.jugFull ? "\u70B9\u7092\u9505\u5012\u6C34" : "\u7A7A\u58F6 \xB7 \u5148\u53BB\u6C34\u9F99\u5934\u63A5\u6C34" : selected === "egg" ? "\u70B9\u9505\u6CBF\u6572\u86CB" : "\u70B9\u7092\u9505\u653E\u5165" + what;
+        if (id2 === "faucet") return state.jugFull ? "\u6C34\u58F6\u5DF2\u7ECF\u63A5\u6EE1\u4E86" : "\u70B9\u6C34\u9F99\u5934\u63A5\u6C34";
+        if (id2 === "board") return "\u70B9\u6848\u677F\u653E\u4E0B" + what;
+        if (id2 === "counter" || id2 === "serve-counter") return "\u70B9\u53F0\u9762\u653E\u4E0B" + what;
+        if (id2 === "bowl" && selected === "pot") return "\u70B9\u9910\u7897\u76DB\u51FA";
+        if (id2 === "table") return "\u70B9\u9910\u684C\u653E\u4E0B\u9910\u7897";
+        if (id2 === "mix") return "\u70B9\u7897\u6CBF\u6572\u86CB";
+        if (id2 === "fridge") return "\u70B9\u51B0\u7BB1\u653E\u56DE" + what;
+        return "";
+      }
+      if (id2 === "fridge") return state.open ? "\u70B9\u4E00\u4E0B\u5173\u51B0\u7BB1" : "\u70B9\u4E00\u4E0B\u5F00\u51B0\u7BB1";
+      if (id2 === "knob") return model.heatStatus(state) + " \xB7 \u70B9\u65CB\u94AE\u6362\u706B\u529B";
+      if (id2 === "faucet") return "\u6C34\u9F99\u5934 \xB7 \u62FF\u7A7A\u6C34\u58F6\u8FC7\u6765\u63A5";
+      if (id2 === "bin") return "\u5783\u573E\u6876 \xB7 \u53EF\u4EE5\u4E22\u6389\u86CB\u58F3\u548C\u4E0D\u7528\u7684\u98DF\u6750";
+      if (id2 === "pot") return [panSummary(), canServe(state) ? "\u70B9\u9505\u76DB\u83DC" : model.heatStatus(state)].filter(Boolean).join(" \xB7 ");
+      if (id2 === "bowl") return "\u70B9\u4E00\u4E0B\u7AEF\u8D77" + roomDish();
+      if (id2 === "table") return "\u70B9\u9910\u684C\u67E5\u770B\u7559\u9910";
+      return "\u70B9\u4E00\u4E0B\u62FF\u8D77" + label2(id2);
+    }
+    function startBite(id2, caption, meal = null, ticket = null) {
+      bite = { id: id2, caption, meal, ticket, start: performance.now(), duration: reducedMotion ? 300 : 1250 };
+      if (!active) {
+        closeDelivery(false);
+        dfind("[data-eat-hint]").hidden = false;
+        dfind("[data-eat-hint]").textContent = "\u6B63\u5728\u5403" + caption + "\u3002";
+      }
+      if (active) {
+        table.hidden = true;
+        show("\u6B63\u5728\u5403" + caption + "\u3002", bite.duration);
+      }
+    }
+    function tickBite(now, inKitchen) {
+      if (!bite) return 0;
+      const t = Math.min(1, Math.max(0, (now - bite.start) / bite.duration));
+      const u = reducedMotion ? 0 : Math.sin(Math.PI * t) ** 1.3;
+      if (bite.meal) delivery.taste(bite.meal, inKitchen ? c : roomCamera, inKitchen ? model.scene : scene, u);
+      if (t < 1) return u;
+      const { caption: label3, ticket } = bite;
+      bite = null;
+      delivery.endTaste();
+      dfind("[data-eat-hint]").hidden = true;
+      if (inKitchen) {
+        selected = null;
+        model.cancelDrag();
+        show("\u5403\u5B8C\u4E86" + label3 + "\u3002");
+      } else renderDelivery();
+      if (ticket) journal.afterMeal(ticket);
+      return 0;
+    }
+    function eatOwnPlate() {
+      const caption = roomDish(), meal = plate(), ticket = { id: uid3(), cook: role, title: state.title, dish: meal.dish };
+      clearMeal();
+      selected = null;
+      startBite("meal", caption, meal, ticket);
+    }
+    const eatHeld = find("[data-snack]");
+    eatHeld.onclick = () => {
+      if (bite || !selected) return;
+      const id2 = selected;
+      if (id2 === "bowl" && state.served) {
+        eatOwnPlate();
+      } else {
+        const next = eatIngredient(state, id2);
+        if (!next) return;
+        startBite(id2, label2(id2));
+        state = next;
+        save();
+        updateUI();
+      }
+    };
+    dfind("[data-desk-eat]").onclick = () => {
+      if (bite || netBusy || tableZone !== role || !(carrying() || myDesk())) return;
+      eatOwnPlate();
+    };
+    function eatGift(place, status) {
+      if (bite || !readyGift(remote.incoming, place)) return;
+      network(async () => {
+        const m = remote.incoming, res = await api("/room/kitchen/" + encodeURIComponent(m.id) + "/eat", { method: "POST" });
+        remote = { ...remote, incoming: res.serving };
+        startBite("meal", sharedDish(m), m, { id: m.id, title: m.title, dish: m.dish, cook: other });
+        return "\u5403\u5B8C\u540E\u4ECD\u53EF\u67E5\u770B\u968F\u9910\u7559\u8A00\u3002";
+      }, status);
+    }
+    dfind("[data-gift-eat]").onclick = () => eatGift("room", deskStatus);
+    find("[data-shared-eat]").onclick = () => eatGift("shared", netStatus);
+    function updateUI() {
+      stage.dataset.kitchenAirborne = String(model?.falling || 0);
+      stage.dataset.kitchenState = state.served ? "served" : state.water ? "simmer" : state.oil ? "fry" : "prep";
+      if (selected) stage.dataset.kitchenHeld = selected;
+      else delete stage.dataset.kitchenHeld;
+      eatHeld.hidden = !!bite || !(snackFoods.includes(selected) || selected === "bowl" && state.served);
+      if (!eatHeld.hidden) eatHeld.textContent = "\u5403" + (selected === "bowl" ? "\u8FD9\u7897\u83DC" : label2(selected));
+      setdown.hidden = !!bite || !selected;
+      setdown.disabled = !!jugTask;
+      nameButton.hidden = !state.served || !!selected || myDesk();
+      nameButton.textContent = state.title ? "\u6539\u83DC\u540D" : "\u7ED9\u83DC\u8D77\u540D";
+      ui.classList.toggle("has-held", !!selected || state.served);
+      if (selected) setdown.textContent = "\u653E\u4E0B" + label2(selected);
+      let words;
+      if (selected === "bowl") words = roomDish() + " \xB7 \u53EF\u4EE5\u7AEF\u51FA\u53A8\u623F\uFF0C\u4E5F\u53EF\u4EE5\u653E\u5728\u8FD9\u513F";
+      else if (seasonings[selected]) words = labels[selected] + " \xB7 \u5BF9\u7740\u9505\u6309\u4F4F" + (seasonings[selected].kind === "pour" ? "\u5012" : "\u6492");
+      else if (selected === "knife") words = "\u83DC\u5200 \xB7 \u5728\u6848\u677F\u4E0A\u7684\u98DF\u6750\u4E0A\u6309\u4F4F\u5212\u52A8";
+      else if (selected === "oil") words = "\u6CB9\u74F6 \xB7 \u5BF9\u7740\u9505\u6309\u4F4F\u5012\u6CB9";
+      else if (selected === "spoon") words = "\u9505\u94F2 \xB7 " + model.heatStatus(state) + " \xB7 \u6309\u4F4F\u9505\u91CC\u62D6\u52A8";
+      else if (selected === "salt") words = "\u76D0\u7F50 \xB7 \u5BF9\u7740\u9505\u6492\u76D0";
+      else if (selected === "pot") words = "\u7092\u9505 \xB7 \u70B9\u9910\u7897\u76DB\u51FA";
+      else if (selected === "egg") words = "\u9E21\u86CB \xB7 \u70B9\u7897\u6216\u7092\u9505\uFF0C\u5728\u8FB9\u6CBF\u6572\u5F00";
+      else if (selected === "shells") words = "\u86CB\u58F3 \xB7 \u70B9\u6C34\u69FD\u65C1\u8FB9\u7684\u5783\u573E\u6876\u4E22\u6389";
+      else if (selected === "jug") words = state.jugFull ? "\u6C34\u58F6\u91CC\u6709\u6C34 \xB7 \u70B9\u9505\u5012\u8FDB\u53BB" : "\u7A7A\u6C34\u58F6 \xB7 \u5230\u6C34\u69FD\u65C1\u70B9\u6C34\u9F99\u5934\u63A5\u6C34";
+      else if (selected) words = "\u624B\u4E0A\uFF1A" + label2(selected) + (food(selected) ? " \xB7 \u70B9\u7269\u4EF6\u653E\u4E0B\uFF0C\u6216\u70B9\u5783\u573E\u6876\u4E22\u6389" : " \xB7 \u70B9\u7269\u4EF6\u653E\u4E0B\uFF0C\u70B9\u5730\u677F\u677E\u624B");
+      else if (state.served) words = roomDish() + (myDesk() ? " \xB7 \u653E\u5728\u4F60\u7684\u623F\u95F4\u684C\u4E0A" : state.bowlSpot === "table" ? " \xB7 \u70B9\u9910\u684C\u53EF\u4EE5\u7559\u9910" : "\u505A\u597D\u4E86 \xB7 \u8D77\u597D\u83DC\u540D\u518D\u7AEF\u8D70");
+      else words = "\u8D70\u8FD1\u540E\u70B9\u7269\u4EF6\u4E92\u52A8 \xB7 \u7535\u8111\u4E5F\u53EF\u6309 E";
+      const value = notice || contextual(aimedItem) || words;
+      if (hint.textContent !== value) hint.textContent = value;
+      updateGuide();
+    }
+    function renderTable() {
+      const other2 = names2[role === "lynn" ? "david" : "lynn"];
+      const mine = remote.mine?.destination !== "room" ? remote.mine : null, incoming = remote.incoming?.destination !== "room" ? remote.incoming : null;
+      find("[data-outgoing]").textContent = mine ? mine.takenAt ? other2 + " \u5DF2\u7ECF\u6536\u4E0B\u4F60\u7559\u7684\u9910\u70B9\u3002" : "\u4F60\u7ED9 " + other2 + " \u7559\u4E86\u4E00\u7897\uFF0C\u7B49\u5BF9\u65B9\u6765\u6536\u3002" : "\u4F60\u7684\u9910\u4F4D\u73B0\u5728\u662F\u7A7A\u7684\u3002";
+      find("[data-incoming]").textContent = incoming && !incoming.takenAt ? other2 + " \u7ED9\u4F60\u7559\u4E86" + sharedDish(incoming) + "\u3002" + (incoming.note ? "\n" + incoming.note : "") : "\u6682\u65F6\u6CA1\u6709\u7559\u7ED9\u4F60\u7684\u65B0\u9910\u70B9\u3002";
+      if (incoming?.takenAt) find("[data-incoming]").textContent = sharedDish(incoming) + (incoming.eatenAt ? " \xB7 \u5DF2\u4EAB\u7528" : " \xB7 \u5DF2\u6536\u4E0B") + (incoming.note ? "\n" + incoming.note : "");
+      const eat = find("[data-shared-eat]");
+      eat.hidden = !readyGift(incoming, "shared");
+      eat.disabled = netBusy;
+      find("[data-put]").disabled = !api || netBusy || !state.served || state.bowlSpot !== "table" || !!(remote.mine && (!remote.mine.takenAt || remote.mine.id === shareId));
+      find("[data-take]").hidden = !incoming || !!incoming.takenAt;
+      find("[data-take]").disabled = !api || netBusy;
+      if (model) model.setSharedDishes(mine?.takenAt ? null : mine, incoming?.takenAt ? null : incoming);
+    }
+    async function network(task, status = netStatus) {
+      if (!api) {
+        status.textContent = "\u767B\u5F55\u540E\u624D\u80FD\u7559\u9910\u3002";
+        return;
+      }
+      if (netBusy) return;
+      netBusy = true;
+      status.textContent = "\u6B63\u5728\u8FDE\u63A5\u9910\u684C\u2026";
+      renderTable();
+      renderDelivery();
+      try {
+        const text = await task();
+        if (!dead) status.textContent = text || "";
+      } catch (error2) {
+        if (!dead) status.textContent = error2.message || "\u9910\u684C\u6682\u65F6\u8FDE\u4E0D\u4E0A\uFF0C\u8BF7\u91CD\u8BD5\u3002";
+      } finally {
+        netBusy = false;
+        if (!dead) {
+          renderTable();
+          renderDelivery();
+        }
+      }
+    }
+    async function takeMeal(id2) {
+      const next = await api("/room/kitchen/" + encodeURIComponent(id2) + "/take", { method: "POST" });
+      remote = { ...remote, incoming: next.serving };
+      return next.serving;
+    }
+    async function postMeal(destination) {
+      if (!shareId || remote.mine?.takenAt && remote.mine.id === shareId) {
+        shareId = uid3();
+        save();
+      }
+      const next = await api("/room/kitchen", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ requestId: shareId, note, dish: dishType(state), title: state.title, destination, food: mealFoodIds(state), visual: mealVisual(state) })
+      });
+      if ((next.serving.destination || "shared") !== destination) throw Error("\u8FD9\u4EFD\u83DC\u5DF2\u7559\u5728\u539F\u6765\u7684\u4F4D\u7F6E\uFF0C\u8BF7\u5148\u6536\u4E0B\u65E7\u9910\u70B9\u3002");
+      remote = { ...remote, mine: next.serving };
+    }
+    function showTable() {
+      cancelPointer();
+      naming.hidden = true;
+      table.hidden = false;
+      renderTable();
+      network(async () => {
+        remote = await api("/room/kitchen");
+      });
+    }
+    find("[data-close]").onclick = () => {
+      table.hidden = true;
+      canvas.focus({ preventScroll: true });
+    };
+    find("[data-take]").onclick = () => network(async () => {
+      const id2 = remote.incoming?.destination !== "room" && remote.incoming?.id;
+      if (!id2) return;
+      return "\u4F60\u6536\u4E0B\u4E86" + sharedDish(await takeMeal(id2)) + "\u3002";
+    });
+    find("[data-put]").onclick = () => network(async () => {
+      if (!state.served || state.bowlSpot !== "table") return;
+      await postMeal("shared");
+      clearMeal();
+      return "\u5DF2\u7ECF\u7ED9\u5BF9\u65B9\u7559\u5728\u9910\u684C\u4E0A\u4E86\u3002";
+    });
+    function pose() {
+      c.position.copy(walkPos);
+      c.position.y += eyeSway;
+      c.rotation.set(pitch, yaw, 0, "YXZ");
+      c.updateMatrixWorld();
+    }
+    function enter() {
+      if (active || dead || bite) return;
+      model ||= buildKitchenScene();
+      cutDraft = [];
+      walkCycle = eyeSway = 0;
+      active = true;
+      selected = carrying() ? "bowl" : null;
+      notice = "";
+      aimedItem = null;
+      aimAfter = 0;
+      walkPos.set(-0.63, 1.57, 2.34);
+      closeDelivery(false);
+      deliveryUI.hidden = true;
+      if (selected) model.update(state, performance.now(), 0, reducedMotion, flow);
+      yaw = 0;
+      pitch = -0.075;
+      pose();
+      entry.hidden = true;
+      ui.hidden = false;
+      table.hidden = true;
+      stage.dataset.kitchenMode = "walk";
+      canvas.setAttribute("aria-label", "\u5171\u7528\u5C0F\u53A8\u623F\uFF1A\u7528\u65B9\u5411\u952E\u6216\u6447\u6746\u79FB\u52A8\uFF0C\u62D6\u52A8\u73AF\u987E\uFF0C\u8D70\u8FD1\u540E\u70B9\u771F\u5B9E\u7269\u4EF6\u6216\u6309 E\u3002");
+      renderer.shadowMap.needsUpdate = true;
+      onToggle?.(true);
+      updateUI();
+      if (innerWidth <= 600 && document.fullscreenElement !== stage) requestAnimationFrame(() => {
+        if (active) stage.scrollIntoView({ block: "start", behavior: "instant" });
+      });
+      if (api) network(async () => {
+        remote = await api("/room/kitchen");
+      });
+    }
+    function exit() {
+      if (!active || bite && !dead) return;
+      if (selected === "bowl" && state.served) {
+        state = kitchenAction(state, "bowl", "carried");
+        save();
+      }
+      cancelPointer();
+      jugTask = null;
+      guidedStir = null;
+      model.stopJug();
+      active = false;
+      selected = null;
+      ui.hidden = true;
+      table.hidden = true;
+      naming.hidden = true;
+      guide.hidden = true;
+      for (const key2 of ["kitchenMode", "kitchenState", "kitchenHeld", "kitchenAirborne", "kitchenAim"]) delete stage.dataset[key2];
+      canvas.setAttribute("aria-label", "3D \u7167\u7247\u623F\u95F4\u3002\u70B9\u51FB\u540E\u4F7F\u7528 W A S D \u79FB\u52A8\uFF0C\u62D6\u52A8\u67E5\u770B\u56DB\u5468\u3002");
+      onToggle?.(false);
+      renderer.shadowMap.needsUpdate = true;
+      canvas.focus({ preventScroll: true });
+    }
+    entry.onclick = enter;
+    find("[data-exit]").onclick = exit;
+    const direct = ["fridge", "knob", "table", "bin", "faucet", "exit"];
+    function available() {
+      if (selected === "jug") return ["faucet", "pot", "exit"];
+      if (selected) return [...dropTargets(state, selected), ...state.open && state.spots[selected] === "fridge" ? ["fridge"] : [], "exit"];
+      return [
+        "exit",
+        "fridge",
+        "knob",
+        "table",
+        "faucet",
+        "bin",
+        ...state.served && !myDesk() && !carrying() ? ["bowl"] : [],
+        ...ingredients,
+        ...tools,
+        "pot",
+        "mix",
+        "shells",
+        ...boardParts(state).map((p) => p.id),
+        ...floorParts(state).map((p) => p.id)
+      ].filter((id2) => !model.isFalling(id2) && (direct.includes(id2) || canPick(state, id2)));
+    }
+    function cast(event) {
+      const rect = canvas.getBoundingClientRect();
+      ndc.set((event.clientX - rect.left) / rect.width * 2 - 1, 1 - (event.clientY - rect.top) / rect.height * 2);
+      ray.setFromCamera(ndc, c);
+    }
+    function aimed() {
+      ray.setFromCamera(ndc.set(0, 0), c);
+    }
+    function hitRay(allow = available(), maxDist = 2.22) {
+      const objects = allow.map((id2) => model.targets.get(id2)).filter(Boolean);
+      if (state.open && !selected) {
+        for (const id2 of ingredients) if (allow.includes(id2) && state.spots[id2] === "fridge") objects.push(model.packHits[id2]);
+      }
+      const hits = ray.intersectObjects(objects, false).filter((h) => h.distance < maxDist);
+      let hit = hits[0];
+      if (state.open && !selected && (hit?.object === model.targets.get("fridge") || hit?.object.userData.pantryId)) {
+        hit = hits.find((h) => ingredients.some((id2) => state.spots[id2] === "fridge" && model.targets.get(id2) === h.object)) || hit;
+      }
+      if (hit?.object.userData.pantryId) return hit.object.userData.pantryId;
+      return hit ? allow.find((id2) => model.targets.get(id2) === hit.object) : null;
+    }
+    function nearTouchTarget(event, far = false) {
+      if (event.pointerType !== "touch") return null;
+      const rect = canvas.getBoundingClientRect(), allow = far ? ["fridge", "pot", "knob", "table"] : available();
+      let best = null, dist2 = Infinity;
+      for (const id2 of ["fridge", "pot", "knob", "table"]) {
+        if (!allow.includes(id2)) continue;
+        model.targets.get(id2)?.getWorldPosition(dock);
+        if (dock.distanceTo(c.position) > (far ? 20 : 2.26)) continue;
+        projection.copy(dock).project(c);
+        if (projection.z <= -1 || projection.z >= 1) continue;
+        const d = Math.hypot(event.clientX - (rect.left + rect.width * (0.5 + 0.5 * projection.x)), event.clientY - (rect.top + rect.height * (0.5 - 0.5 * projection.y)));
+        if (d < 29 && d < dist2) {
+          dist2 = d;
+          best = id2;
+        }
+      }
+      return best;
+    }
+    function planePoint(y) {
+      plane.constant = -y;
+      return ray.ray.intersectPlane(plane, tmp3) ? tmp3.clone() : null;
+    }
+    const close = (p) => !!p && p.distanceTo(c.position) < 2.25;
+    const localCut = (p) => [p.x - cutBoard.x, p.z - cutBoard.z];
+    const localSoup = (p) => [p.x - simmer.x, p.z - simmer.z];
+    function onBoard(p, pad = 0) {
+      if (!close(p)) return false;
+      const [x, z] = localCut(p);
+      return x > boardBounds.left - pad && x < boardBounds.right + pad && z > boardBounds.back - pad && z < boardBounds.front + pad;
+    }
+    const inPan = (p) => close(p) && Math.hypot(...localSoup(p)) <= simmer.r + 0.018;
+    function release(coords) {
+      if (!selected || jugTask) return false;
+      if (loose(selected)) {
+        const next = kitchenAction(state, selected, "floor", coords);
+        if (!next) return false;
+        const [x, z] = coords;
+        model.dropFood(selected, "floor", new Vector3(x, 0, z));
+        state = next;
+      } else if (!["mix", "pot"].includes(selected)) return false;
+      cancelPointer();
+      selected = null;
+      save();
+      updateUI();
+      return true;
+    }
+    function releaseAhead() {
+      const near2 = 1.07, from = walkPos;
+      const tryAt = (a) => floorLanding([from.x - Math.sin(a) * near2, from.z - Math.cos(a) * near2]);
+      let spot = tryAt(yaw);
+      if (Math.hypot(spot[0] - from.x, spot[1] - from.z) < 0.46) {
+        for (const turn of [0.52, -0.52, 0.91, -0.91, 1.44, -1.44, 2.15, -2.15]) {
+          const p = tryAt(yaw + turn);
+          if (Math.hypot(p[0] - from.x, p[1] - from.z) > 0.55) {
+            spot = p;
+            break;
+          }
+        }
+      }
+      return release(spot);
+    }
+    setdown.onclick = () => {
+      const id2 = selected;
+      if (!id2 || jugTask) return;
+      const rest = model.restingPoint(id2);
+      if (rest && rest.distanceTo(c.position) <= 1.85) {
+        const next = kitchenAction(state, id2, "rest");
+        if (next) {
+          model.dropFood(id2, "rest");
+          cancelPointer();
+          selected = null;
+          state = next;
+          save();
+          show(label2(id2) + "\u5DF2\u653E\u56DE\u53F0\u9762\u3002");
+        }
+      } else {
+        aimed();
+        const target = hitRay(dropTargets(state, id2).filter((x) => x === "board" || x === "counter" || x === "table" || x === "serve-counter"));
+        if (target) interact(target);
+        else if (releaseAhead() && loose(id2)) show(label2(id2) + "\u653E\u5728\u5730\u4E0A\u4E86\uFF0C\u53EF\u4EE5\u6361\u8D77\u6765\u3002");
+      }
+      canvas.focus({ preventScroll: true });
+    };
+    function dose(lab, p) {
+      const spec = seasonings[lab];
+      const next = lab === "oil" ? pourOil(state) : spec ? addSeasoning(state, lab) : shakeSalt(state);
+      if (!next) return false;
+      const now = performance.now();
+      model.startSeasoning(p, now, lab);
+      state = next;
+      save();
+      show(lab === "oil" ? "\u9505\u91CC\u6709 " + state.oil + " \u6BEB\u5347\u6CB9" : spec ? labels[lab] + " " + state.season[lab] + " " + spec.unit : "\u76D0 " + (state.salt / 4).toFixed(2) + " \u514B");
+      return true;
+    }
+    function interact(id2) {
+      if (jugTask) return;
+      notice = "";
+      if (id2 === "exit") {
+        exit();
+        return;
+      }
+      if (!selected) {
+        if (id2 === "table") {
+          if (api) showTable();
+          else show("\u8FD9\u662F\u4F60\u7684\u9910\u684C\u3002\u7AEF\u8D77\u9910\u7897\u540E\u70B9\u684C\u9762\uFF0C\u5C31\u80FD\u4E0A\u684C\u3002");
+          return;
+        }
+        if (id2 === "faucet") {
+          show("\u62FF\u7A7A\u6C34\u58F6\u8FC7\u6765\u63A5\u6C34\u3002");
+          return;
+        }
+        if (id2 === "bin") {
+          show("\u62FF\u7740\u86CB\u58F3\u6216\u4E0D\u60F3\u7528\u7684\u98DF\u6750\uFF0C\u518D\u70B9\u8FD9\u91CC\u4E22\u6389\u3002");
+          return;
+        }
+        if (id2 === "fridge" || id2 === "knob") {
+          const next2 = kitchenAction(state, id2);
+          if (next2) {
+            state = next2;
+            save();
+            show(id2 === "knob" ? model.heatStatus(state) : state.open ? "\u51B0\u7BB1\u5F00\u4E86" : "\u51B0\u7BB1\u5173\u4E86");
+          }
+          return;
+        }
+        if (id2 === "pot" && !canServe(state)) {
+          show(model.heatStatus(state) + " \xB7 \u653E\u5165\u98DF\u6750\u3001\u5F00\u706B\uFF0C\u5012\u6CB9\u540E\u7528\u9505\u94F2\u7FFB\u7092\u3002");
+          return;
+        }
+        if (canPick(state, id2) && !model.isFalling(id2)) {
+          selected = id2;
+          updateUI();
+        }
+        return;
+      }
+      if (!id2) {
+        const floor = planePoint(0);
+        if (close(floor) && floor.x >= -2.73 && floor.x <= 2.73 && floor.z >= -1.49 && floor.z <= 2.98) {
+          const pos = floorLanding([floor.x, floor.z]);
+          if (Math.hypot(pos[0] - floor.x, pos[1] - floor.z) < 0.06 && release(pos)) return;
+        }
+        updateUI();
+        return;
+      }
+      if (id2 === "fridge" && state.open && state.spots[selected] === "fridge") {
+        const what = label2(selected);
+        selected = null;
+        cancelPointer();
+        show(what + "\u653E\u56DE\u539F\u4F4D\u4E86\u3002");
+        return;
+      }
+      if (selected === "jug" && ["faucet", "pot"].includes(id2)) {
+        const next2 = kitchenAction(state, "jug", id2);
+        if (!next2) {
+          show(id2 === "faucet" ? "\u6C34\u58F6\u5DF2\u7ECF\u63A5\u6EE1\u4E86\u3002" : state.jugFull ? "\u9505\u91CC\u5DF2\u7ECF\u6709\u6C34\u3002" : "\u6C34\u58F6\u662F\u7A7A\u7684\uFF0C\u5148\u53BB\u6C34\u9F99\u5934\u63A5\u6C34\u3002");
+          return;
+        }
+        cancelPointer();
+        jugTask = { kind: id2 === "faucet" ? "fill" : "pour", time: 0, next: next2 };
+        show(id2 === "faucet" ? "\u5728\u6C34\u9F99\u5934\u4E0B\u9762\u63A5\u6C34\u2026" : "\u6B63\u5728\u628A\u6C34\u5012\u8FDB\u9505\u2026");
+        return;
+      }
+      if (selected === "pot" && model.falling) {
+        show("\u7B49\u98DF\u6750\u843D\u8FDB\u9505\u91CC\u3002");
+        return;
+      }
+      const at = id2 === "board" && isPiece(selected) ? planePoint(cutBoard.y) : null;
+      const next = kitchenAction(state, selected, id2, at ? localCut(at) : null);
+      if (!next) {
+        if (id2 === "board") show("\u627E\u4E00\u5757\u7A7A\u4F4D\u7F6E\u653E\u4E0B\u3002");
+        else show("\u624B\u4E0A\u7684" + label2(selected) + "\u8FD8\u4E0D\u80FD\u7528\u5728" + label2(id2) + "\u3002");
+        return;
+      }
+      const movingBowl = selected === "bowl" && (id2 === "table" || id2 === "serve-counter");
+      const cracking = selected === "egg" && (id2 === "mix" || id2 === "pot"), discarding = id2 === "bin", discardLabel = discarding ? label2(selected) : "";
+      if (next !== state) {
+        if (movingBowl) model.dropFood("bowl", id2);
+        else if (cracking) model.startCrack(id2);
+        else if (discarding) model.dropFood(selected, "bin");
+        else if (food(selected) && ["board", "counter", "pot"].includes(id2)) model.dropFood(selected, id2, at);
+        else model.animate(selected, id2, performance.now());
+      }
+      state = next;
+      selected = null;
+      cutDraft = [];
+      cancelPointer();
+      save();
+      if (cracking) show("\u6572\u5F00\u4E86\u9E21\u86CB\uFF0C\u86CB\u58F3\u7559\u5728\u53F0\u9762\u7684\u5C0F\u789F\u4E0A\u3002");
+      else if (discarding) show(discardLabel + "\u4E22\u8FDB\u5783\u573E\u6876\u4E86\u3002");
+      else if (movingBowl) show(id2 === "table" ? roomDish() + "\u653E\u5230\u9910\u684C\u4E0A\u4E86\u3002" : roomDish() + "\u653E\u56DE\u53F0\u9762\u4E86\u3002");
+      else updateUI();
+    }
+    function labor() {
+      if (state.served) return null;
+      if (selected === "knife" && canUseKnife(state) && !model.falling) return "cut";
+      if (selected === "spoon" && (state.oil || state.water)) return "stir";
+      if (selected === "oil") return "oil";
+      if (selected === "salt" || seasonings[selected]) return selected;
+      return null;
+    }
+    function attemptWork() {
+      const lab = labor(), p = lab ? planePoint(lab === "cut" ? cutBoard.y : simmer.y) : null;
+      return lab && (lab === "cut" ? onBoard(p, 0.022) : inPan(p)) ? { lab, p } : null;
+    }
+    let cutDraft = [];
+    function sample2(path, p) {
+      if (!p || path.at(-1)?.distanceTo(p) < 2e-3) return;
+      if (path.length >= MAX_POINTS) {
+        let remove = 1, loss = Infinity;
+        for (let i = 1; i < path.length - 1; i++) {
+          const a = path[i - 1], b = path[i], c2 = path[i + 1];
+          const dx = c2.x - a.x, dz = c2.z - a.z, span = dx * dx + dz * dz;
+          const u = MathUtils.clamp(((b.x - a.x) * dx + (b.z - a.z) * dz) / Math.max(span, 1e-9), 0, 1);
+          const error2 = (b.x - a.x - u * dx) ** 2 + (b.z - a.z - u * dz) ** 2;
+          if (error2 < loss) {
+            loss = error2;
+            remove = i;
+          }
+        }
+        path.splice(remove, 1);
+      }
+      path.push(p);
+    }
+    function cancelPointer(finishSeasoning = false) {
+      const id2 = pointer?.id;
+      pointer = null;
+      if (finishSeasoning) model?.endSeasoning(performance.now());
+      else model?.cancelDrag();
+      releaseSpoon(flow);
+      if (id2 != null && canvas.hasPointerCapture(id2)) canvas.releasePointerCapture(id2);
+    }
+    function pointerDown(event) {
+      if (jugTask || bite) return;
+      const twoFinger = !!pointer && event.pointerType === "touch" && pointer.type === "touch" && pointer.id !== event.pointerId;
+      const lookOnly = event.button === 2 || twoFinger;
+      if (!lookOnly && event.button !== 0) return;
+      if (twoFinger) cancelPointer();
+      if (pointer) return;
+      if (selected !== "knife") cutDraft = [];
+      if (!naming.hidden) {
+        closeName();
+        return;
+      }
+      if (!table.hidden) {
+        table.hidden = true;
+        return;
+      }
+      cast(event);
+      const work = lookOnly ? null : attemptWork(), p = work?.p;
+      const joining = work?.lab === "cut" && cutDraft.at(-1)?.distanceTo(p) < 0.024;
+      const path = work?.lab === "cut" ? joining ? cutDraft.slice() : [p] : [];
+      if (joining) sample2(path, p);
+      pointer = {
+        id: event.pointerId,
+        type: event.pointerType,
+        lookOnly,
+        x: event.clientX,
+        y: event.clientY,
+        moved: false,
+        lab: work?.lab,
+        path,
+        previous: p,
+        travel: 0,
+        due: 0
+      };
+      if (work?.lab === "cut") {
+        model.dragTo("knife", p, 0, -0.21);
+        model.bladeLine(path);
+      } else if (work?.lab === "stir") {
+        moveSpoon(flow, localSoup(p));
+        model.dragTo("spoon", p, 0, -0.24);
+      } else if (work?.lab && dose(work.lab, p)) pointer.due = performance.now() + 340;
+      canvas.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    }
+    function pointerMove(event) {
+      if (pointer?.id !== event.pointerId) return;
+      const obj = pointer;
+      if (obj.lab === "cut") {
+        const samples = event.getCoalescedEvents?.() || [];
+        for (const e of samples.length ? samples : [event]) {
+          cast(e);
+          const p = planePoint(cutBoard.y);
+          if (!onBoard(p, 0.028)) {
+            obj.previous = null;
+            continue;
+          }
+          const prev = obj.previous || obj.path.at(-1) || p;
+          if (prev.distanceTo(p) > 1e-3) obj.dir = Math.atan2(p.z - prev.z, p.x - prev.x);
+          sample2(obj.path, p);
+          obj.previous = p;
+        }
+        if (obj.previous) {
+          model.dragTo("knife", obj.previous, obj.dir || 0, -0.23);
+          model.bladeLine(obj.path);
+        }
+        return;
+      }
+      if (obj.lab) {
+        cast(event);
+        const p = planePoint(obj.lab === "cut" ? cutBoard.y : simmer.y);
+        if (!(obj.lab === "cut" ? onBoard(p, 0.028) : inPan(p))) {
+          if (obj.lab === "stir") releaseSpoon(flow);
+          else if (obj.lab !== "cut") model.endSeasoning(performance.now());
+          if (obj.lab !== "cut") obj.previous = null;
+          return;
+        }
+        const prev = obj.previous || p, dir = Math.atan2(p.z - prev.z, p.x - prev.x);
+        obj.previous = p;
+        if (obj.lab === "stir") {
+          obj.travel += moveSpoon(flow, localSoup(p));
+          model.dragTo("spoon", p, dir, -0.28);
+        } else model.aimSeasoning(p);
+        return;
+      }
+      const dx = event.clientX - obj.x, dy = event.clientY - obj.y;
+      if (!obj.moved && Math.hypot(dx, dy) < 5) return;
+      obj.moved = true;
+      obj.x = event.clientX;
+      obj.y = event.clientY;
+      yaw -= dx * 4e-3;
+      pitch = MathUtils.clamp(pitch - dy * 4e-3, -1.48, 0.68);
+      pose();
+    }
+    function pointerUp(event) {
+      if (pointer?.id !== event.pointerId) return;
+      const obj = pointer;
+      if (event.type === "pointercancel" || event.type === "lostpointercapture") {
+        cancelPointer();
+        return;
+      }
+      cast(event);
+      if (obj.lab === "cut") {
+        const end = planePoint(cutBoard.y);
+        if (onBoard(end, 0.032)) sample2(obj.path, end);
+        const next = freeCut(state, obj.path.flatMap(localCut));
+        cutDraft = next ? [] : obj.path.length >= 2 ? obj.path : [];
+        if (next) {
+          state = next;
+          save();
+          show("\u5207\u5F00\u4E86\u3002");
+        } else if (cutDraft.length) show("\u53EF\u4EE5\u4ECE\u5200\u7EBF\u7684\u4EAE\u70B9\u63A5\u7740\u5207\uFF0C\u4E5F\u53EF\u4EE5\u5728\u522B\u5904\u8D77\u7B14\u3002");
+      } else if (obj.lab === "stir") {
+        const next = recordMix(state, obj.travel);
+        if (next) {
+          state = next;
+          save();
+          show(state.oil && !state.water ? state.hot ? "\u9505\u91CC\u6B63\u5728\u7FFB\u7092 \xB7 \u53EF\u4EE5\u7528\u9505\u76DB\u51FA" : "\u7FFB\u52A8\u4E86\u98DF\u6750 \xB7 \u5F00\u706B\u540E\u5C31\u80FD\u7092" : "\u6405\u5300\u4E86\u3002");
+        }
+      } else if (!obj.lab && !obj.moved && !obj.lookOnly) {
+        const id2 = hitRay() || nearTouchTarget(event);
+        if (id2) interact(id2);
+        else {
+          const far = hitRay(["fridge", "pot", "knob", "table"], 20) || nearTouchTarget(event, true);
+          if (far) show("\u8D70\u8FD1" + label2(far) + "\u518D\u64CD\u4F5C\u3002" + (guideShown ? " \u4E5F\u53EF\u4EE5\u7528\u6599\u7406\u6307\u5F15\u5230\u65C1\u8FB9\u3002" : ""));
+          else interact(null);
+        }
+      }
+      cancelPointer(!!obj.lab && obj.lab !== "cut" && obj.lab !== "stir");
+      if (obj.lab === "cut" && cutDraft.length) model.bladeLine(cutDraft, true);
+    }
+    function nearHall(free) {
+      const p = roomCamera.position;
+      return free && suiteZone(p.x) === "hall" && Math.abs(p.x - center) < 1.12 && p.z > hallZ - 0.7 && p.z < doorZ + 0.06;
+    }
+    function tryEnter(free, pointerNDC = null) {
+      if (!nearHall(free)) return false;
+      const check = pointerNDC ? (ray.setFromCamera(pointerNDC, roomCamera), ray.intersectObject(hallDoor).length > 0) : roomCamera.getWorldDirection(tmp3).z > 0.28;
+      if (check) enter();
+      return check;
+    }
+    function keyAction(code) {
+      if (bite) return true;
+      if (code === "Escape") {
+        if (!naming.hidden) closeName();
+        else if (!table.hidden) table.hidden = true;
+        else exit();
+        return true;
+      }
+      if (code === "KeyG") return releaseAhead();
+      if (code === "KeyZ" && selected === "knife") {
+        if (cutDraft.length) {
+          cutDraft = [];
+          model.cancelDrag();
+          show("\u6E05\u9664\u4E86\u8FD8\u6CA1\u5207\u5F00\u7684\u5200\u7EBF\u3002");
+          return true;
+        }
+        const next = undoCut(state);
+        if (next) {
+          state = next;
+          save();
+          show("\u64A4\u9500\u4E86\u4E00\u5200\u3002");
+        }
+        return true;
+      }
+      if (code !== "KeyE") return false;
+      if (jugTask) return true;
+      if (!table.hidden) {
+        table.hidden = true;
+        return true;
+      }
+      aimed();
+      const work = attemptWork();
+      if (work?.lab === "oil" || work?.lab === "salt" || seasonings[work?.lab]) {
+        if (dose(work.lab, work.p)) model.endSeasoning(performance.now());
+        return true;
+      }
+      const id2 = hitRay();
+      if (id2) interact(id2);
+      else {
+        const far = hitRay(["fridge", "pot", "knob", "table"], 20);
+        if (far) show("\u8D70\u8FD1" + label2(far) + "\u518D\u64CD\u4F5C\u3002");
+        else interact(null);
+      }
+      return true;
+    }
+    let nextHeatSave = 0, nextGuide = 0;
+    function draw(now, delta, screenWidth, screenHeight, motion) {
+      const a = screenWidth / Math.max(1, screenHeight);
+      if (aspect !== a || c.aspect !== a) {
+        aspect = a;
+        c.aspect = a;
+        c.fov = a < 1 ? Math.min(82, MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(55 / 2)) / a))) : 55;
+        c.updateProjectionMatrix();
+      }
+      const paused = !!(pointer?.lab || jugTask || bite || guidedStir || !table.hidden || !naming.hidden || stage.querySelector("dialog[open]"));
+      const forward = paused ? 0 : motion.forward || 0, side = paused ? 0 : motion.side || 0;
+      const dt = MathUtils.clamp(delta, 0, 0.06), steps = dt * 1.44 / Math.max(1, Math.hypot(forward, side));
+      const dx = (side * Math.cos(yaw) - forward * Math.sin(yaw)) * steps;
+      const dz = (-forward * Math.cos(yaw) - side * Math.sin(yaw)) * steps;
+      function walkable(x2, z2) {
+        return !(x2 > -0.03 && x2 < 2.04 && z2 > -0.27 && z2 < 1.04) && Math.hypot(x2 - 2.71, z2 + 0.9) > 0.27;
+      }
+      const x = MathUtils.clamp(walkPos.x + dx, -2.84, 2.84), z = MathUtils.clamp(walkPos.z + dz, -1.56, 3.12);
+      const oldX = walkPos.x, oldZ = walkPos.z;
+      if (walkable(x, walkPos.z)) walkPos.x = x;
+      if (walkable(walkPos.x, z)) walkPos.z = z;
+      const travelled = Math.hypot(walkPos.x - oldX, walkPos.z - oldZ);
+      walkCycle += travelled * (Math.PI * 2 / 0.78);
+      const want = reducedMotion || paused || !travelled ? 0 : Math.sin(walkCycle * 2) * (selected ? 4e-3 : 9e-3);
+      eyeSway += (want - eyeSway) * (1 - Math.exp(-dt * 17));
+      pose();
+      if (notice && now > until) {
+        notice = "";
+        updateUI();
+      }
+      if (pointer?.previous && pointer.due && now >= pointer.due)
+        pointer.due = dose(pointer.lab, pointer.previous) ? now + 340 : 0;
+      if (jugTask) {
+        const task = jugTask;
+        task.time += Math.min(0.06, delta);
+        const progress = task.time / (task.kind === "fill" ? 1.05 : 0.87);
+        if (progress >= 1) {
+          state = task.next;
+          jugTask = null;
+          model.stopJug();
+          save();
+          show(task.kind === "fill" ? "\u6C34\u63A5\u6EE1\u4E86\uFF0C\u53EF\u4EE5\u62FF\u5230\u9505\u8FB9\u3002" : "\u6C34\u5012\u8FDB\u9505\u91CC\u4E86\u3002");
+        } else model.jugPose(task.kind, progress);
+      }
+      if (guidedStir) {
+        guidedStir.elapsed += Math.min(0.06, delta);
+        const fraction = Math.min(1, guidedStir.elapsed / 0.65), theta = fraction * Math.PI * 3.6;
+        const dx2 = Math.cos(theta) * 0.1, dz2 = Math.sin(theta) * 0.1;
+        guidedStir.travel += moveSpoon(flow, [dx2, dz2]);
+        model.dragTo("spoon", new Vector3(simmer.x + dx2, simmer.y, simmer.z + dz2), theta, -0.24);
+        if (fraction === 1) {
+          state = recordMix(state, guidedStir.travel) || state;
+          guidedStir = null;
+          releaseSpoon(flow);
+          model.cancelDrag();
+          selected = null;
+          save();
+          show("\u7FFB\u7092\u597D\u4E86\uFF0C\u53EF\u4EE5\u76DB\u51FA\u3002");
+        }
+      }
+      stepWater(flow, delta);
+      const eating = tickBite(now, true);
+      model.carry(selected, c, eating);
+      if (model.update(state, now, delta, reducedMotion, flow)) renderer.shadowMap.needsUpdate = true;
+      if (!pointer && !jugTask && table.hidden && naming.hidden && now >= aimAfter) {
+        aimAfter = now + 92;
+        aimed();
+        const id2 = hitRay();
+        if (aimedItem !== id2) {
+          aimedItem = id2;
+          if (id2) stage.dataset.kitchenAim = id2;
+          else delete stage.dataset.kitchenAim;
+          if (!notice) updateUI();
+        } else if (!notice && (selected === "spoon" || id2 === "knob" || id2 === "pot")) updateUI();
+      }
+      stage.dataset.kitchenAirborne = String(model.falling);
+      if (!state.served && now >= nextHeatSave && Object.keys(state.cook).length) {
+        save();
+        nextHeatSave = now + 2e3;
+      }
+      if (now >= nextGuide) {
+        nextGuide = now + 140;
+        updateGuide();
+      }
+      renderer.render(model.scene, c);
+    }
+    return {
+      get active() {
+        return active;
+      },
+      draw,
+      tryEnter,
+      keyAction,
+      pointerDown,
+      pointerMove,
+      pointerUp,
+      cancelPointer,
+      interactRoom,
+      closeRoomCard: () => {
+        if (deliveryPanel.hidden) return false;
+        closeDelivery();
+        return true;
+      },
+      updateHall(free, now) {
+        entry.hidden = !nearHall(free);
+        updateDelivery(free, now);
+      },
+      destroy() {
+        dead = true;
+        exit();
+        cancelPointer();
+        canvas.removeEventListener("contextmenu", preventKitchenMenu);
+        journal.destroy();
+        document.removeEventListener("fullscreenchange", dockGuide);
+        guide.remove();
+        style.remove();
+        ui.remove();
+        entry.remove();
+        deliveryUI.remove();
+        delivery.destroy();
+        if (model) {
+          model.beam.shadow.dispose();
+          model.releaseMaterials();
+          disposeScene(model.scene);
+        }
+      }
+    };
+  }
+
   // room3d.js
   RectAreaLightUniformsLib.init();
   if (window.LynnRoomLocalAssets) {
@@ -19081,8 +29955,8 @@ var LynnRoom3D = (() => {
     white: 16777215,
     ink: 4467541
   };
-  var material = (color, options = {}) => new MeshStandardMaterial({
-    color,
+  var material = (color2, options = {}) => new MeshStandardMaterial({
+    color: color2,
     roughness: options.roughness ?? 0.68,
     metalness: options.metalness ?? 0,
     map: options.map ?? null,
@@ -19099,19 +29973,19 @@ var LynnRoom3D = (() => {
     opacity: options.opacity ?? 1,
     side: options.side ?? FrontSide
   });
-  var addMesh = (group, geometry, mat, position = [0, 0, 0], rotation = [0, 0, 0], scale = [1, 1, 1]) => {
-    const mesh = new Mesh(geometry, mat);
-    mesh.position.set(...position);
-    mesh.rotation.set(...rotation);
-    mesh.scale.set(...scale);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    group.add(mesh);
-    return mesh;
+  var addMesh = (group2, geometry, mat, position = [0, 0, 0], rotation = [0, 0, 0], scale = [1, 1, 1]) => {
+    const mesh2 = new Mesh(geometry, mat);
+    mesh2.position.set(...position);
+    mesh2.rotation.set(...rotation);
+    mesh2.scale.set(...scale);
+    mesh2.castShadow = true;
+    mesh2.receiveShadow = true;
+    group2.add(mesh2);
+    return mesh2;
   };
-  var box = (group, size, mat, position, rotation, scale) => addMesh(group, new BoxGeometry(...size), mat, position, rotation, scale);
-  var sphere = (group, radius, mat, position, scale = [1, 1, 1]) => addMesh(group, new SphereGeometry(radius, 24, 18), mat, position, [0, 0, 0], scale);
-  var cylinder = (group, radiusTop, radiusBottom, height, mat, position, radial = 24, rotation = [0, 0, 0]) => addMesh(group, new CylinderGeometry(radiusTop, radiusBottom, height, radial), mat, position, rotation);
+  var box2 = (group2, size, mat, position, rotation, scale) => addMesh(group2, new BoxGeometry(...size), mat, position, rotation, scale);
+  var sphere = (group2, radius, mat, position, scale = [1, 1, 1]) => addMesh(group2, new SphereGeometry(radius, 24, 18), mat, position, [0, 0, 0], scale);
+  var cylinder = (group2, radiusTop, radiusBottom, height, mat, position, radial = 24, rotation = [0, 0, 0]) => addMesh(group2, new CylinderGeometry(radiusTop, radiusBottom, height, radial), mat, position, rotation);
   var gltfLoader = new GLTFLoader();
   var characterAsset = "assets/models/room-character/room-character.glb";
   function loadRealModel(parent, url, options = {}) {
@@ -19157,22 +30031,22 @@ var LynnRoom3D = (() => {
         const scale = options.targetWidth ? options.targetWidth / Math.max(firstSize.x, firstSize.z, 1e-3) : options.targetHeight / Math.max(firstSize.y, 1e-3);
         root.scale.set(scale, scale * (options.heightScale ?? 1), scale);
         root.updateMatrixWorld(true);
-        const box2 = new Box3().setFromObject(root, options.preciseBounds);
-        const center = box2.getCenter(new Vector3());
+        const box3 = new Box3().setFromObject(root, options.preciseBounds);
+        const center2 = box3.getCenter(new Vector3());
         const [x, y, z] = options.position || [0, 0, 0];
-        root.position.set(x - center.x, y - box2.min.y, z - center.z);
+        root.position.set(x - center2.x, y - box3.min.y, z - center2.z);
         parent.add(root);
         resolve(root);
       }, void 0, reject);
     });
   }
-  function trimFrame(group, x, y, width, height, z, mat) {
+  function trimFrame(group2, x, y, width, height, z, mat) {
     const thickness = 0.055;
     const pieces = [
-      box(group, [width, thickness, 0.06], mat, [x, y + height / 2, z]),
-      box(group, [width, thickness, 0.06], mat, [x, y - height / 2, z]),
-      box(group, [thickness, height, 0.06], mat, [x - width / 2, y, z]),
-      box(group, [thickness, height, 0.06], mat, [x + width / 2, y, z])
+      box2(group2, [width, thickness, 0.06], mat, [x, y + height / 2, z]),
+      box2(group2, [width, thickness, 0.06], mat, [x, y - height / 2, z]),
+      box2(group2, [thickness, height, 0.06], mat, [x - width / 2, y, z]),
+      box2(group2, [thickness, height, 0.06], mat, [x + width / 2, y, z])
     ];
     pieces.forEach((piece) => {
       piece.castShadow = false;
@@ -19281,8 +30155,8 @@ var LynnRoom3D = (() => {
     wood.normalScale.set(0.4, 0.4);
     const trim = material(14998739, { roughness: 0.7 });
     const gold = material(COLORS.gold, { roughness: 0.26, metalness: 0.42 });
-    buildConnectedStructure(room, davidRoom, scene, { box, wood, wall, side, trim, material, canvasTexture, addMesh });
-    box(room, [14, 0.38, 0.14], trim, [0, 0.32, -4.45]);
+    buildConnectedStructure(room, davidRoom, scene, { box: box2, wood, wall, side, trim, material, canvasTexture, addMesh });
+    box2(room, [14, 0.38, 0.14], trim, [0, 0.32, -4.45]);
     trimFrame(room, -4.55, 3.2, 3.2, 4.05, -4.48, trim);
     trimFrame(room, -0.65, 3.2, 3.9, 4.05, -4.48, trim);
     trimFrame(room, 4.35, 3.2, 3.45, 4.05, -4.48, trim);
@@ -19424,66 +30298,66 @@ var LynnRoom3D = (() => {
     };
     const mullion = material(3420206, { roughness: 0.34, metalness: 0.5 });
     function pane(parent, width2, height, x, y, z = 4.61) {
-      const mesh = addMesh(parent, new PlaneGeometry(width2, height), glass, [x, y, z], [0, Math.PI, 0]);
-      mesh.castShadow = mesh.receiveShadow = false;
+      const mesh2 = addMesh(parent, new PlaneGeometry(width2, height), glass, [x, y, z], [0, Math.PI, 0]);
+      mesh2.castShadow = mesh2.receiveShadow = false;
     }
     pane(room, 13.7, 3.73, 0, 4.505);
     for (const [left2, right2] of [[-6.85, doorLeft], [doorRight, 6.85]]) {
       const width2 = right2 - left2, x = (right2 + left2) / 2;
       pane(room, width2, 2.59, x, 1.32);
-      box(room, [width2, 0.116, 0.3], mullion, [x, 0.057, 4.45]).castShadow = false;
+      box2(room, [width2, 0.116, 0.3], mullion, [x, 0.057, 4.45]).castShadow = false;
     }
     const door = new Group();
     room.add(door);
-    const width = doorRight - doorLeft, center = (doorLeft + doorRight) / 2;
-    pane(door, width - 0.09, 2.52, center, 1.35, 4.56);
+    const width = doorRight - doorLeft, center2 = (doorLeft + doorRight) / 2;
+    pane(door, width - 0.09, 2.52, center2, 1.35, 4.56);
     for (const x of [doorLeft + 0.051, doorRight - 0.051]) {
-      box(door, [0.082, 2.6, 0.087], mullion, [x, 1.33, 4.55]);
+      box2(door, [0.082, 2.6, 0.087], mullion, [x, 1.33, 4.55]);
     }
-    for (const y of [0.065, 2.61]) box(door, [width - 0.045, 0.079, 0.105], mullion, [center, y, 4.55]);
+    for (const y of [0.065, 2.61]) box2(door, [width - 0.045, 0.079, 0.105], mullion, [center2, y, 4.55]);
     const hardware = material(10388054, { metalness: 0.61, roughness: 0.39 });
     const stileX = doorRight - 0.051;
     for (const face of [-1, 1]) {
-      box(door, [0.052, 0.29, 0.012], hardware, [stileX, 1.075, 4.55 + face * 0.047]);
+      box2(door, [0.052, 0.29, 0.012], hardware, [stileX, 1.075, 4.55 + face * 0.047]);
       for (const y of [0.96, 1.19]) cylinder(door, 0.016, 0.016, 0.066, hardware, [stileX, y, 4.55 + face * 0.083], 20, [Math.PI / 2, 0, 0]);
       cylinder(door, 0.016, 0.016, 0.258, hardware, [stileX, 1.075, 4.55 + face * 0.115], 24);
     }
-    for (const x of [-6.82, -3.42, 3.42, 6.82]) box(room, [0.085, 6.35, 0.1], mullion, [x, 3.18, 4.55]);
-    box(room, [0.085, 3.78, 0.1], mullion, [0, 4.49, 4.55]);
-    for (const [y, height] of [[2.64, 0.126], [6.35, 0.085]]) box(room, [13.75, height, 0.125], mullion, [0, y, 4.55]);
-    box(room, [width, 0.028, 0.26], mullion, [center, 0.015, 4.51]).castShadow = false;
-    for (const z of [4.48, 4.56]) box(room, [width, 0.014, 0.014], hardware, [center, 0.033, z]).castShadow = false;
+    for (const x of [-6.82, -3.42, 3.42, 6.82]) box2(room, [0.085, 6.35, 0.1], mullion, [x, 3.18, 4.55]);
+    box2(room, [0.085, 3.78, 0.1], mullion, [0, 4.49, 4.55]);
+    for (const [y, height] of [[2.64, 0.126], [6.35, 0.085]]) box2(room, [13.75, height, 0.125], mullion, [0, y, 4.55]);
+    box2(room, [width, 0.028, 0.26], mullion, [center2, 0.015, 4.51]).castShadow = false;
+    for (const z of [4.48, 4.56]) box2(room, [width, 0.014, 0.014], hardware, [center2, 0.033, z]).castShadow = false;
     return { glass, door };
   }
   function buildBalcony(room, snowy) {
     const width = 14.8, back = 4.64, front = 7.22;
     const depth = front - back, middle = (front + back) / 2;
-    const stone = material(10128256, { roughness: 0.91 });
+    const stone2 = material(10128256, { roughness: 0.91 });
     const bronze = material(4735034, { roughness: 0.48, metalness: 0.46 });
-    box(room, [width, 0.18, depth], stone, [0, -0.195, middle]);
-    box(room, [width, 0.075, 0.18], stone, [0, -0.093, front]);
+    box2(room, [width, 0.18, depth], stone2, [0, -0.195, middle]);
+    box2(room, [width, 0.075, 0.18], stone2, [0, -0.093, front]);
     addTerracePavers(room, width, back, depth);
     const anchor = material(7101778, { metalness: 0.53, roughness: 0.52 });
     const post = (x, z) => {
-      box(room, [0.054, 1.08, 0.054], bronze, [x, 0.452, z]);
-      box(room, [0.13, 0.016, 0.13], anchor, [x, -0.081, z]).castShadow = false;
+      box2(room, [0.054, 1.08, 0.054], bronze, [x, 0.452, z]);
+      box2(room, [0.13, 0.016, 0.13], anchor, [x, -0.081, z]).castShadow = false;
     };
     const right2 = width / 2 - 0.12;
     const railZ = front - 0.085;
     for (let i = 0; i <= 10; i++) post(right2 * (i / 5 - 1), railZ);
     for (const x of [-right2, right2]) post(x, middle);
     for (const [y, height, depthOfRail] of [[0.98, 0.055, 0.077], [0.59, 0.03, 0.033], [0.25, 0.03, 0.033]]) {
-      box(room, [2 * right2, height, depthOfRail], bronze, [0, y, railZ]);
+      box2(room, [2 * right2, height, depthOfRail], bronze, [0, y, railZ]);
       for (const x of [-right2, right2]) {
-        box(room, [depthOfRail, height, railZ - back], bronze, [x, y, (railZ + back) / 2]);
+        box2(room, [depthOfRail, height, railZ - back], bronze, [x, y, (railZ + back) / 2]);
       }
     }
     if (snowy) {
       const snow = material(14608110, { roughness: 0.98 });
-      box(room, [width - 0.034, 0.034, depth - 0.028], snow, [0, -0.057, middle]);
-      box(room, [2 * right2, 0.018, 0.076], snow, [0, 1.015, railZ]);
+      box2(room, [width - 0.034, 0.034, depth - 0.028], snow, [0, -0.057, middle]);
+      box2(room, [2 * right2, 0.018, 0.076], snow, [0, 1.015, railZ]);
       for (const x of [-right2, right2]) {
-        box(room, [0.076, 0.018, railZ - back], snow, [x, 1.015, (railZ + back) / 2]);
+        box2(room, [0.076, 0.018, railZ - back], snow, [x, 1.015, (railZ + back) / 2]);
       }
     }
   }
@@ -19534,14 +30408,14 @@ var LynnRoom3D = (() => {
     });
     const bounds = new Box3();
     const size = new Vector3();
-    const center = new Vector3();
+    const center2 = new Vector3();
     let order = 0;
     for (const [name2, strength, spill] of footprints) {
       const object = room.getObjectByName(name2);
       if (!object) continue;
       bounds.setFromObject(object, true);
       bounds.getSize(size);
-      bounds.getCenter(center);
+      bounds.getCenter(center2);
       const ground = new MeshBasicMaterial({
         color: 3485753,
         map: contactMap,
@@ -19556,7 +30430,7 @@ var LynnRoom3D = (() => {
         room,
         new PlaneGeometry(size.x + spill * 2, size.z + spill * 2),
         ground,
-        [center.x, 35e-4 + order++ * 3e-4, center.z],
+        [center2.x, 35e-4 + order++ * 3e-4, center2.z],
         [-Math.PI / 2, 0, 0]
       );
       contact.castShadow = contact.receiveShadow = false;
@@ -19587,8 +30461,8 @@ var LynnRoom3D = (() => {
     parent.add(dust);
     return dust;
   }
-  function buildOutdoorSnow(room, mobile, soft) {
-    const count = soft ? mobile ? 210 : 365 : mobile ? 540 : 1050;
+  function buildOutdoorSnow(room, mobile, soft2) {
+    const count = soft2 ? mobile ? 210 : 365 : mobile ? 540 : 1050;
     const positions = new Float32Array(count * 3);
     const seeds = new Float32Array(count);
     for (let i = 0; i < count; i++) {
@@ -19603,7 +30477,7 @@ var LynnRoom3D = (() => {
     const mat = new ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      uniforms: { elapsed: { value: 0 }, pixels: { value: 600 }, strength: { value: soft ? 0.63 : 1 } },
+      uniforms: { elapsed: { value: 0 }, pixels: { value: 600 }, strength: { value: soft2 ? 0.63 : 1 } },
       vertexShader: `attribute float seed;
       uniform float elapsed,pixels,strength;
       varying float opacity;
@@ -19653,11 +30527,11 @@ var LynnRoom3D = (() => {
     letters.castShadow = false;
   }
   function buildEverydayRug(parent) {
-    const group = new Group();
-    group.name = "rug";
-    group.position.set(0.02, 3e-3, -0.24);
-    group.rotation.y = -0.055;
-    parent.add(group);
+    const group2 = new Group();
+    group2.name = "rug";
+    group2.position.set(0.02, 3e-3, -0.24);
+    group2.rotation.y = -0.055;
+    parent.add(group2);
     const radius = 2.43;
     const rugRatio = 0.65;
     const woolMap = new TextureLoader().load("assets/room/everyday-heather-rug.webp");
@@ -19693,14 +30567,14 @@ var LynnRoom3D = (() => {
       positions.setZ(i, positions.getZ(i) * rugRatio);
     }
     geo.computeVertexNormals();
-    addMesh(group, geo, fabric).castShadow = false;
+    addMesh(group2, geo, fabric).castShadow = false;
     const binding = material(7295598, { roughness: 0.96 });
     const edging = [];
     for (let i = 0; i < 124; i++) {
       const a = i * 2 * Math.PI / 124;
       edging.push(new Vector3((radius - 0.048) * Math.cos(a), 0.037, (radius - 0.048) * rugRatio * Math.sin(a)));
     }
-    addMesh(group, new TubeGeometry(new CatmullRomCurve3(edging, true), 136, 8e-3, 6, true), binding).castShadow = false;
+    addMesh(group2, new TubeGeometry(new CatmullRomCurve3(edging, true), 136, 8e-3, 6, true), binding).castShadow = false;
     const stitchCount = 232;
     const stitches = new InstancedMesh(new BoxGeometry(0.018, 6e-3, 7e-3), material(12888505, { roughness: 0.96 }), stitchCount);
     const thread = new Object3D();
@@ -19712,14 +30586,14 @@ var LynnRoom3D = (() => {
       stitches.setMatrixAt(i, thread.matrix);
     }
     stitches.receiveShadow = true;
-    group.add(stitches);
-    addRugName(group, "Lynn", "#fff0e6", 0.041);
+    group2.add(stitches);
+    addRugName(group2, "Lynn", "#fff0e6", 0.041);
   }
   function buildRug(parent, finish, owner = "Lynn") {
-    const group = new Group();
-    group.name = "rug";
-    group.position.set(0, 0.016, -0.18);
-    parent.add(group);
+    const group2 = new Group();
+    group2.name = "rug";
+    group2.position.set(0, 0.016, -0.18);
+    parent.add(group2);
     const loader = new TextureLoader();
     const diffuse = loader.load("assets/textures/poly_wool_herringbone/poly_wool_herringbone_diff_1k.jpg");
     const normal = loader.load("assets/textures/poly_wool_herringbone/poly_wool_herringbone_nor_gl_1k.jpg");
@@ -19730,8 +30604,8 @@ var LynnRoom3D = (() => {
       texture.repeat.set(4.5, 2.4);
       texture.anisotropy = 8;
     }
-    const rim = cylinder(group, 2.48, 2.48, 0.03, material(finish.trim, { roughness: 0.96 }), [0, 0, 0], 96);
-    rim.scale.set(1.02, 1, 0.54);
+    const rim2 = cylinder(group2, 2.48, 2.48, 0.03, material(finish.trim, { roughness: 0.96 }), [0, 0, 0], 96);
+    rim2.scale.set(1.02, 1, 0.54);
     const wool = new MeshPhysicalMaterial({
       color: finish.rug,
       map: diffuse,
@@ -19745,42 +30619,42 @@ var LynnRoom3D = (() => {
       sheenRoughness: 0.86
     });
     wool.normalScale.set(0.49, 0.49);
-    const rug = addMesh(group, new CircleGeometry(2.37, 96), wool, [0, 0.023, 0], [-Math.PI / 2, 0, 0], [1.02, 0.54, 1]);
+    const rug = addMesh(group2, new CircleGeometry(2.37, 96), wool, [0, 0.023, 0], [-Math.PI / 2, 0, 0], [1.02, 0.54, 1]);
     rug.geometry.setAttribute("uv2", rug.geometry.attributes.uv.clone());
     rug.castShadow = false;
     const stitch = material(new Color(finish.trim).lerp(new Color(finish.rug), 0.62), { roughness: 0.97 });
-    addMesh(group, new TorusGeometry(2.33, 8e-3, 6, 96), stitch, [0, 0.024, 0], [-Math.PI / 2, 0, 0], [1.02, 0.54, 1]).castShadow = false;
-    addRugName(group, owner, "#f5e7ce", 0.026);
-    return group;
+    addMesh(group2, new TorusGeometry(2.33, 8e-3, 6, 96), stitch, [0, 0.024, 0], [-Math.PI / 2, 0, 0], [1.02, 0.54, 1]).castShadow = false;
+    addRugName(group2, owner, "#f5e7ce", 0.026);
+    return group2;
   }
   function buildBed(parent) {
-    const group = new Group();
-    group.name = "bed";
-    group.position.set(-4.55, 0.16, 0.7);
-    group.rotation.y = 0.12;
-    parent.add(group);
+    const group2 = new Group();
+    group2.name = "bed";
+    group2.position.set(-4.55, 0.16, 0.7);
+    group2.rotation.y = 0.12;
+    parent.add(group2);
     const velvet = material(10187703, { roughness: 0.82 });
     const velvetLight = material(12950216, { roughness: 0.9 });
     const gold = material(14133858, { roughness: 0.28, metalness: 0.42 });
-    const seat = addMesh(group, new CapsuleGeometry(0.42, 1.75, 10, 24), velvet, [0, 0.55, 0.08], [0, 0, Math.PI / 2], [1, 1, 0.82]);
+    const seat = addMesh(group2, new CapsuleGeometry(0.42, 1.75, 10, 24), velvet, [0, 0.55, 0.08], [0, 0, Math.PI / 2], [1, 1, 0.82]);
     seat.castShadow = true;
-    const back = addMesh(group, new CapsuleGeometry(0.38, 1.8, 10, 24), velvetLight, [0, 1.18, -0.55], [0, 0, Math.PI / 2], [1, 1, 0.55]);
-    for (const x of [-1.16, 1.16]) sphere(group, 0.43, velvet, [x, 0.66, 0.02], [0.88, 1.15, 0.92]);
-    sphere(group, 0.42, material(COLORS.cream, { roughness: 0.98 }), [-0.46, 0.91, -0.05], [1.35, 0.58, 0.72]);
-    for (const x of [-0.94, 0.94]) for (const z of [-0.38, 0.42]) cylinder(group, 0.055, 0.075, 0.42, gold, [x, 0.17, z], 18, [0, 0, x < 0 ? -0.06 : 0.06]);
-    for (const x of [-0.66, 0, 0.66]) sphere(group, 0.035, gold, [x, 1.22, -0.23]);
-    return group;
+    const back = addMesh(group2, new CapsuleGeometry(0.38, 1.8, 10, 24), velvetLight, [0, 1.18, -0.55], [0, 0, Math.PI / 2], [1, 1, 0.55]);
+    for (const x of [-1.16, 1.16]) sphere(group2, 0.43, velvet, [x, 0.66, 0.02], [0.88, 1.15, 0.92]);
+    sphere(group2, 0.42, material(COLORS.cream, { roughness: 0.98 }), [-0.46, 0.91, -0.05], [1.35, 0.58, 0.72]);
+    for (const x of [-0.94, 0.94]) for (const z of [-0.38, 0.42]) cylinder(group2, 0.055, 0.075, 0.42, gold, [x, 0.17, z], 18, [0, 0, x < 0 ? -0.06 : 0.06]);
+    for (const x of [-0.66, 0, 0.66]) sphere(group2, 0.035, gold, [x, 1.22, -0.23]);
+    return group2;
   }
   function buildLamp(parent, scene) {
-    const group = new Group();
-    group.name = "lamp";
-    group.position.set(-5.92, 0, 2.42);
-    parent.add(group);
+    const group2 = new Group();
+    group2.name = "lamp";
+    group2.position.set(-5.92, 0, 2.42);
+    parent.add(group2);
     const gold = material(COLORS.gold, { roughness: 0.24, metalness: 0.48 });
-    cylinder(group, 0.38, 0.48, 0.13, gold, [0, 0.08, 0], 40);
-    addMesh(group, new TorusGeometry(0.34, 0.045, 12, 40), gold, [0, 0.16, 0], [Math.PI / 2, 0, 0]);
-    cylinder(group, 0.045, 0.065, 1.55, gold, [0, 0.91, 0], 24);
-    sphere(group, 0.09, gold, [0, 1.72, 0]);
+    cylinder(group2, 0.38, 0.48, 0.13, gold, [0, 0.08, 0], 40);
+    addMesh(group2, new TorusGeometry(0.34, 0.045, 12, 40), gold, [0, 0.16, 0], [Math.PI / 2, 0, 0]);
+    cylinder(group2, 0.045, 0.065, 1.55, gold, [0, 0.91, 0], 24);
+    sphere(group2, 0.09, gold, [0, 1.72, 0]);
     const linen = canvasTexture(192, 192, (ctx, w, h) => {
       ctx.fillStyle = "#e7cead";
       ctx.fillRect(0, 0, w, h);
@@ -19809,13 +30683,13 @@ var LynnRoom3D = (() => {
       side: DoubleSide
     });
     shadeMaterial.emissiveMap = linen;
-    const shade = addMesh(group, new CylinderGeometry(0.269, 0.495, 0.53, 56, 1, true), shadeMaterial, [0, 1.64, 0]);
+    const shade = addMesh(group2, new CylinderGeometry(0.269, 0.495, 0.53, 56, 1, true), shadeMaterial, [0, 1.64, 0]);
     shade.castShadow = false;
     for (const [y, r] of [[1.378, 0.49], [1.903, 0.269]]) {
-      const edge = addMesh(group, new TorusGeometry(r, 0.012, 9, 56), gold, [0, y, 0], [Math.PI / 2, 0, 0]);
+      const edge = addMesh(group2, new TorusGeometry(r, 0.012, 9, 56), gold, [0, y, 0], [Math.PI / 2, 0, 0]);
       edge.castShadow = false;
     }
-    const topCap = addMesh(group, new CircleGeometry(0.267, 48), material(14072724, { roughness: 0.91, side: DoubleSide }), [0, 1.894, 0], [-Math.PI / 2, 0, 0]);
+    const topCap = addMesh(group2, new CircleGeometry(0.267, 48), material(14072724, { roughness: 0.91, side: DoubleSide }), [0, 1.894, 0], [-Math.PI / 2, 0, 0]);
     topCap.castShadow = false;
     const scatter = new PointLight(16762255, 6.1, 4.6, 2);
     scatter.position.set(-5.92, 1.64, 2.42);
@@ -19830,13 +30704,13 @@ var LynnRoom3D = (() => {
     return { label: "\u6C99\u53D1\u843D\u5730\u706F", lights: [scatter, bounce, taskLight], material: shadeMaterial, onIntensity: 1.06, fixtures: [shade] };
   }
   function buildPlant(parent) {
-    const group = new Group();
-    group.name = "plant";
-    group.position.set(5.15, 0, 2.35);
-    parent.add(group);
-    const pot = addMesh(group, new LatheGeometry([new Vector2(0.28, 0), new Vector2(0.38, 0.08), new Vector2(0.45, 0.48), new Vector2(0.37, 0.62), new Vector2(0.3, 0.65)], 32), material(13138068, { roughness: 0.62 }), [0, 0, 0]);
+    const group2 = new Group();
+    group2.name = "plant";
+    group2.position.set(5.15, 0, 2.35);
+    parent.add(group2);
+    const pot = addMesh(group2, new LatheGeometry([new Vector2(0.28, 0), new Vector2(0.38, 0.08), new Vector2(0.45, 0.48), new Vector2(0.37, 0.62), new Vector2(0.3, 0.65)], 32), material(13138068, { roughness: 0.62 }), [0, 0, 0]);
     pot.castShadow = true;
-    cylinder(group, 0.31, 0.31, 0.035, material(5125423, { roughness: 1 }), [0, 0.64, 0], 32);
+    cylinder(group2, 0.31, 0.31, 0.035, material(5125423, { roughness: 1 }), [0, 0.64, 0], 32);
     const stem = material(4155471, { roughness: 0.84 });
     const leafA = material(5214064, { roughness: 0.74, side: DoubleSide });
     const leafB = material(7711112, { roughness: 0.78, side: DoubleSide });
@@ -19848,13 +30722,13 @@ var LynnRoom3D = (() => {
     for (let i = 0; i < 11; i += 1) {
       const angle = i / 11 * Math.PI * 2;
       const h = 0.72 + i % 4 * 0.18;
-      cylinder(group, 0.018, 0.032, h, stem, [Math.cos(angle) * 0.1, 0.61 + h / 2, Math.sin(angle) * 0.1], 10, [Math.sin(angle) * 0.22, 0, Math.cos(angle) * 0.22]);
-      const leafMesh = addMesh(group, leafGeometry, i % 2 ? leafA : leafB, [Math.cos(angle) * (0.3 + i % 3 * 0.07), 0.98 + i % 4 * 0.2, Math.sin(angle) * (0.26 + i % 2 * 0.08)], [Math.PI / 2.45, -angle, i % 2 ? -0.18 : 0.18], [0.72 + i % 3 * 0.08, 0.9 + i % 2 * 0.14, 0.9]);
+      cylinder(group2, 0.018, 0.032, h, stem, [Math.cos(angle) * 0.1, 0.61 + h / 2, Math.sin(angle) * 0.1], 10, [Math.sin(angle) * 0.22, 0, Math.cos(angle) * 0.22]);
+      const leafMesh = addMesh(group2, leafGeometry, i % 2 ? leafA : leafB, [Math.cos(angle) * (0.3 + i % 3 * 0.07), 0.98 + i % 4 * 0.2, Math.sin(angle) * (0.26 + i % 2 * 0.08)], [Math.PI / 2.45, -angle, i % 2 ? -0.18 : 0.18], [0.72 + i % 3 * 0.08, 0.9 + i % 2 * 0.14, 0.9]);
       leafMesh.castShadow = true;
-      const vein = cylinder(group, 9e-3, 0.012, 0.48, stem, [Math.cos(angle) * (0.3 + i % 3 * 0.07), 0.98 + i % 4 * 0.2, Math.sin(angle) * (0.26 + i % 2 * 0.08) + 0.01], 8, [Math.PI / 2.45, -angle, 0]);
+      const vein = cylinder(group2, 9e-3, 0.012, 0.48, stem, [Math.cos(angle) * (0.3 + i % 3 * 0.07), 0.98 + i % 4 * 0.2, Math.sin(angle) * (0.26 + i % 2 * 0.08) + 0.01], 8, [Math.PI / 2.45, -angle, 0]);
       vein.castShadow = false;
     }
-    return group;
+    return group2;
   }
   function buildSpotBeam(parent, spot, direction) {
     const length = 5.5;
@@ -20093,40 +30967,40 @@ var LynnRoom3D = (() => {
     const glassMat = new MeshPhysicalMaterial({ color: 16777215, transparent: true, opacity: 0.032, roughness: 0.12, clearcoat: 1, depthWrite: false });
     items.forEach((item, index) => {
       const [x, y, z, rotationY] = placements[index];
-      const group = new Group();
-      group.position.set(rotationY ? Math.sign(x) * 6.84 : x, y, rotationY ? z : -4.455);
-      group.rotation.y = rotationY;
-      parent.add(group);
+      const group2 = new Group();
+      group2.position.set(rotationY ? Math.sign(x) * 6.84 : x, y, rotationY ? z : -4.455);
+      group2.rotation.y = rotationY;
+      parent.add(group2);
       const style = frameStyles[item.photo?.frameStyle] || frameStyles[owner === "david" ? "black" : "walnut"];
-      box(group, [1.89, 1.5, 0.085], style.outer, [0, 0, -0.012]);
-      addMesh(group, railGeometry, style.outer, [0, 0, 0.045]);
-      addMesh(group, lipGeometry, style.edge, [0, 0, 0.032]);
+      box2(group2, [1.89, 1.5, 0.085], style.outer, [0, 0, -0.012]);
+      addMesh(group2, railGeometry, style.outer, [0, 0, 0.045]);
+      addMesh(group2, lipGeometry, style.edge, [0, 0, 0.032]);
       const matBoard = material(15656921, { roughness: 0.97 });
       matBoard.lightMap = pool;
-      addMesh(group, new PlaneGeometry(1.755, 1.37), matBoard, [0, 0, 0.057]);
+      addMesh(group2, new PlaneGeometry(1.755, 1.37), matBoard, [0, 0, 0.057]);
       const wash = [matBoard];
       if (item.photo) {
         const artMat = material(16777215, { map: photoTexture(item.photo, loadPhotoURL), roughness: 0.94 });
         artMat.lightMap = pool;
         wash.push(artMat);
-        const art = addMesh(group, new PlaneGeometry(1.52, 1.098), artMat, [0, 0, 0.061]);
+        const art = addMesh(group2, new PlaneGeometry(1.52, 1.098), artMat, [0, 0, 0.061]);
         art.castShadow = false;
         art.userData.photo = item.photo;
         targets.push(art);
       }
-      const glass = addMesh(group, new PlaneGeometry(1.72, 1.33), glassMat, [0, 0, 0.092]);
+      const glass = addMesh(group2, new PlaneGeometry(1.72, 1.33), glassMat, [0, 0, 0.092]);
       glass.castShadow = glass.receiveShadow = false;
       const lamp = material(16770483, { emissive: 16760694, emissiveIntensity: 1.65, roughness: 0.4 });
-      box(group, [0.14, 0.09, 0.06], style.edge, [0, 0.865, 0.035]);
-      box(group, [0.037, 0.04, 0.2], style.edge, [0, 0.875, 0.14]);
-      const hood = cylinder(group, 0.046, 0.046, 0.66, style.edge, [0, 0.865, 0.237], 24, [0, 0, Math.PI / 2]);
-      const strip = box(group, [0.6, 0.023, 0.048], lamp, [0, 0.824, 0.237]);
+      box2(group2, [0.14, 0.09, 0.06], style.edge, [0, 0.865, 0.035]);
+      box2(group2, [0.037, 0.04, 0.2], style.edge, [0, 0.875, 0.14]);
+      const hood = cylinder(group2, 0.046, 0.046, 0.66, style.edge, [0, 0.865, 0.237], 24, [0, 0, Math.PI / 2]);
+      const strip = box2(group2, [0.6, 0.023, 0.048], lamp, [0, 0.824, 0.237]);
       hood.castShadow = strip.castShadow = false;
       const n = String(index + 1).padStart(2, "0");
       const caption = item.photo ? item.label : "\u8BB0\u5FC6\u7559\u767D \xB7 " + n;
       const plaqueMap = labelTexture(caption);
       textures.push(plaqueMap);
-      const plaque = addMesh(group, new PlaneGeometry(0.68, 0.101), material(16777215, { map: plaqueMap, roughness: 0.69 }), [0, -0.855, 0.044]);
+      const plaque = addMesh(group2, new PlaneGeometry(0.68, 0.101), material(16777215, { map: plaqueMap, roughness: 0.69 }), [0, -0.855, 0.044]);
       plaque.castShadow = false;
       channels[(owner === "david" ? "david-" : "") + "picture-" + n] = { label: `${owner === "david" ? "David " : ""}${n} \xB7 ${caption}`, material: lamp, onIntensity: 1.65, fixtures: [hood, strip], wash };
     });
@@ -20258,11 +31132,11 @@ var LynnRoom3D = (() => {
     scene.background = new Color(11384e3);
     const environment = canvasTexture(1024, 512, (ctx, width2, height2) => {
       const sky = ctx.createLinearGradient(0, 0, 0, height2);
-      const color = (hex) => new Color(hex).getStyle();
-      sky.addColorStop(0, sunset ? "#9daec4" : color(skyLight.sky));
-      sky.addColorStop(0.42, sunset ? "#c8c7c4" : color(skyLight.fill));
-      sky.addColorStop(0.54, sunset ? "#aaa49b" : color(skyLight.bounce));
-      sky.addColorStop(1, sunset ? "#554e45" : color(skyLight.ground));
+      const color2 = (hex) => new Color(hex).getStyle();
+      sky.addColorStop(0, sunset ? "#9daec4" : color2(skyLight.sky));
+      sky.addColorStop(0.42, sunset ? "#c8c7c4" : color2(skyLight.fill));
+      sky.addColorStop(0.54, sunset ? "#aaa49b" : color2(skyLight.bounce));
+      sky.addColorStop(1, sunset ? "#554e45" : color2(skyLight.ground));
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, width2, height2);
       const windowGlow = ctx.createRadialGradient(width2 * 0.18, height2 * 0.46, 0, width2 * 0.18, height2 * 0.46, width2 * 0.28);
@@ -20287,7 +31161,11 @@ var LynnRoom3D = (() => {
     camera.rotation.order = "YXZ";
     const initialLook = options.startAt || new URLSearchParams(location.search).get("room-look");
     let yaw = initialLook === "gallery" ? 0 : initialLook === "sofa" ? Math.PI / 2 : initialLook === "window" ? Math.PI : 3.28, pitch = -0.055;
-    if (initialLook === "fog-window" || initialLook === "david-fog-window") {
+    if (initialLook === "kitchen-door" && (options.kitchenEnabled || options.kitchenApi)) {
+      camera.position.set(davidRoomX / 2, playerEyeHeight, hallZ - 0.4);
+      yaw = Math.PI;
+      pitch = 0;
+    } else if (initialLook === "fog-window" || initialLook === "david-fog-window") {
       camera.position.set((initialLook === "fog-window" ? 0 : davidRoomX) + 1.72, 1.56, 3.15);
       yaw = Math.PI;
       pitch = 0;
@@ -20429,7 +31307,7 @@ var LynnRoom3D = (() => {
       davidBounce.intensity = floorBounce.intensity;
       key.intensity = skyLight.direct * direct * (1 - amount * lerp2(0.045, 0.19, nightLevel));
       if (!sunset) return;
-      for (const [color, day, nightColor] of changes) color.copy(day).lerp(nightColor, fade);
+      for (const [color2, day, nightColor] of changes) color2.copy(day).lerp(nightColor, fade);
       davidWindowFill.color.copy(windowFill.color);
       davidBounce.color.copy(floorBounce.color);
       key.color.copy(clearSunColor).lerp(settingSunColor, 1 - direct);
@@ -20493,10 +31371,10 @@ var LynnRoom3D = (() => {
     const hallFixtures = [];
     for (const offset of [-0.9, 0.9]) {
       const x = davidRoomX / 2 + offset;
-      const rim = cylinder(scene, 0.232, 0.216, 0.054, hallMetal, [x, 2.897, hallZ], 36);
+      const rim2 = cylinder(scene, 0.232, 0.216, 0.054, hallMetal, [x, 2.897, hallZ], 36);
       const diffuser = cylinder(scene, 0.193, 0.166, 0.056, hallBulb, [x, 2.851, hallZ], 36);
-      rim.castShadow = diffuser.castShadow = false;
-      hallFixtures.push(rim, diffuser);
+      rim2.castShadow = diffuser.castShadow = false;
+      hallFixtures.push(rim2, diffuser);
     }
     const owned = new Set(options.owned || []);
     const sofas = {
@@ -20528,11 +31406,11 @@ var LynnRoom3D = (() => {
       scene.add(bench);
       const woodSeat = material(8673346, { roughness: 0.53 }), legs = material(4011320, { roughness: 0.47, metalness: 0.35 });
       for (const x of [-0.91, 0.91]) {
-        box(bench, [0.07, 0.45, 0.45], legs, [x, 0.08, 0]);
-        box(bench, [0.062, 0.68, 0.05], legs, [x, 0.5, -0.23]);
+        box2(bench, [0.07, 0.45, 0.45], legs, [x, 0.08, 0]);
+        box2(bench, [0.062, 0.68, 0.05], legs, [x, 0.5, -0.23]);
       }
-      for (const z of [-0.17, -0.056, 0.056, 0.17]) box(bench, [2.17, 0.068, 0.105], woodSeat, [0, 0.4, z]);
-      for (const y of [0.63, 0.75, 0.87]) box(bench, [2.17, 0.091, 0.055], woodSeat, [0, y, -0.235]);
+      for (const z of [-0.17, -0.056, 0.056, 0.17]) box2(bench, [2.17, 0.068, 0.105], woodSeat, [0, 0.4, z]);
+      for (const y of [0.63, 0.75, 0.87]) box2(bench, [2.17, 0.091, 0.055], woodSeat, [0, y, -0.235]);
       for (const [side, dx] of [["left", -0.47], ["right", 0.47]]) {
         sofaSeats.push({
           id: name2 + "-terrace-" + side,
@@ -20565,7 +31443,7 @@ var LynnRoom3D = (() => {
       modelLoads.push(request);
       return request;
     };
-    const roomTools = { material, addMesh, box, cylinder, sphere, canvasTexture, glaze: handGlaze(), grain: furnitureGrain(canvasTexture) };
+    const roomTools = { material, addMesh, box: box2, cylinder, sphere, canvasTexture, glaze: handGlaze(), grain: furnitureGrain(canvasTexture) };
     const finish = roomFinishes[options.theme] || roomFinishes.everyday;
     const windowBench = buildWindowBench(room, options.theme || "everyday", roomTools);
     if (options.theme) buildRug(room, finish);
@@ -20648,7 +31526,7 @@ var LynnRoom3D = (() => {
       if (destroyed || !stage.isConnected) return;
       addFloorContacts(room);
       addFloorContacts(davidRoom);
-      stage.dataset.roomAssets = results.every((result) => result.status === "fulfilled") ? "ready" : "partial";
+      stage.dataset.roomAssets = results.every((result2) => result2.status === "fulfilled") ? "ready" : "partial";
       renderer.shadowMap.needsUpdate = true;
     });
     const textures = [];
@@ -20828,7 +31706,7 @@ var LynnRoom3D = (() => {
     const pointers = /* @__PURE__ */ new Map();
     let lastFrame = performance.now();
     const raycaster = new Raycaster();
-    const center = new Vector2(0, 0);
+    const center2 = new Vector2(0, 0);
     const pointer = new Vector2();
     const move = new Vector3();
     const hint = hud.querySelector("small");
@@ -20964,7 +31842,7 @@ var LynnRoom3D = (() => {
         updateSeatControls();
       }
     };
-    const obstacles = [windowBenchBounds, lynnBed, ...davidObstacles.map(([left2, right2, near, far]) => [left2 + davidRoomX, right2 + davidRoomX, near, far])];
+    const obstacles = [windowBenchBounds, lynnBed, ...options.kitchenEnabled || options.kitchenApi ? [deliveryBounds] : [], ...davidObstacles.map(([left2, right2, near2, far]) => [left2 + davidRoomX, right2 + davidRoomX, near2, far])];
     if (season) obstacles.push(season.obstacle);
     if (owned.has("bed")) obstacles.push([-6.19, -2.52, -0.36, 1.53]);
     if (owned.has("lamp")) obstacles.push([-6.35, -5.45, 1.78, 3.05]);
@@ -21003,7 +31881,7 @@ var LynnRoom3D = (() => {
       stage,
       hud,
       canvas,
-      box,
+      box: box2,
       camera,
       snow: options.theme === "christmas",
       shared: !!options.exchange,
@@ -21016,7 +31894,7 @@ var LynnRoom3D = (() => {
         renderer.shadowMap.needsUpdate = true;
       }
     });
-    const board = mountHallBoard({ scene, stage, hud, camera, canvas, box, role: options.role || "lynn", shared: !!options.exchange, send: (op) => presence?.addBoard(op) });
+    const board = mountHallBoard({ scene, stage, hud, camera, canvas, box: box2, role: options.role || "lynn", shared: !!options.exchange, send: (op) => presence?.addBoard(op) });
     const corners = mountRoomCorners({
       scene,
       stage,
@@ -21024,7 +31902,7 @@ var LynnRoom3D = (() => {
       tools: sceneTools,
       camera,
       canvas,
-      box,
+      box: box2,
       role: options.role || "lynn",
       photos: options.photoCatalog || options.photos || [],
       loadPhotoURL: options.loadPhotoURL,
@@ -21092,7 +31970,7 @@ var LynnRoom3D = (() => {
     hud.appendChild(notice);
     function sendGesture(kind) {
       if (!latestPeer || rest || seatMotion) return;
-      gestureRay.setFromCamera(center, camera);
+      gestureRay.setFromCamera(center2, camera);
       const photo = kind === "point" && gestureRay.intersectObjects(photoTargets, false)[0];
       const point = photo?.distance <= 12 ? photo.point : gestureRay.ray.at(68, aimPoint);
       const gesture = { id: crypto.randomUUID?.() || "gesture-" + Date.now() + "-" + Math.random().toString(36).slice(2), kind };
@@ -21224,6 +32102,32 @@ var LynnRoom3D = (() => {
       camera.zoom = Math.max(1, camera.aspect / (16 / 9));
       camera.updateProjectionMatrix();
     };
+    const kitchen = options.kitchenEnabled || options.kitchenApi ? mountRoomKitchen({
+      scene,
+      stage,
+      hud,
+      canvas,
+      renderer,
+      roomCamera: camera,
+      box: box2,
+      disposeScene: disposeObject,
+      get windowTexture() {
+        return valley.uniforms.valleyPreview.value;
+      },
+      role: options.role || "lynn",
+      api: options.kitchenApi,
+      reducedMotion,
+      onToggle(open) {
+        keys.clear();
+        resetStick();
+        pointers.clear();
+        dragging = false;
+        canvas.classList.remove("is-dragging");
+        if (open) presence?.sample(null);
+        start();
+      }
+    }) : null;
+    const canEnterKitchen = () => !rest && !seated && !seatMotion && !pendingSeat && !thresholds.drawing();
     const draw = (now) => {
       if (destroyed || !visible || !valley.ready || document.hidden || document.body.classList.contains("message-open")) {
         frame = 0;
@@ -21233,6 +32137,13 @@ var LynnRoom3D = (() => {
       const elapsed = Math.max(0, (now - lastFrame) / 1e3);
       const delta = Math.min(0.05, elapsed);
       lastFrame = now;
+      if (kitchen?.active) {
+        const forward2 = MathUtils.clamp(Number(keys.has("KeyW") || keys.has("ArrowUp")) - Number(keys.has("KeyS") || keys.has("ArrowDown")) - stickY, -1, 1);
+        const side = MathUtils.clamp(Number(keys.has("KeyD") || keys.has("ArrowRight")) - Number(keys.has("KeyA") || keys.has("ArrowLeft")) + stickX, -1, 1);
+        kitchen.draw(now, delta, width, height, { forward: forward2, side });
+        frame = requestAnimationFrame(draw);
+        return;
+      }
       corners.step();
       dusk?.step(Math.min(1, elapsed));
       removeGaitOffset();
@@ -21317,10 +32228,11 @@ var LynnRoom3D = (() => {
         }
       }
       camera.updateMatrixWorld();
-      raycaster.setFromCamera(center, camera);
+      raycaster.setFromCamera(center2, camera);
       const hit = raycaster.intersectObjects(photoTargets, false)[0];
       nearPhoto = hit && hit.distance <= 3.6 ? hit.object.userData.photo : null;
       const zone = suiteZone(camera.position.x);
+      kitchen?.updateHall(canEnterKitchen(), now);
       const available = freeSeat(zone);
       nearSofa = !rest && !seated && available && available.exit.distanceTo(camera.position) < 2.25;
       if (incomingGesture && now - incomingGesture.at > 5400) incomingGesture = null;
@@ -21428,6 +32340,10 @@ var LynnRoom3D = (() => {
     };
     const onPointerDown = (event) => {
       canvas.focus({ preventScroll: true });
+      if (kitchen?.active) {
+        kitchen.pointerDown(event);
+        return;
+      }
       if (thresholds.drawing()) return;
       if (!pointers.size && thresholds.directStart(event)) {
         gaitWeight = 0;
@@ -21450,6 +32366,10 @@ var LynnRoom3D = (() => {
       canvas.classList.add("is-dragging");
     };
     const onPointerMove = (event) => {
+      if (kitchen?.active) {
+        kitchen.pointerMove(event);
+        return;
+      }
       if (thresholds.directMove(event) || thresholds.drawing()) return;
       if (pointers.has(event.pointerId)) pointers.set(event.pointerId, [event.clientX, event.clientY]);
       if (pointers.size === 2) {
@@ -21468,8 +32388,12 @@ var LynnRoom3D = (() => {
       dragX = event.clientX;
       dragY = event.clientY;
     };
-    const onLostInk = (event) => thresholds.directEnd(event);
+    const onLostInk = (event) => kitchen?.active ? kitchen.pointerUp(event) : thresholds.directEnd(event);
     const onPointerUp = (event) => {
+      if (kitchen?.active) {
+        kitchen.pointerUp(event);
+        return;
+      }
       if (thresholds.directEnd(event) || !pointers.has(event.pointerId)) return;
       pointers.delete(event.pointerId);
       if (pointers.size < 2) pinchDistance = 0;
@@ -21477,6 +32401,12 @@ var LynnRoom3D = (() => {
         const rect = canvas.getBoundingClientRect();
         pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, 1 - (event.clientY - rect.top) / rect.height * 2);
         raycaster.setFromCamera(pointer, camera);
+        if (kitchen?.interactRoom(canEnterKitchen(), pointer) || kitchen?.tryEnter(canEnterKitchen(), pointer)) {
+          dragging = false;
+          canvas.classList.remove("is-dragging");
+          canvas.releasePointerCapture?.(event.pointerId);
+          return;
+        }
         if (board.interact(pointer.x, pointer.y) || corners.interact(pointer.x, pointer.y)) {
           dragging = false;
           canvas.classList.remove("is-dragging");
@@ -21513,16 +32443,22 @@ var LynnRoom3D = (() => {
         event.preventDefault();
       }
       if (event.repeat) return;
+      if (kitchen?.active) {
+        if (kitchen.keyAction(event.code)) event.preventDefault();
+        return;
+      }
       if (["KeyG", "KeyF"].includes(event.code)) {
         sendGesture(event.code === "KeyG" ? "wave" : "point");
         event.preventDefault();
       } else if (event.code === "KeyE") {
         if (seated) toggleSeat();
         else if (rest || nearBed) toggleBed();
-        else if (board.interact() || thresholds.toggleNear()) {
+        else if (kitchen?.interactRoom(canEnterKitchen()) || kitchen?.tryEnter(canEnterKitchen()) || board.interact() || thresholds.toggleNear()) {
         } else if (nearBalcony) toggleBalcony();
         else if (nearPhoto) openFocusedPhoto();
         else if (seated || nearSofa) toggleSeat();
+        event.preventDefault();
+      } else if (event.code === "Escape" && kitchen?.closeRoomCard()) {
         event.preventDefault();
       } else if (event.code === "Escape" && (seated || rest) && document.fullscreenElement !== stage) {
         if (rest) toggleBed();
@@ -21534,8 +32470,13 @@ var LynnRoom3D = (() => {
     const onBlur = () => {
       keys.clear();
       resetStick();
+      kitchen?.cancelPointer();
     };
     const onWheel = (event) => {
+      if (kitchen?.active) {
+        event.preventDefault();
+        return;
+      }
       if (thresholds.drawing()) {
         event.preventDefault();
         return;
@@ -21555,10 +32496,10 @@ var LynnRoom3D = (() => {
       if (e.pointerId !== stickPointer) return;
       const b = moveStick.getBoundingClientRect(), r = b.width * 0.31;
       const dx = (e.clientX - b.left - b.width / 2) / r, dy = (e.clientY - b.top - b.height / 2) / r;
-      const dist = Math.hypot(dx, dy), power = Math.max(0, (Math.min(1, dist) - 0.16) / 0.84);
-      stickX = dist ? dx / dist * power : 0;
-      stickY = dist ? dy / dist * power : 0;
-      const limit = Math.max(1, dist);
+      const dist2 = Math.hypot(dx, dy), power = Math.max(0, (Math.min(1, dist2) - 0.16) / 0.84);
+      stickX = dist2 ? dx / dist2 * power : 0;
+      stickY = dist2 ? dy / dist2 * power : 0;
+      const limit = Math.max(1, dist2);
       stickKnob.style.transform = `translate(${dx * r / limit}px,${dy * r / limit}px)`;
       e.preventDefault();
     }
@@ -21573,7 +32514,10 @@ var LynnRoom3D = (() => {
     };
     const stickEvents = [["pointerdown", startStick], ["pointermove", moveJoystick], ["pointerup", endStick], ["pointercancel", endStick], ["lostpointercapture", endStick]];
     const onVisibility = () => {
-      if (document.hidden) resetStick();
+      if (document.hidden) {
+        resetStick();
+        kitchen?.cancelPointer();
+      }
       if (!document.hidden) {
         lastFrame = performance.now();
         start();
@@ -21641,6 +32585,7 @@ var LynnRoom3D = (() => {
         thresholds.destroy();
         board.destroy();
         corners.destroy();
+        kitchen?.destroy();
         presence?.destroy();
         speech?.destroy();
         if (frame) cancelAnimationFrame(frame);
@@ -21696,3 +32641,25 @@ var LynnRoom3D = (() => {
  * Copyright 2010-2026 Three.js Authors
  * SPDX-License-Identifier: MIT
  */
+/**
+* splaytree v3.1.2
+* Fast Splay tree for Node and browser
+*
+* @author Alexander Milevski <info@w8r.name>
+* @license MIT
+* @preserve
+*/
+/*! *****************************************************************************
+    Copyright (c) Microsoft Corporation. All rights reserved.
+    Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+    this file except in compliance with the License. You may obtain a copy of the
+    License at http://www.apache.org/licenses/LICENSE-2.0
+
+    THIS CODE IS PROVIDED ON AN *AS IS* BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+    KIND, EITHER EXPRESS OR IMPLIED, INCLUDING WITHOUT LIMITATION ANY IMPLIED
+    WARRANTIES OR CONDITIONS OF TITLE, FITNESS FOR A PARTICULAR PURPOSE,
+    MERCHANTABLITY OR NON-INFRINGEMENT.
+
+    See the Apache Version 2.0 License for specific language governing permissions
+    and limitations under the License.
+    ***************************************************************************** */
