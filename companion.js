@@ -208,7 +208,7 @@
     }) : Promise.resolve();
     room3DLoader = localAssets.then(() => new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'room3d.bundle.js?v=kitchen-intro-1';
+      script.src = 'room3d.bundle.js?v=kitchen-mail-1';
       script.async = true;
       script.dataset.room3dEngine = 'true';
       script.onload = () => root.LynnRoom3D ? resolve(root.LynnRoom3D) : reject(new Error('3D engine did not initialize'));
@@ -234,7 +234,7 @@
       const photos=cloud.photos || [], davidPhotos=cloud.davidPhotos || [];
       const localPreview=root.location?.pathname?.endsWith('/room-preview.html');
       const exchange=localPreview ? room3DModule.createPreviewRoomExchange('lynn') : (connected() ? root.LynnSync?.roomLive : null);
-      room3D = room3DModule.mountRoom3D(stage, {owned:roomFurniture, photos, davidPhotos, photoCatalog:[...photos,...davidPhotos], loadPhotoURL:ensurePhotoURL, theme:room.dataset.roomTheme, onPhoto:show3DPhoto, exchange, liveSpeech:!localPreview, kitchenEnabled:!localPreview&&connected(), outboxKey:'lynn:glass-outbox:'+(localPreview?'preview:':'')+'lynn'});
+      room3D = room3DModule.mountRoom3D(stage, {owned:roomFurniture, photos, davidPhotos, photoCatalog:[...photos,...davidPhotos], loadPhotoURL:ensurePhotoURL, theme:room.dataset.roomTheme, onPhoto:show3DPhoto, exchange, liveSpeech:!localPreview, kitchenEnabled:!localPreview&&connected(), kitchenMail:!localPreview&&connected()?root.LynnSync?.kitchenMail:null, outboxKey:'lynn:glass-outbox:'+(localPreview?'preview:':'')+'lynn'});
       stage.classList.remove('is-loading');
     } catch (reason) {
       if (!stage.isConnected) return;

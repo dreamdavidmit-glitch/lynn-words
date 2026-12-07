@@ -2072,7 +2072,7 @@ export function mountRoom3D(stage, options = {}) {
 
   const kitchen=(options.kitchenEnabled||options.kitchenApi)?mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera:camera,box,disposeScene:disposeObject,
     get windowTexture(){return valley.uniforms.valleyPreview.value;},
-    role:options.role||'lynn',api:options.kitchenApi,reducedMotion,onToggle(open){
+    role:options.role||'lynn',api:options.kitchenApi,sharedRequest:options.kitchenMail,reducedMotion,onToggle(open){
       keys.clear();resetStick();pointers.clear();dragging=false;canvas.classList.remove('is-dragging');
       if(open)presence?.sample(null);
       start();

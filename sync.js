@@ -110,6 +110,13 @@
     return response;
   }
 
+  async function kitchenMail(path,options={}){
+    if(!token())throw Object.assign(new Error('请先登录。'),{status:401});
+    const response=await api(path,{...options,headers:options.body?{'Content-Type':'application/json'}:undefined,signal:AbortSignal.timeout(7500)});
+    if(!response.ok)throw Object.assign(new Error(await errorMessage(response)),{status:response.status});
+    return response.json();
+  }
+
   async function roomLive(body,{leave=false}={}) {
     if (!token()) throw new Error('请先登录。');
     const response=await api('/room/live',{
@@ -615,5 +622,5 @@
     clearInterval(presenceTimer); presenceTimer = root.setInterval(() => { if (!root.document.hidden) reportPresence('online'); }, 55_000);
   }
 
-  root.LynnSync = {init, bootstrap, schedule, showSetup: openAfterWelcome, flush: () => push(getState(), meta().revision || 0, true), open, messages, reply, dailyRequest, companion, saveMood, openSurprise, submitRoomWish, uploadRoomPhoto, roomPhoto, roomPhotoNotes, postRoomPhotoNote, removeRoomPhoto, updateRoomPhotoLayout, updateRoomPhotoDate, roomLive, connected: () => !!token(), status: () => ({...status})};
+  root.LynnSync = {init, bootstrap, schedule, showSetup: openAfterWelcome, flush: () => push(getState(), meta().revision || 0, true), open, messages, reply, dailyRequest, companion, saveMood, openSurprise, submitRoomWish, uploadRoomPhoto, roomPhoto, roomPhotoNotes, postRoomPhotoNote, removeRoomPhoto, updateRoomPhotoLayout, updateRoomPhotoDate, roomLive, kitchenMail, connected: () => !!token(), status: () => ({...status})};
 })(typeof window !== 'undefined' ? window : globalThis);

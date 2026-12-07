@@ -1,3 +1,4 @@
+import {mountKitchenMail} from './room-kitchen-mail.js';
 import {mountTastingJournal} from './room-kitchen-journal.js';
 import {phaseName} from './kitchen-food.js';
 import * as T from './vendor/three/three.module.min.js';
@@ -104,16 +105,16 @@ const css=`
 }
 `;
 
-export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box,disposeScene,windowTexture,role='lynn',api,reducedMotion,onToggle}) {
-  let active=false,model=null,selected=null,heldOnReturn=null,pointer=null,shareId=null,note='',remote={},netBusy=false,dead=false;
+export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box,disposeScene,windowTexture,role='lynn',api,sharedRequest,reducedMotion,onToggle}) {
+  let active=false,model=null,selected=null,heldOnReturn=null,mealId=null,pointer=null,shareId=null,note='',remote={},netBusy=false,dead=false;
   let state=freshKitchen(),flow=fillState(),notice='',until=0,jugTask=null,deskNote='';
   let yaw=0,pitch=-.075,aspect=1,aimedItem=null,aimAfter=0,walkCycle=0,eyeSway=0;
   const key='lynn:kitchen:v1:'+role;
   try{
     const draft=JSON.parse(sessionStorage.getItem(key));
-    state=restoreKitchen(draft?.state);heldOnReturn=typeof draft?.held==='string'&&canPick(state,draft.held)?draft.held:null;shareId=draft?.shareId||null;note=draft?.note||'';deskNote=draft?.deskNote||'';
+    state=restoreKitchen(draft?.state);heldOnReturn=typeof draft?.held==='string'&&canPick(state,draft.held)?draft.held:null;mealId=typeof draft?.mealId==='string'?draft.mealId:null;shareId=draft?.shareId||null;note=draft?.note||'';deskNote=draft?.deskNote||'';
   }catch{}
-  const save=()=>{try{sessionStorage.setItem(key,JSON.stringify({state,held:active?(bite?null:selected):heldOnReturn,shareId,note,deskNote}));}catch{}};
+  const save=()=>{try{sessionStorage.setItem(key,JSON.stringify({state,held:active?(bite?null:selected):heldOnReturn,mealId,shareId,note,deskNote}));}catch{}};
   const c=new T.PerspectiveCamera(55,1,.055,30);
   c.rotation.order='YXZ';
   const walkPos=new T.Vector3(-.63,1.57,2.34);
@@ -259,7 +260,7 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
     if(focus)canvas.focus({preventScroll:true});
   }
   function clearMeal(){
-    model?.clearFalls();state=freshKitchen();flow=fillState();heldOnReturn=null;shareId=null;note='';deskNote='';field.value='';save();
+    model?.clearFalls();state=freshKitchen();flow=fillState();heldOnReturn=null;mealId=null;shareId=null;note='';deskNote='';field.value='';save();
   }
   function renderDelivery(){
     if(!tableZone)return;
@@ -540,6 +541,11 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
   function pose(){
     c.position.copy(walkPos);c.position.y+=eyeSway;c.rotation.set(pitch,yaw,0,'YXZ');c.updateMatrixWorld();
   }
+  const shared=mountKitchenMail({stage,role,request:sharedRequest,getMeal(){
+    if(!state.served||state.bowlSpot!=='table'||selected)return null;
+    if(!mealId){mealId=crypto.randomUUID();save();}
+    return {id:mealId,dish:dishType(state),title:state.title||'',food:mealFoodIds(state),visual:mealVisual(state)};
+  },draw(mine,incoming){if(active&&model)model.setSharedDishes(mine,incoming);}});
   function enter(){
     if(active||dead||bite)return;
     model||=buildKitchenScene();
@@ -550,12 +556,13 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
     canvas.setAttribute('aria-label','共用小厨房：用方向键或摇杆移动，拖动环顾，走近后点真实物件或按 E。');
     renderer.shadowMap.needsUpdate=true;onToggle?.(true);updateUI();
     if(innerWidth<=600||landscape.matches)alignKitchen();
+    shared?.enter();
     if(api)network(async()=>{remote=await api('/room/kitchen');});
   }
   function exit(){
     if(!active||bite&&!dead)return;
     if(selected==='bowl'&&state.served)state=kitchenAction(state,'bowl','carried')||state;
-    heldOnReturn=selected&&canPick(state,selected)?selected:null;
+    heldOnReturn=selected&&canPick(state,selected)?selected:null;shared?.leave();
     cancelPointer();jugTask=null;guidedStir=null;model.stopJug();active=false;selected=null;ui.hidden=true;table.hidden=true;naming.hidden=true;guide.hidden=true;
     save();
     for(const key of ['kitchenMode','kitchenState','kitchenHeld','kitchenAirborne','kitchenAim'])delete stage.dataset[key];
@@ -672,7 +679,7 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
     notice='';
     if(id==='exit'){exit();return;}
     if(!selected){
-      if(id==='table'){if(api)showTable();else show('这是你的餐桌。端起餐碗后点桌面，就能上桌。');return;}
+      if(id==='table'){if(api)showTable();else if(!shared?.open())show('这是你的餐桌。端起餐碗后点桌面，就能上桌。');return;}
       if(id==='faucet'){show('拿空水壶过来接水。');return;}
       if(id==='bin'){show('拿着蛋壳或不想用的食材，再点这里丢掉。');return;}
       if(id==='fridge'||id==='knob'){
@@ -712,6 +719,7 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
     }
     const movingBowl=selected==='bowl'&&(id==='table'||id==='serve-counter');
     const cracking=selected==='egg'&&(id==='mix'||id==='pot'),discarding=id==='bin',discardLabel=discarding?label(selected):'';
+    if(selected==='pot'&&next.served&&!state.served)mealId=null;
     if(next!==state){
       if(movingBowl)model.dropFood('bowl',id);
       else if(cracking)model.startCrack(id);
@@ -931,7 +939,7 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
     },
     destroy(){
       dead=true;exit();cancelPointer();canvas.removeEventListener('contextmenu',preventKitchenMenu);
-      journal.destroy();landscape.removeEventListener?.('change',alignKitchen);document.removeEventListener('fullscreenchange',dockGuide);guide.remove();style.remove();ui.remove();entry.remove();deliveryUI.remove();delivery.destroy();
+      journal.destroy();shared?.destroy();landscape.removeEventListener?.('change',alignKitchen);document.removeEventListener('fullscreenchange',dockGuide);guide.remove();style.remove();ui.remove();entry.remove();deliveryUI.remove();delivery.destroy();
       if(model){model.beam.shadow.dispose();model.releaseMaterials();disposeScene(model.scene);}
     }
   };

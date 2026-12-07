@@ -698,3 +698,9 @@ body.sync-open :is(.sync-pill,.message-pill){visibility:hidden}
   .sync-entry-brand span{width:24px;height:24px}
   .sync-dialog.sync-required{padding:14px 16px}
 }
+
+.release-welcome__ending{margin-top:.8rem;min-height:18px;color:#513764}
+.release-welcome__ending [data-release-egg]{background:#f6e8fa;border:1px solid #dcc0ea;border-radius:14px;padding:.72rem .95rem}
+.release-welcome__ending [data-release-egg][hidden]{display:none}
+.release-welcome__ending strong{font-size:.92rem}
+.release-welcome__ending p{font-size:.87rem;line-height:1.6;margin:.35em 0 0}

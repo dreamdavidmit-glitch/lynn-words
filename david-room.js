@@ -7,7 +7,7 @@
   document.title=document.querySelector('[data-david-title]').textContent='David 的 3D 房间';
   stage.classList.add('is-loading');
   if(!window.LynnRoom3D)await new Promise((resolve,reject)=>{
-    const script=document.createElement('script');script.src='room3d.bundle.js?v=kitchen-intro-1';
+    const script=document.createElement('script');script.src='room3d.bundle.js?v=kitchen-mail-1';
     script.onload=resolve;script.onerror=()=>reject(Error('房间的 3D 资源暂时没读到。'));document.head.append(script);
   });
   const engine=window.LynnRoom3D;
@@ -28,7 +28,7 @@
     });
     if (!response.ok) {
       const error=await response.json().catch(()=>null);
-      throw Error(error?.error || '房间连接暂时不可用。');
+      throw Object.assign(Error(error?.error || '房间连接暂时不可用。'),{status:response.status});
     }
     return response;
   }
@@ -79,7 +79,9 @@
     }
   }
   engine.mountRoom3D(stage,{
-    exchange, liveSpeech:!preview, kitchenEnabled:!preview&&kitchenAuthorized, role:'david', outboxKey:'lynn:glass-outbox:'+(preview?'preview:':'')+'david',
+    exchange, liveSpeech:!preview, kitchenEnabled:!preview&&kitchenAuthorized,
+    kitchenMail:!preview&&kitchenAuthorized ? async (path,options={})=>
+      (await api(path,{...options,headers:options.body?{'Content-Type':'application/json'}:undefined})).json() : null, role:'david', outboxKey:'lynn:glass-outbox:'+(preview?'preview:':'')+'david',
     photoCatalog:[...photos,...davidPhotos],loadPhotoURL:loadURL,
     photos,davidPhotos,
     onPhoto:photo=>LynnRoomAlbum.open(photo,{photos:photo.owner==='david' ? davidPhotos : photos,loadURL,retryPhoto:forgetURL,readNotes,postNote,draftScope:preview ? 'preview-david' : 'david'}),

@@ -155,6 +155,7 @@
           <button type="button" class="daily-welcome__start" data-release-close>
             <span>知道啦，开始背词</span><span aria-hidden="true">→</span>
           </button>
+          ${release.easterEgg ? `<footer class="release-welcome__ending" data-release-end aria-live="polite"><div data-release-egg hidden><strong>${escapeHTML(release.easterEgg.title)}</strong><p>${escapeHTML(release.easterEgg.text)}</p></div></footer>` : ''}
         </section>
         <aside class="daily-welcome__side release-welcome__side" aria-label="小紫怪的更新留言">
           <span class="daily-welcome__number">NEW</span>
@@ -163,6 +164,13 @@
           <small>这封更新信只会出现一次</small>
         </aside>
       </div>`;
+
+    const ending=layer.querySelector('[data-release-end]'),egg=ending?.querySelector('[data-release-egg]');
+    const reveal=()=>{if(egg?.hidden){egg.hidden=false;observer?.disconnect();}};
+    const observer=ending&&root.IntersectionObserver?new root.IntersectionObserver(entries=>{
+      if(entries.some(item=>item.isIntersecting&&item.intersectionRatio>=.99))reveal();
+    },{threshold:1}):null;
+    const fallback=()=>{const r=ending?.getBoundingClientRect();if(r&&r.top>=0&&r.bottom<=root.innerHeight)reveal();};
 
     let closed = false;
     const finish = () => {
@@ -178,10 +186,12 @@
       layer.classList.add('is-leaving');
       root.document.body.classList.remove('welcome-open');
       root.document.removeEventListener('keydown', onKeydown, true);
+      observer?.disconnect();layer.removeEventListener('scroll',fallback,true);
       root.setTimeout(finish, reduced ? 0 : 260);
     };
     const onKeydown = event => {
       if (event.key === 'Escape') { event.preventDefault(); close(); return; }
+      if(event.key==='End'&&ending){event.preventDefault();ending.scrollIntoView({block:'end',behavior:'instant'});return;}
       if (event.key === 'Tab') {
         const button = layer.querySelector('[data-release-close]');
         if (button) { event.preventDefault(); button.focus(); }
@@ -190,6 +200,8 @@
     layer.querySelector('[data-release-close]').addEventListener('click', close);
     root.document.addEventListener('keydown', onKeydown, true);
     root.document.body.appendChild(layer);
+    if(observer)observer.observe(ending);
+    else if(ending){layer.addEventListener('scroll',fallback,true);root.requestAnimationFrame(fallback);}
     root.document.body.classList.add('welcome-open');
     root.requestAnimationFrame(() => {
       layer.classList.add('is-ready');

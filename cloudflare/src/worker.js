@@ -1,3 +1,4 @@
+import {kitchenMail} from './kitchen-sharing.js';
 import {lynnListeningState,lynnListeningCatalog,listeningCareTrack,cet4CareTrack,listeningPack} from './listening-progress.js';
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -1835,6 +1836,11 @@ export default {
       if (url.pathname === '/mood' && request.method === 'POST') return await recordMood(request, env);
       if (['/room/live','/care/room/live'].includes(url.pathname) && ['POST','DELETE'].includes(request.method)) {
         return await roomLive(request,env,url.pathname.startsWith('/care/') ? 'david' : 'lynn');
+      }
+      if (url.pathname==='/room/kitchen-mail'||url.pathname.startsWith('/room/kitchen-mail/')){
+        const session=await verifyToken(env.SESSION_SECRET,bearer(request));
+        const actor=session?.role==='care'?'david':session?.role==='user'&&Number(session.generation)===await currentGeneration(env)?'lynn':null;
+        return await kitchenMail(request,env,actor,(data,status)=>json(request,env,data,status));
       }
       if (url.pathname === '/room/wishes' && request.method === 'POST') return await createRoomWish(request,env);
       if (url.pathname === '/room/photos' && request.method === 'POST') return await uploadRoomPhoto(request, env);

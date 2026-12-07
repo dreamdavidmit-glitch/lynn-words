@@ -17930,13 +17930,13 @@ var LynnRoom3D = (() => {
       reset() {
         used = 0;
       },
-      add(x, y, z, size, opacity, seed) {
+      add(x, y, z, size2, opacity, seed) {
         if (used >= count || opacity <= 0) return;
         const i = used++ * 3;
         positions[i] = x;
         positions[i + 1] = y;
         positions[i + 2] = z;
-        puffs[i] = size;
+        puffs[i] = size2;
         puffs[i + 1] = opacity;
         puffs[i + 2] = seed;
       },
@@ -18636,25 +18636,25 @@ var LynnRoom3D = (() => {
       ceramicCup(group2, tools2, { x: 0.38, z: -0.21, r: 0.076 });
       for (const [x, z, a] of [[0.37, 0.21, 0.3], [0.42, 0.18, 0.22]]) box3(group2, [0.032, 0.014, 0.31], walnut, [x, 0.955, z], [0, a, 0]);
     } else if (theme === "spring") {
-      const lantern = (x, z, height, size, idx) => {
+      const lantern = (x, z, height, size2, idx) => {
         const y = surface + height;
         cylinder2(group2, 0.105, 0.14, 0.055, brass, [x, surface + 0.028, z]);
         rod([x, surface, z], [x, y + 0.2, z], 0.018, brass);
         rod([x, y + 0.2, z], [x, y + 0.2, z - 0.23], 0.018, brass);
         const cloth = material2(theme === "spring" ? 11744823 : 14332531, { roughness: 0.77, emissive: theme === "spring" ? 16733478 : 16759892, emissiveIntensity: 0.47 });
-        const center2 = [x, y - size, z - 0.23];
-        const shell = sphere2(group2, size, cloth, center2, [1.05, 1.12, 1.05]);
+        const center2 = [x, y - size2, z - 0.23];
+        const shell = sphere2(group2, size2, cloth, center2, [1.05, 1.12, 1.05]);
         for (let j = 0; j < 10; j++) {
           const a = j * Math.PI / 5, points = [];
           for (let k = 1; k < 16; k++) {
             const b = Math.PI * k / 16;
-            points.push(new Vector3(x + size * 1.06 * Math.sin(b) * Math.cos(a), center2[1] + size * 1.13 * Math.cos(b), center2[2] + size * 1.06 * Math.sin(b) * Math.sin(a)));
+            points.push(new Vector3(x + size2 * 1.06 * Math.sin(b) * Math.cos(a), center2[1] + size2 * 1.13 * Math.cos(b), center2[2] + size2 * 1.06 * Math.sin(b) * Math.sin(a)));
           }
           addMesh2(group2, new TubeGeometry(new CatmullRomCurve3(points), 16, 5e-3, 4, false), brass);
         }
-        for (const sign2 of [-1, 1]) cylinder2(group2, size * 0.35, size * 0.35, 0.035, brass, [x, center2[1] + sign2 * size * 1.08, center2[2]], 20);
-        rod([x, y + 0.18, z - 0.23], [x, center2[1] + size * 1.1, z - 0.23], 8e-3, brass);
-        cylinder2(group2, 0.019, 0.032, 0.14, silk, [x, center2[1] - size * 1.1 - 0.08, center2[2]], 16);
+        for (const sign2 of [-1, 1]) cylinder2(group2, size2 * 0.35, size2 * 0.35, 0.035, brass, [x, center2[1] + sign2 * size2 * 1.08, center2[2]], 20);
+        rod([x, y + 0.18, z - 0.23], [x, center2[1] + size2 * 1.1, z - 0.23], 8e-3, brass);
+        cylinder2(group2, 0.019, 0.032, 0.14, silk, [x, center2[1] - size2 * 1.1 - 0.08, center2[2]], 16);
         makeLight("lantern-" + idx, "\u82B1\u706F " + idx, cloth, [x, center2[1], center2[2] - 0.22], 1.15, shell);
       };
       lantern(-0.31, 0.19, 1.03, 0.235, 1);
@@ -19165,10 +19165,10 @@ var LynnRoom3D = (() => {
       uniforms["tilePlacement" + i] = { value: slot.coord };
     });
     let cancelBase = null, loadingBase = false;
-    function loadBase(size) {
+    function loadBase(size2) {
       loadingBase = true;
       const report = (state, fraction = null) => quality.onBackdrop?.({ state, fraction });
-      const url = new URL(loader.manager.resolveURL(asset(first2, size)), document.baseURI);
+      const url = new URL(loader.manager.resolveURL(asset(first2, size2)), document.baseURI);
       let transfer = null, temporaryURL = null, timer, settled = false;
       const release = () => {
         clearTimeout(timer);
@@ -19186,7 +19186,7 @@ var LynnRoom3D = (() => {
           overviewReady = true;
           overviewDone.value = 1;
           report("ready", 1);
-        } else if (size === "overview") loadBase("preview");
+        } else if (size2 === "overview") loadBase("preview");
         else report("error");
       };
       const decode = (src) => {
@@ -19512,8 +19512,8 @@ var LynnRoom3D = (() => {
     const uv = topMesh.geometry.attributes.uv;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.78 + 0.5, uv.getY(i) * 0.86 + 0.5);
     grain.wrapS = grain.wrapT = RepeatWrapping;
-    function dish2(x, z, mat, size = 0.22) {
-      lathe([[0, 0], [size * 0.47, 0], [size * 0.73, 0.018], [size, 0.053], [size, 0.06], [size * 0.91, 0.057], [size * 0.65, 0.03], [0, 0.025]], mat, x, top2, z);
+    function dish2(x, z, mat, size2 = 0.22) {
+      lathe([[0, 0], [size2 * 0.47, 0], [size2 * 0.73, 0.018], [size2, 0.053], [size2, 0.06], [size2 * 0.91, 0.057], [size2 * 0.65, 0.03], [0, 0.025]], mat, x, top2, z);
     }
     function book(x, y, z, w2, d2, color2, a) {
       const binding = material2(color2, { roughness: 0.89 });
@@ -20579,7 +20579,7 @@ var LynnRoom3D = (() => {
       });
       return geometry;
     });
-    return (edition, position, size, rotation = [0, 0, 0]) => addMesh2(parent, geometries[edition], binding, position, rotation, size);
+    return (edition, position, size2, rotation = [0, 0, 0]) => addMesh2(parent, geometries[edition], binding, position, rotation, size2);
   }
   function furnishBookcase(room, tools2, oak2, darkWood) {
     const { box: box3, material: material2, addMesh: addMesh2, cylinder: cylinder2 } = tools2;
@@ -20925,7 +20925,7 @@ var LynnRoom3D = (() => {
     room.updateWorldMatrix(true, false);
     const bounds = new Box3().setFromObject(sofa);
     const mid = room.worldToLocal(bounds.getCenter(new Vector3()));
-    const size = bounds.getSize(new Vector3());
+    const size2 = bounds.getSize(new Vector3());
     const weave = canvasTexture2(256, 256, (ctx, w, h) => {
       ctx.fillStyle = "#e3d7bf";
       ctx.fillRect(0, 0, w, h);
@@ -20941,8 +20941,8 @@ var LynnRoom3D = (() => {
     const pillow = pillowParts(), cord = material2(12035981, { roughness: 0.88 });
     const ray = new Raycaster(), inward = new Vector3(-1, 0, 0);
     for (const [offset, color2, twist] of [[-0.24, 12757112, -0.13], [0.27, 13352897, 0.18]]) {
-      const z = mid.z + offset * size.z, y = mid.y + 0.18 * size.y;
-      ray.set(room.localToWorld(new Vector3(mid.x + size.x, y, z)), inward);
+      const z = mid.z + offset * size2.z, y = mid.y + 0.18 * size2.y;
+      ray.set(room.localToWorld(new Vector3(mid.x + size2.x, y, z)), inward);
       const back = ray.intersectObject(sofa, true)[0];
       const x = back ? room.worldToLocal(back.point.clone()).x + 0.125 : mid.x + 0.025;
       const pad = addMesh2(
@@ -22481,6 +22481,198 @@ var LynnRoom3D = (() => {
     };
   }
 
+  // room-kitchen-mail.js
+  var endpoint = "/room/kitchen-mail";
+  var size = new TextEncoder();
+  function mountKitchenMail({ stage, role, request, getMeal, draw }) {
+    if (!request) return null;
+    const peer = role === "lynn" ? "David" : "Lynn", slot = document.createElement("div"), panel = document.createElement("dialog");
+    const style = document.createElement("style");
+    style.textContent = `
+  .kitchen-mail-slot{display:flex;justify-content:flex-end;margin:.45rem 0}.kitchen-mail-slot[hidden]{display:none}
+  .kitchen-mail-slot button,.kitchen-mail button{min-height:44px;padding:.4rem .8rem;font:650 .82rem system-ui;border:1px solid #bd9ece;border-radius:.7rem;background:#f3e6f9;color:#453053;cursor:pointer}
+  .kitchen-mail button:disabled{opacity:.55}.kitchen-mail :focus-visible,.kitchen-mail-slot button:focus-visible{outline:2px solid #8557a6;outline-offset:2px}
+  .kitchen-mail-slot.is-fullscreen{position:absolute;top:53px;right:10px;z-index:12;margin:0}
+  .kitchen-mail{box-sizing:border-box;inline-size:min(29rem,calc(100vw - 1.5rem));max-block-size:min(37rem,84dvh);overflow:auto;padding:1rem;color:#362543;background:#fcf7fc;border:1px solid #dbc6e5;border-radius:1rem;font:15px/1.45 system-ui;box-shadow:0 12px 42px #34234057;overscroll-behavior:contain}
+  .kitchen-mail::backdrop{background:#26192f88}.kitchen-mail header,.kitchen-mail footer{display:flex;justify-content:space-between;gap:.5rem;align-items:center;flex-wrap:wrap}
+  .kitchen-mail h2{font-size:1.15rem;margin:0}.kitchen-mail h3{margin:.65rem 0 .25rem;font-size:.95rem}.kitchen-mail p{margin:.25rem 0;overflow-wrap:anywhere;white-space:pre-wrap}
+  .kitchen-mail textarea{box-sizing:border-box;width:100%;padding:.45rem;border:1px solid #aa8ab9;border-radius:.5rem;font:16px system-ui;color:#362543;background:white;display:block}
+  .kitchen-mail form{margin-top:.7rem}.kitchen-mail form[hidden],.kitchen-mail button[hidden]{display:none!important}
+  `;
+    slot.className = "kitchen-mail-slot";
+    slot.hidden = true;
+    slot.innerHTML = '<button type="button" data-kitchen-mail-open>\u5171\u7528\u9910\u684C</button>';
+    panel.className = "kitchen-mail";
+    panel.setAttribute("aria-label", "\u5171\u7528\u9910\u684C");
+    panel.innerHTML = '<header><h2>\u5171\u7528\u9910\u684C</h2><button type="button" data-mail-close aria-label="\u5173\u95ED\u5171\u7528\u9910\u684C">\u5173\u95ED</button></header><section><h3>\u7559\u7ED9\u4F60\u7684\u83DC</h3><p data-mail-in></p><button type="button" data-mail-take hidden>\u9886\u53D6\u8FD9\u4EFD\u83DC</button></section><section><h3>\u4F60\u9001\u51FA\u7684\u83DC</h3><p data-mail-out></p></section><form hidden><label>\u968F\u83DC\u7559\u4E00\u53E5\uFF08\u9009\u586B\uFF09<textarea maxlength="240" rows="2"></textarea></label><button type="submit">\u7559\u7ED9\u5BF9\u65B9</button></form><p data-mail-guide></p><footer><button type="button" data-mail-refresh>\u5237\u65B0\u9910\u684C</button><p data-mail-status role="status" aria-live="polite"></p></footer>';
+    stage.append(style, panel);
+    const frame = stage.closest(".monster-room");
+    const dock = () => {
+      const full = document.fullscreenElement === stage || !frame;
+      slot.classList.toggle("is-fullscreen", full);
+      if (full) stage.append(slot);
+      else {
+        const next = frame.nextElementSibling;
+        (next?.classList.contains("kitchen-guide") ? next : frame).insertAdjacentElement("afterend", slot);
+      }
+    };
+    dock();
+    document.addEventListener("fullscreenchange", dock);
+    const openButton = slot.querySelector("button"), form = panel.querySelector("form"), note = form.querySelector("textarea"), send = form.querySelector("button");
+    const el = (key2) => panel.querySelector("[data-mail-" + key2 + "]");
+    const key = "lynn:kitchen-mail:v1:" + role;
+    let enabled = null, active = false, locked = false, dead = false, mine = null, incoming = null;
+    let draft = null;
+    try {
+      draft = JSON.parse(sessionStorage.getItem(key)) || null;
+    } catch {
+    }
+    function persist() {
+      try {
+        sessionStorage.setItem(key, JSON.stringify(draft));
+      } catch {
+      }
+    }
+    const say = (text) => {
+      el("status").textContent = text;
+    };
+    const servingName = (item) => item.title || ({ "tomato-noodles": "\u756A\u8304\u9E21\u86CB\u9762", "kitchen-soup": "\u4E00\u7897\u70ED\u6C64", "kitchen-fry": "\u4E00\u76D8\u5C0F\u7092" }[item.dish] || "\u4E00\u4EFD\u83DC");
+    function render() {
+      slot.hidden = !active || enabled === false;
+      if (!panel.open) return;
+      const meal = getMeal(), ours = meal && meal.id === draft?.packet?.requestId;
+      const sent = ours && (draft.sent || mine?.id === meal.id);
+      el("in").textContent = incoming ? peer + " \u7559\u7ED9\u4F60\u7684\u300A" + servingName(incoming) + "\u300B" + (incoming.takenAt ? " \xB7 \u5DF2\u9886\u53D6" : "") + (incoming.note ? "\n" + incoming.note : "") : "\u6682\u65F6\u6CA1\u6709\u65B0\u7684\u7559\u9910\u3002";
+      el("out").textContent = mine ? "\u300A" + servingName(mine) + "\u300B" + (mine.takenAt ? " \xB7 \u5BF9\u65B9\u5DF2\u9886\u53D6" : " \xB7 \u7B49\u5F85\u5BF9\u65B9\u9886\u53D6") : "\u4F60\u8FD8\u6CA1\u6709\u9001\u51FA\u83DC\u54C1\u3002";
+      el("take").hidden = !incoming || !!incoming.takenAt;
+      el("take").disabled = locked;
+      el("refresh").disabled = locked;
+      form.hidden = !meal || !!sent || enabled !== true;
+      if (!form.hidden) {
+        const retry = ours && !draft.sent;
+        send.textContent = retry ? "\u91CD\u8BD5\u53D1\u9001\u8FD9\u4EFD\u83DC" : "\u7559\u7ED9 " + peer;
+        send.disabled = locked;
+        note.readOnly = retry || locked;
+        if (retry && note.value !== draft.packet.note) note.value = draft.packet.note;
+      }
+      el("guide").textContent = enabled === false ? "\u5171\u7528\u9910\u684C\u6682\u672A\u5F00\u653E\u3002" : sent ? "\u8FD9\u4EFD\u83DC\u5DF2\u7ECF\u9001\u51FA\u3002" : !meal ? "\u505A\u597D\u4E00\u9053\u83DC\u5E76\u653E\u4E0A\u53A8\u623F\u9910\u684C\uFF0C\u5373\u53EF\u4E3B\u52A8\u7559\u7ED9\u5BF9\u65B9\u3002" : "\u53EA\u53D1\u9001\u5F53\u524D\u8FD9\u4E00\u4EFD\u83DC\uFF0C\u4E0D\u540C\u6B65\u4F60\u7684\u4E2A\u4EBA\u6599\u7406\u8349\u7A3F\u3002";
+    }
+    function accept(data2) {
+      enabled = data2.available === true;
+      mine = data2.mine || null;
+      incoming = data2.incoming || null;
+      paint2();
+    }
+    function paint2() {
+      draw(mine?.takenAt ? null : mine, incoming?.takenAt ? null : incoming);
+    }
+    async function act(task) {
+      if (locked || dead) return;
+      locked = true;
+      render();
+      try {
+        await task();
+      } catch (e) {
+        if (!dead) say(e.status === 401 ? "\u767B\u5F55\u5DF2\u5931\u6548\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u3002" : e.message || "\u6682\u65F6\u8FDE\u4E0D\u4E0A\u9910\u684C\uFF0C\u8BF7\u91CD\u8BD5\u3002");
+      } finally {
+        locked = false;
+        if (!dead) render();
+      }
+    }
+    function refresh(announce = false) {
+      return act(async () => {
+        if (announce) say("\u6B63\u5728\u5237\u65B0\u9910\u684C\u2026");
+        try {
+          accept(await request(endpoint));
+          if (announce) say("\u9910\u684C\u5DF2\u5237\u65B0\u3002");
+        } catch (e) {
+          if (e.status === 404) {
+            enabled = false;
+            mine = incoming = null;
+            paint2();
+            say("\u5171\u7528\u9910\u684C\u6682\u672A\u5F00\u653E\u3002");
+            return;
+          }
+          throw e;
+        }
+      });
+    }
+    function open() {
+      if (!active || enabled === false) return false;
+      if (!panel.open) {
+        panel.showModal();
+        say("");
+        render();
+        refresh();
+      }
+      return true;
+    }
+    openButton.onclick = open;
+    el("close").onclick = () => panel.close();
+    panel.addEventListener("close", () => {
+      if (active && !slot.hidden) openButton.focus({ preventScroll: true });
+    });
+    el("refresh").onclick = () => refresh(true);
+    el("take").onclick = () => act(async () => {
+      if (!incoming || incoming.takenAt) return;
+      say("\u6B63\u5728\u9886\u53D6\u2026");
+      const result2 = await request(endpoint + "/" + encodeURIComponent(incoming.id) + "/take", { method: "POST" });
+      incoming = result2.serving;
+      paint2();
+      say(result2.alreadyTaken ? "\u8FD9\u4EFD\u83DC\u5DF2\u7ECF\u9886\u53D6\u8FC7\u3002" : "\u5DF2\u9886\u53D6\u8FD9\u4EFD\u83DC\u3002");
+    });
+    form.onsubmit = (event) => {
+      event.preventDefault();
+      act(async () => {
+        const meal = getMeal();
+        if (!meal || enabled !== true) return;
+        if (draft?.packet?.requestId !== meal.id) {
+          const { id: id2, ...dish2 } = meal;
+          const packet = { requestId: id2, ...dish2, note: note.value.trim() };
+          if (size.encode(JSON.stringify(packet)).length > 90 * 1024) packet.visual = null;
+          draft = { packet, sent: false };
+          persist();
+        }
+        if (draft.sent) return;
+        say("\u6B63\u5728\u9001\u51FA\u2026");
+        const result2 = await request(endpoint, { method: "POST", body: JSON.stringify(draft.packet) });
+        mine = result2.serving;
+        draft.sent = true;
+        persist();
+        note.value = "";
+        paint2();
+        say("\u5DF2\u7559\u7ED9 " + peer + "\u3002");
+      });
+    };
+    return {
+      enter() {
+        active = true;
+        render();
+        refresh();
+      },
+      leave() {
+        active = false;
+        slot.hidden = true;
+        if (panel.open) panel.close();
+      },
+      open,
+      redraw() {
+        if (active) {
+          paint2();
+          render();
+        }
+      },
+      destroy() {
+        dead = true;
+        active = false;
+        document.removeEventListener("fullscreenchange", dock);
+        slot.remove();
+        panel.remove();
+        style.remove();
+      }
+    };
+  }
+
   // room-kitchen-journal.js
   function mountTastingJournal({ stage, role, api, dishName: dishName2, canvas }) {
     const names3 = { lynn: "Lynn", david: "David" }, url = "/room/kitchen/tastings";
@@ -22704,8 +22896,8 @@ var LynnRoom3D = (() => {
     const t = clamp3(dt, 0, 0.08), d = Math.hypot(b.x - flow.x, b.z - flow.z);
     const k = flow.brush ? Math.max(0, 1 - d / (wet ? 0.14 : 0.087)) : 0;
     const grain = b.kind === "peas" || b.kind === "corn", block = b.kind === "tofu";
-    const size = clamp3((b.radius || 0.02) / 0.023, 0.4, 1.8);
-    const mobility = (block ? 0.63 : grain ? 1.35 : b.kind === "noodles" ? 0.74 : 1) / Math.sqrt(size);
+    const size2 = clamp3((b.radius || 0.02) / 0.023, 0.4, 1.8);
+    const mobility = (block ? 0.63 : grain ? 1.35 : b.kind === "noodles" ? 0.74 : 1) / Math.sqrt(size2);
     const damping = (wet ? 3.6 : grain ? 5 : 8) / mobility, drag = Math.exp(-t * damping);
     const impulse = (1 - drag) / damping, dx = ((flow.dx || 0) * k * 2.6 - (wet ? flow.speed * b.z * 0.9 : 0)) * mobility, dz = ((flow.dz || 0) * k * 2.6 + (wet ? flow.speed * b.x * 0.9 : 0)) * mobility;
     b.x += b.vx * impulse + dx * (t - impulse) / damping;
@@ -22993,10 +23185,10 @@ var LynnRoom3D = (() => {
       for (let i = 0; i < drops.count; i++) {
         const seed = fract(0.21 + i * 0.75487), src = sources[i % sources.length], life = fract(seconds2 * (2.2 + seed * 0.7) + i * 0.381);
         location2(src, i * 2.399963, (src.sizzleRadius ?? src.radius) * 0.84 + 0.02 * life);
-        const size = (7e-4 + seed * 115e-5) * (1 - life) * (0.7 + 0.3 * amount);
+        const size2 = (7e-4 + seed * 115e-5) * (1 - life) * (0.7 + 0.3 * amount);
         o.position.set(point.x, level + 2e-3 + (0.016 + 0.023 * seed) * 4 * life * (1 - life), point.y);
         o.rotation.set(0, 0, i);
-        o.scale.set(size, size * (1.05 + 0.42 * life), size);
+        o.scale.set(size2, size2 * (1.05 + 0.42 * life), size2);
         o.updateMatrix();
         drops.setMatrixAt(i, o.matrix);
       }
@@ -24950,11 +25142,11 @@ var LynnRoom3D = (() => {
       const stem = new CatmullRomCurve3([new Vector3(-0.065, 0.018, 0), new Vector3(-0.083, 0.021, -4e-3), new Vector3(-0.095, 0.033, -9e-3)]);
       add(root, new TubeGeometry(stem, 9, 36e-4, 7, false), new MeshStandardMaterial({ color: 6780743, roughness: 0.66 }));
     } else if (id2 === "mushroom") {
-      for (const [x, z, size] of [[-0.034, -9e-3, 1], [0.035, 0.035, 0.78]]) {
+      for (const [x, z, size2] of [[-0.034, -9e-3, 1], [0.035, 0.035, 0.78]]) {
         const m = new Group();
         root.add(m);
         m.position.set(x, 0, z);
-        m.scale.setScalar(size);
+        m.scale.setScalar(size2);
         const attach = (profile, mat) => add(m, new LatheGeometry(profile.map((p2) => new Vector2(...p2)), 48), mat);
         const silk = new MeshStandardMaterial({ color: cooked ? 12886396 : 14270625, bumpMap: poreMap(), bumpScale: 44e-5, roughness: 0.72 });
         const stem = attach([[0, 2e-3], [0.01, 2e-3], [0.014, 5e-3], [0.014, 0.012], [0.012, 0.022], [0.01, 0.032], [0.011, 0.038], [0.014, 0.042], [0, 0.045]], silk);
@@ -24971,8 +25163,8 @@ var LynnRoom3D = (() => {
         const p = top2.geometry.attributes.position, shade = [], coffee = new Color(cooked ? 8805699 : 7754048), wheat = new Color(13084288), tint = new Color();
         for (let i = 0; i < p.count; i++) {
           const x2 = p.getX(i), y = p.getY(i), z2 = p.getZ(i), r = Math.hypot(x2, z2), a = Math.atan2(z2, x2), rim2 = r / 0.045;
-          const wave = 0.06 * Math.sin(a * 5 + size) + 0.028 * Math.cos(a * 9);
-          p.setXYZ(i, x2 * (1 + wave * rim2), y + (31e-4 * Math.sin(a * 4) + 22e-4 * Math.cos(a * 7 + size)) * rim2, z2 * (1 + wave * rim2));
+          const wave = 0.06 * Math.sin(a * 5 + size2) + 0.028 * Math.cos(a * 9);
+          p.setXYZ(i, x2 * (1 + wave * rim2), y + (31e-4 * Math.sin(a * 4) + 22e-4 * Math.cos(a * 7 + size2)) * rim2, z2 * (1 + wave * rim2));
           const fissure = Math.max(0, Math.sin(a * 7 + r * 380 + 0.55 * Math.sin(a * 5 - r * 240))) ** 7;
           const gill = MathUtils.smoothstep(y, 0.032, 0.052);
           tint.copy(wheat).lerp(coffee, gill * 0.83).lerp(wheat, (0.12 + 0.24 * fissure) * gill + rim2 * 0.13);
@@ -25069,11 +25261,11 @@ var LynnRoom3D = (() => {
       geo.morphAttributes.normal = [cookedGeo.attributes.normal];
       const shell = new MeshPhysicalMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.4, clearcoat: 0.29, clearcoatRoughness: 0.47 });
       const fanMat = new MeshPhysicalMaterial({ color: 15051913, side: DoubleSide, roughness: 0.41, clearcoat: 0.18 });
-      for (const [x, z, size, twist] of [[-0.034, -0.017, 1, 0.18], [0.033, 0.022, 0.8, -0.62]]) {
+      for (const [x, z, size2, twist] of [[-0.034, -0.017, 1, 0.18], [0.033, 0.022, 0.8, -0.62]]) {
         const body = new Group();
         body.position.set(x, 0, z);
         body.rotation.y = twist;
-        body.scale.setScalar(size);
+        body.scale.setScalar(size2);
         root.add(body);
         const shellMesh = add(body, geo, shell);
         shellMesh.name = "prawn-abdomen";
@@ -26549,11 +26741,11 @@ var LynnRoom3D = (() => {
   }
   function surfaceSeasoning(parent, r, y) {
     const root = group(parent, 0, y, 0), pose = new Object3D();
-    function scatter(n, geo, mat, seed, size) {
+    function scatter(n, geo, mat, seed, size2) {
       const m = new InstancedMesh(geo, mat, n);
       root.add(m);
       for (let i = 0; i < n; i++) {
-        const a = i * 2.399963 + seed, rr = r * Math.sqrt(((i * 17 + seed) % n + 0.4) / n), w = size * (0.56 + 0.38 * (1 + Math.sin(i * 3.7)));
+        const a = i * 2.399963 + seed, rr = r * Math.sqrt(((i * 17 + seed) % n + 0.4) / n), w = size2 * (0.56 + 0.38 * (1 + Math.sin(i * 3.7)));
         pose.position.set(rr * Math.cos(a), 8e-4, rr * Math.sin(a));
         pose.rotation.set(0, a, 0);
         pose.scale.set(w, w * 0.17, w * (0.65 + 0.24 * Math.cos(i)));
@@ -26687,12 +26879,12 @@ var LynnRoom3D = (() => {
     curds.receiveShadow = true;
     plate.add(curds);
     for (let i = 0; i < count; i++) {
-      const a = i * 2.39996, spread = 0.071 * Math.sqrt((i + 0.5) / count), size = 0.74 + 0.26 * (1 + Math.sin(i * 2.1));
+      const a = i * 2.39996, spread = 0.071 * Math.sqrt((i + 0.5) / count), size2 = 0.74 + 0.26 * (1 + Math.sin(i * 2.1));
       const x = (paired ? 0.042 : 0) + Math.cos(a) * spread * (paired ? 0.77 : 1), z = -9e-3 + Math.sin(a) * spread;
-      const thick = 9e-3 + (4e-3 + 2e-3 * Math.cos(i * 2)) * size;
+      const thick = 9e-3 + (4e-3 + 2e-3 * Math.cos(i * 2)) * size2;
       pose.position.set(x, 0.024 + thick * (0.81 + 0.32 * (1 - i / count)), z);
       pose.rotation.set(0.17 * Math.cos(a), a, 0.18 * Math.sin(a));
-      pose.scale.set(size * 0.025, thick, size * 0.018);
+      pose.scale.set(size2 * 0.025, thick, size2 * 0.018);
       pose.updateMatrix();
       curds.setMatrixAt(i, pose.matrix);
     }
@@ -27450,10 +27642,10 @@ var LynnRoom3D = (() => {
           const x = Math.cos(angle) * d, z = Math.sin(angle) * d;
           const grainLevel = aqueous ? waterLevel : Math.hypot(x - cx, z - cz) < reach ? level : oilShown ? simmer.oil : dry;
           const wave = aqueous ? panWave(flow, x, z, simmer.water) : 0;
-          const size = (id2 === "salt" ? 19e-4 : 145e-5) * (1 + i * 11 % 13 * 0.046);
+          const size2 = (id2 === "salt" ? 19e-4 : 145e-5) * (1 + i * 11 % 13 * 0.046);
           grainPose.position.set(x, grainLevel + wave + 7e-4, z);
           grainPose.rotation.set(i * 0.43, i * 2.6, i * 0.78);
-          grainPose.scale.set(size, size * 0.63, size * 0.86);
+          grainPose.scale.set(size2, size2 * 0.63, size2 * 0.86);
           grainPose.updateMatrix();
           o.setMatrixAt(i, grainPose.matrix);
         }
@@ -28174,8 +28366,8 @@ var LynnRoom3D = (() => {
           const s = now * (67e-5 + i % 7 * 9e-5) + i * 0.618, u = s - Math.floor(s), a = i * 2.39996;
           const r = 0.016 + 0.129 * Math.sqrt(i * 0.672137 % 1);
           bubblePose.position.set(r * Math.cos(a), waterLevel - 8e-3 + u * 0.019, r * Math.sin(a));
-          const size = i < count ? (2e-3 + 6e-3 * Math.sin(u * Math.PI)) * thermal.boil : 0;
-          bubblePose.scale.set(size, size * (0.75 + 0.35 * u), size);
+          const size2 = i < count ? (2e-3 + 6e-3 * Math.sin(u * Math.PI)) * thermal.boil : 0;
+          bubblePose.scale.set(size2, size2 * (0.75 + 0.35 * u), size2);
           bubblePose.updateMatrix();
           bubbles.setMatrixAt(i, bubblePose.matrix);
         }
@@ -28759,8 +28951,8 @@ var LynnRoom3D = (() => {
   .kitchen-ui .kitchen-table{top:50px;max-height:calc(100% - 58px)}
 }
 `;
-  function mountRoomKitchen({ scene, stage, hud, canvas, renderer, roomCamera, box: box3, disposeScene, windowTexture, role = "lynn", api, reducedMotion, onToggle }) {
-    let active = false, model = null, selected = null, heldOnReturn = null, pointer = null, shareId = null, note = "", remote = {}, netBusy = false, dead = false;
+  function mountRoomKitchen({ scene, stage, hud, canvas, renderer, roomCamera, box: box3, disposeScene, windowTexture, role = "lynn", api, sharedRequest, reducedMotion, onToggle }) {
+    let active = false, model = null, selected = null, heldOnReturn = null, mealId = null, pointer = null, shareId = null, note = "", remote = {}, netBusy = false, dead = false;
     let state = freshKitchen(), flow = fillState(), notice = "", until = 0, jugTask = null, deskNote = "";
     let yaw = 0, pitch = -0.075, aspect = 1, aimedItem = null, aimAfter = 0, walkCycle = 0, eyeSway = 0;
     const key = "lynn:kitchen:v1:" + role;
@@ -28768,6 +28960,7 @@ var LynnRoom3D = (() => {
       const draft = JSON.parse(sessionStorage.getItem(key));
       state = restoreKitchen(draft?.state);
       heldOnReturn = typeof draft?.held === "string" && canPick(state, draft.held) ? draft.held : null;
+      mealId = typeof draft?.mealId === "string" ? draft.mealId : null;
       shareId = draft?.shareId || null;
       note = draft?.note || "";
       deskNote = draft?.deskNote || "";
@@ -28775,7 +28968,7 @@ var LynnRoom3D = (() => {
     }
     const save = () => {
       try {
-        sessionStorage.setItem(key, JSON.stringify({ state, held: active ? bite ? null : selected : heldOnReturn, shareId, note, deskNote }));
+        sessionStorage.setItem(key, JSON.stringify({ state, held: active ? bite ? null : selected : heldOnReturn, mealId, shareId, note, deskNote }));
       } catch {
       }
     };
@@ -29007,6 +29200,7 @@ var LynnRoom3D = (() => {
       state = freshKitchen();
       flow = fillState();
       heldOnReturn = null;
+      mealId = null;
       shareId = null;
       note = "";
       deskNote = "";
@@ -29410,6 +29604,16 @@ var LynnRoom3D = (() => {
       c.rotation.set(pitch, yaw, 0, "YXZ");
       c.updateMatrixWorld();
     }
+    const shared = mountKitchenMail({ stage, role, request: sharedRequest, getMeal() {
+      if (!state.served || state.bowlSpot !== "table" || selected) return null;
+      if (!mealId) {
+        mealId = crypto.randomUUID();
+        save();
+      }
+      return { id: mealId, dish: dishType(state), title: state.title || "", food: mealFoodIds(state), visual: mealVisual(state) };
+    }, draw(mine, incoming) {
+      if (active && model) model.setSharedDishes(mine, incoming);
+    } });
     function enter() {
       if (active || dead || bite) return;
       model ||= buildKitchenScene();
@@ -29437,6 +29641,7 @@ var LynnRoom3D = (() => {
       onToggle?.(true);
       updateUI();
       if (innerWidth <= 600 || landscape.matches) alignKitchen();
+      shared?.enter();
       if (api) network(async () => {
         remote = await api("/room/kitchen");
       });
@@ -29445,6 +29650,7 @@ var LynnRoom3D = (() => {
       if (!active || bite && !dead) return;
       if (selected === "bowl" && state.served) state = kitchenAction(state, "bowl", "carried") || state;
       heldOnReturn = selected && canPick(state, selected) ? selected : null;
+      shared?.leave();
       cancelPointer();
       jugTask = null;
       guidedStir = null;
@@ -29610,7 +29816,7 @@ var LynnRoom3D = (() => {
       if (!selected) {
         if (id2 === "table") {
           if (api) showTable();
-          else show("\u8FD9\u662F\u4F60\u7684\u9910\u684C\u3002\u7AEF\u8D77\u9910\u7897\u540E\u70B9\u684C\u9762\uFF0C\u5C31\u80FD\u4E0A\u684C\u3002");
+          else if (!shared?.open()) show("\u8FD9\u662F\u4F60\u7684\u9910\u684C\u3002\u7AEF\u8D77\u9910\u7897\u540E\u70B9\u684C\u9762\uFF0C\u5C31\u80FD\u4E0A\u684C\u3002");
           return;
         }
         if (id2 === "faucet") {
@@ -29682,6 +29888,7 @@ var LynnRoom3D = (() => {
       }
       const movingBowl = selected === "bowl" && (id2 === "table" || id2 === "serve-counter");
       const cracking = selected === "egg" && (id2 === "mix" || id2 === "pot"), discarding = id2 === "bin", discardLabel = discarding ? label2(selected) : "";
+      if (selected === "pot" && next.served && !state.served) mealId = null;
       if (next !== state) {
         if (movingBowl) model.dropFood("bowl", id2);
         else if (cracking) model.startCrack(id2);
@@ -30036,6 +30243,7 @@ var LynnRoom3D = (() => {
         cancelPointer();
         canvas.removeEventListener("contextmenu", preventKitchenMenu);
         journal.destroy();
+        shared?.destroy();
         landscape.removeEventListener?.("change", alignKitchen);
         document.removeEventListener("fullscreenchange", dockGuide);
         guide.remove();
@@ -30106,7 +30314,7 @@ var LynnRoom3D = (() => {
     group2.add(mesh2);
     return mesh2;
   };
-  var box2 = (group2, size, mat, position, rotation, scale) => addMesh(group2, new BoxGeometry(...size), mat, position, rotation, scale);
+  var box2 = (group2, size2, mat, position, rotation, scale) => addMesh(group2, new BoxGeometry(...size2), mat, position, rotation, scale);
   var sphere = (group2, radius, mat, position, scale = [1, 1, 1]) => addMesh(group2, new SphereGeometry(radius, 24, 18), mat, position, [0, 0, 0], scale);
   var cylinder = (group2, radiusTop, radiusBottom, height, mat, position, radial = 24, rotation = [0, 0, 0]) => addMesh(group2, new CylinderGeometry(radiusTop, radiusBottom, height, radial), mat, position, rotation);
   var gltfLoader = new GLTFLoader();
@@ -30530,14 +30738,14 @@ var LynnRoom3D = (() => {
       ctx.fillRect(0, 0, w, h);
     });
     const bounds = new Box3();
-    const size = new Vector3();
+    const size2 = new Vector3();
     const center2 = new Vector3();
     let order = 0;
     for (const [name2, strength, spill] of footprints) {
       const object = room.getObjectByName(name2);
       if (!object) continue;
       bounds.setFromObject(object, true);
-      bounds.getSize(size);
+      bounds.getSize(size2);
       bounds.getCenter(center2);
       const ground = new MeshBasicMaterial({
         color: 3485753,
@@ -30551,7 +30759,7 @@ var LynnRoom3D = (() => {
       });
       const contact = addMesh(
         room,
-        new PlaneGeometry(size.x + spill * 2, size.z + spill * 2),
+        new PlaneGeometry(size2.x + spill * 2, size2.z + spill * 2),
         ground,
         [center2.x, 35e-4 + order++ * 3e-4, center2.z],
         [-Math.PI / 2, 0, 0]
@@ -32239,6 +32447,7 @@ var LynnRoom3D = (() => {
       },
       role: options.role || "lynn",
       api: options.kitchenApi,
+      sharedRequest: options.kitchenMail,
       reducedMotion,
       onToggle(open) {
         keys.clear();

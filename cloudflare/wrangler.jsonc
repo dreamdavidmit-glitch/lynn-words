@@ -11,7 +11,8 @@
   },
   "vars": {
     "ALLOWED_ORIGIN": "https://dreamdavidmit-glitch.github.io",
-    "DAVID_WORDS_ORIGIN": "https://david-cixu.pages.dev"
+    "DAVID_WORDS_ORIGIN": "https://david-cixu.pages.dev",
+    "KITCHEN_SHARED_ENABLED": "1"
   },
   "d1_databases": [
     {
