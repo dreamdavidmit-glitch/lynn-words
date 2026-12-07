@@ -16,6 +16,7 @@ import { mountRoomCorners } from './room-corners.js';
 import { mountHallBoard } from './room-hall-board.js';
 import { mountThreshold } from './room-threshold.js';
 import { mountRoomPresence } from './room-presence.js';
+import { mountRoomSpeech } from './room-speech.js';
 export { createPreviewRoomExchange } from './room-presence.js';
 
 RectAreaLightUniformsLib.init();
@@ -1908,9 +1909,11 @@ export function mountRoom3D(stage, options = {}) {
   const board=mountHallBoard({scene,stage,hud,camera,canvas,box,role:options.role||'lynn',shared:!!options.exchange,send:op=>presence?.addBoard(op)});
   const corners=mountRoomCorners({scene,stage,hud,tools:sceneTools,camera,canvas,box,role:options.role||'lynn',photos:options.photoCatalog||options.photos||[],loadPhotoURL:options.loadPhotoURL,
     shared:!!options.exchange,onPhoto:options.onPhoto,dusk,send:op=>presence?.setCorner(op),publish:cues=>presence?.setCues(cues)});
+  const speech=options.exchange&&options.liveSpeech!==false?mountRoomSpeech({stage,hud,tools:sceneTools,send:text=>presence?.sendSpeech(text),retry:()=>presence?.retrySpeech()}):null;
+  const speechPoint=new THREE.Vector3();
   const presence=options.exchange ? mountRoomPresence(options.exchange,{
     onPeer(peer) {
-      latestPeer=peer;corners.peer(peer?.cues);thresholds.receiveInk(peer?.ink || null);
+      latestPeer=peer;speech?.receive(peer?.speech);corners.peer(peer?.cues);thresholds.receiveInk(peer?.ink || null);
       if (!peer) incomingGesture=null;
       if (peer?.gesture && peer.gesture.id!==lastGestureId) {
         lastGestureId=peer.gesture.id;
@@ -1925,6 +1928,7 @@ export function mountRoom3D(stage, options = {}) {
     },
     onDoor(zone,open){if(zone.startsWith('entry-'))thresholds.set(zone.slice(6),open);else openDoors[zone]=open;},
     onMarks:thresholds.accept,onInkQueue:thresholds.queue,onBoard:board.accept,onBoardQueue:board.queue,onCorner:corners.state,outboxKey:options.outboxKey,
+    onSpeech:speech?.own,onSpeechState:speech?.state,
     onSeat:settleSeat,
     onStatus(label){peerBadge.textContent=label;}
   }) : null;
@@ -2242,6 +2246,15 @@ export function mountRoom3D(stage, options = {}) {
     if (hint.textContent !== prompt) hint.textContent = prompt;
     valley.update(camera,duskPhase.value,now);
     renderer.render(scene, camera);
+    if(speech){
+      let point=null;
+      if(remote?.root.visible&&latestPeer?.speech){
+        remoteTag.getWorldPosition(speechPoint);speechPoint.y+=.26;speechPoint.project(camera);
+        if(speechPoint.z>-1&&speechPoint.z<1&&Math.abs(speechPoint.x)<1&&Math.abs(speechPoint.y)<1)
+          point={x:50+speechPoint.x*50,y:50-speechPoint.y*50};
+      }
+      speech.position(point);
+    }
     if (splash.isConnected) {
       stage.dataset.roomBackdrop='ready';
       stage.removeAttribute('aria-busy');
@@ -2421,7 +2434,7 @@ export function mountRoom3D(stage, options = {}) {
       ambience?.destroy();
       destroyed = true;
       thresholds.destroy();board.destroy();corners.destroy();
-      presence?.destroy();
+      presence?.destroy();speech?.destroy();
       if (frame) cancelAnimationFrame(frame);
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);

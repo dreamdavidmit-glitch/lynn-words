@@ -18725,7 +18725,7 @@ var LynnRoom3D = (() => {
       return exchange(body, leave);
     };
   }
-  function mountRoomPresence(exchange, { onPeer, onDoor, onStatus, onSeat, onMarks, onInkQueue, onBoard, onBoardQueue, onCorner, outboxKey }) {
+  function mountRoomPresence(exchange, { onPeer, onDoor, onStatus, onSeat, onMarks, onInkQueue, onBoard, onBoardQueue, onCorner, onSpeech, onSpeechState, outboxKey }) {
     const visit = globalThis.crypto?.randomUUID?.() || "visit-" + Date.now() + "-" + Math.random().toString(36).slice(2);
     const pending = /* @__PURE__ */ new Map(), cornerPending = /* @__PURE__ */ new Map();
     let nextCorner = 0, cues = null;
@@ -18745,6 +18745,8 @@ var LynnRoom3D = (() => {
     let seat = null, gesture = null, gestureUntil = 0, ink = null, urgent = false;
     let failures = 0, glassSince = 0;
     const marks = [];
+    let pendingSpeech = null;
+    const reportSpeech = () => onSpeechState?.({ pending: !!pendingSpeech, failed: !!pendingSpeech && failures > 0 });
     if (outboxKey) try {
       const draft = JSON.parse(sessionStorage.getItem(outboxKey));
       if (Array.isArray(draft)) marks.push(...draft);
@@ -18801,9 +18803,9 @@ var LynnRoom3D = (() => {
       const door = pending.values().next().value;
       const cornerWrite = cornerPending.values().next().value;
       const cornerRead = !!onCorner && (Date.now() >= nextCorner || !!cornerWrite);
-      const requestedSeat = seat, sentMark = marks[0], sentBoard = boardWrites[0];
+      const requestedSeat = seat, sentMark = marks[0], sentBoard = boardWrites[0], sentSpeech = pendingSpeech;
       try {
-        const result = await exchange({ visit, sequence: ++sequence, pose, door, seat, glassSince, mark: sentMark, ink, boardSince: onBoard ? boardSince : void 0, boardWrite: sentBoard, cornerRead, cornerWrite, cues: cues ? Object.fromEntries(Object.entries(cues).filter(([, c]) => Date.now() - c.start < 6e5)) : null, gesture: Date.now() < gestureUntil ? gesture : null });
+        const result = await exchange({ visit, sequence: ++sequence, pose, door, seat, glassSince, mark: sentMark, ink, boardSince: onBoard ? boardSince : void 0, boardWrite: sentBoard, cornerRead, cornerWrite, speechRead: !!onSpeech, speech: sentSpeech, cues: cues ? Object.fromEntries(Object.entries(cues).filter(([, c]) => Date.now() - c.start < 6e5)) : null, gesture: Date.now() < gestureUntil ? gesture : null });
         if (stopped) return;
         if (door && pending.get(door.room) === door) pending.delete(door.room);
         if (Array.isArray(result.marks)) {
@@ -18839,9 +18841,14 @@ var LynnRoom3D = (() => {
             }
           }
         }
+        if (sentSpeech && pendingSpeech === sentSpeech && result.speechAck?.id === sentSpeech.id) {
+          pendingSpeech = null;
+          onSpeech?.(result.speechAck);
+        }
         failures = 0;
         reportBoard();
         reportQueue();
+        reportSpeech();
         lastReply = Date.now();
         peer = result.peer;
         for (const room of roomNames) {
@@ -18854,6 +18861,7 @@ var LynnRoom3D = (() => {
         failures = Math.min(5, failures + 1);
         reportBoard();
         reportQueue();
+        reportSpeech();
         status("\u53CC\u4EBA\u623F\u95F4\u6682\u65F6\u8FDE\u4E0D\u4E0A");
         if (seat === requestedSeat) onSeat?.(void 0);
         if (Date.now() - lastReply > expiry) {
@@ -18936,7 +18944,115 @@ var LynnRoom3D = (() => {
         gestureUntil = Date.now() + 4200;
         refresh();
       },
+      sendSpeech(text) {
+        if (pendingSpeech) return;
+        pendingSpeech = { id: crypto.randomUUID(), text };
+        reportSpeech();
+        refresh();
+      },
+      retrySpeech() {
+        failures = 0;
+        reportSpeech();
+        refresh();
+      },
       destroy
+    };
+  }
+
+  // room-speech.js
+  var liveMs = 6e3;
+  function mountRoomSpeech({ stage, hud, tools, send, retry }) {
+    const own = document.createElement("p"), peer = document.createElement("p");
+    own.className = "room-speech-bubble room-speech-self";
+    peer.className = "room-speech-bubble room-speech-peer";
+    own.hidden = peer.hidden = true;
+    own.setAttribute("aria-live", "polite");
+    peer.setAttribute("aria-live", "polite");
+    hud.append(own, peer);
+    const button = document.createElement("button");
+    button.className = "room-light-trigger room-speech-trigger";
+    button.type = "button";
+    button.textContent = "\u8BF4\u53E5\u8BDD";
+    tools.append(button);
+    const dialog = document.createElement("dialog");
+    dialog.className = "room-speech-dialog";
+    dialog.setAttribute("aria-label", "\u53D1\u4E00\u6761\u623F\u95F4\u6C14\u6CE1");
+    dialog.innerHTML = '<form><header><strong>\u8BF4\u53E5\u8BDD</strong><button data-speech-close type="button" aria-label="\u5173\u95ED">\xD7</button></header><p>\u53EA\u7ED9\u540C\u4E00\u623F\u95F4\u91CC\u7684\u4EBA\u770B\uFF0C\u51E0\u79D2\u540E\u5C31\u6563\u4E86\u3002</p><label>\u623F\u95F4\u6C14\u6CE1<textarea name="speech" rows="2" maxlength="180" placeholder="\u60F3\u8BF4\u4EC0\u4E48\uFF1F"></textarea></label><div class="room-speech-actions"><button type="submit">\u53D1\u9001</button><button type="button" data-speech-retry hidden>\u91CD\u8BD5</button></div><p role="status"></p></form>';
+    stage.append(dialog);
+    const form = dialog.querySelector("form"), input = form.elements.speech, status = form.querySelector("[role=status]"), submit = form.querySelector("[type=submit]"), retryButton = form.querySelector("[data-speech-retry]");
+    let mine = null, theirs = null, pending = false;
+    const close = () => {
+      if (dialog.open) dialog.close();
+    };
+    dialog.querySelector("[data-speech-close]").onclick = close;
+    dialog.addEventListener("close", () => button.focus({ preventScroll: true }));
+    button.onclick = () => {
+      if (!dialog.open) {
+        dialog.showModal();
+        input.focus({ preventScroll: true });
+      }
+    };
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      if (pending) return;
+      const text = input.value.replace(/\s+/g, " ").trim();
+      if (!text || [...text].length > 90) {
+        status.textContent = "\u5199 1\u201390 \u5B57\u5C31\u597D\u3002";
+        return;
+      }
+      send(text);
+    };
+    retryButton.onclick = retry;
+    const val = (message) => ({ id: message.id, text: message.text, until: performance.now() + Math.min(liveMs, Math.max(0, message.ttl)) });
+    const set = (node, m, prefix) => {
+      const s = prefix + m.text;
+      if (node.textContent !== s) node.textContent = s;
+    };
+    return {
+      own(message) {
+        pending = false;
+        input.value = "";
+        status.textContent = "";
+        if (message.ttl > 0 && message.text) {
+          mine = val(message);
+          set(own, mine, "\u4F60\uFF1A");
+          close();
+        } else status.textContent = "\u8FD9\u6761\u6C14\u6CE1\u5DF2\u8FC7\u671F\uFF0C\u53EF\u4EE5\u91CD\u65B0\u5199\u4E00\u53E5\u3002";
+      },
+      receive(message) {
+        if (!message) {
+          theirs = null;
+          return;
+        }
+        if (theirs?.id !== message.id) {
+          theirs = val(message);
+          set(peer, theirs, "");
+        }
+      },
+      state(s) {
+        pending = s.pending;
+        input.readOnly = s.pending;
+        submit.disabled = s.pending;
+        retryButton.hidden = !s.pending || !s.failed;
+        if (s.pending) status.textContent = s.failed ? "\u8FD8\u6CA1\u6536\u5230\u56DE\u6267\uFF0C\u6587\u5B57\u5DF2\u4FDD\u7559\u3002\u53EF\u91CD\u8BD5\u3002" : "\u6B63\u5728\u53D1\u9001\u2026";
+      },
+      position(point) {
+        const now = performance.now(), left2 = mine?.until - now, right2 = theirs?.until - now;
+        own.hidden = !(left2 > 0);
+        peer.hidden = !(right2 > 0 && point);
+        if (left2 > 0) own.style.opacity = String(Math.min(1, left2 / 720));
+        if (right2 > 0 && point) {
+          peer.style.left = Math.max(14, Math.min(86, point.x)) + "%";
+          peer.style.top = Math.max(18, Math.min(88, point.y)) + "%";
+          peer.style.opacity = String(Math.min(1, right2 / 720));
+        }
+      },
+      destroy() {
+        dialog.remove();
+        button.remove();
+        own.remove();
+        peer.remove();
+      }
     };
   }
 
@@ -20918,9 +21034,12 @@ var LynnRoom3D = (() => {
       send: (op) => presence?.setCorner(op),
       publish: (cues) => presence?.setCues(cues)
     });
+    const speech = options.exchange && options.liveSpeech !== false ? mountRoomSpeech({ stage, hud, tools: sceneTools, send: (text) => presence?.sendSpeech(text), retry: () => presence?.retrySpeech() }) : null;
+    const speechPoint = new Vector3();
     const presence = options.exchange ? mountRoomPresence(options.exchange, {
       onPeer(peer) {
         latestPeer = peer;
+        speech?.receive(peer?.speech);
         corners.peer(peer?.cues);
         thresholds.receiveInk(peer?.ink || null);
         if (!peer) incomingGesture = null;
@@ -20945,6 +21064,8 @@ var LynnRoom3D = (() => {
       onBoardQueue: board.queue,
       onCorner: corners.state,
       outboxKey: options.outboxKey,
+      onSpeech: speech?.own,
+      onSpeechState: speech?.state,
       onSeat: settleSeat,
       onStatus(label2) {
         peerBadge.textContent = label2;
@@ -21277,6 +21398,17 @@ var LynnRoom3D = (() => {
       if (hint.textContent !== prompt) hint.textContent = prompt;
       valley.update(camera, duskPhase.value, now);
       renderer.render(scene, camera);
+      if (speech) {
+        let point = null;
+        if (remote?.root.visible && latestPeer?.speech) {
+          remoteTag.getWorldPosition(speechPoint);
+          speechPoint.y += 0.26;
+          speechPoint.project(camera);
+          if (speechPoint.z > -1 && speechPoint.z < 1 && Math.abs(speechPoint.x) < 1 && Math.abs(speechPoint.y) < 1)
+            point = { x: 50 + speechPoint.x * 50, y: 50 - speechPoint.y * 50 };
+        }
+        speech.position(point);
+      }
       if (splash.isConnected) {
         stage.dataset.roomBackdrop = "ready";
         stage.removeAttribute("aria-busy");
@@ -21510,6 +21642,7 @@ var LynnRoom3D = (() => {
         board.destroy();
         corners.destroy();
         presence?.destroy();
+        speech?.destroy();
         if (frame) cancelAnimationFrame(frame);
         canvas.removeEventListener("pointerdown", onPointerDown);
         canvas.removeEventListener("pointermove", onPointerMove);

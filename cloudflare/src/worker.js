@@ -1212,18 +1212,25 @@ async function uploadRoomPhoto(request, env) {
   catch (_) { return json(request, env, {error:'照片说明格式不正确。'}, 400); }
   const takenAt = request.headers.get('X-Photo-Taken-At') || null;
   if (takenAt !== null && !validRoomPhotoDate(takenAt)) return json(request, env, {error:'拍摄日期格式不正确。'}, 400);
-  const key = 'd1:' + crypto.randomUUID();
+  const uploadId=new URL(request.url).searchParams.get('upload');
+  if(uploadId!==null&&!/^[a-f0-9-]{36}$/i.test(uploadId))return json(request,env,{error:'照片上传标识无效。'},400);
+  const key = uploadId ? 'd1:'+owner+':'+uploadId : 'd1:' + crypto.randomUUID();
+  const findUpload=()=>env.DB.prepare('SELECT id,caption,content_type,created_at,taken_at,wall_slot,frame_style FROM room_photos WHERE object_key=? AND owner=?').bind(key,owner).first();
+  const existing=async()=>{
+    const x=await findUpload();
+    return x?json(request,env,{ok:true,photo:{id:Number(x.id),caption:x.caption,contentType:x.content_type,createdAt:x.created_at,takenAt:x.taken_at,wallSlot:Number(x.wall_slot),frameStyle:x.frame_style,owner}}):null;
+  };
   const createdAt = new Date().toISOString();
   const frameStyle = 'walnut';
   // Pick a free slot and enforce the album limit atomically, even across devices.
   const row = await env.DB.prepare(`
     WITH slots(n) AS (VALUES (0),(1),(2),(3),(4),(5),(6),(7),(8),(9),(10),(11))
-    INSERT INTO room_photos (object_key, content_type, caption, created_at, blob_data, wall_slot, frame_style, taken_at, owner)
+    INSERT OR IGNORE INTO room_photos (object_key, content_type, caption, created_at, blob_data, wall_slot, frame_style, taken_at, owner)
     SELECT ?,?,?,?,?,COALESCE((SELECT MIN(n) FROM slots WHERE n NOT IN (SELECT wall_slot FROM room_photos WHERE owner = ?)), -1),?,?,?
     WHERE (SELECT COUNT(*) FROM room_photos WHERE owner = ?) < 24
     RETURNING id, wall_slot
   `).bind(key,contentType,caption,createdAt,bytes,owner,frameStyle,takenAt,owner,owner).first();
-  if (!row) return json(request,env,{error:'相册最多保存 24 张，请先删除不再需要的照片。'},409);
+  if (!row) return (uploadId&&await existing())||json(request,env,{error:'相册最多保存 24 张，请先删除不再需要的照片。'},409);
   return json(request,env,{ok:true,photo:{id:Number(row.id),caption,contentType,createdAt,takenAt,wallSlot:Number(row.wall_slot),frameStyle,owner}},201);
 }
 
@@ -1528,16 +1535,20 @@ async function roomLive(request, env, role) {
   if (!allowed) return json(request,env,{error:'请登录后再进入双人房间。'},401);
   let body;
   try { body=await bodyJSON(request); } catch (_) { return json(request,env,{error:'房间数据无效。'},400); }
-  const {visit,sequence,pose,door,seat,gesture,glassSince,mark,ink,boardSince,boardWrite,cornerRead,cornerWrite,cues}=body || {};
+  const {visit,sequence,pose,door,seat,gesture,glassSince,mark,ink,boardSince,boardWrite,cornerRead,cornerWrite,cues,speech,speechRead}=body || {};
   if (typeof visit!=='string' || !/^[A-Za-z0-9-]{12,72}$/.test(visit)) {
     return json(request,env,{error:'无效的房间会话。'},400);
   }
   if (request.method==='DELETE') {
-    await env.DB.prepare('DELETE FROM room_live_players WHERE role=? AND visit=?').bind(role,visit).run();
+    await env.DB.batch([env.DB.prepare('DELETE FROM room_live_players WHERE role=? AND visit=?').bind(role,visit),
+      env.DB.prepare('DELETE FROM room_live_speech WHERE role=? AND visit=?').bind(role,visit)]);
     return json(request,env,{ok:true});
   }
   const limits=[[-24.1,6.5],[.9,1.9],[-4.15,7.05],[-7,7],[0,7],[0,1],[0,1],[0,1]];
   const validId=id=>typeof id==='string' && /^[a-zA-Z0-9-]{12,72}$/.test(id);
+  const speechText=typeof speech?.text==='string'&&speech.text.length<=280 ? speech.text.replace(/[\u0000-\u001f\u007f-\u009f]/g,' ').replace(/\s+/g,' ').trim():'';
+  if(speechRead!=null&&typeof speechRead!=='boolean'||speech!=null&&(!speechRead||!validId(speech.id)||!speechText||[...speechText].length>90))
+    return json(request,env,{error:'请写 1–90 字的房间气泡。'},400);
   const validMark=m=>['lynn','david'].includes(m?.room) && validId(m.id) && Array.isArray(m.points) &&
     m.points.length<=256 && m.points.length%2===0 && m.points.every(n=>Number.isInteger(n)&&n>=0&&n<=1023);
   const data=boardWrite?.data;
@@ -1624,6 +1635,19 @@ async function roomLive(request, env, role) {
     statements.push(env.DB.prepare('SELECT seq,room,mark,points FROM room_glass_marks WHERE seq>? ORDER BY seq').bind(glassSince));
     statements.push(env.DB.prepare('SELECT room,opened FROM room_entry_states'));
   }
+  const speechZone=x=>x < -17.6+6.98 ? 'david' : x < -6.98 ? 'hall' : 'lynn';
+  let speechIndex=-1;
+  if(speechRead){
+    if(speech)statements.push(env.DB.prepare(`INSERT OR IGNORE INTO room_live_speech(role,visit,id,zone,text,sent_at)
+      SELECT ?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM room_live_players WHERE role=? AND visit=? AND sequence=?)`)
+      .bind(role,visit,speech.id,speechZone(pose[0]),speechText,now,role,visit,sequence));
+    statements.push(env.DB.prepare("DELETE FROM room_live_speech WHERE sent_at<?").bind(now-60000));
+    statements.push(env.DB.prepare("UPDATE room_live_speech SET text='' WHERE sent_at<=? AND text<>''").bind(now-6000));
+    speechIndex=statements.length;
+    statements.push(env.DB.prepare(`SELECT role,visit,id,zone,text,sent_at FROM room_live_speech
+      WHERE (role<>? AND zone=? AND sent_at>?) OR (role=? AND visit=? AND id=?) ORDER BY sent_at DESC,id DESC`)
+      .bind(role,speechZone(pose[0]),now-6000,role,visit,speech?.id||''));
+  }
   statements.push(env.DB.prepare('SELECT role,visit,pose,seat,gesture FROM room_live_players WHERE updated_at>?').bind(now-8500));
   statements.push(env.DB.prepare('SELECT room,opened FROM room_live_doors'));
   const results=await env.DB.batch(statements);
@@ -1643,9 +1667,14 @@ async function roomLive(request, env, role) {
   }
   const board=boardSince==null ? undefined : results[boardIndex].results.map(
     r=>({seq:r.seq,id:r.client_id,author:r.author,kind:r.kind,data:JSON.parse(r.data)}));
-  return json(request,env,{marks,board,corner,peer:peer ? {
+  const said=speechIndex<0?[]:results[speechIndex].results||[];
+  const ack=said.find(r=>r.role===role&&r.visit===visit&&r.id===speech?.id);
+  const heard=peer&&speechZone(JSON.parse(peer.pose)[0])===speechZone(pose[0])?
+    said.find(r=>r.role===peer.role&&r.visit===peer.visit&&r.text):null;
+  const bubble=r=>({id:r.id,text:r.text,ttl:Math.max(0,r.sent_at+6000-now)});
+  return json(request,env,{marks,board,corner,speechAck:ack?bubble(ack):undefined,peer:peer ? {
     role:peer.role,pose:JSON.parse(peer.pose),...(peer.seat ? {seat:peer.seat} : {}),
-    ...(peerGesture.kind ? {gesture:peerGesture} : {}),...(peerInk ? {ink:peerInk} : {}),...(peerCues?.dusk ? {cues:{dusk:peerCues.dusk}} : {})
+    ...(peerGesture.kind ? {gesture:peerGesture} : {}),...(peerInk ? {ink:peerInk} : {}),...(peerCues?.dusk ? {cues:{dusk:peerCues.dusk}} : {}),...(heard?{speech:bubble(heard)}:{})
   } : null,doors,seat:own?.seat || null});
 }
 

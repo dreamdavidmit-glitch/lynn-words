@@ -1,0 +1,14 @@
+.room-speech-bubble{position:absolute;z-index:6;pointer-events:none;max-inline-size:min(70%,20rem);margin:0;padding:.5rem .8rem;transform:translate(-50%,-105%);border-radius:.85rem;background:#332440f5;color:#fff;border:1px solid #ffffff80;box-shadow:0 2px 14px #1e10295c;text-shadow:none;overflow-wrap:anywhere;font:600 .875rem/1.4 system-ui,sans-serif}
+.room-speech-self{left:50%;top:61%}
+.room-speech-trigger{white-space:nowrap}
+.room-speech-dialog{position:fixed;box-sizing:border-box;inline-size:min(26rem,calc(100vw - 1.5rem));max-block-size:65dvh;overflow:auto;color:#3f2e4f;background:#fff9ff;border:1px solid #dbc8e9;border-radius:1rem;padding:.9rem 1rem;box-shadow:0 10px 50px #301c444d;text-align:left;text-shadow:none}
+.room-speech-dialog::backdrop{background:#20172b75}
+.room-speech-dialog header,.room-speech-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.room-speech-dialog header{justify-content:space-between}
+.room-speech-dialog p{margin:.45em 0;font-size:.875rem}
+.room-speech-dialog textarea{display:block;box-sizing:border-box;width:100%;min-height:3rem;margin:.35rem 0 .6rem;padding:.45rem;border:1px solid #8b6e9e;border-radius:.5rem;color:#3f2e4f;background:#fff;font:400 16px/1.35 system-ui,sans-serif}
+.room-speech-dialog button{color:#43285e;background:#f0e3fb;border:1px solid #bca4d1;border-radius:.6rem;padding:.35rem .75rem;min-height:40px;cursor:pointer}
+.room-speech-dialog button:disabled{opacity:.6;cursor:default}
+.room-speech-dialog :focus-visible,.room-speech-trigger:focus-visible{outline:2px solid #9256c0;outline-offset:2px}
+.room-speech-dialog [hidden],.room-speech-bubble[hidden]{display:none!important}
+.room-scene-tools:has(.room-speech-trigger){flex-wrap:wrap;max-inline-size:calc(100% - 20px)}

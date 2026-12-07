@@ -17,30 +17,8 @@
     }
     return response;
   }
-  async function compress(file) {
-    if (!file.size || file.size>20_000_000) throw Error('请选择不超过 20 MB 的照片。');
-    const url=URL.createObjectURL(file);
-    try {
-      const image=new Image();
-      await new Promise((resolve,reject)=>{
-        image.onload=resolve;
-        image.onerror=()=>reject(Error('浏览器读不到这张图片。请换成 JPG、PNG 或 WebP。'));
-        image.src=url;
-      });
-      const canvas=document.createElement('canvas');
-      const ctx=canvas.getContext('2d',{alpha:false});
-      for (const [edge,quality] of [[1600,.86],[1600,.7],[1200,.72],[900,.66]]) {
-        const scale=Math.min(1,edge/Math.max(image.naturalWidth,image.naturalHeight));
-        canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
-        canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
-        ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
-        ctx.drawImage(image,0,0,canvas.width,canvas.height);
-        const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
-        if (blob?.size && blob.size<=cap) return blob;
-      }
-      throw Error('照片压缩后仍然太大，请选另一张。');
-    } finally { URL.revokeObjectURL(url); }
-  }
+  const scope='david';
+  const compress=async file=>(await window.LynnRoomPhotoUpload.prepare(file)).blob;
   function renderList(list) {
     list.replaceChildren();
     if (!photos.length) list.append(el('p','David 的相册还是空的。'));
@@ -106,22 +84,35 @@
   function makePanel() {
     const card=document.createElement('section');
     card.className='paper-panel care-david-album';
-    card.innerHTML='<div class="panel-heading"><div><span>DAVID’S ROOM</span><h2>David 的窗边相册</h2></div><a class="text-button" href="david-room.html">进入 David 的房间 →</a></div><details><summary>上传和管理照片 <small data-album-count></small></summary><p>照片放进 David 的相框，不会占用 Lynn 的位置。两个人走进房间时都能看到挂在墙上的照片。</p><fieldset><form class="care-soft-form"><label>选择相册里的图片<input name="photo" type="file" accept="image/*" required></label><label>照片配文（选填）<input name="caption" type="text" maxlength="120" placeholder="想记住这一刻的什么？"></label><button type="submit" disabled>上传到 David 的相册</button></form><button type="button" data-refresh>刷新相册</button><div class="care-mini-list"></div></fieldset><p role="status"></p></details>';
+    card.innerHTML='<div class="panel-heading"><div><span>DAVID’S ROOM</span><h2>David 的窗边相册</h2></div><a class="text-button" href="david-room.html">进入 David 的房间 →</a></div><details><summary>上传和管理照片 <small data-album-count></small></summary><p>照片放进 David 的相框，不会占用 Lynn 的位置。两个人走进房间时都能看到挂在墙上的照片。</p><fieldset><form class="care-soft-form"><label>选择相册里的图片<input name="photo" type="file" accept="image/*,.heic,.heif"></label><label>照片配文（选填）<input name="caption" type="text" maxlength="120" placeholder="想记住这一刻的什么？"></label><button type="submit" disabled>上传到 David 的相册</button></form><button type="button" data-discard-upload hidden>丢弃待上传照片</button><button type="button" data-refresh>刷新相册</button><div class="care-mini-list"></div></fieldset><p role="status"></p></details>';
     const details=card.querySelector('details'), form=card.querySelector('form');
     const reload=()=>perform(async()=>{await refresh();status('');});
     details.ontoggle=()=>{if (details.open&&!supported) reload();};
     card.querySelector('[data-refresh]').onclick=reload;
+    const discard=card.querySelector('[data-discard-upload]');
+    window.LynnRoomPhotoUpload.get(scope).then(draft=>{if(draft&&card===panel){discard.hidden=false;status('上次的照片仍在本机，直接点上传可重试。');}});
+    discard.onclick=async()=>{await window.LynnRoomPhotoUpload.clear(scope);discard.hidden=true;status('待上传照片已丢弃。');};
     form.onsubmit=event=>{
       event.preventDefault();
       const file=form.elements.photo.files[0];
-      if (!file || !supported) return;
+      if (!supported) return;
       perform(async()=>{
         status('正在整理并上传照片…');
-        const caption=form.elements.caption.value.trim();
-        const [blob,takenAt]=await Promise.all([compress(file),Promise.resolve().then(()=>window.LynnPhotoDates?.fromFile(file)).catch(()=>null)]);
-        const headers={'Content-Type':blob.type,'X-Photo-Caption':encodeURIComponent(caption)};
-        if (takenAt) headers['X-Photo-Taken-At']=takenAt;
-        const created=await (await api('/room/photos',{method:'POST',headers,body:blob})).json();
+        let draft=await window.LynnRoomPhotoUpload.get(scope);
+        if(file){
+          const [blob,takenAt]=await Promise.all([compress(file),Promise.resolve().then(()=>window.LynnPhotoDates?.fromFile(file)).catch(()=>null)]);
+          draft={id:crypto.randomUUID(),caption:form.elements.caption.value.trim(),blob,takenAt};
+          draft.durable=await window.LynnRoomPhotoUpload.save(scope,draft);
+          form.elements.photo.value='';
+        }
+        if(!draft)throw Error('请先选择照片。');
+        discard.hidden=false;
+        const headers={'Content-Type':draft.blob.type,'X-Photo-Caption':encodeURIComponent(draft.caption)};
+        if(draft.takenAt)headers['X-Photo-Taken-At']=draft.takenAt;
+        let created;
+        try{created=await (await api('/room/photos?upload='+encodeURIComponent(draft.id),{method:'POST',headers,body:draft.blob})).json();}
+        catch(err){throw new Error((err.name==='TypeError'||err.name==='TimeoutError'?'网络暂时没连上。':err.message)+(draft.durable===false?' 照片保留在此页，请勿刷新。':' 照片已留在本机，可直接重试上传。'));}
+        await window.LynnRoomPhotoUpload.clear(scope);discard.hidden=true;
         form.reset();
         // The write is already committed. A list refresh failure must not invite duplicate uploads.
         photos=[created.photo,...photos];

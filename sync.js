@@ -183,11 +183,11 @@
     return response.json();
   }
 
-  async function uploadRoomPhoto(blob, caption = '', takenAt = null) {
+  async function uploadRoomPhoto(blob, caption = '', takenAt = null, uploadId = null) {
     if (!token()) throw new Error('先连接云端进度，才能把照片放进房间。');
     const headers = {'Content-Type':blob.type || 'image/jpeg', 'X-Photo-Caption':encodeURIComponent(String(caption).slice(0, 120))};
     if (takenAt) headers['X-Photo-Taken-At'] = takenAt;
-    const response = await api('/room/photos', {method:'POST', headers, body:blob});
+    const response = await api('/room/photos'+(uploadId?'?upload='+encodeURIComponent(uploadId):''), {method:'POST', headers, body:blob,signal:AbortSignal.timeout(35000)});
     if (!response.ok) throw new Error(await errorMessage(response));
     return response.json();
   }

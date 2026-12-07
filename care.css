@@ -346,6 +346,9 @@ footer p, footer small { font-size: 9px; }
 
 .wish-admin-head,.wish-admin-item>header{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .wish-admin-head h2{margin:0;color:#513b67;font-size:22px}
+.wish-admin-head{flex-wrap:wrap}
+.wish-admin-head>div{min-inline-size:0;flex:1 1 12rem}
+.wish-admin-head button{flex:none;white-space:nowrap;min-inline-size:4em}
 .wish-admin-head p,.wish-admin-item small{color:#6d6078;font-size:13px}
 .wish-admin-item{padding:14px 0;border-top:1px solid #eadef0}
 .wish-admin-item>header span{font-size:12px;color:#684b84}

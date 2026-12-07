@@ -48,7 +48,7 @@ export function createPreviewRoomExchange(role) {
   };
 }
 
-export function mountRoomPresence(exchange,{onPeer,onDoor,onStatus,onSeat,onMarks,onInkQueue,onBoard,onBoardQueue,onCorner,outboxKey}) {
+export function mountRoomPresence(exchange,{onPeer,onDoor,onStatus,onSeat,onMarks,onInkQueue,onBoard,onBoardQueue,onCorner,onSpeech,onSpeechState,outboxKey}) {
   const visit=globalThis.crypto?.randomUUID?.() || 'visit-'+Date.now()+'-'+Math.random().toString(36).slice(2);
   const pending=new Map(),cornerPending=new Map();
   let nextCorner=0,cues=null;
@@ -62,6 +62,8 @@ export function mountRoomPresence(exchange,{onPeer,onDoor,onStatus,onSeat,onMark
   let pose=null, timer=0, sequence=0, stopped=false, busy=false, peer=null, lastReply=0;
   let seat=null,gesture=null,gestureUntil=0,ink=null,urgent=false;
   let failures=0, glassSince=0; const marks=[];
+  let pendingSpeech=null;
+  const reportSpeech=()=>onSpeechState?.({pending:!!pendingSpeech,failed:!!pendingSpeech&&failures>0});
   if(outboxKey)try{const draft=JSON.parse(sessionStorage.getItem(outboxKey));if(Array.isArray(draft))marks.push(...draft);}catch{}
   const saveOutbox=()=>{if(outboxKey)try{if(marks.length)sessionStorage.setItem(outboxKey,JSON.stringify(marks));else sessionStorage.removeItem(outboxKey);}catch{}};
   const reportQueue=()=>onInkQueue?.(marks.length,failures>0);
@@ -99,9 +101,9 @@ export function mountRoomPresence(exchange,{onPeer,onDoor,onStatus,onSeat,onMark
     const door=pending.values().next().value;
     const cornerWrite=cornerPending.values().next().value;
     const cornerRead=!!onCorner && (Date.now()>=nextCorner || !!cornerWrite);
-    const requestedSeat=seat, sentMark=marks[0],sentBoard=boardWrites[0];
+    const requestedSeat=seat, sentMark=marks[0],sentBoard=boardWrites[0],sentSpeech=pendingSpeech;
     try {
-      const result=await exchange({visit,sequence:++sequence,pose,door,seat,glassSince,mark:sentMark,ink,boardSince:onBoard ? boardSince : undefined,boardWrite:sentBoard,cornerRead,cornerWrite,cues:cues ? Object.fromEntries(Object.entries(cues).filter(([,c])=>Date.now()-c.start<600000)):null,gesture:Date.now()<gestureUntil ? gesture : null});
+      const result=await exchange({visit,sequence:++sequence,pose,door,seat,glassSince,mark:sentMark,ink,boardSince:onBoard ? boardSince : undefined,boardWrite:sentBoard,cornerRead,cornerWrite,speechRead:!!onSpeech,speech:sentSpeech,cues:cues ? Object.fromEntries(Object.entries(cues).filter(([,c])=>Date.now()-c.start<600000)):null,gesture:Date.now()<gestureUntil ? gesture : null});
       if (stopped) return;
       if (door && pending.get(door.room)===door) pending.delete(door.room);
       if (Array.isArray(result.marks)) {
@@ -122,7 +124,10 @@ export function mountRoomPresence(exchange,{onPeer,onDoor,onStatus,onSeat,onMark
           if(sentBoard&&boardWrites[0]===sentBoard){boardWrites.shift();saveBoard();}
         }
       }
-      failures=0;reportBoard();reportQueue();lastReply=Date.now();
+      if(sentSpeech&&pendingSpeech===sentSpeech&&result.speechAck?.id===sentSpeech.id){
+        pendingSpeech=null;onSpeech?.(result.speechAck);
+      }
+      failures=0;reportBoard();reportQueue();reportSpeech();lastReply=Date.now();
       peer=result.peer;
       for (const room of roomNames) {
         if (!pending.has(room)) onDoor(room,Boolean(result.doors?.[room]));
@@ -131,7 +136,7 @@ export function mountRoomPresence(exchange,{onPeer,onDoor,onStatus,onSeat,onMark
       if (seat===requestedSeat) onSeat?.(result.seat);
       status(peer ? (peer.role==='david' ? 'David 同场' : 'Lynn 同场') : '等待对方进入');
     } catch (_) {
-      failures=Math.min(5,failures+1);reportBoard();reportQueue();status('双人房间暂时连不上');
+      failures=Math.min(5,failures+1);reportBoard();reportQueue();reportSpeech();status('双人房间暂时连不上');
       if (seat===requestedSeat) onSeat?.(undefined);
       if (Date.now()-lastReply>expiry) { peer=null; onPeer(null); }
     } finally {
@@ -175,6 +180,8 @@ export function mountRoomPresence(exchange,{onPeer,onDoor,onStatus,onSeat,onMark
     addMark(value){marks.push(value);saveOutbox();reportQueue();refresh();},
     setSeat(value){seat=value;refresh();},
     sendGesture(value){gesture=value;gestureUntil=Date.now()+4200;refresh();},
+    sendSpeech(text){if(pendingSpeech)return;pendingSpeech={id:crypto.randomUUID(),text};reportSpeech();refresh();},
+    retrySpeech(){failures=0;reportSpeech();refresh();},
     destroy
   };
 }

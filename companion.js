@@ -2,6 +2,8 @@
   'use strict';
 
   let context = null;
+  let photoBusy=false, photoMessage="", photoDraft=null;
+  const photoScope=location.pathname.endsWith("/room-preview.html")?"preview-lynn":"lynn";
   let cloud = {companion:{active:false}, milestones:[], surprises:[], photos:[]};
   let loading = null;
   let loaded = false;
@@ -123,7 +125,7 @@
         <div class="room-load-idle"><button type="button" data-companion-action="open-room">打开 3D 房间</button></div>
         <div class="room-load-error" hidden><p role="status"></p><button type="button" data-companion-action="retry-room">重新加载房间</button></div>
       </div>
-      ${roomWishHTML()}<div class="room-gallery"><div class="room-gallery-head"><div><h3>房间照片墙</h3><p>相册可以保存 24 张，墙上可挂 12 张。照片取下后仍在相册里。</p></div><label class="photo-upload">从相册选择<input type="file" accept="image/jpeg,image/png,image/webp" data-room-upload></label></div><label class="photo-caption">给照片写一句话（可不写）<input maxlength="120" data-room-caption placeholder="例如：今天让我开心的小事情"></label><div class="room-photos">${photos || '<p class="room-photo-empty">照片墙还是空的，第一张由你来选。</p>'}</div></div></section>`;
+      ${roomWishHTML()}<div class="room-gallery"><div class="room-gallery-head"><div><h3>房间照片墙</h3><p>相册可以保存 24 张，墙上可挂 12 张。照片取下后仍在相册里。</p></div><label class="photo-upload">从相册选择<input type="file" accept="image/*,.heic,.heif" data-room-upload></label></div><label class="photo-caption">给照片写一句话（可不写）<input maxlength="120" data-room-caption placeholder="例如：今天让我开心的小事情"></label><div data-photo-outbox><p role="status"></p><button type="button" hidden data-companion-action="retry-upload">重试上传</button> <button type="button" hidden data-companion-action="discard-upload">丢弃待上传照片</button></div><div class="room-photos">${photos || '<p class="room-photo-empty">照片墙还是空的，第一张由你来选。</p>'}</div></div></section>`;
   }
 
   function milestonesHTML() {
@@ -206,7 +208,7 @@
     }) : Promise.resolve();
     room3DLoader = localAssets.then(() => new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'room3d.bundle.js?v=david-album-1';
+      script.src = 'room3d.bundle.js?v=photo-speech-1';
       script.async = true;
       script.dataset.room3dEngine = 'true';
       script.onload = () => root.LynnRoom3D ? resolve(root.LynnRoom3D) : reject(new Error('3D engine did not initialize'));
@@ -232,7 +234,7 @@
       const photos=cloud.photos || [], davidPhotos=cloud.davidPhotos || [];
       const localPreview=root.location?.pathname?.endsWith('/room-preview.html');
       const exchange=localPreview ? room3DModule.createPreviewRoomExchange('lynn') : (connected() ? root.LynnSync?.roomLive : null);
-      room3D = room3DModule.mountRoom3D(stage, {owned:roomFurniture, photos, davidPhotos, photoCatalog:[...photos,...davidPhotos], loadPhotoURL:ensurePhotoURL, theme:room.dataset.roomTheme, onPhoto:show3DPhoto, exchange, outboxKey:'lynn:glass-outbox:'+(localPreview?'preview:':'')+'lynn'});
+      room3D = room3DModule.mountRoom3D(stage, {owned:roomFurniture, photos, davidPhotos, photoCatalog:[...photos,...davidPhotos], loadPhotoURL:ensurePhotoURL, theme:room.dataset.roomTheme, onPhoto:show3DPhoto, exchange, liveSpeech:!localPreview, outboxKey:'lynn:glass-outbox:'+(localPreview?'preview:':'')+'lynn'});
       stage.classList.remove('is-loading');
     } catch (reason) {
       if (!stage.isConnected) return;
@@ -294,20 +296,41 @@
     await Promise.allSettled([...card.querySelectorAll('img[data-room-photo]')].map(image => hydratePhoto(image)));
   }
 
-  async function compressPhoto(file) {
-    if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('请选择 JPG、PNG 或 WebP 图片。');
-    if (file.size > 20 * 1024 * 1024) throw new Error('原图不能超过 20 MB。');
-    let source, width, height, cleanup = () => {};
-    if (typeof createImageBitmap === 'function') { source = await createImageBitmap(file, {imageOrientation:'from-image'}); width = source.width; height = source.height; cleanup = () => source.close?.(); }
-    else { const url = URL.createObjectURL(file); source = await new Promise((resolve,reject) => { const image = new Image(); image.onload = () => resolve(image); image.onerror = () => reject(new Error('这张图片暂时无法读取。')); image.src = url; }); width = source.naturalWidth; height = source.naturalHeight; cleanup = () => URL.revokeObjectURL(url); }
-    const scale = Math.min(1, 1600 / Math.max(width, height));
-    const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.round(width * scale)); canvas.height = Math.max(1, Math.round(height * scale));
-    canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height); cleanup();
-    let blob = null;
-    for (const quality of [.82, .68, .56]) { blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', quality)); if (blob && blob.size <= 1_500_000) break; }
-    if (!blob) throw new Error('这张图片暂时无法压缩。');
-    if (blob.size > 1_500_000) throw new Error('图片压缩后仍然太大，请换一张。');
-    return blob;
+  function photoStatus(){
+    const panel=document.querySelector('[data-photo-outbox]');if(!panel)return;
+    const text=photoMessage||(photoDraft?'这张照片暂留在本机，点「重试上传」再送出。':'');
+    if(panel.querySelector('p').textContent!==text)panel.querySelector('p').textContent=text;
+    for(const b of panel.querySelectorAll('button')){b.hidden=!photoDraft;b.disabled=photoBusy;}
+    const field=document.querySelector('[data-room-upload]');if(field)field.disabled=photoBusy;
+  }
+  window.LynnRoomPhotoUpload?.get(photoScope).then(x=>{photoDraft=x;photoStatus();});
+  const photoRefresh=new MutationObserver(photoStatus);
+  photoRefresh.observe(document.body,{childList:true,subtree:true});
+  async function sendPhoto(file=null, captionInput=null){
+    if(photoBusy)return;
+    if(!connected()&&(!file||navigator.onLine!==false)) { root.LynnSync?.open?.();return; }
+    photoBusy=true;photoMessage='正在整理照片…';photoStatus();
+    try{
+      if(file){
+        const [prepared,takenAt]=await Promise.all([root.LynnRoomPhotoUpload.prepare(file),Promise.resolve().then(()=>root.LynnPhotoDates?.fromFile(file)).catch(()=>null)]);
+        photoDraft={id:crypto.randomUUID(),blob:prepared.blob,caption:captionInput?.value.trim()||'',takenAt};
+        if(!await root.LynnRoomPhotoUpload.save(photoScope,photoDraft))photoDraft.memoryOnly=true;
+      }
+      if(!photoDraft){photoMessage='请先从相册选一张照片。';return;}
+      if(!connected()||navigator.onLine===false)throw Error('暂未联网。');
+      const draft=photoDraft;
+      photoMessage='正在上传…';photoStatus();
+      const result=await root.LynnSync.uploadRoomPhoto(draft.blob,draft.caption,draft.takenAt,draft.id);
+      photoDraft=null;await root.LynnRoomPhotoUpload.clear(photoScope);
+      if(captionInput?.value.trim()===draft.caption)captionInput.value='';
+      if(result?.photo)cloud.photos=[result.photo,...(cloud.photos||[]).filter(p=>p.id!==result.photo.id)];
+      photoMessage=result?.photo?.wallSlot<0?'已存进相册，可以选空画框挂上。':'照片已挂上墙。';
+      inject();
+      try{await load({afterWrite:true});}catch{}
+    }catch(reason){
+      const message=reason?.name==='TypeError'||reason?.name==='TimeoutError'?'网络暂时没连上。':reason?.message||'照片暂时没传上去。';
+      photoMessage=message+(photoDraft?(photoDraft.memoryOnly?' 当前页已保留照片，请勿刷新，稍后点重试。':' 这张照片已保留在本机，稍后点重试。'):'');
+    }finally{photoBusy=false;photoStatus();}
   }
 
   function showLetter(letter) {
@@ -395,24 +418,16 @@
     }
     const input = event.target.closest('[data-room-upload]'); if (!input) return;
     const file = input.files?.[0]; if (!file) return;
-    if (!connected()) { root.LynnSync?.open?.(); input.value = ''; return; }
-    const label = input.closest('.photo-upload'), original = label.firstChild.textContent; label.firstChild.textContent = '正在整理照片…'; input.disabled = true;
-    const captionInput = input.closest('.room-gallery').querySelector('[data-room-caption]');
-    const caption = captionInput.value.trim();
-    try {
-      const takenAt = await root.LynnPhotoDates?.fromFile(file);
-      const blob = await compressPhoto(file);
-      await root.LynnSync.uploadRoomPhoto(blob, caption, takenAt);
-      if (captionInput.value.trim() === caption) captionInput.value = '';
-      await load({afterWrite:true});
-    }
-    catch (reason) { error = reason.message || '照片没有放进去，请再试一次。'; inject(); }
-    finally { input.value = ''; input.disabled = false; label.firstChild.textContent = original; }
+    const captionInput=input.closest('.room-gallery').querySelector('[data-room-caption]');
+    input.value='';
+    await sendPhoto(file,captionInput);
   });
 
   document.addEventListener('click', async event => {
     const button = event.target.closest('[data-companion-action]'); if (!button) return;
     const action = button.dataset.companionAction;
+    if (action==='retry-upload'){await sendPhoto();return;}
+    if (action==='discard-upload'&&!photoBusy){photoDraft=null;photoMessage='待上传照片已丢弃。';await root.LynnRoomPhotoUpload.clear(photoScope);photoStatus();return;}
     if (action === 'close-letter') { button.closest('.surprise-modal')?.remove(); return; }
     if (action === 'open-room-photo') {
       show3DPhoto(cloud.photos.find(photo => Number(photo.id) === Number(button.dataset.id)));
