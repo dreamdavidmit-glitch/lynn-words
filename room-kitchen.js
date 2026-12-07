@@ -91,18 +91,29 @@ const css=`
   .kitchen-table :is(textarea,input){font-size:16px}
   .kitchen-table-actions button{min-height:44px}
 }
+@media(orientation:landscape) and (max-height:520px){
+  .monster-room:has(>.room-3d-stage[data-kitchen-mode]){height:clamp(160px,calc(100svh - 168px),320px);min-height:0;aspect-ratio:auto}
+  .room-3d-stage[data-kitchen-mode] .room-joystick{width:clamp(58px,17svh,76px);bottom:9px;left:9px}
+  .kitchen-guide{padding:6px 9px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center}
+  .kitchen-guide p{margin:2px 0 0;grid-column:1;font-size:12px}
+  .kitchen-guide-actions{grid-column:2;grid-row:1 / 3;justify-content:flex-end}
+  .kitchen-hint,.kitchen-ui.has-held .kitchen-hint{left:50%;transform:translateX(-50%);right:auto;max-width:calc(100% - 220px);bottom:8px}
+  .kitchen-ui [data-exit],.kitchen-ui [data-guide-open]{top:7px;min-height:40px}
+  .kitchen-near{top:52px}
+  .kitchen-ui .kitchen-table{top:50px;max-height:calc(100% - 58px)}
+}
 `;
 
 export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box,disposeScene,windowTexture,role='lynn',api,reducedMotion,onToggle}) {
-  let active=false,model=null,selected=null,pointer=null,shareId=null,note='',remote={},netBusy=false,dead=false;
+  let active=false,model=null,selected=null,heldOnReturn=null,pointer=null,shareId=null,note='',remote={},netBusy=false,dead=false;
   let state=freshKitchen(),flow=fillState(),notice='',until=0,jugTask=null,deskNote='';
   let yaw=0,pitch=-.075,aspect=1,aimedItem=null,aimAfter=0,walkCycle=0,eyeSway=0;
   const key='lynn:kitchen:v1:'+role;
   try{
     const draft=JSON.parse(sessionStorage.getItem(key));
-    state=restoreKitchen(draft?.state);shareId=draft?.shareId||null;note=draft?.note||'';deskNote=draft?.deskNote||'';
+    state=restoreKitchen(draft?.state);heldOnReturn=typeof draft?.held==='string'&&canPick(state,draft.held)?draft.held:null;shareId=draft?.shareId||null;note=draft?.note||'';deskNote=draft?.deskNote||'';
   }catch{}
-  const save=()=>{try{sessionStorage.setItem(key,JSON.stringify({state,shareId,note,deskNote}));}catch{}};
+  const save=()=>{try{sessionStorage.setItem(key,JSON.stringify({state,held:active?(bite?null:selected):heldOnReturn,shareId,note,deskNote}));}catch{}};
   const c=new T.PerspectiveCamera(55,1,.055,30);
   c.rotation.order='YXZ';
   const walkPos=new T.Vector3(-.63,1.57,2.34);
@@ -121,6 +132,12 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
   const naming=find('form'),dishInput=find('[data-dish-title]'),nameButton=find('[data-name-dish]');
   const guide=find('.kitchen-guide'), guideOpen=find('[data-guide-open]'), guideAction=find('[data-guide-action]'), guideSkip=find('[data-guide-skip]'), mark=find('.kitchen-guide-mark'), closeAction=find('[data-near-action]'), cookingStatus=find('[data-status]');
   const sceneFrame=stage.closest('.monster-room');
+  const landscape=matchMedia('(orientation:landscape) and (max-height:520px)');
+  const alignKitchen=()=>{
+    if(document.fullscreenElement===stage)return;
+    requestAnimationFrame(()=>{if(active)stage.scrollIntoView({block:'start',behavior:'instant'});});
+  };
+  landscape.addEventListener?.('change',alignKitchen);
   function dockGuide(){if(document.fullscreenElement===stage||!sceneFrame)stage.append(guide);else sceneFrame.insertAdjacentElement('afterend',guide);}
   dockGuide();document.addEventListener('fullscreenchange',dockGuide);
   const stations={fridge:[-2.23,-.98],stove:[-.10,-1.29],table:[-.48,.36]};
@@ -178,7 +195,7 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
     if(id==='done'){dismissGuide();return;}
     if(id==='put'){setdown.click();return;}
     if(!atStation(station)){gotoStation(station,target);return;}
-    if(id==='dose'){if(dose('oil',new T.Vector3(simmer.x,simmer.y,simmer.z))){model.endSeasoning(performance.now()+250);model.dropFood('oil','rest');selected=null;updateUI();}return;}
+    if(id==='dose'){if(dose('oil',new T.Vector3(simmer.x,simmer.y,simmer.z))){model.endSeasoning(performance.now()+250);model.dropFood('oil','rest');selected=null;save();updateUI();}return;}
     if(id==='stir'){
       if(!state.oil&&!state.water){show('先往锅里倒油或加水。');return;}
       guidedStir={elapsed:0,travel:0};guideAction.disabled=true;return;
@@ -242,7 +259,7 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
     if(focus)canvas.focus({preventScroll:true});
   }
   function clearMeal(){
-    model?.clearFalls();state=freshKitchen();flow=fillState();shareId=null;note='';deskNote='';field.value='';save();
+    model?.clearFalls();state=freshKitchen();flow=fillState();heldOnReturn=null;shareId=null;note='';deskNote='';field.value='';save();
   }
   function renderDelivery(){
     if(!tableZone)return;
@@ -402,7 +419,7 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
   function startBite(id,caption,meal=null,ticket=null){
     bite={id,caption,meal,ticket,start:performance.now(),duration:reducedMotion?300:1250};
     if(!active){closeDelivery(false);dfind('[data-eat-hint]').hidden=false;dfind('[data-eat-hint]').textContent='正在吃'+caption+'。';}
-    if(active){table.hidden=true;show('正在吃'+caption+'。',bite.duration);}
+    if(active){save();table.hidden=true;show('正在吃'+caption+'。',bite.duration);}
   }
   function tickBite(now,inKitchen){
     if(!bite)return 0;
@@ -526,19 +543,21 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
   function enter(){
     if(active||dead||bite)return;
     model||=buildKitchenScene();
-    cutDraft=[];walkCycle=eyeSway=0;active=true;selected=carrying()?'bowl':null;notice='';aimedItem=null;aimAfter=0;walkPos.set(-.63,1.57,2.34);
+    cutDraft=[];walkCycle=eyeSway=0;active=true;selected=carrying()?'bowl':heldOnReturn&&canPick(state,heldOnReturn)?heldOnReturn:null;heldOnReturn=null;notice='';aimedItem=null;aimAfter=0;walkPos.set(-.63,1.57,2.34);
     closeDelivery(false);deliveryUI.hidden=true;
     if(selected)model.update(state,performance.now(),0,reducedMotion,flow);yaw=0;pitch=-.075;pose();
     entry.hidden=true;ui.hidden=false;table.hidden=true;stage.dataset.kitchenMode='walk';
     canvas.setAttribute('aria-label','共用小厨房：用方向键或摇杆移动，拖动环顾，走近后点真实物件或按 E。');
     renderer.shadowMap.needsUpdate=true;onToggle?.(true);updateUI();
-    if(innerWidth<=600&&document.fullscreenElement!==stage)requestAnimationFrame(()=>{if(active)stage.scrollIntoView({block:'start',behavior:'instant'});});
+    if(innerWidth<=600||landscape.matches)alignKitchen();
     if(api)network(async()=>{remote=await api('/room/kitchen');});
   }
   function exit(){
     if(!active||bite&&!dead)return;
-    if(selected==='bowl'&&state.served){state=kitchenAction(state,'bowl','carried');save();}
+    if(selected==='bowl'&&state.served)state=kitchenAction(state,'bowl','carried')||state;
+    heldOnReturn=selected&&canPick(state,selected)?selected:null;
     cancelPointer();jugTask=null;guidedStir=null;model.stopJug();active=false;selected=null;ui.hidden=true;table.hidden=true;naming.hidden=true;guide.hidden=true;
+    save();
     for(const key of ['kitchenMode','kitchenState','kitchenHeld','kitchenAirborne','kitchenAim'])delete stage.dataset[key];
     canvas.setAttribute('aria-label','3D 照片房间。点击后使用 W A S D 移动，拖动查看四周。');
     onToggle?.(false);renderer.shadowMap.needsUpdate=true;canvas.focus({preventScroll:true});
@@ -664,7 +683,7 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
       if(id==='pot'&&!canServe(state)){
         show(model.heatStatus(state)+' · 放入食材、开火，倒油后用锅铲翻炒。');return;
       }
-      if(canPick(state,id)&&!model.isFalling(id)){selected=id;updateUI();}
+      if(canPick(state,id)&&!model.isFalling(id)){selected=id;save();updateUI();}
       return;
     }
     if(!id){
@@ -676,7 +695,7 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
       updateUI();return;
     }
     if(id==='fridge'&&state.open&&state.spots[selected]==='fridge'){
-      const what=label(selected);selected=null;cancelPointer();show(what+'放回原位了。');return;
+      const what=label(selected);selected=null;cancelPointer();save();show(what+'放回原位了。');return;
     }
     if(selected==='jug'&&['faucet','pot'].includes(id)){
       const next=kitchenAction(state,'jug',id);
@@ -912,7 +931,7 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
     },
     destroy(){
       dead=true;exit();cancelPointer();canvas.removeEventListener('contextmenu',preventKitchenMenu);
-      journal.destroy();document.removeEventListener('fullscreenchange',dockGuide);guide.remove();style.remove();ui.remove();entry.remove();deliveryUI.remove();delivery.destroy();
+      journal.destroy();landscape.removeEventListener?.('change',alignKitchen);document.removeEventListener('fullscreenchange',dockGuide);guide.remove();style.remove();ui.remove();entry.remove();deliveryUI.remove();delivery.destroy();
       if(model){model.beam.shadow.dispose();model.releaseMaterials();disposeScene(model.scene);}
     }
   };

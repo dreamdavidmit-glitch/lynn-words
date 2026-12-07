@@ -28648,15 +28648,27 @@ var LynnRoom3D = (() => {
   .kitchen-table :is(textarea,input){font-size:16px}
   .kitchen-table-actions button{min-height:44px}
 }
+@media(orientation:landscape) and (max-height:520px){
+  .monster-room:has(>.room-3d-stage[data-kitchen-mode]){height:clamp(160px,calc(100svh - 168px),320px);min-height:0;aspect-ratio:auto}
+  .room-3d-stage[data-kitchen-mode] .room-joystick{width:clamp(58px,17svh,76px);bottom:9px;left:9px}
+  .kitchen-guide{padding:6px 9px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center}
+  .kitchen-guide p{margin:2px 0 0;grid-column:1;font-size:12px}
+  .kitchen-guide-actions{grid-column:2;grid-row:1 / 3;justify-content:flex-end}
+  .kitchen-hint,.kitchen-ui.has-held .kitchen-hint{left:50%;transform:translateX(-50%);right:auto;max-width:calc(100% - 220px);bottom:8px}
+  .kitchen-ui [data-exit],.kitchen-ui [data-guide-open]{top:7px;min-height:40px}
+  .kitchen-near{top:52px}
+  .kitchen-ui .kitchen-table{top:50px;max-height:calc(100% - 58px)}
+}
 `;
   function mountRoomKitchen({ scene, stage, hud, canvas, renderer, roomCamera, box: box3, disposeScene, windowTexture, role = "lynn", api, reducedMotion, onToggle }) {
-    let active = false, model = null, selected = null, pointer = null, shareId = null, note = "", remote = {}, netBusy = false, dead = false;
+    let active = false, model = null, selected = null, heldOnReturn = null, pointer = null, shareId = null, note = "", remote = {}, netBusy = false, dead = false;
     let state = freshKitchen(), flow = fillState(), notice = "", until = 0, jugTask = null, deskNote = "";
     let yaw = 0, pitch = -0.075, aspect = 1, aimedItem = null, aimAfter = 0, walkCycle = 0, eyeSway = 0;
     const key = "lynn:kitchen:v1:" + role;
     try {
       const draft = JSON.parse(sessionStorage.getItem(key));
       state = restoreKitchen(draft?.state);
+      heldOnReturn = typeof draft?.held === "string" && canPick(state, draft.held) ? draft.held : null;
       shareId = draft?.shareId || null;
       note = draft?.note || "";
       deskNote = draft?.deskNote || "";
@@ -28664,7 +28676,7 @@ var LynnRoom3D = (() => {
     }
     const save = () => {
       try {
-        sessionStorage.setItem(key, JSON.stringify({ state, shareId, note, deskNote }));
+        sessionStorage.setItem(key, JSON.stringify({ state, held: active ? bite ? null : selected : heldOnReturn, shareId, note, deskNote }));
       } catch {
       }
     };
@@ -28694,6 +28706,14 @@ var LynnRoom3D = (() => {
     const naming = find("form"), dishInput = find("[data-dish-title]"), nameButton = find("[data-name-dish]");
     const guide = find(".kitchen-guide"), guideOpen = find("[data-guide-open]"), guideAction = find("[data-guide-action]"), guideSkip = find("[data-guide-skip]"), mark = find(".kitchen-guide-mark"), closeAction = find("[data-near-action]"), cookingStatus = find("[data-status]");
     const sceneFrame = stage.closest(".monster-room");
+    const landscape = matchMedia("(orientation:landscape) and (max-height:520px)");
+    const alignKitchen = () => {
+      if (document.fullscreenElement === stage) return;
+      requestAnimationFrame(() => {
+        if (active) stage.scrollIntoView({ block: "start", behavior: "instant" });
+      });
+    };
+    landscape.addEventListener?.("change", alignKitchen);
     function dockGuide() {
       if (document.fullscreenElement === stage || !sceneFrame) stage.append(guide);
       else sceneFrame.insertAdjacentElement("afterend", guide);
@@ -28794,6 +28814,7 @@ var LynnRoom3D = (() => {
           model.endSeasoning(performance.now() + 250);
           model.dropFood("oil", "rest");
           selected = null;
+          save();
           updateUI();
         }
         return;
@@ -28886,6 +28907,7 @@ var LynnRoom3D = (() => {
       model?.clearFalls();
       state = freshKitchen();
       flow = fillState();
+      heldOnReturn = null;
       shareId = null;
       note = "";
       deskNote = "";
@@ -29114,6 +29136,7 @@ var LynnRoom3D = (() => {
         dfind("[data-eat-hint]").textContent = "\u6B63\u5728\u5403" + caption + "\u3002";
       }
       if (active) {
+        save();
         table.hidden = true;
         show("\u6B63\u5728\u5403" + caption + "\u3002", bite.duration);
       }
@@ -29294,7 +29317,8 @@ var LynnRoom3D = (() => {
       cutDraft = [];
       walkCycle = eyeSway = 0;
       active = true;
-      selected = carrying() ? "bowl" : null;
+      selected = carrying() ? "bowl" : heldOnReturn && canPick(state, heldOnReturn) ? heldOnReturn : null;
+      heldOnReturn = null;
       notice = "";
       aimedItem = null;
       aimAfter = 0;
@@ -29313,19 +29337,15 @@ var LynnRoom3D = (() => {
       renderer.shadowMap.needsUpdate = true;
       onToggle?.(true);
       updateUI();
-      if (innerWidth <= 600 && document.fullscreenElement !== stage) requestAnimationFrame(() => {
-        if (active) stage.scrollIntoView({ block: "start", behavior: "instant" });
-      });
+      if (innerWidth <= 600 || landscape.matches) alignKitchen();
       if (api) network(async () => {
         remote = await api("/room/kitchen");
       });
     }
     function exit() {
       if (!active || bite && !dead) return;
-      if (selected === "bowl" && state.served) {
-        state = kitchenAction(state, "bowl", "carried");
-        save();
-      }
+      if (selected === "bowl" && state.served) state = kitchenAction(state, "bowl", "carried") || state;
+      heldOnReturn = selected && canPick(state, selected) ? selected : null;
       cancelPointer();
       jugTask = null;
       guidedStir = null;
@@ -29336,6 +29356,7 @@ var LynnRoom3D = (() => {
       table.hidden = true;
       naming.hidden = true;
       guide.hidden = true;
+      save();
       for (const key2 of ["kitchenMode", "kitchenState", "kitchenHeld", "kitchenAirborne", "kitchenAim"]) delete stage.dataset[key2];
       canvas.setAttribute("aria-label", "3D \u7167\u7247\u623F\u95F4\u3002\u70B9\u51FB\u540E\u4F7F\u7528 W A S D \u79FB\u52A8\uFF0C\u62D6\u52A8\u67E5\u770B\u56DB\u5468\u3002");
       onToggle?.(false);
@@ -29516,6 +29537,7 @@ var LynnRoom3D = (() => {
         }
         if (canPick(state, id2) && !model.isFalling(id2)) {
           selected = id2;
+          save();
           updateUI();
         }
         return;
@@ -29533,6 +29555,7 @@ var LynnRoom3D = (() => {
         const what = label2(selected);
         selected = null;
         cancelPointer();
+        save();
         show(what + "\u653E\u56DE\u539F\u4F4D\u4E86\u3002");
         return;
       }
@@ -29914,6 +29937,7 @@ var LynnRoom3D = (() => {
         cancelPointer();
         canvas.removeEventListener("contextmenu", preventKitchenMenu);
         journal.destroy();
+        landscape.removeEventListener?.("change", alignKitchen);
         document.removeEventListener("fullscreenchange", dockGuide);
         guide.remove();
         style.remove();
