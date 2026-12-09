@@ -1235,11 +1235,19 @@ async function uploadRoomPhoto(request, env) {
   return json(request,env,{ok:true,photo:{id:Number(row.id),caption,contentType,createdAt,takenAt,wallSlot:Number(row.wall_slot),frameStyle,owner}},201);
 }
 
-async function updateRoomPhotoLayout(request, env, id) {
+async function updateRoomPhoto(request, env, id) {
   const owner = await roomPhotoOwner(request, env);
   if (!owner) return json(request, env, {error:'请登录后管理照片。'}, 401);
   if (!Number.isSafeInteger(id) || id < 1) return json(request, env, {error:'照片编号无效。'}, 400);
   const body = await bodyJSON(request);
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return json(request, env, {error:'照片更新格式不正确。'}, 400);
+  if (Object.hasOwn(body,'caption')) {
+    if (Object.keys(body).length !== 1 || typeof body.caption !== 'string' || body.caption.length > 120)
+      return json(request, env, {error:'请单独提交 120 字以内的照片配文。'}, 400);
+    const updated = await env.DB.prepare('UPDATE room_photos SET caption = ? WHERE id = ? AND owner = ? RETURNING caption').bind(body.caption.trim(),id,owner).first();
+    if (!updated) return json(request, env, {error:'照片不存在。'}, 404);
+    return json(request, env, {ok:true, photo:{id, caption:updated.caption}});
+  }
   if (Object.hasOwn(body,'takenAt')) {
     const {takenAt} = body;
     if (takenAt !== null && !validRoomPhotoDate(takenAt)) return json(request, env, {error:'拍摄日期格式不正确。'}, 400);
@@ -1853,7 +1861,7 @@ export default {
       if (surpriseOpen && request.method === 'POST') return await openSurprise(request, env, Number(surpriseOpen[1]));
       const roomPhotoRoute = url.pathname.match(/^\/room\/photos\/(\d+)$/);
       if (roomPhotoRoute && request.method === 'GET') return await roomPhoto(request, env, Number(roomPhotoRoute[1]));
-      if (roomPhotoRoute && request.method === 'PATCH') return await updateRoomPhotoLayout(request, env, Number(roomPhotoRoute[1]));
+      if (roomPhotoRoute && request.method === 'PATCH') return await updateRoomPhoto(request, env, Number(roomPhotoRoute[1]));
       if (roomPhotoRoute && request.method === 'DELETE') return await removeRoomPhoto(request, env, Number(roomPhotoRoute[1]));
       if (url.pathname === '/state' && request.method === 'GET') return await readState(request, env);
       if (url.pathname === '/state' && request.method === 'PUT') return await writeState(request, env);

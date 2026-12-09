@@ -16,6 +16,7 @@
   let roomPhotosKey = '';
   const photoURLs = new Map();
   const photoLoads = new Map();
+  const captionEdits = new Map();
   const moodChoices={exhausted:['😴','超级累','轻松一点'],tired:['🌙','有点累','今天变轻'],low:['🌧️','心情低落','慢慢来'],okay:['☁️','还可以','舒服就好'],good:['✨','状态很好','多走一点'],excited:['🌈','超开心','跟着好心情走']};
   const roomSlots = ['正墙中下','正墙左下','正墙右下','正墙左上','正墙中左上','正墙中右上','正墙右上','左墙前','左墙后','右墙前','右墙中','右墙后'];
   const roomFrames = {walnut:'胡桃木框', champagne:'香槟金框', black:'黑色细框'};
@@ -109,6 +110,20 @@
     }).join('');
   }
 
+  function photoCaptionEditor(photo) {
+    const edit=captionEdits.get(Number(photo.id)), label=photo.caption?'编辑配文':'补写配文';
+    return `<details class="room-photo-caption-edit" ${edit?.open?'open':''}><summary>${label}</summary><form data-room-caption-edit>
+      <label>照片配文<textarea name="caption" rows="2" maxlength="120" placeholder="写一句这张照片的回忆" ${edit?.busy?'readonly':''}>${escape(edit?.value??photo.caption??'')}</textarea></label>
+      <button class="btn compact" type="submit" ${edit?.busy?'disabled':''}>保存配文</button><p role="status">${escape(edit?.status||'')}</p></form></details>`;
+  }
+
+  function editCaptionState(node) {
+    const id=Number(node.closest('.room-photo')?.dataset.photoId);
+    if(!Number.isSafeInteger(id)||id<1)return null;
+    if(!captionEdits.has(id))captionEdits.set(id,{});
+    return {id,edit:captionEdits.get(id)};
+  }
+
   function roomHTML() {
     const theme = roomTheme();
     const photoList = cloud.photos || [];
@@ -118,7 +133,7 @@
       const frameStyle = roomFrames[photo.frameStyle] ? photo.frameStyle : 'walnut';
       const slotOptions = `<option value="-1" ${slot===-1?'selected':''}>未上墙 · 保留在相册</option>`+roomSlots.map((name,slotIndex) => `<option value="${slotIndex}" ${slotIndex === slot ? 'selected' : ''} ${occupiedSlots.has(slotIndex) && occupiedSlots.get(slotIndex) !== Number(photo.id) ? 'disabled' : ''}>${slotIndex + 1} · ${name}</option>`).join('');
       const frameOptions = Object.entries(roomFrames).map(([value,name]) => `<option value="${value}" ${value === frameStyle ? 'selected' : ''}>${name}</option>`).join('');
-      return `<figure class="room-photo" data-photo-id="${photo.id}"><div class="room-photo-frame"><span data-photo-status>正在取照片…</span><button type="button" class="room-photo-open" data-companion-action="open-room-photo" data-id="${photo.id}" aria-label="在回忆册中查看${escape(photo.caption || '照片')}"><img data-room-photo="${photo.id}" alt=""></button><button type="button" class="photo-retry" data-companion-action="retry-photo" data-id="${photo.id}">重新加载</button></div><figcaption><span>${escape(photo.caption || '房间里的小照片')}</span><span class="room-photo-actions">${slot>=0?`<button type="button" data-companion-action="unhang-photo" data-id="${photo.id}">从墙上取下</button>`:'<small>未上墙</small>'}<button type="button" data-companion-action="delete-photo" data-id="${photo.id}">删除照片</button></span></figcaption><div class="room-photo-layout"><label>3D 位置<select data-room-photo-slot>${slotOptions}</select></label><label>画框<select data-room-photo-frame>${frameOptions}</select></label><label class="room-photo-date">拍摄日期<input type="date" data-room-photo-date value="${escape(photo.takenAt?.slice(0,10) || '')}" aria-label="拍摄日期"></label></div></figure>`;
+      return `<figure class="room-photo" data-photo-id="${photo.id}"><div class="room-photo-frame"><span data-photo-status>正在取照片…</span><button type="button" class="room-photo-open" data-companion-action="open-room-photo" data-id="${photo.id}" aria-label="在回忆册中查看${escape(photo.caption || '照片')}"><img data-room-photo="${photo.id}" alt=""></button><button type="button" class="photo-retry" data-companion-action="retry-photo" data-id="${photo.id}">重新加载</button></div><figcaption><span>${escape(photo.caption || '房间里的小照片')}</span><span class="room-photo-actions">${slot>=0?`<button type="button" data-companion-action="unhang-photo" data-id="${photo.id}">从墙上取下</button>`:'<small>未上墙</small>'}<button type="button" data-companion-action="delete-photo" data-id="${photo.id}">删除照片</button></span></figcaption>${photoCaptionEditor(photo)}<div class="room-photo-layout"><label>3D 位置<select data-room-photo-slot>${slotOptions}</select></label><label>画框<select data-room-photo-frame>${frameOptions}</select></label><label class="room-photo-date">拍摄日期<input type="date" data-room-photo-date value="${escape(photo.takenAt?.slice(0,10) || '')}" aria-label="拍摄日期"></label></div></figure>`;
     }).join('');
     return `<section class="companion-card room-card"><div class="room-copy"><h2>Lynn 的 3D 房间</h2></div>
       <div class="monster-room" data-room-theme="${escape(theme)}">
@@ -458,10 +473,45 @@
 
   document.addEventListener('input', event => {
     if(event.target.matches('[data-room-caption]'))photoCaption=event.target.value;
+    if(event.target.matches('[data-room-caption-edit] textarea')){
+      const state=editCaptionState(event.target);
+      if(state)state.edit.value=event.target.value;
+    }
   });
+  document.addEventListener('toggle', event => {
+    if(!event.target.matches?.('.room-photo-caption-edit')||!event.target.isConnected)return;
+    const state=editCaptionState(event.target);
+    if(state)state.edit.open=event.target.open;
+  },true);
   document.addEventListener('submit', event => {
     if(!event.target.matches('[data-room-photo-composer]'))return;
     event.preventDefault();sendPhoto();
+  });
+  document.addEventListener('submit', async event => {
+    const form=event.target;if(!form.matches('[data-room-caption-edit]'))return;
+    event.preventDefault();
+    const state=editCaptionState(form);
+    if(!state||state.edit.busy)return;
+    const {id,edit}=state;
+    if(!connected()){root.LynnSync?.open?.();return;}
+    const input=form.elements.caption,button=form.querySelector('button'),status=form.querySelector('[role=status]');
+    edit.value=input.value;edit.open=true;edit.busy=true;button.disabled=true;input.readOnly=true;
+    status.textContent=edit.status='正在保存配文…';
+    try{
+      const result=await root.LynnSync.updateRoomPhotoCaption(id,edit.value);
+      if(result?.photo?.id!==id||typeof result.photo.caption!=='string')throw new Error('暂未确认配文已保存。');
+      cloud.photos=(cloud.photos||[]).map(photo=>Number(photo.id)===id?{...photo,caption:result.photo.caption}:photo);
+      delete edit.value;edit.status=result.photo.caption?'配文已保存。':'配文已清空。';
+    }catch(reason){edit.status=(reason?.message||'配文没有保存。')+' 文字仍在，可以重试。';}
+    finally{
+      edit.busy=false;
+      const current=document.querySelector(`[data-photo-id="${id}"] [data-room-caption-edit]`);
+      if(current){
+        current.elements.caption.readOnly=false;current.querySelector('button').disabled=false;
+        current.querySelector('[role=status]').textContent=edit.status;
+      }
+    }
+    if(edit.value===undefined){inject();await load({afterWrite:true});}
   });
   document.addEventListener('click', async event => {
     const button = event.target.closest('[data-companion-action]'); if (!button) return;
