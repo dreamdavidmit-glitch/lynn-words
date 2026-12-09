@@ -2,7 +2,8 @@
   'use strict';
 
   let context = null;
-  let photoBusy=false, photoMessage="", photoDraft=null;
+  let photoBusy=false, photoMessage="", photoDraft=null, photoSelection=null, photoCaption='';
+  let photoDraftLoading=true, photoPreviewBlob=null, photoPreviewURL='';
   const photoScope=location.pathname.endsWith("/room-preview.html")?"preview-lynn":"lynn";
   let cloud = {companion:{active:false}, milestones:[], surprises:[], photos:[]};
   let loading = null;
@@ -125,7 +126,14 @@
         <div class="room-load-idle"><button type="button" data-companion-action="open-room">打开 3D 房间</button></div>
         <div class="room-load-error" hidden><p role="status"></p><button type="button" data-companion-action="retry-room">重新加载房间</button></div>
       </div>
-      ${roomWishHTML()}<div class="room-gallery"><div class="room-gallery-head"><div><h3>房间照片墙</h3><p>相册可以保存 24 张，墙上可挂 12 张。照片取下后仍在相册里。</p></div><label class="photo-upload">从相册选择<input type="file" accept="image/*,.heic,.heif" data-room-upload></label></div><label class="photo-caption">给照片写一句话（可不写）<input maxlength="120" data-room-caption placeholder="例如：今天让我开心的小事情"></label><div data-photo-outbox><p role="status"></p><button type="button" hidden data-companion-action="retry-upload">重试上传</button> <button type="button" hidden data-companion-action="discard-upload">丢弃待上传照片</button></div><div class="room-photos">${photos || '<p class="room-photo-empty">照片墙还是空的，第一张由你来选。</p>'}</div></div></section>`;
+      ${roomWishHTML()}<div class="room-gallery"><div class="room-gallery-head"><div><h3>房间照片墙</h3><p>相册可以保存 24 张，墙上可挂 12 张。照片取下后仍在相册里。</p></div></div>
+      <form class="room-photo-composer" data-room-photo-composer aria-label="上传房间照片">
+        <label class="photo-upload">从相册选择<input aria-label="从相册选择照片" type="file" accept="image/*,.heic,.heif" data-room-upload></label>
+        <div class="room-photo-compose-frame room-photo-frame" data-room-upload-frame><span>照片预览</span><img alt="待上传照片预览" data-room-upload-preview hidden></div>
+        <label class="photo-caption room-photo-compose-caption">照片配文（选填）<input type="text" maxlength="120" data-room-caption placeholder="想记住这一刻的什么？"></label>
+        <div class="room-photo-compose-actions"><button class="btn compact" type="submit" data-room-submit disabled>上传到照片墙</button><button class="btn compact secondary" type="button" data-companion-action="discard-upload" hidden>取消选择</button></div>
+        <p role="status" data-room-upload-status></p>
+      </form><div class="room-photos">${photos || '<p class="room-photo-empty">照片墙还是空的，第一张由你来选。</p>'}</div></div></section>`;
   }
 
   function milestonesHTML() {
@@ -143,7 +151,7 @@
     const oldRoom = previous?.querySelector('.room-card');
     const oldMood = previous?.querySelector('.mood-card');
     const oldWish = oldRoom?.querySelector('.room-wish');
-    const oldCaption = oldRoom?.querySelector('[data-room-caption]');
+    const oldComposer = oldRoom?.querySelector('[data-room-photo-composer]');
     const hero = context?.route === 'home' ? document.querySelector('#app .hero') : null;
     const photosKey = JSON.stringify([cloud.photos||[],cloud.davidPhotos||[]]);
     const keepRoom = !!hero && oldRoom?.querySelector('.monster-room')?.dataset.roomTheme === roomTheme() && roomPhotosKey === photosKey;
@@ -167,11 +175,12 @@
     else {
       if (oldWish) space.querySelector('.room-wish').replaceWith(oldWish);
       else root.LynnLetters?.mount(space.querySelector('.room-wish form'), 'room-wish');
-      if (oldCaption) space.querySelector('[data-room-caption]').replaceWith(oldCaption);
+      if (oldComposer) space.querySelector('[data-room-photo-composer]').replaceWith(oldComposer);
       roomPhotosKey = photosKey;
       observeRoom(space.querySelector('.room-card'), reopenRoom);
     }
     previous?.remove();
+    photoStatus();
     if (focused?.isConnected) focused.focus({preventScroll:true});
     renderRoomWishes();
   }
@@ -297,33 +306,58 @@
   }
 
   function photoStatus(){
-    const panel=document.querySelector('[data-photo-outbox]');if(!panel)return;
-    const text=photoMessage||(photoDraft?'这张照片暂留在本机，点「重试上传」再送出。':'');
-    if(panel.querySelector('p').textContent!==text)panel.querySelector('p').textContent=text;
-    for(const b of panel.querySelectorAll('button')){b.hidden=!photoDraft;b.disabled=photoBusy;}
-    const field=document.querySelector('[data-room-upload]');if(field)field.disabled=photoBusy;
+    const panel=document.querySelector('[data-room-photo-composer]');if(!panel)return;
+    const photo=photoDraft||photoSelection,blob=photo?.blob;
+    if(photoPreviewBlob!==blob){
+      if(photoPreviewURL)URL.revokeObjectURL(photoPreviewURL);
+      photoPreviewBlob=blob;photoPreviewURL=blob?URL.createObjectURL(blob):'';
+    }
+    const frame=panel.querySelector('[data-room-upload-frame]'), img=panel.querySelector('[data-room-upload-preview]');
+    frame.classList.toggle('loaded',!!blob);img.hidden=!blob;
+    if(blob&&img.getAttribute('src')!==photoPreviewURL)img.src=photoPreviewURL;
+    else if(!blob&&img.hasAttribute('src'))img.removeAttribute('src');
+    const text=photoMessage||(photoDraft?'上次的照片和配文已留在本机，可以重试上传。':'选图后可以在相框下面写一句，再上传。');
+    const status=panel.querySelector('[data-room-upload-status]');
+    if(status.textContent!==text)status.textContent=text;
+    panel.querySelector('[data-room-upload]').disabled=photoBusy||photoDraftLoading||!!photoDraft;
+    const caption=panel.querySelector('[data-room-caption]'), value=photoDraft?.caption??photoCaption;
+    if(caption.value!==value)caption.value=value;
+    caption.readOnly=photoBusy||!!photoDraft;
+    const submit=panel.querySelector('[data-room-submit]');
+    submit.disabled=photoBusy||photoDraftLoading||!photo;
+    submit.textContent=photoDraft?'重试上传':'上传到照片墙';
+    const discard=panel.querySelector('[data-companion-action="discard-upload"]');
+    discard.hidden=!photo;discard.disabled=photoBusy;
+    discard.textContent=photoDraft?'丢弃待上传照片':'取消选择';
   }
-  window.LynnRoomPhotoUpload?.get(photoScope).then(x=>{photoDraft=x;photoStatus();});
-  const photoRefresh=new MutationObserver(photoStatus);
-  photoRefresh.observe(document.body,{childList:true,subtree:true});
-  async function sendPhoto(file=null, captionInput=null){
-    if(photoBusy)return;
-    if(!connected()&&(!file||navigator.onLine!==false)) { root.LynnSync?.open?.();return; }
-    photoBusy=true;photoMessage='正在整理照片…';photoStatus();
+  Promise.resolve(root.LynnRoomPhotoUpload?.get(photoScope)).then(x=>{photoDraft=x||null;}).finally(()=>{photoDraftLoading=false;photoStatus();});
+  async function selectPhoto(file){
+    if(photoBusy||photoDraftLoading||photoDraft)return;
+    photoBusy=true;photoSelection=null;photoMessage='正在准备预览…';photoStatus();
     try{
-      if(file){
-        const [prepared,takenAt]=await Promise.all([root.LynnRoomPhotoUpload.prepare(file),Promise.resolve().then(()=>root.LynnPhotoDates?.fromFile(file)).catch(()=>null)]);
-        photoDraft={id:crypto.randomUUID(),blob:prepared.blob,caption:captionInput?.value.trim()||'',takenAt};
+      const [prepared,takenAt]=await Promise.all([root.LynnRoomPhotoUpload.prepare(file),Promise.resolve().then(()=>root.LynnPhotoDates?.fromFile(file)).catch(()=>null)]);
+      photoSelection={blob:prepared.blob,takenAt};
+      photoMessage='照片还没上传。可以在相框下面写一句，再点「上传到照片墙」。';
+    }catch(reason){photoMessage=reason?.message||'这张照片无法预览，请另选一张。';}
+    finally{photoBusy=false;photoStatus();}
+  }
+  async function sendPhoto(){
+    if(photoBusy||photoDraftLoading||(!photoDraft&&!photoSelection))return;
+    photoBusy=true;photoMessage='正在准备上传…';photoStatus();
+    try{
+      if(!photoDraft){
+        photoDraft={...photoSelection,id:crypto.randomUUID(),caption:photoCaption.trim()};
+        photoSelection=null;
         if(!await root.LynnRoomPhotoUpload.save(photoScope,photoDraft))photoDraft.memoryOnly=true;
       }
-      if(!photoDraft){photoMessage='请先从相册选一张照片。';return;}
-      if(!connected()||navigator.onLine===false)throw Error('暂未联网。');
+      if(navigator.onLine===false)throw Error('暂未联网。');
+      if(!connected()) { root.LynnSync?.open?.();throw Error('请登录后重试上传。'); }
       const draft=photoDraft;
       photoMessage='正在上传…';photoStatus();
       const result=await root.LynnSync.uploadRoomPhoto(draft.blob,draft.caption,draft.takenAt,draft.id);
-      photoDraft=null;await root.LynnRoomPhotoUpload.clear(photoScope);
-      if(captionInput?.value.trim()===draft.caption)captionInput.value='';
-      if(result?.photo)cloud.photos=[result.photo,...(cloud.photos||[]).filter(p=>p.id!==result.photo.id)];
+      if(!Number.isSafeInteger(result?.photo?.id)||result.photo.id<1)throw Error('上传结果暂未确认，请点重试。');
+      photoDraft=null;photoCaption='';await root.LynnRoomPhotoUpload.clear(photoScope);
+      cloud.photos=[result.photo,...(cloud.photos||[]).filter(p=>p.id!==result.photo.id)];
       photoMessage=result?.photo?.wallSlot<0?'已存进相册，可以选空画框挂上。':'照片已挂上墙。';
       inject();
       try{await load({afterWrite:true});}catch{}
@@ -418,16 +452,26 @@
     }
     const input = event.target.closest('[data-room-upload]'); if (!input) return;
     const file = input.files?.[0]; if (!file) return;
-    const captionInput=input.closest('.room-gallery').querySelector('[data-room-caption]');
     input.value='';
-    await sendPhoto(file,captionInput);
+    await selectPhoto(file);
   });
 
+  document.addEventListener('input', event => {
+    if(event.target.matches('[data-room-caption]'))photoCaption=event.target.value;
+  });
+  document.addEventListener('submit', event => {
+    if(!event.target.matches('[data-room-photo-composer]'))return;
+    event.preventDefault();sendPhoto();
+  });
   document.addEventListener('click', async event => {
     const button = event.target.closest('[data-companion-action]'); if (!button) return;
     const action = button.dataset.companionAction;
-    if (action==='retry-upload'){await sendPhoto();return;}
-    if (action==='discard-upload'&&!photoBusy){photoDraft=null;photoMessage='待上传照片已丢弃。';await root.LynnRoomPhotoUpload.clear(photoScope);photoStatus();return;}
+    if (action==='discard-upload'&&!photoBusy){
+      const hadDraft=!!photoDraft;
+      photoBusy=true;photoDraft=null;photoSelection=null;photoCaption='';photoMessage='已取消选择。';
+      if(hadDraft)await root.LynnRoomPhotoUpload.clear(photoScope);
+      photoBusy=false;photoStatus();return;
+    }
     if (action === 'close-letter') { button.closest('.surprise-modal')?.remove(); return; }
     if (action === 'open-room-photo') {
       show3DPhoto(cloud.photos.find(photo => Number(photo.id) === Number(button.dataset.id)));
@@ -478,7 +522,13 @@
   }
   document.addEventListener('visibilitychange', refreshHome);
   setInterval(refreshHome, 60_000);
-  root.addEventListener('pagehide', () => { for (const url of photoURLs.values()) URL.revokeObjectURL(url); photoURLs.clear(); photoLoads.clear(); });
+  root.addEventListener('pagehide', () => {
+    for (const url of photoURLs.values()) URL.revokeObjectURL(url);
+    photoURLs.clear();photoLoads.clear();
+    if(photoPreviewURL)URL.revokeObjectURL(photoPreviewURL);
+    photoPreviewURL='';photoPreviewBlob=null;
+  });
+  root.addEventListener('pageshow', photoStatus);
 
   root.LynnCompanion = {
     render(nextContext) {
