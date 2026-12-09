@@ -9,6 +9,7 @@
   let sending = false;
   let sendError = '';
   let generation = 0;
+  let loadedToken = '', poll;
 
   const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
   const token = () => { try { return sessionStorage.getItem(TOKEN_KEY) || ''; } catch (_) { return ''; } };
@@ -61,15 +62,24 @@
   }
 
   async function load() {
-    if (!token() || loading || sending) return;
+    const current=token();
+    if (!current || loading || sending || document.hidden) return;
+    clearTimeout(poll);
     const id = ++generation;
     loading = true; error = ''; inject();
-    try { const result = await api('/care/messages?read=1'); if (id === generation) messages = result.messages || []; }
+    try { const result = await api('/care/messages?read=1'); if (id === generation && current===token()){messages=result.messages||[];loadedToken=current;} }
     catch (reason) { if (id === generation) error = reason.message || '暂时收不到留言。'; }
-    finally { loading = false; inject(); }
+    finally { loading = false; inject(); planPoll(); }
   }
 
-  window.addEventListener('lynn-care-rendered', () => { inject(); if (!messages.length && !loading) load(); });
+  function planPoll(){
+    clearTimeout(poll);
+    if(token()&&!document.hidden)poll=setTimeout(load,8000);
+  }
+  window.addEventListener('lynn-care-rendered', () => {
+    if(loadedToken&&loadedToken!==token()){messages=[];loadedToken='';generation++;}
+    inject();if(token()!==loadedToken&&!loading)load();
+  });
 
   document.addEventListener('submit', async event => {
     const form = event.target.closest('.owner-chat-form');
@@ -85,10 +95,10 @@
       LynnLetters.clear('owner', submittedDraft);
       form.reset();
     } catch (reason) { sendError = reason.message || '留言没有送出去，请再试一次。'; }
-    finally { sending = false; inject(); }
+    finally { sending = false; inject(); planPoll(); }
   });
 
   window.addEventListener('lynn-photo-notice-read',load);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
-  setInterval(() => { if (!document.hidden) load(); }, 45_000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); else planPoll(); });
+  window.addEventListener('online',load);
 })();

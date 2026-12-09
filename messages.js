@@ -8,6 +8,7 @@
   let opened = false;
   let generation = 0;
   let sendError = '';
+  let poll, loading=false, queuedRead=false;
   const openDraftKey='lynn.mailbox.open';
 
   function rememberOpen(value) {
@@ -87,10 +88,18 @@
     document.body.classList.remove('message-open');
     document.querySelector('.message-pill')?.focus({preventScroll:true});
     window.dispatchEvent(new Event('lynn-mailbox-visibility'));
+    planPoll();
+  }
+
+  function planPoll(){
+    clearTimeout(poll);
+    if(!document.hidden&&connected())poll=setTimeout(()=>load(opened),opened?6000:20000);
   }
 
   async function load(markRead = false) {
     if (!connected() || busy) { ensureButton(); return; }
+    if(loading){queuedRead ||= markRead;return;}
+    clearTimeout(poll);loading=true;
     const id = ++generation;
     try {
       const result = await window.LynnSync.messages(markRead);
@@ -98,9 +107,15 @@
       thread = result.messages || [];
       unread = Number(result.unread) || 0;
       error = '';
-    } catch (reason) { if (id !== generation) return; error = reason.message || '暂时收不到留言。'; }
-    ensureButton();
-    if (opened) renderModal();
+    } catch (reason) { if (id === generation) error = reason.message || '暂时收不到留言。'; }
+    finally{
+      loading=false;
+      ensureButton();
+      if(opened)renderModal();
+      const read=queuedRead;queuedRead=false;
+      if(read&&opened&&!document.hidden&&!busy&&connected())void load(true);
+      else planPoll();
+    }
   }
 
   async function open() {
@@ -146,6 +161,7 @@
     } catch (reason) { sendError = reason.message || '回复没有送出去，请再试一次。'; }
     finally { busy = false; renderModal(); }
     if (sent) await load(opened);
+    else planPoll();
   });
 
   let wasConnected = false;
@@ -154,10 +170,10 @@
     if (online === wasConnected) return;
     wasConnected = online;
     if (online) { ensureButton(); if (!resumeDraft()) load(opened); }
-    else { generation++; close({remember:true}); thread=[]; unread=0; ensureButton(); }
+    else { generation++;queuedRead=false;close({remember:true});thread=[];unread=0;ensureButton();planPoll(); }
   });
   window.addEventListener('lynn-photo-notice-read',()=>load(opened));
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(opened); });
-  setInterval(() => { if (!document.hidden) load(opened); }, 60_000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(opened); else planPoll(); });
+  window.addEventListener('online',()=>load(opened));
   setTimeout(() => { ensureButton(); if (!resumeDraft()) load(opened); }, 1600);
 })();
