@@ -256,7 +256,8 @@
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   function localChineseVoice() {
     const voices = (window.speechSynthesis?.getVoices() || []).filter(v => v.localService);
-    return voices.find(v => /^zh[-_](cn|hans)(?:[-_]|$)/i.test(v.lang)) || voices.find(v => /^zh(?:[-_]|$)/i.test(v.lang));
+    const mainland = voices.filter(v => /^zh[-_](cn|hans)(?:[-_]|$)/i.test(v.lang));
+    return window.VocabUsage?.voice(mainland.length ? mainland : voices, 'zh-CN') || mainland[0] || voices.find(v => /^zh(?:[-_]|$)/i.test(v.lang));
   }
   function speakMeaning(text, voice, run) {
     return new Promise(resolve => {
@@ -332,7 +333,7 @@
     }
     if (token !== audioToken || auto) return;
     const voices = (window.speechSynthesis?.getVoices() || []).filter(v => !forBilingual || v.localService);
-    const voice = (uk && voices.find(v => v.lang === 'en-GB')) || voices.find(v => v.lang === 'en-US') || voices.find(v => v.lang?.startsWith('en'));
+    const voice = window.VocabUsage?.voice(voices, uk ? 'en-GB' : 'en-US') || voices.find(v => /^en(?:[-_]|$)/i.test(v.lang));
     if (!voice) { notify('读音暂时无法播放，请检查网络后手动重试。'); return; }
     const u = new SpeechSynthesisUtterance(spoken); u.lang = voice.lang; u.voice = voice; u.rate = rate;
     return new Promise(res => {
@@ -778,6 +779,7 @@
       <p class="help">新词先做短延迟与隔天检查；之后按独立回想的表现和实际间隔调整。近期看过释义的答对不拉长间隔。</p>
       <div class="kbd-help">${keys.map(k => { const [key, ...rest] = k.split(' '); return `<span><kbd>${key}</kbd>${rest.join(' ')}</span>`; }).join('')}</div></aside>`;
   }
+  const usageLine = (w) => window.VocabUsage?.html(w) || '';
   const noteLine = w => w.note ? `<p class="word-note">${esc(w.note)}</p>` : '';
   function readLearnCard(s, w) {
     const last = s.index + 1 === s.ids.length;
@@ -806,14 +808,14 @@
       head = correct ? '核对正确。' : s.selected === w.id ? `正确意思：${esc(w.meaning)}` : `再记一下：${esc(w.word)} = ${esc(w.meaning)}`;
       body = correct ? '这次练习已记录，延迟复测会继续检查是否记住。' : s.guessed ? '本次没有独立回想出来，按需要复习记录，不会增加熟练度。' : '这个词会在本轮结束后重新出现。';
     }
-    return `<section class="choices-wrap">${opts}<div class="feedback ${right ? 'success' : 'error'}" role="status"><strong>${head}</strong><p>${body}</p>${w.detail && w.detail !== w.meaning ? `<p>${esc(w.detail)}</p>` : ''}</div><div class="card-actions">${btn(last ? '查看本轮结果' : `下一题 ${icon('arrow')}`, 'quiz-next')}</div></section>`;
+    return `<section class="choices-wrap">${opts}<div class="feedback ${right ? 'success' : 'error'}" role="status"><strong>${head}</strong><p>${body}</p>${usageLine(w)}${w.detail && w.detail !== w.meaning ? `<p>${esc(w.detail)}</p>` : ''}</div><div class="card-actions">${btn(last ? '查看本轮结果' : `下一题 ${icon('arrow')}`, 'quiz-next')}</div></section>`;
   }
   function listenLearnCard(s, w) {
     const last = s.index + 1 === s.ids.length, copy = state.settings.copyTyping;
     const field = copy ? `<label class="spell-field ${s.copied ? 'ok' : ''}"><span>照着拼一遍</span><input id="copy-input" class="spell-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" value="${esc(ui.draft)}" placeholder="${esc(w.word)}" aria-label="照着输入 ${esc(w.word)}">${icon('check')}</label>` : '';
     const meaning = w.meaning ? `<div class="meaning">${w.pos ? `<span class="pos-chip">${esc(w.pos)}</span>` : ''}${esc(w.meaning)}</div>` : `<p class="hint">数字 / 代码类答案：听清每一位，只考拼写。</p>`;
     return `<article class="word-card">${wordTags(s, w)}<h2 class="word">${esc(w.word)}</h2><div class="phon-row">${phonetic(w)}${playBtn(w.id, '读音')}<button type="button" class="play-chip" data-action="speak-slow" data-id="${esc(w.id)}">${icon('slow')}<span>慢速</span></button></div>
-      ${meaning}${w.detail && w.detail !== w.meaning ? `<p class="word-detail">${esc(w.detail)}</p>` : ''}${noteLine(w)}${field}
+      ${meaning}${w.detail && w.detail !== w.meaning ? `<p class="word-detail">${esc(w.detail)}</p>` : ''}${noteLine(w)}${usageLine(w)}${field}
       <div class="card-actions">${bilingualButton(w)}${btn(last ? `开始听写检测 ${icon('arrow')}` : `下一个 ${icon('arrow')}`, 'learn-next', copy && !s.copied ? 'disabled id="learn-next"' : 'id="learn-next"')}${copy && !s.copied ? btn('跳过跟写', 'skip-copy', '', 'ghost') : ''}</div></article>`;
   }
   function dictationCard(s, w) {
@@ -834,7 +836,7 @@
     const top = `<article class="word-card dictation done">${wordTags(s, w)}<span class="card-label">听音写词</span><h2 class="word">${esc(w.word)}</h2><div class="phon-row">${phonetic(w)}${playBtn(w.id, '再听')}</div>${verdict}${practice}${s.selected !== null ? noteLine(w) : ''}</article>`;
     const next = `<div class="card-actions">${btn(last ? '查看本轮结果' : `下一题 ${icon('arrow')}`, 'quiz-next')}</div>`;
     if (!w.meaning) return top + `<div class="feedback ${s.spellOk ? 'success' : 'error'}" role="status"><strong>${s.spellOk ? '写对了。' : `正确答案：${esc(w.word)}`}</strong><p>${s.spellOk ? '数字和代码要听清每一位。' : '本轮结束后会重新听写。'}</p></div>${next}`;
-    if (gaveUp) return top + `<div class="feedback error" role="status"><strong>${esc(w.word)} = ${esc(w.meaning)}</strong><p>这个词会在本轮结束后重新记忆、重新听写。</p></div>${next}`;
+    if (gaveUp) return top + `<div class="feedback error" role="status"><strong>${esc(w.word)} = ${esc(w.meaning)}</strong><p>这个词会在本轮结束后重新记忆、重新听写。</p>${usageLine(w)}</div>${next}`;
     return top + choicesBlock(s, w, '这个词的意思是？');
   }
   function diffView(typed, target) {

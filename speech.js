@@ -13,7 +13,8 @@
     })).then(j=>{index=j;return j;}).catch(()=>{retryAfter=Date.now()+10000;return null;}).finally(()=>{loading=null;});
     return loading;
   }
-  const fileFor=word=>{if(!index)return null;const hit=index[String(word).toLowerCase()];return typeof hit==='string'?hit:hit?.file||null;};
+  const spokenWord=word=>window.VocabUsage?.display(word)||word;
+  const fileFor=word=>{if(!index)return null;const hit=index[String(spokenWord(word)).toLowerCase()];return typeof hit==='string'?hit:hit?.file||null;};
   function warmAudio(word){
     const path=fileFor(word);if(!path)return null;
     if(warm.has(path)){
@@ -49,9 +50,9 @@
       }catch(e){if(token!==seq)return;}
       if(token!==seq)return;
       if(!window.speechSynthesis||typeof SpeechSynthesisUtterance!=='function')throw Error('这个浏览器不支持朗读这个词，换 Safari、Chrome 或 Edge 试试～');
-      const u=new SpeechSynthesisUtterance(word);u.lang=options.accent||'en-US';u.rate=options.rate||1;
+      const u=new SpeechSynthesisUtterance(spokenWord(word));u.lang=options.accent||'en-US';u.rate=options.rate||1;
       const voices=api.voices();
-      u.voice=voices.find(v=>v.voiceURI===options.voiceURI)||voices.filter(v=>v.lang===u.lang).sort((a,b)=>Number(/Natural|Online|Google|Enhanced|Premium/i.test(b.name))-Number(/Natural|Online|Google|Enhanced|Premium/i.test(a.name)))[0]||null;
+      u.voice=window.VocabUsage?.voice(voices,u.lang,options.voiceURI)||voices.find(v=>v.voiceURI===options.voiceURI)||voices.find(v=>v.lang===u.lang)||null;
       window.speechSynthesis.speak(u);
     }
   };
