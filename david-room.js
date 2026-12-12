@@ -7,7 +7,7 @@
   document.title=document.querySelector('[data-david-title]').textContent='David 的 3D 房间';
   stage.classList.add('is-loading');
   if(!window.LynnRoom3D)await new Promise((resolve,reject)=>{
-    const script=document.createElement('script');script.src='room3d.bundle.js?v=bedside-1';
+    const script=document.createElement('script');script.src='room3d.bundle.js?v=noel-1';
     script.onload=resolve;script.onerror=()=>reject(Error('房间的 3D 资源暂时没读到。'));document.head.append(script);
   });
   const engine=window.LynnRoom3D;
@@ -85,9 +85,9 @@
     photoCatalog:[...photos,...davidPhotos],loadPhotoURL:loadURL,
     photos,davidPhotos,
     onPhoto:photo=>LynnRoomAlbum.open(photo,{photos:photo.owner==='david' ? davidPhotos : photos,loadURL,retryPhoto:forgetURL,readNotes,postNote,draftScope:preview ? 'preview-david' : 'david'}),
-    startAt:kitchenAuthorized&&params.get('room-look')==='kitchen-door' ? 'kitchen-door' : preview && ['david-festival','david-window','david-sofa','lynn-sofa','fog-window','david-fog-window','entry','entry-inside','hall-board','shared-dusk'].includes(params.get('room-look')) ? params.get('room-look') : 'david',
+    startAt:kitchenAuthorized&&params.get('room-look')==='kitchen-door' ? 'kitchen-door' : params.get('room-style')==='christmas' ? 'david-festival' : preview && ['david-festival','david-window','david-sofa','lynn-sofa','fog-window','david-fog-window','entry','entry-inside','hall-board','shared-dusk'].includes(params.get('room-look')) ? params.get('room-look') : 'david',
     owned:['bed','lamp','rug','plant','outfit'],
-    theme:preview && params.get('room-style')==='everyday' ? ''
+    theme:params.get('room-style')==='christmas' ? 'christmas' : preview && params.get('room-style')==='everyday' ? ''
       : window.LynnChristmas?.info?.() ? 'christmas' : window.LynnFestivals?.info?.()?.slug || ''
   });
   stage.classList.remove('is-loading');

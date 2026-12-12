@@ -2256,8 +2256,8 @@ var LynnRoom3D = (() => {
       return this.multiplyMatrices(t, this);
     }
     multiplyMatrices(t, e) {
-      const i = t.elements, r = e.elements, s = this.elements, n = i[0], a = i[4], o = i[8], h = i[12], l = i[1], c = i[5], u = i[9], p = i[13], d = i[2], m = i[6], y = i[10], f = i[14], g = i[3], x = i[7], _ = i[11], v = i[15], b = r[0], M = r[4], w = r[8], S = r[12], A = r[1], T = r[5], C = r[9], B = r[13], I = r[2], z = r[6], V2 = r[10], P = r[14], R = r[3], F = r[7], L = r[11], E = r[15];
-      return s[0] = n * b + a * A + o * I + h * R, s[4] = n * M + a * T + o * z + h * F, s[8] = n * w + a * C + o * V2 + h * L, s[12] = n * S + a * B + o * P + h * E, s[1] = l * b + c * A + u * I + p * R, s[5] = l * M + c * T + u * z + p * F, s[9] = l * w + c * C + u * V2 + p * L, s[13] = l * S + c * B + u * P + p * E, s[2] = d * b + m * A + y * I + f * R, s[6] = d * M + m * T + y * z + f * F, s[10] = d * w + m * C + y * V2 + f * L, s[14] = d * S + m * B + y * P + f * E, s[3] = g * b + x * A + _ * I + v * R, s[7] = g * M + x * T + _ * z + v * F, s[11] = g * w + x * C + _ * V2 + v * L, s[15] = g * S + x * B + _ * P + v * E, this;
+      const i = t.elements, r = e.elements, s = this.elements, n = i[0], a = i[4], o = i[8], h = i[12], l = i[1], c = i[5], u = i[9], p = i[13], d = i[2], m = i[6], y = i[10], f = i[14], g = i[3], x = i[7], _ = i[11], v = i[15], b = r[0], M = r[4], w = r[8], S = r[12], A = r[1], T = r[5], C = r[9], B = r[13], I = r[2], z = r[6], V3 = r[10], P = r[14], R = r[3], F = r[7], L = r[11], E = r[15];
+      return s[0] = n * b + a * A + o * I + h * R, s[4] = n * M + a * T + o * z + h * F, s[8] = n * w + a * C + o * V3 + h * L, s[12] = n * S + a * B + o * P + h * E, s[1] = l * b + c * A + u * I + p * R, s[5] = l * M + c * T + u * z + p * F, s[9] = l * w + c * C + u * V3 + p * L, s[13] = l * S + c * B + u * P + p * E, s[2] = d * b + m * A + y * I + f * R, s[6] = d * M + m * T + y * z + f * F, s[10] = d * w + m * C + y * V3 + f * L, s[14] = d * S + m * B + y * P + f * E, s[3] = g * b + x * A + _ * I + v * R, s[7] = g * M + x * T + _ * z + v * F, s[11] = g * w + x * C + _ * V3 + v * L, s[15] = g * S + x * B + _ * P + v * E, this;
     }
     multiplyScalar(t) {
       const e = this.elements;
@@ -4378,9 +4378,9 @@ var LynnRoom3D = (() => {
     }
     intersectTriangle(t, e, i, r, s) {
       const n = this.origin, a = this.direction, o = a.x, h = a.y, l = a.z, c = t.x - n.x, u = t.y - n.y, p = t.z - n.z, d = e.x - n.x, m = e.y - n.y, y = e.z - n.z, f = i.x - n.x, g = i.y - n.y, x = i.z - n.z, _ = Math.abs(o), v = Math.abs(h), b = Math.abs(l);
-      let M, w, S, A, T, C, B, I, z, V2, P, R;
-      if (_ >= v && _ >= b ? (S = o, C = c, z = d, R = f, o >= 0 ? (M = h, w = l, A = u, T = p, B = m, I = y, V2 = g, P = x) : (M = l, w = h, A = p, T = u, B = y, I = m, V2 = x, P = g)) : v >= b ? (S = h, C = u, z = m, R = g, h >= 0 ? (M = l, w = o, A = p, T = c, B = y, I = d, V2 = x, P = f) : (M = o, w = l, A = c, T = p, B = d, I = y, V2 = f, P = x)) : (S = l, C = p, z = y, R = x, l >= 0 ? (M = o, w = h, A = c, T = u, B = d, I = m, V2 = f, P = g) : (M = h, w = o, A = u, T = c, B = m, I = d, V2 = g, P = f)), 0 === S) return null;
-      const F = M / S, L = w / S, E = A - F * C, O = T - L * C, k = B - F * z, D = I - L * z, N = V2 - F * R, G = P - L * R, U = N * D - G * k, $ = E * G - O * N, j = k * O - D * E;
+      let M, w, S, A, T, C, B, I, z, V3, P, R;
+      if (_ >= v && _ >= b ? (S = o, C = c, z = d, R = f, o >= 0 ? (M = h, w = l, A = u, T = p, B = m, I = y, V3 = g, P = x) : (M = l, w = h, A = p, T = u, B = y, I = m, V3 = x, P = g)) : v >= b ? (S = h, C = u, z = m, R = g, h >= 0 ? (M = l, w = o, A = p, T = c, B = y, I = d, V3 = x, P = f) : (M = o, w = l, A = c, T = p, B = d, I = y, V3 = f, P = x)) : (S = l, C = p, z = y, R = x, l >= 0 ? (M = o, w = h, A = c, T = u, B = d, I = m, V3 = f, P = g) : (M = h, w = o, A = u, T = c, B = m, I = d, V3 = g, P = f)), 0 === S) return null;
+      const F = M / S, L = w / S, E = A - F * C, O = T - L * C, k = B - F * z, D = I - L * z, N = V3 - F * R, G = P - L * R, U = N * D - G * k, $ = E * G - O * N, j = k * O - D * E;
       if (r) {
         if (U < 0 || $ < 0 || j < 0) return null;
       } else if ((U < 0 || $ < 0 || j < 0) && (U > 0 || $ > 0 || j > 0)) return null;
@@ -6693,10 +6693,10 @@ var LynnRoom3D = (() => {
           }
           return new Vector2(r2 / n3, s2 / n3);
         }
-        const V2 = [];
-        for (let t3 = 0, e2 = C.length, i2 = e2 - 1, r2 = t3 + 1; t3 < e2; t3++, i2++, r2++) i2 === e2 && (i2 = 0), r2 === e2 && (r2 = 0), V2[t3] = z(C[t3], C[i2], C[r2]);
+        const V3 = [];
+        for (let t3 = 0, e2 = C.length, i2 = e2 - 1, r2 = t3 + 1; t3 < e2; t3++, i2++, r2++) i2 === e2 && (i2 = 0), r2 === e2 && (r2 = 0), V3[t3] = z(C[t3], C[i2], C[r2]);
         const P = [];
-        let R, F, L = V2.concat();
+        let R, F, L = V3.concat();
         for (let t3 = 0, e2 = T; t3 < e2; t3++) {
           const e3 = S[t3];
           R = [];
@@ -6709,7 +6709,7 @@ var LynnRoom3D = (() => {
           for (let i2 = 0; i2 < d; i2++) {
             const r2 = i2 / d, s2 = c * Math.cos(r2 * Math.PI / 2), n3 = u * Math.sin(r2 * Math.PI / 2) + p;
             for (let e3 = 0, i3 = C.length; e3 < i3; e3++) {
-              const i4 = B(C[e3], V2[e3], n3);
+              const i4 = B(C[e3], V3[e3], n3);
               D(i4.x, i4.y, -s2), 0 === r2 && t3.push(i4);
             }
             for (let t4 = 0, i3 = T; t4 < i3; t4++) {
@@ -6737,7 +6737,7 @@ var LynnRoom3D = (() => {
         for (let t3 = d - 1; t3 >= 0; t3--) {
           const e2 = t3 / d, i2 = c * Math.cos(e2 * Math.PI / 2), r2 = u * Math.sin(e2 * Math.PI / 2) + p;
           for (let t4 = 0, e3 = C.length; t4 < e3; t4++) {
-            const e4 = B(C[t4], V2[t4], r2);
+            const e4 = B(C[t4], V3[t4], r2);
             D(e4.x, e4.y, h + i2);
           }
           for (let t4 = 0, e3 = S.length; t4 < e3; t4++) {
@@ -12809,10 +12809,10 @@ var LynnRoom3D = (() => {
         const e2 = s.getVertexShaderStage(a2), t2 = s.getFragmentShaderStage(a2);
         s.update(a2, e2, t2), L = e2.id, P = t2.id;
       }
-      const D = e.getRenderTarget(), w = e.state.buffers.depth.getReversed(), y = true === _.isInstancedMesh, N = true === _.isBatchedMesh, I = !!a2.map, F = !!a2.matcap, O = !!T, G = !!a2.aoMap, B = !!a2.lightMap, V2 = !!a2.bumpMap && false === a2.wireframe, H = !!a2.normalMap, W = !!a2.displacementMap, k = !!a2.emissiveMap, z = !!a2.metalnessMap, X = !!a2.roughnessMap, q = a2.anisotropy > 0, K = a2.clearcoat > 0, Y = a2.dispersion > 0, j = a2.retroreflectivity > 0, $ = a2.iridescence > 0, Z = a2.sheen > 0, Q = a2.transmission > 0, J = q && !!a2.anisotropyMap, ee = K && !!a2.clearcoatMap, te = K && !!a2.clearcoatNormalMap, ne = K && !!a2.clearcoatRoughnessMap, re = $ && !!a2.iridescenceMap, ae = $ && !!a2.iridescenceThicknessMap, ie = Z && !!a2.sheenColorMap, oe = Z && !!a2.sheenRoughnessMap, se = !!a2.specularMap, le = !!a2.specularColorMap, ce = !!a2.specularIntensityMap, de = Q && !!a2.transmissionMap, ue = Q && !!a2.thicknessMap, fe = !!a2.gradientMap, pe = !!a2.alphaMap, me = a2.alphaTest > 0, _e = !!a2.alphaHash, he = !!a2.extensions;
+      const D = e.getRenderTarget(), w = e.state.buffers.depth.getReversed(), y = true === _.isInstancedMesh, N = true === _.isBatchedMesh, I = !!a2.map, F = !!a2.matcap, O = !!T, G = !!a2.aoMap, B = !!a2.lightMap, V3 = !!a2.bumpMap && false === a2.wireframe, H = !!a2.normalMap, W = !!a2.displacementMap, k = !!a2.emissiveMap, z = !!a2.metalnessMap, X = !!a2.roughnessMap, q = a2.anisotropy > 0, K = a2.clearcoat > 0, Y = a2.dispersion > 0, j = a2.retroreflectivity > 0, $ = a2.iridescence > 0, Z = a2.sheen > 0, Q = a2.transmission > 0, J = q && !!a2.anisotropyMap, ee = K && !!a2.clearcoatMap, te = K && !!a2.clearcoatNormalMap, ne = K && !!a2.clearcoatRoughnessMap, re = $ && !!a2.iridescenceMap, ae = $ && !!a2.iridescenceThicknessMap, ie = Z && !!a2.sheenColorMap, oe = Z && !!a2.sheenRoughnessMap, se = !!a2.specularMap, le = !!a2.specularColorMap, ce = !!a2.specularIntensityMap, de = Q && !!a2.transmissionMap, ue = Q && !!a2.thicknessMap, fe = !!a2.gradientMap, pe = !!a2.alphaMap, me = a2.alphaTest > 0, _e = !!a2.alphaHash, he = !!a2.extensions;
       let ge = NoToneMapping;
       a2.toneMapped && (null !== D && true !== D.isXRRenderTarget || (ge = e.toneMapping));
-      const ve = { shaderID: x, shaderType: a2.type, shaderName: a2.name, vertexShader: C, fragmentShader: b, defines: a2.defines, customVertexShaderID: L, customFragmentShaderID: P, isRawShaderMaterial: true === a2.isRawShaderMaterial, glslVersion: a2.glslVersion, precision: f, batching: N, batchingColor: N && null !== _._colorsTexture, instancing: y, instancingColor: y && null !== _.instanceColor, instancingMorph: y && null !== _.morphTexture, outputColorSpace: null === D ? e.outputColorSpace : true === D.isXRRenderTarget ? D.texture.colorSpace : ColorManagement.workingColorSpace, alphaToCoverage: !!a2.alphaToCoverage, map: I, matcap: F, envMap: O, envMapMode: O && T.mapping, envMapCubeUVHeight: M, aoMap: G, lightMap: B, bumpMap: V2, normalMap: H, displacementMap: W, emissiveMap: k, normalMapObjectSpace: H && a2.normalMapType === ObjectSpaceNormalMap, normalMapTangentSpace: H && a2.normalMapType === TangentSpaceNormalMap, packedNormalMap: H && a2.normalMapType === TangentSpaceNormalMap && isPackedRGFormat(a2.normalMap.format), metalnessMap: z, roughnessMap: X, anisotropy: q, anisotropyMap: J, clearcoat: K, clearcoatMap: ee, clearcoatNormalMap: te, clearcoatRoughnessMap: ne, dispersion: Y, retroreflection: j, iridescence: $, iridescenceMap: re, iridescenceThicknessMap: ae, sheen: Z, sheenColorMap: ie, sheenRoughnessMap: oe, specularMap: se, specularColorMap: le, specularIntensityMap: ce, transmission: Q, transmissionMap: de, thicknessMap: ue, gradientMap: fe, opaque: false === a2.transparent && a2.blending === NormalBlending && false === a2.alphaToCoverage, alphaMap: pe, alphaTest: me, alphaHash: _e, combine: a2.combine, mapUv: I && m(a2.map.channel), aoMapUv: G && m(a2.aoMap.channel), lightMapUv: B && m(a2.lightMap.channel), bumpMapUv: V2 && m(a2.bumpMap.channel), normalMapUv: H && m(a2.normalMap.channel), displacementMapUv: W && m(a2.displacementMap.channel), emissiveMapUv: k && m(a2.emissiveMap.channel), metalnessMapUv: z && m(a2.metalnessMap.channel), roughnessMapUv: X && m(a2.roughnessMap.channel), anisotropyMapUv: J && m(a2.anisotropyMap.channel), clearcoatMapUv: ee && m(a2.clearcoatMap.channel), clearcoatNormalMapUv: te && m(a2.clearcoatNormalMap.channel), clearcoatRoughnessMapUv: ne && m(a2.clearcoatRoughnessMap.channel), iridescenceMapUv: re && m(a2.iridescenceMap.channel), iridescenceThicknessMapUv: ae && m(a2.iridescenceThicknessMap.channel), sheenColorMapUv: ie && m(a2.sheenColorMap.channel), sheenRoughnessMapUv: oe && m(a2.sheenRoughnessMap.channel), specularMapUv: se && m(a2.specularMap.channel), specularColorMapUv: le && m(a2.specularColorMap.channel), specularIntensityMapUv: ce && m(a2.specularIntensityMap.channel), transmissionMapUv: de && m(a2.transmissionMap.channel), thicknessMapUv: ue && m(a2.thicknessMap.channel), alphaMapUv: pe && m(a2.alphaMap.channel), vertexTangents: !!v.attributes.tangent && (H || q), vertexNormals: !!v.attributes.normal, vertexColors: a2.vertexColors, vertexAlphas: true === a2.vertexColors && !!v.attributes.color && 4 === v.attributes.color.itemSize, pointsUvs: true === _.isPoints && !!v.attributes.uv && (I || pe), fog: !!g, useFog: true === a2.fog, fogExp2: !!g && g.isFogExp2, flatShading: false === a2.wireframe && (true === a2.flatShading || void 0 === v.attributes.normal && false === H && (a2.isMeshLambertMaterial || a2.isMeshPhongMaterial || a2.isMeshStandardMaterial || a2.isMeshPhysicalMaterial)), sizeAttenuation: true === a2.sizeAttenuation, logarithmicDepthBuffer: u, reversedDepthBuffer: w, skinning: true === _.isSkinnedMesh, hasPositionAttribute: void 0 !== v.attributes.position, morphTargets: void 0 !== v.morphAttributes.position, morphNormals: void 0 !== v.morphAttributes.normal, morphColors: void 0 !== v.morphAttributes.color, morphTargetsCount: A, morphTextureStride: U, numSunLights: o2.sun.length, numDirLights: o2.directional.length, numPointLights: o2.point.length, numSpotLights: o2.spot.length, numSpotLightMaps: o2.spotLightMap.length, numRectAreaLights: o2.rectArea.length, numHemiLights: o2.hemi.length, numSunLightShadows: o2.sunShadowMap.length, numDirLightShadows: o2.directionalShadowMap.length, numPointLightShadows: o2.pointShadowMap.length, numSpotLightShadows: o2.spotShadowMap.length, numSpotLightShadowsWithMaps: o2.numSpotLightShadowsWithMaps, numLightProbes: o2.numLightProbes, numLightProbeGrids: h.length, numClippingPlanes: i.numPlanes, numClipIntersection: i.numIntersection, dithering: a2.dithering, shadowMapEnabled: e.shadowMap.enabled && c2.length > 0, shadowMapType: e.shadowMap.type, toneMapping: ge, decodeVideoTexture: I && true === a2.map.isVideoTexture && ColorManagement.getTransfer(a2.map.colorSpace) === SRGBTransfer, decodeVideoTextureEmissive: k && true === a2.emissiveMap.isVideoTexture && ColorManagement.getTransfer(a2.emissiveMap.colorSpace) === SRGBTransfer, premultipliedAlpha: a2.premultipliedAlpha, doubleSided: a2.side === DoubleSide, flipSided: a2.side === BackSide, useDepthPacking: a2.depthPacking >= 0, depthPacking: a2.depthPacking || 0, index0AttributeName: a2.index0AttributeName, extensionClipCullDistance: he && true === a2.extensions.clipCullDistance && n.has("WEBGL_clip_cull_distance"), extensionMultiDraw: (he && true === a2.extensions.multiDraw || N) && n.has("WEBGL_multi_draw"), rendererExtensionParallelShaderCompile: n.has("KHR_parallel_shader_compile"), customProgramCacheKey: a2.customProgramCacheKey() };
+      const ve = { shaderID: x, shaderType: a2.type, shaderName: a2.name, vertexShader: C, fragmentShader: b, defines: a2.defines, customVertexShaderID: L, customFragmentShaderID: P, isRawShaderMaterial: true === a2.isRawShaderMaterial, glslVersion: a2.glslVersion, precision: f, batching: N, batchingColor: N && null !== _._colorsTexture, instancing: y, instancingColor: y && null !== _.instanceColor, instancingMorph: y && null !== _.morphTexture, outputColorSpace: null === D ? e.outputColorSpace : true === D.isXRRenderTarget ? D.texture.colorSpace : ColorManagement.workingColorSpace, alphaToCoverage: !!a2.alphaToCoverage, map: I, matcap: F, envMap: O, envMapMode: O && T.mapping, envMapCubeUVHeight: M, aoMap: G, lightMap: B, bumpMap: V3, normalMap: H, displacementMap: W, emissiveMap: k, normalMapObjectSpace: H && a2.normalMapType === ObjectSpaceNormalMap, normalMapTangentSpace: H && a2.normalMapType === TangentSpaceNormalMap, packedNormalMap: H && a2.normalMapType === TangentSpaceNormalMap && isPackedRGFormat(a2.normalMap.format), metalnessMap: z, roughnessMap: X, anisotropy: q, anisotropyMap: J, clearcoat: K, clearcoatMap: ee, clearcoatNormalMap: te, clearcoatRoughnessMap: ne, dispersion: Y, retroreflection: j, iridescence: $, iridescenceMap: re, iridescenceThicknessMap: ae, sheen: Z, sheenColorMap: ie, sheenRoughnessMap: oe, specularMap: se, specularColorMap: le, specularIntensityMap: ce, transmission: Q, transmissionMap: de, thicknessMap: ue, gradientMap: fe, opaque: false === a2.transparent && a2.blending === NormalBlending && false === a2.alphaToCoverage, alphaMap: pe, alphaTest: me, alphaHash: _e, combine: a2.combine, mapUv: I && m(a2.map.channel), aoMapUv: G && m(a2.aoMap.channel), lightMapUv: B && m(a2.lightMap.channel), bumpMapUv: V3 && m(a2.bumpMap.channel), normalMapUv: H && m(a2.normalMap.channel), displacementMapUv: W && m(a2.displacementMap.channel), emissiveMapUv: k && m(a2.emissiveMap.channel), metalnessMapUv: z && m(a2.metalnessMap.channel), roughnessMapUv: X && m(a2.roughnessMap.channel), anisotropyMapUv: J && m(a2.anisotropyMap.channel), clearcoatMapUv: ee && m(a2.clearcoatMap.channel), clearcoatNormalMapUv: te && m(a2.clearcoatNormalMap.channel), clearcoatRoughnessMapUv: ne && m(a2.clearcoatRoughnessMap.channel), iridescenceMapUv: re && m(a2.iridescenceMap.channel), iridescenceThicknessMapUv: ae && m(a2.iridescenceThicknessMap.channel), sheenColorMapUv: ie && m(a2.sheenColorMap.channel), sheenRoughnessMapUv: oe && m(a2.sheenRoughnessMap.channel), specularMapUv: se && m(a2.specularMap.channel), specularColorMapUv: le && m(a2.specularColorMap.channel), specularIntensityMapUv: ce && m(a2.specularIntensityMap.channel), transmissionMapUv: de && m(a2.transmissionMap.channel), thicknessMapUv: ue && m(a2.thicknessMap.channel), alphaMapUv: pe && m(a2.alphaMap.channel), vertexTangents: !!v.attributes.tangent && (H || q), vertexNormals: !!v.attributes.normal, vertexColors: a2.vertexColors, vertexAlphas: true === a2.vertexColors && !!v.attributes.color && 4 === v.attributes.color.itemSize, pointsUvs: true === _.isPoints && !!v.attributes.uv && (I || pe), fog: !!g, useFog: true === a2.fog, fogExp2: !!g && g.isFogExp2, flatShading: false === a2.wireframe && (true === a2.flatShading || void 0 === v.attributes.normal && false === H && (a2.isMeshLambertMaterial || a2.isMeshPhongMaterial || a2.isMeshStandardMaterial || a2.isMeshPhysicalMaterial)), sizeAttenuation: true === a2.sizeAttenuation, logarithmicDepthBuffer: u, reversedDepthBuffer: w, skinning: true === _.isSkinnedMesh, hasPositionAttribute: void 0 !== v.attributes.position, morphTargets: void 0 !== v.morphAttributes.position, morphNormals: void 0 !== v.morphAttributes.normal, morphColors: void 0 !== v.morphAttributes.color, morphTargetsCount: A, morphTextureStride: U, numSunLights: o2.sun.length, numDirLights: o2.directional.length, numPointLights: o2.point.length, numSpotLights: o2.spot.length, numSpotLightMaps: o2.spotLightMap.length, numRectAreaLights: o2.rectArea.length, numHemiLights: o2.hemi.length, numSunLightShadows: o2.sunShadowMap.length, numDirLightShadows: o2.directionalShadowMap.length, numPointLightShadows: o2.pointShadowMap.length, numSpotLightShadows: o2.spotShadowMap.length, numSpotLightShadowsWithMaps: o2.numSpotLightShadowsWithMaps, numLightProbes: o2.numLightProbes, numLightProbeGrids: h.length, numClippingPlanes: i.numPlanes, numClipIntersection: i.numIntersection, dithering: a2.dithering, shadowMapEnabled: e.shadowMap.enabled && c2.length > 0, shadowMapType: e.shadowMap.type, toneMapping: ge, decodeVideoTexture: I && true === a2.map.isVideoTexture && ColorManagement.getTransfer(a2.map.colorSpace) === SRGBTransfer, decodeVideoTextureEmissive: k && true === a2.emissiveMap.isVideoTexture && ColorManagement.getTransfer(a2.emissiveMap.colorSpace) === SRGBTransfer, premultipliedAlpha: a2.premultipliedAlpha, doubleSided: a2.side === DoubleSide, flipSided: a2.side === BackSide, useDepthPacking: a2.depthPacking >= 0, depthPacking: a2.depthPacking || 0, index0AttributeName: a2.index0AttributeName, extensionClipCullDistance: he && true === a2.extensions.clipCullDistance && n.has("WEBGL_clip_cull_distance"), extensionMultiDraw: (he && true === a2.extensions.multiDraw || N) && n.has("WEBGL_multi_draw"), rendererExtensionParallelShaderCompile: n.has("KHR_parallel_shader_compile"), customProgramCacheKey: a2.customProgramCacheKey() };
       return ve.vertexUv1s = l.has(1), ve.vertexUv2s = l.has(2), ve.vertexUv3s = l.has(3), l.clear(), ve;
     }, getProgramCacheKey: function(t2) {
       const n2 = [];
@@ -13336,14 +13336,14 @@ var LynnRoom3D = (() => {
       for (let o3 = 0; o3 < r2; o3++) t2 === e.TEXTURE_3D || t2 === e.TEXTURE_2D_ARRAY ? e.texImage3D(n2, 0, e.RGBA, 1, 1, a2, 0, e.RGBA, e.UNSIGNED_BYTE, i2) : e.texImage2D(n2 + o3, 0, e.RGBA, 1, 1, 0, e.RGBA, e.UNSIGNED_BYTE, i2);
       return o2;
     }
-    const V2 = {};
+    const V3 = {};
     function H(t2) {
       true !== s[t2] && (e.enable(t2), s[t2] = true);
     }
     function W(t2) {
       false !== s[t2] && (e.disable(t2), s[t2] = false);
     }
-    V2[e.TEXTURE_2D] = B(e.TEXTURE_2D, e.TEXTURE_2D, 1), V2[e.TEXTURE_CUBE_MAP] = B(e.TEXTURE_CUBE_MAP, e.TEXTURE_CUBE_MAP_POSITIVE_X, 6), V2[e.TEXTURE_2D_ARRAY] = B(e.TEXTURE_2D_ARRAY, e.TEXTURE_2D_ARRAY, 1, 1), V2[e.TEXTURE_3D] = B(e.TEXTURE_3D, e.TEXTURE_3D, 1, 1), n.setClear(0, 0, 0, 1), r.setClear(1), a.setClear(0), H(e.DEPTH_TEST), r.setFunc(LessEqualDepth), q(false), K(CullFaceBack), H(e.CULL_FACE), X(NoBlending);
+    V3[e.TEXTURE_2D] = B(e.TEXTURE_2D, e.TEXTURE_2D, 1), V3[e.TEXTURE_CUBE_MAP] = B(e.TEXTURE_CUBE_MAP, e.TEXTURE_CUBE_MAP_POSITIVE_X, 6), V3[e.TEXTURE_2D_ARRAY] = B(e.TEXTURE_2D_ARRAY, e.TEXTURE_2D_ARRAY, 1, 1), V3[e.TEXTURE_3D] = B(e.TEXTURE_3D, e.TEXTURE_3D, 1, 1), n.setClear(0, 0, 0, 1), r.setClear(1), a.setClear(0), H(e.DEPTH_TEST), r.setFunc(LessEqualDepth), q(false), K(CullFaceBack), H(e.CULL_FACE), X(NoBlending);
     const k = { [AddEquation]: e.FUNC_ADD, [SubtractEquation]: e.FUNC_SUBTRACT, [ReverseSubtractEquation]: e.FUNC_REVERSE_SUBTRACT };
     k[MinEquation] = e.MIN, k[MaxEquation] = e.MAX;
     const z = { [ZeroFactor]: e.ZERO, [OneFactor]: e.ONE, [SrcColorFactor]: e.SRC_COLOR, [SrcAlphaFactor]: e.SRC_ALPHA, [SrcAlphaSaturateFactor]: e.SRC_ALPHA_SATURATE, [DstColorFactor]: e.DST_COLOR, [DstAlphaFactor]: e.DST_ALPHA, [OneMinusSrcColorFactor]: e.ONE_MINUS_SRC_COLOR, [OneMinusSrcAlphaFactor]: e.ONE_MINUS_SRC_ALPHA, [OneMinusDstColorFactor]: e.ONE_MINUS_DST_COLOR, [OneMinusDstAlphaFactor]: e.ONE_MINUS_DST_ALPHA, [ConstantColorFactor]: e.CONSTANT_COLOR, [OneMinusConstantColorFactor]: e.ONE_MINUS_CONSTANT_COLOR, [ConstantAlphaFactor]: e.CONSTANT_ALPHA, [OneMinusConstantAlphaFactor]: e.ONE_MINUS_CONSTANT_ALPHA };
@@ -13426,7 +13426,7 @@ var LynnRoom3D = (() => {
     }, bindTexture: function(t2, n2, r2) {
       void 0 === r2 && (r2 = null === y ? e.TEXTURE0 + P - 1 : y);
       let a2 = N[r2];
-      void 0 === a2 && (a2 = { type: void 0, texture: void 0 }, N[r2] = a2), a2.type === t2 && a2.texture === n2 || (y !== r2 && (e.activeTexture(r2), y = r2), e.bindTexture(t2, n2 || V2[t2]), a2.type = t2, a2.texture = n2);
+      void 0 === a2 && (a2 = { type: void 0, texture: void 0 }, N[r2] = a2), a2.type === t2 && a2.texture === n2 || (y !== r2 && (e.activeTexture(r2), y = r2), e.bindTexture(t2, n2 || V3[t2]), a2.type = t2, a2.texture = n2);
     }, unbindTexture: function() {
       const t2 = N[y];
       void 0 !== t2 && void 0 !== t2.type && (e.bindTexture(t2.type, null), t2.type = void 0, t2.texture = void 0);
@@ -13844,7 +13844,7 @@ var LynnRoom3D = (() => {
       }
       n.bindFramebuffer(e.FRAMEBUFFER, null);
     }
-    const B = [], V2 = [];
+    const B = [], V3 = [];
     function H(e2) {
       return Math.min(a.maxSamples, e2.samples);
     }
@@ -13999,7 +13999,7 @@ var LynnRoom3D = (() => {
               const t3 = r.get(a2[n2]).__webglTexture;
               e.framebufferTexture2D(e.DRAW_FRAMEBUFFER, e.COLOR_ATTACHMENT0, e.TEXTURE_2D, t3, 0);
             }
-            e.blitFramebuffer(0, 0, i2, o2, 0, 0, i2, o2, s2, e.NEAREST), true === l && (B.length = 0, V2.length = 0, B.push(e.COLOR_ATTACHMENT0 + n2), t2.depthBuffer && false === t2.storeMultisampledDepthBuffer && (B.push(c2), V2.push(c2), e.invalidateFramebuffer(e.DRAW_FRAMEBUFFER, V2)), e.invalidateFramebuffer(e.READ_FRAMEBUFFER, B));
+            e.blitFramebuffer(0, 0, i2, o2, 0, 0, i2, o2, s2, e.NEAREST), true === l && (B.length = 0, V3.length = 0, B.push(e.COLOR_ATTACHMENT0 + n2), t2.depthBuffer && false === t2.storeMultisampledDepthBuffer && (B.push(c2), V3.push(c2), e.invalidateFramebuffer(e.DRAW_FRAMEBUFFER, V3)), e.invalidateFramebuffer(e.READ_FRAMEBUFFER, B));
           }
           if (n.bindFramebuffer(e.READ_FRAMEBUFFER, null), n.bindFramebuffer(e.DRAW_FRAMEBUFFER, null), u2) for (let t3 = 0; t3 < a2.length; t3++) {
             n.bindFramebuffer(e.FRAMEBUFFER, d2.__webglMultisampledFramebuffer), e.framebufferRenderbuffer(e.FRAMEBUFFER, e.COLOR_ATTACHMENT0 + t3, e.RENDERBUFFER, d2.__webglColorRenderbuffer[t3]);
@@ -14488,7 +14488,7 @@ var LynnRoom3D = (() => {
       const F = new Vector4(), O = new Vector4();
       let G = null;
       const B = new Color(0);
-      let V2 = 0, H = t.width, W = t.height, k = 1, z = null, X = null;
+      let V3 = 0, H = t.width, W = t.height, k = 1, z = null, X = null;
       const q = new Vector4(0, 0, H, W), K = new Vector4(0, 0, H, W);
       let Y = false;
       const j = new Frustum();
@@ -14799,7 +14799,7 @@ var LynnRoom3D = (() => {
         const i2 = T.state.transmissionRenderTarget[r2.id], o2 = r2.viewport || F;
         i2.setSize(o2.z * A.transmissionResolutionScale, o2.w * A.transmissionResolutionScale);
         const s2 = A.getRenderTarget(), l2 = A.getActiveCubeFace(), c2 = A.getActiveMipmapLevel();
-        A.setRenderTarget(i2), A.getClearColor(B), V2 = A.getClearAlpha(), V2 < 1 && A.setClearColor(16777215, 0.5), A.clear(), ne && Ee.render(n2);
+        A.setRenderTarget(i2), A.getClearColor(B), V3 = A.getClearAlpha(), V3 < 1 && A.setClearColor(16777215, 0.5), A.clear(), ne && Ee.render(n2);
         const d2 = A.toneMapping;
         A.toneMapping = NoToneMapping;
         const u2 = r2.viewport;
@@ -14814,7 +14814,7 @@ var LynnRoom3D = (() => {
           }
           true === e3 && (ce.updateMultisampleRenderTarget(i2), ce.updateRenderTargetMipmap(i2));
         }
-        A.setRenderTarget(s2, l2, c2), A.setClearColor(B, V2), void 0 !== u2 && (r2.viewport = u2), A.toneMapping = d2;
+        A.setRenderTarget(s2, l2, c2), A.setClearColor(B, V3), void 0 !== u2 && (r2.viewport = u2), A.toneMapping = d2;
       }
       function ke(e2, t2, n2) {
         const r2 = true === t2.isScene ? t2.overrideMaterial : null;
@@ -17825,6 +17825,343 @@ var LynnRoom3D = (() => {
     }
   };
 
+  // room-christmas.js
+  var tau = Math.PI * 2;
+  var V = (...xyz) => new Vector3(...xyz);
+  var polar = (r, a, y) => [r * Math.sin(a), y, r * Math.cos(a)];
+  function workshop(host, mat) {
+    const buckets = /* @__PURE__ */ new Map(), pose = new Object3D();
+    function part(shape, colour, position, scale, rotation = [0, 0, 0]) {
+      if (!buckets.has(shape)) buckets.set(shape, []);
+      pose.position.fromArray(position);
+      pose.scale.fromArray(scale);
+      pose.rotation.set(...rotation);
+      pose.updateMatrix();
+      buckets.get(shape).push([pose.matrix.clone(), new Color(colour)]);
+    }
+    function finish() {
+      const batches = [];
+      for (const [shape, parts] of buckets) {
+        const batch = new InstancedMesh(shape, mat, parts.length);
+        parts.forEach(([matrix, c], i) => {
+          batch.setMatrixAt(i, matrix);
+          batch.setColorAt(i, c);
+        });
+        batch.receiveShadow = batch.castShadow = true;
+        host.add(batch);
+        batches.push(batch);
+      }
+      buckets.clear();
+      return batches;
+    }
+    return { part, finish };
+  }
+  function loopGeometry(sign2) {
+    const path = new CatmullRomCurve3([[0, 0, 0], [0.22, 0.23, 0], [0.78, 0.67, 0.04], [1, 0.47, 0.06], [0.82, 0.14, 0.03], [0.35, 0.06, 0], [0, 0.1, 0]].map(([x, y, z]) => V(x * sign2, y, z)));
+    const p = [], idx = [];
+    for (let i = 0; i <= 20; i++) {
+      const t = i / 20, q = path.getPoint(t), w = 0.08 + 0.12 * Math.sin(t * Math.PI);
+      for (const side of [-1, 1]) p.push(q.x, q.y + side * w * 0.36 * Math.cos(t * tau), q.z + side * w);
+      const k = i * 2;
+      if (i) idx.push(k - 2, k - 1, k, k, k - 1, k + 1);
+    }
+    const geo = new BufferGeometry();
+    geo.setAttribute("position", new Float32BufferAttribute(p, 3));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    return geo;
+  }
+  function foldedStar() {
+    const p = [], colors2 = [];
+    const point = (i) => {
+      const a = i * Math.PI / 8, r = i % 2 ? 0.31 : i % 4 ? 0.67 : 1;
+      return [r * Math.cos(a), r * Math.sin(a), 0];
+    };
+    for (const face of [1, -1]) for (let i = 0; i < 16; i++) {
+      p.push(0, 0, face * 0.34, ...point(i), ...point(i + face));
+      const col = new Color(i % 2 ? 16766322 : 14190122);
+      for (let j = 0; j < 3; j++) colors2.push(col.r, col.g, col.b);
+    }
+    const geo = new BufferGeometry();
+    geo.setAttribute("position", new Float32BufferAttribute(p, 3));
+    geo.setAttribute("color", new Float32BufferAttribute(colors2, 3));
+    geo.computeVertexNormals();
+    return geo;
+  }
+  function dressFir(group2, { material: material2, addMesh: addMesh2, canvasTexture: canvasTexture2 }, bulb, david) {
+    const gold = 16764019, cream = 16770748, red = david ? 2314628 : 10885425, green = 1398854;
+    const cube = new BoxGeometry(), ball = new SphereGeometry(1, 14, 10);
+    const pin = new CylinderGeometry(1, 1, 1, 10);
+    const ring2 = new TorusGeometry(1, 0.055, 5, 24);
+    const velvet = material2(16777215, { roughness: 0.63, side: DoubleSide });
+    const bright = material2(16777215, { metalness: 0.45, roughness: 0.22 });
+    const cloth = workshop(group2, velvet), ornaments = workshop(group2, bright);
+    const loops = [loopGeometry(-1), loopGeometry(1)];
+    const lightPositions = [], wire = [];
+    const lights = workshop(group2, bulb);
+    const point = (t) => {
+      const a = t * tau * 5.15 + 0.42;
+      return polar(0.958 * (1 - t) ** 0.82 + 0.047, a, 0.58 + t * 1.82 + 0.046 * Math.sin(a * 3));
+    };
+    for (let i = 0; i <= 300; i++) {
+      const p = point(i / 300);
+      wire.push(V(...p));
+      if (i % 4 === 0) {
+        lights.part(ball, 16777215, p, [0.019, 0.023, 0.019]);
+        lightPositions.push(...p);
+      }
+    }
+    addMesh2(group2, new TubeGeometry(new CatmullRomCurve3(wire), 255, 4e-3, 5, false), material2(6770985));
+    for (let i = 0; i < 38; i++) {
+      const t = (i + 0.5) / 38, a = t * tau * 5.15 + 0.42, [x, y, z] = point(t);
+      const r = (0.059 + 0.025 * (i % 3 === 0)) * (1 - 0.27 * t);
+      const drop = 0.032 + 0.028 * (i % 2), cy = y - drop - r;
+      ornaments.part(pin, gold, [x, y - drop * 0.5, z], [2e-3, drop, 2e-3]);
+      ornaments.part(pin, gold, [x, cy + r, z], [0.015, 0.024, 0.015]);
+      const tone = [red, cream, gold, red, 12946356, gold][i % 6];
+      ornaments.part(ball, tone, [x, cy, z], [r, r, r]);
+      if (i % 3 === 0) {
+        for (const dy of [-0.18, 0.18]) ornaments.part(ring2, gold, [x, cy + r * dy, z], [r, r, r], [Math.PI / 2, 0, 0]);
+      }
+      if (i % 4 === 1 && t + 0.034 < 1) {
+        const [px2, py2, pz2] = point(t + 0.034), angle2 = a + 0.034 * tau * 5.15;
+        for (const loop of loops) cloth.part(loop, red, [px2, py2, pz2], [0.111, 0.111, 0.111], [0, angle2, 0]);
+        for (const side of [-1, 1]) {
+          cloth.part(cube, red, [px2 + side * 0.04 * Math.cos(angle2), py2 - 0.048, pz2 - side * 0.04 * Math.sin(angle2)], [0.042, 0.13, 0.011], [0, angle2, side * 0.43]);
+        }
+        ornaments.part(ball, gold, [px2, py2, pz2], [0.023, 0.023, 0.023]);
+      }
+    }
+    for (let i = 0; i < 36; i++) {
+      const a = i * tau / 36;
+      cloth.part(cube, i % 2 ? 7485476 : 8667692, polar(0.289, a, 0.184), [0.048, 0.34, 0.019], [0.193, a, 0]);
+    }
+    for (const y of [0.065, 0.306, 0.349]) {
+      const r = 0.264 + 0.19 * y;
+      ornaments.part(ring2, gold, [0, y, 0], [r, r, 0.18], [Math.PI / 2, 0, 0]);
+    }
+    cloth.part(pin, 3154465, [0, 0.362, 0], [0.3, 8e-3, 0.3]);
+    const starMat = material2(16777215, { metalness: 0.48, roughness: 0.28, emissive: 16748321, emissiveIntensity: 0.35 });
+    starMat.vertexColors = true;
+    const angle = david ? -1.55 : 2.76;
+    const topper = addMesh2(group2, foldedStar(), starMat, [0, 2.56, 0], [0, angle, 0], [0.24, 0.24, 0.24]);
+    ornaments.part(pin, gold, [0, 2.41, 0], [0.012, 0.29, 0.012]);
+    for (const dir of [1, -1]) {
+      const p = polar(0.081 * dir, angle, 2.56);
+      lights.part(ball, 16777215, p, [0.037, 0.037, 0.037]);
+      lightPositions.push(...p);
+    }
+    for (let i = 0; i < 8; i++) {
+      const a = i * tau / 8, r = i % 2 ? 0.163 : 0.239;
+      const p = [r * Math.cos(a) * Math.cos(angle), 2.56 + r * Math.sin(a), -r * Math.cos(a) * Math.sin(angle)];
+      lights.part(ball, 16777215, p, [0.012, 0.012, 0.012]);
+      lightPositions.push(...p);
+    }
+    for (const [x, z, w, h, c, ribbon, a] of [
+      [0.52, -0.46, 0.37, 0.3, red, gold, -0.23],
+      [-0.43, -0.59, 0.31, 0.24, cream, red, 0.32],
+      [0.04, -0.76, 0.265, 0.17, green, gold, -0.12],
+      [0.71, -0.09, 0.24, 0.155, cream, red, 0.19],
+      [-0.66, -0.18, 0.29, 0.28, green, cream, 0.5],
+      [0.02, 0.64, 0.39, 0.26, red, cream, -0.6]
+    ]) {
+      const base = 0.045, top2 = base + h, rot = [0, a, 0], d = w * 0.83;
+      cloth.part(cube, c, [x, base + h / 2, z], [w, h, d], rot);
+      cloth.part(cube, c, [x, top2 - 0.024, z], [w + 0.018, 0.048, d + 0.018], rot);
+      cloth.part(cube, ribbon, [x, base + h / 2, z], [w * 0.14, h + 5e-3, d + 0.021], rot);
+      cloth.part(cube, ribbon, [x, base + h / 2, z], [w + 0.021, h + 6e-3, w * 0.14], rot);
+      const u = w * 0.29;
+      for (const loop of loops) cloth.part(loop, ribbon, [x, top2 + 5e-3, z], [u, u, u], rot);
+      for (const side of [-1, 1]) cloth.part(cube, ribbon, [x + side * u * 0.47, top2 + 7e-3, z - u * 0.54], [u * 0.38, 5e-3, u * 1.33], [0, a - side * 0.55, 0]);
+      ornaments.part(ball, gold, [x, top2 + 0.022, z], [0.025, 0.022, 0.023]);
+    }
+    ornaments.finish();
+    cloth.finish();
+    const bulbs = lights.finish();
+    bulbs[0].castShadow = false;
+    const map = canvasTexture2(64, 64, (ctx, w, h) => {
+      const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, "#fffce1");
+      g.addColorStop(0.17, "rgba(255,208,106,.8)");
+      g.addColorStop(0.48, "rgba(255,156,54,.26)");
+      g.addColorStop(1, "rgba(255,143,50,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+    });
+    const points = new BufferGeometry();
+    points.setAttribute("position", new Float32BufferAttribute(lightPositions, 3));
+    const halo = new Points(points, new PointsMaterial({ size: 0.24, map, color: 16768916, transparent: true, opacity: 0.7, depthWrite: false, blending: AdditiveBlending }));
+    group2.add(halo);
+    return { topper, bulbs, halo };
+  }
+  function alpineExpress(group2, { material: material2, addMesh: addMesh2, canvasTexture: canvasTexture2 }, bulb, david) {
+    const radius = 1.075, gauge = 0.125, wheel = 0.042;
+    const black = 2301482, brass = 15181379, cream = 16768938, green = 1336398, red = david ? 2248577 : 11344176;
+    const paint2 = material2(16777215, { metalness: 0.19, roughness: 0.41 });
+    const railMat = material2(12422475, { metalness: 0.62, roughness: 0.32 });
+    const cube = new BoxGeometry(), cyl2 = new CylinderGeometry(1, 1, 1, 14);
+    const shadowMap = canvasTexture2(64, 64, (ctx) => {
+      const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, "rgba(0,0,0,.84)");
+      g.addColorStop(0.62, "rgba(0,0,0,.54)");
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 64, 64);
+    });
+    const shadow = new MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false });
+    const underlay = addMesh2(group2, new PlaneGeometry(2.65, 2.65), shadow, [0, 4e-3, 0], [-Math.PI / 2, 0, 0]);
+    underlay.castShadow = false;
+    const track = workshop(group2, paint2);
+    for (let i = 0; i < 72; i++) {
+      const angle = i * tau / 72;
+      track.part(cube, 5321256, polar(radius, angle, 0.017), [0.045, 0.026, 0.214], [0, angle, 0]);
+    }
+    track.finish();
+    for (const sign2 of [-1, 1]) {
+      addMesh2(group2, new TorusGeometry(radius + sign2 * gauge / 2, 9e-3, 6, 100), railMat, [0, 0.036, 0], [Math.PI / 2, 0, 0]);
+    }
+    const train = new Group();
+    train.name = "alpine-express";
+    group2.add(train);
+    const body = workshop(train, paint2), lamps = workshop(train, bulb);
+    const base = new Matrix4(), q = new Quaternion(), euler = new Euler();
+    const part = (shape, color2, x, y, z, w, h, d, rz = 0, rx = 0, shop = body) => {
+      const p = V(x, y, radius + z).applyMatrix4(base);
+      const turn = new Quaternion().setFromEuler(euler.set(rx, 0, rz));
+      euler.setFromQuaternion(turn.premultiply(q));
+      shop.part(shape, color2, p.toArray(), [w, h, d], [euler.x, euler.y, euler.z]);
+    };
+    const rods = new Group();
+    train.add(rods);
+    for (let i = 0; i < 3; i++) {
+      base.makeRotationY(-i * 0.402);
+      q.setFromRotationMatrix(base);
+      const color2 = i === 1 ? green : red;
+      const contact = addMesh2(
+        train,
+        new PlaneGeometry(0.61, 0.34),
+        shadow,
+        polar(radius, -i * 0.402, 7e-3),
+        [-Math.PI / 2, 0, -i * 0.402]
+      );
+      contact.castShadow = false;
+      part(cube, black, 0, 0.128, 0, 0.37, 0.037, 0.172);
+      part(cube, brass, 0, 0.153, 0, 0.36, 0.014, 0.18);
+      if (i !== 2) part(cube, brass, -0.21, 0.11, 0, 0.09, 0.018, 0.023);
+      for (const side of [-1, 1]) {
+        for (const x of i ? [-0.115, 0.115] : [-0.114, 0, 0.114]) {
+          part(cyl2, black, x, 0.087, side * 0.063, wheel, 0.032, wheel, 0, Math.PI / 2);
+          part(cyl2, red, x, 0.087, side * 0.082, 0.033, 9e-3, 0.033, 0, Math.PI / 2);
+          part(cyl2, brass, x, 0.087, side * 0.089, 0.012, 9e-3, 0.012, 0, Math.PI / 2);
+        }
+        if (!i) {
+          addMesh2(rods, cube, railMat, [0, 0.087, side * 0.096 + radius], [0, 0, 0], [0.24, 0.011, 9e-3]);
+          for (const x of [-0.114, 0, 0.114]) addMesh2(rods, cyl2, railMat, [x, 0.087, side * 0.097 + radius], [Math.PI / 2, 0, 0], [8e-3, 0.018, 8e-3]);
+        }
+      }
+      if (!i) {
+        part(cyl2, green, 0.065, 0.221, 0, 0.072, 0.227, 0.072, Math.PI / 2);
+        for (const x of [-0.02, 0.061, 0.157]) part(cyl2, brass, x, 0.221, 0, 0.076, 0.013, 0.076, Math.PI / 2);
+        part(cyl2, black, 0.181, 0.221, 0, 0.067, 0.018, 0.067, Math.PI / 2);
+        part(cyl2, brass, 0.193, 0.228, 0, 0.034, 0.021, 0.034, Math.PI / 2);
+        part(cyl2, cream, 0.205, 0.228, 0, 0.024, 8e-3, 0.024, Math.PI / 2, 0, lamps);
+        part(cyl2, black, 0.116, 0.324, 0, 0.031, 0.095, 0.031);
+        part(cyl2, brass, 0.116, 0.372, 0, 0.043, 0.019, 0.043);
+        part(cyl2, black, 0.116, 0.382, 0, 0.032, 4e-3, 0.032);
+        part(cyl2, brass, 8e-3, 0.304, 0, 0.026, 0.04, 0.026);
+        part(cube, red, -0.116, 0.24, 0, 0.14, 0.163, 0.167);
+        for (const side of [-1, 1]) part(cube, cream, -0.115, 0.274, side * 0.086, 0.082, 0.071, 4e-3, 0, 0, lamps);
+        part(cube, brass, -0.116, 0.32, 0, 0.175, 8e-3, 0.2);
+        part(cube, black, -0.116, 0.331, 0, 0.179, 0.018, 0.209);
+        part(cube, green, -0.116, 0.344, 0, 0.163, 0.012, 0.155);
+        for (const side of [-1, 1]) {
+          part(cube, brass, -0.115, 0.274, side * 0.084, 0.095, 0.082, 2e-3);
+          part(cube, brass, -0.115, 0.274, side * 0.089, 5e-3, 0.072, 5e-3);
+          part(cube, brass, 0.066, 0.212, side * 0.079, 0.215, 6e-3, 6e-3);
+          for (const x of [2e-3, 0.133]) part(cyl2, brass, x, 0.195, side * 0.079, 4e-3, 0.04, 4e-3);
+        }
+        for (let n = -3; n <= 3; n++) {
+          part(cube, red, 0.201, 0.084, n * 0.028, 0.016, 0.067, 0.011, 0.34);
+        }
+        part(cube, red, 0.187, 0.121, 0, 0.039, 0.046, 0.201);
+      } else {
+        part(cube, color2, 0, 0.218, 0, 0.336, 0.123, 0.17);
+        for (const side of [-1, 1]) {
+          for (let j = -2; j <= 2; j++) part(cube, cream, j * 0.062, 0.232, side * 0.087, 0.044, 0.056, 4e-3, 0, 0, lamps);
+          part(cube, brass, 0, 0.189, side * 0.087, 0.334, 8e-3, 5e-3);
+        }
+        part(cube, brass, 0, 0.276, 0, 0.361, 8e-3, 0.192);
+        part(cube, black, 0, 0.286, 0, 0.359, 0.017, 0.193);
+        for (const side of [-1, 1]) {
+          for (let j = -2; j <= 2; j++) {
+            part(cube, brass, j * 0.062, 0.232, side * 0.085, 0.052, 0.065, 2e-3);
+            part(cube, black, j * 0.062, 0.241, side * 0.09, 0.044, 4e-3, 4e-3);
+          }
+        }
+        part(cube, cream, 0, 0.302, 0, 0.302, 0.014, 0.126);
+        for (const x of [-0.09, 0.09]) part(cyl2, brass, x, 0.313, 0, 0.013, 0.014, 0.013);
+      }
+    }
+    body.finish();
+    lamps.finish();
+    train.traverse((node) => {
+      if (node.isMesh) node.castShadow = false;
+    });
+    rods.position.x = 0.017;
+    const start = david ? -1.12 : 3.14;
+    train.rotation.y = start;
+    let clock = 0, previous = 0;
+    return { resize() {
+    }, update(time) {
+      const dt = Math.max(0, Math.min(0.12, time - previous));
+      previous = time;
+      if (!bulb.emissiveIntensity) return;
+      clock = (clock + dt) % 34;
+      const t = Math.max(0, clock - 8) / 26;
+      const angle = tau * t - Math.sin(t * tau);
+      train.rotation.y = start + angle;
+      const crank = angle * Math.round(radius / wheel);
+      rods.position.set(0.017 * Math.cos(crank), -0.017 * Math.sin(crank), 0);
+    } };
+  }
+  function ringBells(garland, { material: material2 }, bulb, david) {
+    const bronze = workshop(garland, material2(16777215, { metalness: 0.5, roughness: 0.26, side: DoubleSide }));
+    const bell = new LatheGeometry([
+      [2e-3, 0.068],
+      [0.024, 0.066],
+      [0.046, 0.052],
+      [0.054, 0.024],
+      [0.059, -0.014],
+      [0.07, -0.043],
+      [0.085, -0.053],
+      [0.085, -0.061],
+      [0.076, -0.063],
+      [0.062, -0.055],
+      [0.045, -0.015],
+      [0.04, 0.028],
+      [0.019, 0.052],
+      [2e-3, 0.055]
+    ].map((p) => new Vector2(...p)), 20);
+    const ball = new SphereGeometry(1, 12, 8), cord = new CylinderGeometry(1, 1, 1, 6);
+    const loops = [loopGeometry(-1), loopGeometry(1)], gold = 16762721;
+    const bows = workshop(garland, material2(david ? 3233927 : 11672368, { side: DoubleSide, roughness: 0.48 }));
+    const lit = workshop(garland, bulb);
+    for (const [x, drop] of [[-6.12, 0.18], [-3.43, 0.38], [-2.75, 0.15], [-0.93, 0.24]]) {
+      const top2 = 3.08 - 0.28 * Math.abs(Math.sin(2 * Math.PI * (x + 6.8) / 6.8));
+      const y = top2 - drop;
+      bronze.part(cord, gold, [x, top2 - drop / 2, -0.145], [4e-3, drop, 4e-3]);
+      for (const sign2 of [-1, 1]) {
+        bronze.part(bell, gold, [x + sign2 * 0.076, y - 0.086, -0.145], [1, 1, 1], [0.18, 0, sign2 * 0.38]);
+        bronze.part(ball, 11360293, [x + sign2 * 0.101, y - 0.15, -0.16], [0.022, 0.024, 0.022]);
+      }
+      for (const loop of loops) bows.part(loop, 16777215, [x, y, -0.175], [0.14, 0.15, 0.16]);
+      lit.part(ball, 16777215, [x, y, -0.19], [0.019, 0.019, 0.019]);
+    }
+    bronze.finish();
+    bows.finish();
+    return lit.finish();
+  }
+
   // room-reading-corner.js
   function colorTexture(path) {
     const map = new TextureLoader().load(path);
@@ -18290,14 +18627,14 @@ var LynnRoom3D = (() => {
       const branch = new Object3D();
       branch.rotation.order = "YXZ";
       for (let layer = 0; layer < 15; layer++) {
-        const t = layer / 15, radius = 1.01 * (1 - t) ** 0.76 + 0.035;
+        const t = layer / 15, radius = 0.985 * (1 - t) ** 0.75 + 0.035;
         const n = 10 + Math.round(17 * (1 - t));
         for (let j = 0; j < n; j++) {
           const a = j / n * Math.PI * 2 + layer * 2.4;
           const length = radius * (0.9 + 0.1 * Math.sin(j * 19 + layer * 7));
-          branch.position.set(0.045 * Math.sin(a), 0.35 + t * 2.05, 0.045 * Math.cos(a));
-          branch.rotation.set(1.26 - 0.45 * t + 0.16 * Math.sin(j * 2.7), a, 0.17 * Math.sin(j * 5 + layer), "YXZ");
-          branch.scale.set(length * 0.71, length, 1);
+          branch.position.set(0.045 * Math.sin(a), 0.435 + t * 1.965, 0.045 * Math.cos(a));
+          branch.rotation.set(1.37 - 0.31 * t + 0.13 * Math.sin(j * 2.7), a, 0.17 * Math.sin(j * 5 + layer), "YXZ");
+          branch.scale.set(length * 0.77, length, 0.75);
           branch.updateMatrix();
           transforms.push(branch.matrix.clone());
         }
@@ -18308,39 +18645,13 @@ var LynnRoom3D = (() => {
       group2.add(foliage);
       cylinder2(group2, 0.055, 0.09, 1.4, walnut, [0, 0.75, 0], 18);
       cylinder2(group2, 0.32, 0.25, 0.36, material2(8942685, { roughness: 0.9 }), [0, 0.18, 0], 48);
-      const glass = [material2(david ? 3630465 : 9969698, { metalness: 0.44, roughness: 0.18 }), brass, material2(14472635, { metalness: 0.55, roughness: 0.22 })];
+      const berry = material2(david ? 3630465 : 9969698, { metalness: 0.35, roughness: 0.22 });
       const bulb = material2(16769699, { emissive: 16759638, emissiveIntensity: 3.4 });
-      const bulbs = [], wire = [];
-      for (let i = 0; i <= 180; i++) {
-        const t = i / 180, a = t * Math.PI * 9, r = 0.91 * (1 - t) ** 0.79 + 0.07;
-        const p = [r * Math.sin(a), 0.5 + t * 1.93, r * Math.cos(a)];
-        wire.push(new Vector3(...p));
-        if (i % 4 === 0) bulbs.push(sphere2(group2, 0.021, bulb, p));
-        if (i % 8 === 3) {
-          const [x, y, z] = p;
-          sphere2(group2, 0.061, glass[Math.floor(i / 8) % 3], [x, y - 0.07, z]);
-          cylinder2(group2, 0.019, 0.019, 0.029, brass, [x, y - 7e-3, z], 8);
-        }
-      }
-      addMesh2(group2, new TubeGeometry(new CatmullRomCurve3(wire), 144, 9e-3, 5, false), material2(4735286));
-      rod([0, 2.27, 0], [0, 2.52, 0], 0.016, brass);
-      const topper = star(group2, 0, 2.52, 0, 0.18, bulb);
-      if (david) topper.rotation.y = -Math.PI / 2;
-      const gleams = new BufferGeometry();
-      gleams.setAttribute("position", new Float32BufferAttribute([...bulbs, topper].flatMap((mesh2) => mesh2.position.toArray()), 3));
-      const haloMap = canvasTexture2(48, 48, (ctx, w, h) => {
-        const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-        g.addColorStop(0, "#fff");
-        g.addColorStop(0.2, "rgba(255,224,143,.64)");
-        g.addColorStop(1, "rgba(255,176,68,0)");
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, w, h);
-      });
-      const halo = new Points(gleams, new PointsMaterial({ size: 0.17, map: haloMap, color: 16768402, transparent: true, opacity: 0.7, depthWrite: false, blending: AdditiveBlending }));
-      group2.add(halo);
+      const { bulbs, halo, topper } = dressFir(group2, tools2, bulb, david);
+      motion = alpineExpress(group2, tools2, bulb, david);
       const skirtMap = new TextureLoader().load("assets/room/weave-christmas.webp");
       skirtMap.colorSpace = SRGBColorSpace;
-      const skirt = new CircleGeometry(0.97, 72);
+      const skirt = new CircleGeometry(0.916, 72);
       const skirtPositions = skirt.attributes.position;
       for (let i = 1; i < skirtPositions.count; i++) {
         const a = Math.atan2(skirtPositions.getY(i), skirtPositions.getX(i));
@@ -18349,22 +18660,6 @@ var LynnRoom3D = (() => {
       }
       skirt.computeVertexNormals();
       addMesh2(group2, skirt, material2(12297120, { map: skirtMap, roughness: 0.98 }), [0, 0.029, 0], [-Math.PI / 2, 0, 0]);
-      const giftRibbon = material2(13804376, { metalness: 0.17, roughness: 0.43 });
-      const giftPaper = material2(15059874, { roughness: 0.86 });
-      for (const [x, z, w, h, c, a] of [[0.61, -0.58, 0.43, 0.31, 8531772, -0.23], [-0.45, -0.71, 0.34, 0.26, 14861974, 0.24], [0.22, -1, 0.3, 0.2, 4812632, -0.12]]) {
-        const gift = new Group();
-        gift.position.set(x, 0.026, z);
-        gift.rotation.y = a;
-        group2.add(gift);
-        box3(gift, [w, h, w * 0.85], material2(c, { roughness: 0.84 }), [0, h / 2, 0]);
-        box3(gift, [w * 0.14, h + 8e-3, w * 0.85 + 8e-3], giftRibbon, [0, h / 2, 0]);
-        box3(gift, [w + 9e-3, h + 0.01, w * 0.11], giftRibbon, [0, h / 2, 0]);
-        for (const sign2 of [-1, 1]) {
-          addMesh2(gift, new TorusGeometry(w * 0.112, 9e-3, 8, 22), giftRibbon, [sign2 * w * 0.098, h + 0.034, 0], [0.48, 0, sign2 * 0.38], [1.13, 0.79, 1]);
-          box3(gift, [w * 0.16, 7e-3, w * 0.24], giftRibbon, [sign2 * w * 0.07, h + 0.01, -w * 0.1], [0, sign2 * 0.47, 0]);
-        }
-        box3(gift, [w * 0.16, 7e-3, w * 0.23], giftPaper, [-w * 0.28, h + 6e-3, -w * 0.14], [0, -0.29, 0]);
-      }
       const wreath = new Group();
       wreath.position.set(david ? -4.75 : 4.75, 2.51, 4.4);
       parent.add(wreath);
@@ -18384,7 +18679,7 @@ var LynnRoom3D = (() => {
       wreath.add(woven);
       for (let j = 0; j < 7; j++) {
         const a = j * 0.9;
-        for (let k = 0; k < 3; k++) sphere2(wreath, 0.021, glass[0], [0.29 * Math.cos(a) + k * 0.018, 0.29 * Math.sin(a) + k % 2 * 0.03, -0.077]);
+        for (let k = 0; k < 3; k++) sphere2(wreath, 0.021, berry, [0.29 * Math.cos(a) + k * 0.018, 0.29 * Math.sin(a) + k % 2 * 0.03, -0.077]);
       }
       for (const sign2 of [-1, 1]) {
         addMesh2(wreath, new TorusGeometry(0.072, 0.023, 8, 24), silk, [sign2 * 0.074, 0.23, -0.11], [0, 0, sign2 * 0.45], [1.05, 0.67, 1]);
@@ -18395,7 +18690,13 @@ var LynnRoom3D = (() => {
       parent.add(garland);
       const sprigs = new InstancedMesh(spray, leaves, 126);
       const lamps = [], cable = [];
-      const windowBulb = material2(16768432, { roughness: 0.4, emissive: 16758865, emissiveIntensity: 2.8 });
+      const lampBatch = new InstancedMesh(
+        new SphereGeometry(0.023, 10, 8),
+        material2(16768432, { roughness: 0.4, emissive: 16758865, emissiveIntensity: 2.8 }),
+        33
+      );
+      let lampIndex = 0;
+      const windowBulb = lampBatch.material;
       for (let i = 0; i < 126; i++) {
         const t = i / 125, x = -6.8 + 6.8 * t;
         const y = 3.08 - 0.28 * Math.abs(Math.sin(2 * Math.PI * t));
@@ -18407,10 +18708,11 @@ var LynnRoom3D = (() => {
         if (i % 4 === 0 || i === 125) {
           const point = [x, y - 0.07 - 0.032 * Math.sin(i), -0.06];
           cable.push(new Vector3(...point));
-          lamps.push(sphere2(garland, 0.023, windowBulb, point));
+          lampBatch.setMatrixAt(lampIndex++, new Matrix4().makeTranslation(...point));
         }
       }
-      garland.add(sprigs);
+      garland.add(sprigs, lampBatch);
+      lamps.push(lampBatch, ...ringBells(garland, tools2, windowBulb, david));
       addMesh2(garland, new TubeGeometry(new CatmullRomCurve3(cable), 64, 9e-3, 5, false), core);
       for (const x of [-6.8, -3.4, 0]) {
         cylinder2(garland, 0.035, 0.035, 0.1, brass, [x, 3.09, 5e-3], 12, [Math.PI / 2, 0, 0]);
@@ -18450,14 +18752,14 @@ var LynnRoom3D = (() => {
       garlandLight.lookAt(-3.4, 2.92, 0);
       garland.add(garlandLight);
       channels["window-garland"] = { label: "\u7A97\u8FB9\u677E\u679D\u706F", light: garlandLight, material: windowBulb, onIntensity: 2.8, fixtures: lamps };
-      makeLight("tree", "\u5723\u8BDE\u6811\u706F\u4E32", bulb, [0.16, 1.62, -0.75], 1.75, bulbs[0]);
+      makeLight("tree", "\u5723\u8BDE\u6811\u706F\u4E32", bulb, david ? [-0.79, 1.62, 0.18] : [0.16, 1.62, -0.75], 1.75, bulbs[0]);
       channels.tree.fixtures = [foliage, topper, ...bulbs];
       channels.tree.halo = halo;
       const lowerStrand = new PointLight(16757604, 1.7, 2.75, 2);
-      lowerStrand.position.set(-0.22, 0.61, -0.96);
+      lowerStrand.position.set(...david ? [-0.89, 0.64, -0.48] : [-0.22, 0.61, -0.96]);
       group2.add(lowerStrand);
       channels.tree.lights = [lowerStrand];
-      return { channels, obstacle: david ? [3.83, 6.38, 0.45, 2.99] : [-2.82, -0.48, 1.65, 3.82] };
+      return { channels, motion, obstacle: david ? [3.83, 6.38, 0.45, 2.99] : [-2.82, -0.48, 1.65, 3.82] };
     }
     const grain = new TextureLoader().load("assets/textures/wood_floor/wood_floor_diff_1k.jpg");
     grain.colorSpace = SRGBColorSpace;
@@ -23456,7 +23758,7 @@ var LynnRoom3D = (() => {
       function rt(o, t) {
         return o > t ? 1 : o < t ? -1 : 0;
       }
-      function V2(o, t, e) {
+      function V3(o, t, e) {
         for (var n = new I(null, null), r = n, i = n; ; ) {
           var s = e(o, t.key);
           if (s < 0) {
@@ -23476,13 +23778,13 @@ var LynnRoom3D = (() => {
       function it(o, t, e, n) {
         var r = new I(o, t);
         if (e === null) return r.left = r.right = null, r;
-        var i = n(o, (e = V2(o, e, n)).key);
+        var i = n(o, (e = V3(o, e, n)).key);
         return i < 0 ? (r.left = e.left, r.right = e, e.left = null) : i >= 0 && (r.right = e.right, r.left = e, e.right = null), r;
       }
       function yt(o, t, e) {
         var n = null, r = null;
         if (t) {
-          var i = e((t = V2(o, t, e)).key, o);
+          var i = e((t = V3(o, t, e)).key, o);
           i === 0 ? (n = t.left, r = t.right) : i < 0 ? (r = t.right, t.right = null, n = t) : (n = t.left, t.left = null, r = t);
         }
         return { left: n, right: r };
@@ -23504,18 +23806,18 @@ var LynnRoom3D = (() => {
         }, o.prototype.add = function(t, e) {
           var n = new I(t, e);
           this._root === null && (n.left = n.right = null, this._size++, this._root = n);
-          var r = this._comparator, i = V2(t, this._root, r), s = r(t, i.key);
+          var r = this._comparator, i = V3(t, this._root, r), s = r(t, i.key);
           return s === 0 ? this._root = i : (s < 0 ? (n.left = i.left, n.right = i, i.left = null) : s > 0 && (n.right = i.right, n.left = i, i.right = null), this._size++, this._root = n), this._root;
         }, o.prototype.remove = function(t) {
           this._root = this._remove(t, this._root, this._comparator);
         }, o.prototype._remove = function(t, e, n) {
           var r;
-          return e === null ? null : n(t, (e = V2(t, e, n)).key) === 0 ? (e.left === null ? r = e.right : (r = V2(t, e.left, n)).right = e.right, this._size--, r) : e;
+          return e === null ? null : n(t, (e = V3(t, e, n)).key) === 0 ? (e.left === null ? r = e.right : (r = V3(t, e.left, n)).right = e.right, this._size--, r) : e;
         }, o.prototype.pop = function() {
           var t = this._root;
           if (t) {
             for (; t.left; ) t = t.left;
-            return this._root = V2(t.key, this._root, this._comparator), this._root = this._remove(t.key, this._root, this._comparator), { key: t.key, data: t.data };
+            return this._root = V3(t.key, this._root, this._comparator), this._root = this._remove(t.key, this._root, this._comparator), { key: t.key, data: t.data };
           }
           return null;
         }, o.prototype.findStatic = function(t) {
@@ -23526,7 +23828,7 @@ var LynnRoom3D = (() => {
           }
           return null;
         }, o.prototype.find = function(t) {
-          return this._root && (this._root = V2(t, this._root, this._comparator), this._comparator(t, this._root.key) !== 0) ? null : this._root;
+          return this._root && (this._root = V3(t, this._root, this._comparator), this._comparator(t, this._root.key) !== 0) ? null : this._root;
         }, o.prototype.contains = function(t) {
           for (var e = this._root, n = this._comparator; e; ) {
             var r = n(t, e.key);
@@ -23637,7 +23939,7 @@ var LynnRoom3D = (() => {
         }, o.prototype.update = function(t, e, n) {
           var r = this._comparator, i = yt(t, this._root, r), s = i.left, l = i.right;
           r(t, e) < 0 ? l = it(e, n, l, r) : s = it(e, n, s, r), this._root = (function(c, u, h) {
-            return u === null ? c : (c === null || ((u = V2(c.key, u, h)).left = c), u);
+            return u === null ? c : (c === null || ((u = V3(c.key, u, h)).left = c), u);
           })(s, l, r);
         }, o.prototype.split = function(t) {
           return yt(t, this._root, this._comparator);
@@ -26518,7 +26820,7 @@ var LynnRoom3D = (() => {
   }
 
   // room-kitchen-model.js
-  var V = (x, y, z) => new Vector3(x, y, z);
+  var V2 = (x, y, z) => new Vector3(x, y, z);
   var color = (c, extra = {}) => new MeshStandardMaterial({ color: c, roughness: 0.64, ...extra });
   var basic = (c, extra = {}) => new MeshBasicMaterial({ color: c, ...extra });
   function mesh(g, geometry, material2, x, y, z, shadow = true) {
@@ -26683,7 +26985,7 @@ var LynnRoom3D = (() => {
     return mesh(g, geo, m, x, y, z);
   }
   function lineTube(parent, xyz, r, mat) {
-    const path = new CatmullRomCurve3(xyz.map((p) => V(...p)));
+    const path = new CatmullRomCurve3(xyz.map((p) => V2(...p)));
     return mesh(parent, new TubeGeometry(path, 22, r, 9, false), mat, 0, 0, 0);
   }
   function basinGeometry() {
@@ -26823,7 +27125,7 @@ var LynnRoom3D = (() => {
       const pts = [];
       for (let j = 0; j <= 18; j++) {
         const f = j / 18, t = a + f * (3.7 + 0.24 * (i % 6)), rad = d * (0.87 + 0.12 * Math.sin(2 * t + i)) + 0.11 * r * f;
-        pts.push(V(
+        pts.push(V2(
           cx + Math.cos(t) * rad + 0.01 * Math.sin(1.7 * t + i),
           y + 5e-3 * (1 + Math.sin(t * 2 + i)) + 9e-3 * (1 - d / r) * Math.sin(Math.PI * f),
           cz + Math.sin(t) * rad * 0.92
@@ -26988,7 +27290,7 @@ var LynnRoom3D = (() => {
     const visual = meal.visual, d = visual?.dressing, food = new Set(meal.food), cuts = visual?.cuts || [], sliced = new Set(cuts.map((p) => p.kind));
     const base = dry ? 0.024 : 0.095;
     const ceramic = dry && plate.getObjectByName("blender-meadow-plate"), ray = ceramic ? new Raycaster() : null;
-    const start = V(), normal = V(), pos = V();
+    const start = V2(), normal = V2(), pos = V2();
     if (ray) {
       plate.updateWorldMatrix(true, true);
       normal.set(0, -1, 0).transformDirection(plate.matrixWorld);
@@ -27171,7 +27473,7 @@ var LynnRoom3D = (() => {
     const basin = mesh(cabinets, basinGeometry(), sinkMetal, 2.12, 0, -2.41);
     basin.name = "sink-basin";
     basin.castShadow = false;
-    const rim2 = roundedBoard(0.837, 0.64, 0.065).getSpacedPoints(72).slice(0, -1).map((p) => V(p.x, 0, -p.y));
+    const rim2 = roundedBoard(0.837, 0.64, 0.065).getSpacedPoints(72).slice(0, -1).map((p) => V2(p.x, 0, -p.y));
     mesh(
       cabinets,
       new TubeGeometry(new CatmullRomCurve3(rim2, true), 78, 48e-4, 7, true),
@@ -27200,12 +27502,12 @@ var LynnRoom3D = (() => {
     cyl(cabinets, 0.055, 0.063, 0.02, brassEdge, 2.14, 0.975, -2.852);
     cyl(cabinets, 0.03, 0.043, 0.062, copper, 2.14, 1.01, -2.852);
     const faucetPath = new CatmullRomCurve3([
-      V(2.14, 1.015, -2.852),
-      V(2.14, 1.275, -2.852),
-      V(2.14, 1.377, -2.793),
-      V(2.14, 1.358, -2.657),
-      V(2.14, 1.266, -2.59),
-      V(2.14, 1.214, -2.59)
+      V2(2.14, 1.015, -2.852),
+      V2(2.14, 1.275, -2.852),
+      V2(2.14, 1.377, -2.793),
+      V2(2.14, 1.358, -2.657),
+      V2(2.14, 1.266, -2.59),
+      V2(2.14, 1.214, -2.59)
     ]);
     mesh(cabinets, new TubeGeometry(faucetPath, 44, 0.018, 15, false), copper, 0, 0, 0);
     cyl(cabinets, 0.02, 0.02, 0.026, brassEdge, 2.14, 1.218, -2.59);
@@ -27326,7 +27628,7 @@ var LynnRoom3D = (() => {
         [0.785, y + length * 0.41, 0.16],
         [0.779, y + length * 0.5, 0.109]
       ];
-      const pull = mesh(hinge, new TubeGeometry(new CatmullRomCurve3(points.map((p) => V(...p))), 16, 0.0153, 8, false), brassEdge, 0, 0, 0, false);
+      const pull = mesh(hinge, new TubeGeometry(new CatmullRomCurve3(points.map((p) => V2(...p))), 16, 0.0153, 8, false), brassEdge, 0, 0, 0, false);
       pull.name = "fridge-brass-pull";
       for (const sign2 of [-1, 1]) box(hinge, 0.044, 0.038, 0.02, copper, 0.779, y + sign2 * length * 0.5, 0.104, false);
     }
@@ -27349,7 +27651,7 @@ var LynnRoom3D = (() => {
     const uv = boardGeo.attributes.uv, positions = boardGeo.attributes.position;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, (positions.getX(i) + 0.46) / 0.92, (positions.getZ(i) + 0.28) / 0.56);
     mesh(work, boardGeo, color(14863283, { map: choppingGrain(), roughness: 0.77 }), -1.15, 0.969, -2.22);
-    const gutter = roundedBoard(0.797, 0.44, 0.045).getSpacedPoints(48).slice(0, -1).map((p) => V(p.x, 0, -p.y));
+    const gutter = roundedBoard(0.797, 0.44, 0.045).getSpacedPoints(48).slice(0, -1).map((p) => V2(p.x, 0, -p.y));
     mesh(
       work,
       new TubeGeometry(new CatmullRomCurve3(gutter, true), 64, 28e-4, 6, true),
@@ -27983,7 +28285,7 @@ var LynnRoom3D = (() => {
     dryDisplay.scale.setScalar(1.17);
     dryDisplay.visible = false;
     let dryRecipeState = null, dryRecipeKey = "";
-    const bowlHome = V(-0.185, 0.949, -2.14), bowlTable = V(0.99, 0.852, 0.27);
+    const bowlHome = V2(-0.185, 0.949, -2.14), bowlTable = V2(0.99, 0.852, 0.27);
     targets.set("serve-counter", box(scene, 0.48, 0.12, 0.41, clear, bowlHome.x, 0.997, bowlHome.z, false));
     const served = group(bowl, 0, 0, 0);
     const platedVeg = veggieLayer(served);
@@ -28139,7 +28441,7 @@ var LynnRoom3D = (() => {
     const toolFloorY = (id2) => id2 === "knife" ? 0.057 : id2 === "spoon" ? 0.013 : id2 === "shells" ? 0.018 : 4e-3;
     function startCrack(target) {
       if (crack) return;
-      const center2 = target === "pot" ? V(simmer.x, simmer.base + simmer.rim - 0.012, simmer.z) : V(-0.63, 1.082, -2.31);
+      const center2 = target === "pot" ? V2(simmer.x, simmer.base + simmer.rim - 0.012, simmer.z) : V2(-0.63, 1.082, -2.31);
       const whole = visualCopy("egg", true);
       crack = { target, center: center2, whole, t: 0 };
       eggAction.visible = true;
@@ -28177,8 +28479,8 @@ var LynnRoom3D = (() => {
     }
     function jugPose(kind, progress) {
       jugWork = { kind, progress };
-      if (kind === "fill") dragTo("jug", V(2.14, 0.857, -2.585), 0, 0);
-      else dragTo("jug", V(simmer.x - 0.237, simmer.y + 0.288, simmer.z), 0, -1.64);
+      if (kind === "fill") dragTo("jug", V2(2.14, 0.857, -2.585), 0, 0);
+      else dragTo("jug", V2(simmer.x - 0.237, simmer.y + 0.288, simmer.z), 0, -1.64);
     }
     function stopJug() {
       jugWork = null;
@@ -28254,9 +28556,9 @@ var LynnRoom3D = (() => {
       }
       const fullWaterY = simmer.base + simmer.water;
       const bottomY = fullWaterY - (1 - volume) * 0.05;
-      if (filling) waterJet.tick(V(2.14, 1.203, -2.59), V(2.14, 0.907 + 0.125 * volume, -2.585), now / 1e3, edge2, false);
+      if (filling) waterJet.tick(V2(2.14, 1.203, -2.59), V2(2.14, 0.907 + 0.125 * volume, -2.585), now / 1e3, edge2, false);
       else if (pouring) {
-        waterJet.tick(V(simmer.x - 0.014, simmer.y + 0.27, simmer.z), V(simmer.x, bottomY, simmer.z), now / 1e3, edge2, true);
+        waterJet.tick(V2(simmer.x - 0.014, simmer.y + 0.27, simmer.z), V2(simmer.x, bottomY, simmer.z), now / 1e3, edge2, true);
         flow.x = 0;
         flow.z = 0;
         flow.ripple = Math.max(flow.ripple, edge2 * 0.42);
@@ -28594,8 +28896,8 @@ var LynnRoom3D = (() => {
         }
       }
     }
-    const hand = V(), handRotation = new Quaternion(), pourRotation = new Quaternion(), scratchRotation = new Quaternion(), pourEuler = new Euler(0, 0, 0, "YXZ");
-    const nozzleWorld = V(), nozzleOffset = V(), seasonLanding = V(), seasonTiltStart = V(), axisY = V(0, 1, 0), axisZ = V(0, 0, 1);
+    const hand = V2(), handRotation = new Quaternion(), pourRotation = new Quaternion(), scratchRotation = new Quaternion(), pourEuler = new Euler(0, 0, 0, "YXZ");
+    const nozzleWorld = V2(), nozzleOffset = V2(), seasonLanding = V2(), seasonTiltStart = V2(), axisY = V2(0, 1, 0), axisZ = V2(0, 0, 1);
     function startSeasoning(point, now, id2) {
       if (seasoning?.id !== id2 || seasoning.released || now > seasoning.until + 380) {
         seasoning = {
@@ -28722,15 +29024,15 @@ var LynnRoom3D = (() => {
       let dest;
       if (target === "table") dest = bowlTable.clone();
       else if (target === "serve-counter") dest = bowlHome.clone();
-      else if (target === "bin") dest = V(bin.position.x, 0.3, bin.position.z);
+      else if (target === "bin") dest = V2(bin.position.x, 0.3, bin.position.z);
       else if (target === "rest") dest = toolHomes.get(id2)?.clone();
-      else if (target === "floor") dest = point && V(point.x, toolHomes.has(id2) || id2 === "shells" ? toolFloorY(id2) : id2 === "egg" ? 6e-3 : 3e-3, point.z);
+      else if (target === "floor") dest = point && V2(point.x, toolHomes.has(id2) || id2 === "shells" ? toolFloorY(id2) : id2 === "egg" ? 6e-3 : 3e-3, point.z);
       else if (target === "pot") {
         const dx = (point?.x ?? simmer.x) - simmer.x, dz = (point?.z ?? simmer.z) - simmer.z;
         const k = Math.min(1, 0.136 / (Math.hypot(dx, dz) || 1));
-        dest = V(simmer.x + dx * k, simmer.y, simmer.z + dz * k);
-      } else if (target === "board") dest = point ? V(point.x, 1.017, point.z) : V(...boardHomes[id2]);
-      else dest = V(...destinations[id2]);
+        dest = V2(simmer.x + dx * k, simmer.y, simmer.z + dz * k);
+      } else if (target === "board") dest = point ? V2(point.x, 1.017, point.z) : V2(...boardHomes[id2]);
+      else dest = V2(...destinations[id2]);
       if (!dest) {
         forgetCopy(o);
         return;
@@ -31755,9 +32057,9 @@ var LynnRoom3D = (() => {
       pitch = -0.23;
     } else if (initialLook === "david-festival") {
       const christmas = options.theme === "christmas";
-      camera.position.set(davidRoomX + (christmas ? 1.57 : 2.42), playerEyeHeight, christmas ? -0.61 : -0.33);
-      yaw = christmas ? -2.16 : -1.93;
-      pitch = christmas ? -0.026 : -0.13;
+      camera.position.set(davidRoomX + (christmas ? 2.25 : 2.42), playerEyeHeight, christmas ? -0.92 : -0.33);
+      yaw = christmas ? -2.315 : -1.93;
+      pitch = christmas ? -0.068 : -0.13;
     } else if (initialLook === "gallery") {
       camera.position.set(0, standingEye, 3.65);
       pitch = 0.25;
@@ -31775,9 +32077,9 @@ var LynnRoom3D = (() => {
       pitch = -0.14;
     } else if (initialLook === "decor") {
       const tree = options.theme === "christmas";
-      camera.position.set(tree ? -0.35 : -0.75, 1.55, tree ? -0.57 : 0.04);
-      yaw = tree ? 2.74 : 2.76;
-      pitch = tree ? 0.04 : -0.19;
+      camera.position.set(tree ? -0.1 : -0.75, 1.55, tree ? -0.84 : 0.04);
+      yaw = tree ? 2.731 : 2.76;
+      pitch = tree ? -0.061 : -0.19;
     } else if (!initialLook || initialLook === "character") {
       camera.position.set(mobile ? -0.35 : 0.65, standingEye, -2.87);
       yaw = 3.18;

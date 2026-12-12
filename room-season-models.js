@@ -1,3 +1,4 @@
+import { alpineExpress, dressFir, ringBells } from './room-christmas.js';
 import * as THREE from './vendor/three/three.module.min.js';
 import { layTableRunner } from './room-reading-corner.js';
 import { ceramicCup, dragonBoat, festivalSoup, festiveSteam, newYearClock, palaceLantern, pastryPlate } from './room-festival-crafts.js';
@@ -55,14 +56,14 @@ export function buildSeason(parent, theme, {material, addMesh, box, cylinder, sp
     const branch=new THREE.Object3D();
     branch.rotation.order='YXZ';
     for (let layer=0;layer<15;layer++) {
-      const t=layer/15, radius=1.01*(1-t)**.76+.035;
+      const t=layer/15, radius=.985*(1-t)**.75+.035;
       const n=10+Math.round(17*(1-t));
       for (let j=0;j<n;j++) {
         const a=j/n*Math.PI*2+layer*2.4;
         const length=radius*(.9+.1*Math.sin(j*19+layer*7));
-        branch.position.set(.045*Math.sin(a),.35+t*2.05,.045*Math.cos(a));
-        branch.rotation.set(1.26-.45*t+.16*Math.sin(j*2.7),a,.17*Math.sin(j*5+layer),'YXZ');
-        branch.scale.set(length*.71,length,1);
+        branch.position.set(.045*Math.sin(a),.435+t*1.965,.045*Math.cos(a));
+        branch.rotation.set(1.37-.31*t+.13*Math.sin(j*2.7),a,.17*Math.sin(j*5+layer),'YXZ');
+        branch.scale.set(length*.77,length,.75);
         branch.updateMatrix(); transforms.push(branch.matrix.clone());
       }
     }
@@ -71,36 +72,13 @@ export function buildSeason(parent, theme, {material, addMesh, box, cylinder, sp
     foliage.castShadow=foliage.receiveShadow=true; group.add(foliage);
     cylinder(group,.055,.09,1.4,walnut,[0,.75,0],18);
     cylinder(group,.32,.25,.36,material(0x88745d,{roughness:.9}),[0,.18,0],48);
-    const glass=[material(david ? 0x376581 : 0x982022,{metalness:.44,roughness:.18}),brass,material(0xdcd5bb,{metalness:.55,roughness:.22})];
+    const berry=material(david?0x376581:0x982022,{metalness:.35,roughness:.22});
     const bulb=material(0xffe2a3,{emissive:0xffbb56,emissiveIntensity:3.4});
-    const bulbs=[], wire=[];
-    for (let i=0;i<=180;i++) {
-      const t=i/180,a=t*Math.PI*9,r=.91*(1-t)**.79+.07;
-      const p=[r*Math.sin(a),.50+t*1.93,r*Math.cos(a)];
-      wire.push(new THREE.Vector3(...p));
-      if (i%4===0) bulbs.push(sphere(group,.021,bulb,p));
-      if (i%8===3) {
-        const [x,y,z]=p;
-        sphere(group,.061,glass[Math.floor(i/8)%3],[x,y-.07,z]);
-        cylinder(group,.019,.019,.029,brass,[x,y-.007,z],8);
-      }
-    }
-    addMesh(group,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(wire),144,.009,5,false),material(0x484136));
-    rod([0,2.27,0],[0,2.52,0],.016,brass);
-    const topper=star(group,0,2.52,0,.18,bulb);
-    if(david) topper.rotation.y=-Math.PI/2;
-    const gleams=new THREE.BufferGeometry();
-    gleams.setAttribute('position',new THREE.Float32BufferAttribute([...bulbs,topper].flatMap(mesh=>mesh.position.toArray()),3));
-    const haloMap=canvasTexture(48,48,(ctx,w,h)=>{
-      const g=ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);
-      g.addColorStop(0,'#fff');g.addColorStop(.20,'rgba(255,224,143,.64)');g.addColorStop(1,'rgba(255,176,68,0)');
-      ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-    });
-    const halo=new THREE.Points(gleams,new THREE.PointsMaterial({size:.17,map:haloMap,color:0xffdd92,transparent:true,opacity:.7,depthWrite:false,blending:THREE.AdditiveBlending}));
-    group.add(halo);
+    const {bulbs,halo,topper}=dressFir(group,tools,bulb,david);
+    motion=alpineExpress(group,tools,bulb,david);
     const skirtMap=new THREE.TextureLoader().load('assets/room/weave-christmas.webp');
     skirtMap.colorSpace=THREE.SRGBColorSpace;
-    const skirt=new THREE.CircleGeometry(.97,72);
+    const skirt=new THREE.CircleGeometry(.916,72);
     const skirtPositions=skirt.attributes.position;
     for(let i=1;i<skirtPositions.count;i++) {
       const a=Math.atan2(skirtPositions.getY(i),skirtPositions.getX(i));
@@ -109,20 +87,6 @@ export function buildSeason(parent, theme, {material, addMesh, box, cylinder, sp
     }
     skirt.computeVertexNormals();
     addMesh(group,skirt,material(0xbba3a0,{map:skirtMap,roughness:.98}),[0,.029,0],[-Math.PI/2,0,0]);
-    const giftRibbon=material(0xd2a358,{metalness:.17,roughness:.43});
-    const giftPaper=material(0xe5cba2,{roughness:.86});
-    for (const [x,z,w,h,c,a] of [[.61,-.58,.43,.31,0x822f3c,-.23],[-.45,-.71,.34,.26,0xe2c696,.24],[.22,-1,.30,.20,0x496f58,-.12]]) {
-      const gift=new THREE.Group();
-      gift.position.set(x,.026,z);gift.rotation.y=a;group.add(gift);
-      box(gift,[w,h,w*.85],material(c,{roughness:.84}),[0,h/2,0]);
-      box(gift,[w*.14,h+.008,w*.85+.008],giftRibbon,[0,h/2,0]);
-      box(gift,[w+.009,h+.01,w*.11],giftRibbon,[0,h/2,0]);
-      for(const sign of [-1,1]){
-        addMesh(gift,new THREE.TorusGeometry(w*.112,.009,8,22),giftRibbon,[sign*w*.098,h+.034,0],[.48,0,sign*.38],[1.13,.79,1]);
-        box(gift,[w*.16,.007,w*.24],giftRibbon,[sign*w*.070,h+.010,-w*.10],[0,sign*.47,0]);
-      }
-      box(gift,[w*.16,.007,w*.23],giftPaper,[-w*.28,h+.006,-w*.14],[0,-.29,0]);
-    }
     // Hang a fir wreath from the window crossbar on its own length of ribbon.
     const wreath=new THREE.Group();wreath.position.set(david ? -4.75 : 4.75,2.51,4.40);parent.add(wreath);
     const core=material(0x344433,{roughness:.94});
@@ -138,7 +102,7 @@ export function buildSeason(parent, theme, {material, addMesh, box, cylinder, sp
     woven.castShadow=woven.receiveShadow=true;wreath.add(woven);
     for (let j=0;j<7;j++) {
       const a=j*.90;
-      for(let k=0;k<3;k++) sphere(wreath,.021,glass[0],[.29*Math.cos(a)+k*.018,.29*Math.sin(a)+(k%2)*.03,-.077]);
+      for(let k=0;k<3;k++) sphere(wreath,.021,berry,[.29*Math.cos(a)+k*.018,.29*Math.sin(a)+(k%2)*.03,-.077]);
     }
     for(const sign of [-1,1]) {
       addMesh(wreath,new THREE.TorusGeometry(.072,.023,8,24),silk,[sign*.074,.23,-.11],[0,0,sign*.45],[1.05,.67,1]);
@@ -148,7 +112,10 @@ export function buildSeason(parent, theme, {material, addMesh, box, cylinder, sp
     const garland=new THREE.Group();garland.position.set(david ? 6.8 : 0,0,4.39);parent.add(garland);
     const sprigs=new THREE.InstancedMesh(spray,leaves,126);
     const lamps=[], cable=[];
-    const windowBulb=material(0xffddb0,{roughness:.4,emissive:0xffb851,emissiveIntensity:2.8});
+    const lampBatch=new THREE.InstancedMesh(new THREE.SphereGeometry(.023,10,8),
+      material(0xffddb0,{roughness:.4,emissive:0xffb851,emissiveIntensity:2.8}),33);
+    let lampIndex=0;
+    const windowBulb=lampBatch.material;
     for(let i=0;i<126;i++){
       const t=i/125,x=-6.8+6.8*t;
       const y=3.08-.28*Math.abs(Math.sin(2*Math.PI*t));
@@ -158,10 +125,10 @@ export function buildSeason(parent, theme, {material, addMesh, box, cylinder, sp
       if(i%4===0 || i===125) {
         const point=[x,y-.07-.032*Math.sin(i),-.06];
         cable.push(new THREE.Vector3(...point));
-        lamps.push(sphere(garland,.023,windowBulb,point));
+        lampBatch.setMatrixAt(lampIndex++,new THREE.Matrix4().makeTranslation(...point));
       }
     }
-    garland.add(sprigs);
+    garland.add(sprigs,lampBatch);lamps.push(lampBatch,...ringBells(garland,tools,windowBulb,david));
     addMesh(garland,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cable),64,.009,5,false),core);
     for(const x of [-6.8,-3.4,0]){
       cylinder(garland,.035,.035,.10,brass,[x,3.09,.005],12,[Math.PI/2,0,0]);
@@ -193,13 +160,14 @@ export function buildSeason(parent, theme, {material, addMesh, box, cylinder, sp
     garlandLight.position.set(-3.4,2.50,-.41);
     garlandLight.lookAt(-3.4,2.92,0);garland.add(garlandLight);
     channels['window-garland']={label:'窗边松枝灯',light:garlandLight,material:windowBulb,onIntensity:2.8,fixtures:lamps};
-    makeLight('tree','圣诞树灯串',bulb,[.16,1.62,-.75],1.75,bulbs[0]);
+    makeLight('tree','圣诞树灯串',bulb,david ? [-.79,1.62,.18] : [.16,1.62,-.75],1.75,bulbs[0]);
     channels.tree.fixtures=[foliage,topper,...bulbs];
     channels.tree.halo=halo;
     const lowerStrand=new THREE.PointLight(0xffb364,1.70,2.75,2);
-    lowerStrand.position.set(-.22,.61,-.96);group.add(lowerStrand);
+    lowerStrand.position.set(...(david ? [-.89,.64,-.48] : [-.22,.61,-.96]));
+    group.add(lowerStrand);
     channels.tree.lights=[lowerStrand];
-    return {channels, obstacle:david ? [3.83,6.38,.45,2.99] : [-2.82,-.48,1.65,3.82]};
+    return {channels,motion, obstacle:david ? [3.83,6.38,.45,2.99] : [-2.82,-.48,1.65,3.82]};
   }
 
   const grain=new THREE.TextureLoader().load('assets/textures/wood_floor/wood_floor_diff_1k.jpg');

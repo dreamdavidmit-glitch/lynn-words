@@ -28,6 +28,7 @@
   const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
   const connected = () => !!root.LynnSync?.connected?.();
   function roomTheme() {
+    if (new URLSearchParams(root.location?.search).get('room-style')==='christmas') return 'christmas';
     if (root.location?.pathname?.endsWith('/room-preview.html') && new URLSearchParams(root.location.search).get('room-style')==='everyday') return '';
     if (root.LynnChristmas?.info?.()) return 'christmas';
     return root.LynnFestivals?.info?.()?.slug || '';
@@ -232,7 +233,7 @@
     }) : Promise.resolve();
     room3DLoader = localAssets.then(() => new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'room3d.bundle.js?v=bedside-1';
+      script.src = 'room3d.bundle.js?v=noel-1';
       script.async = true;
       script.dataset.room3dEngine = 'true';
       script.onload = () => root.LynnRoom3D ? resolve(root.LynnRoom3D) : reject(new Error('3D engine did not initialize'));

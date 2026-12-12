@@ -224,7 +224,7 @@ shell=function(content){let x=christmas(),f=x?null:festival();if(route==='home')
  function companionContext(){const d=deck(),plan=d?planInfo():null,stats=d?M.stats(d,todaySettings()):null;return{route,date:M.day(),mood:state.moodLog?.[M.day()]||null,plan:plan?{target:plan.target,selected:plan.selected,reason:plan.reason}:null,goalDone:!!(stats&&plan&&stats.newToday>=plan.target),newToday:stats?.newToday||0};}
 let renderedDay='', renderedDue=0;
  // Keep home and report panels mounted while switching views so draft inputs survive.
-let homeView='today', reportView='week', studyOrigin='home';
+let homeView=new URLSearchParams(location.search).get('room-style')==='christmas'?'room':'today', reportView='week', studyOrigin='home';
 function viewPicker(group, options, current) {
   const bar=document.createElement('div');
   bar.className='view-picker';

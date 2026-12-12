@@ -1206,9 +1206,9 @@ export function mountRoom3D(stage, options = {}) {
     yaw=1.11; pitch=-.23;
   } else if (initialLook === 'david-festival') {
     const christmas=options.theme==='christmas';
-    camera.position.set(davidRoomX+(christmas ? 1.57 : 2.42),playerEyeHeight,christmas ? -.61 : -.33);
-    yaw=christmas ? -2.16 : -1.93;
-    pitch=christmas ? -.026 : -.13;
+    camera.position.set(davidRoomX+(christmas ? 2.25 : 2.42),playerEyeHeight,christmas ? -.92 : -.33);
+    yaw=christmas ? -2.315 : -1.93;
+    pitch=christmas ? -.068 : -.13;
   } else if (initialLook === 'gallery') {
     camera.position.set(0, standingEye, 3.65);
     pitch = .25;
@@ -1225,9 +1225,9 @@ export function mountRoom3D(stage, options = {}) {
     yaw=3.32; pitch=-.14;
   } else if (initialLook === 'decor') {
     const tree = options.theme === 'christmas';
-    camera.position.set(tree ? -.35 : -.75,1.55,tree ? -.57 : .04);
-    yaw=tree ? 2.74 : 2.76;
-    pitch=tree ? .04 : -.19;
+    camera.position.set(tree ? -.10 : -.75,1.55,tree ? -.84 : .04);
+    yaw=tree ? 2.731 : 2.76;
+    pitch=tree ? -.061 : -.19;
   } else if (!initialLook || initialLook === 'character') {
     camera.position.set(mobile ? -.35 : .65, standingEye, -2.87);
     yaw = 3.18;
