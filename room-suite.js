@@ -107,25 +107,6 @@ function knittedRunner(room,x,z,color,{addMesh,material,canvasTexture}) {
   addMesh(room,mesh,material(color,{side:DoubleSide,map:knit,bumpMap:knit,bumpScale:.003,roughness:.98}),[x,0,z]);
 }
 
-export function furnitureGrain(canvasTexture) {
-  return canvasTexture(768,256,(ctx,w,h)=>{
-    ctx.fillStyle='#c09a79';ctx.fillRect(0,0,w,h);
-    // Cathedral grain and alternating early/late growth bands.
-    for(let row=-24;row<h+24;row+=1.2) {
-      const phase=row*.021;
-      ctx.strokeStyle='rgba(81,46,27,'+(.16+.075*Math.sin(5.2*row)+.07*Math.sin(.37*row)+.045*Math.sin(.113*row))+')';
-      ctx.lineWidth=.75+.32*Math.sin(row*1.24);ctx.beginPath();
-      for(let col=0;col<=w;col+=8) {
-        const y=row+2.8*Math.sin(col*.009+phase)+5*Math.sin(col*.005-phase)
-          +13*Math.exp(-((col-486)**2)/8500)*Math.sin(phase*3)
-          +16*Math.exp(-((col-168)**2)/22000)*Math.sin(phase*2+.45);
-        if(col===0) ctx.moveTo(col,y); else ctx.lineTo(col,y);
-      }
-      ctx.stroke();
-    }
-  });
-}
-
 function archedBack(width,height) {
   const s=new Shape(), a=width/2;
   s.moveTo(-a,0);s.lineTo(a,0);s.lineTo(a,height-.21);
@@ -135,9 +116,9 @@ function archedBack(width,height) {
 }
 
 export function buildBedroomBed(room,x,z,colors,tools) {
-  const {addMesh,material,canvasTexture,grain}=tools;
-  const wood=material(0xb79482,{map:grain,roughness:.58});
-  const fabric=material(colors.fabric,{roughness:.93});
+  const {addMesh,material,canvasTexture}=tools;
+  const wood=material(0xb79482,tools.surfaces.wood);
+  const fabric=material(colors.fabric,tools.surfaces.linen);
   const textile=canvasTexture(768,640,(ctx,w,h)=>{
     ctx.fillStyle='#fffdf9';ctx.fillRect(0,0,w,h);
     ctx.fillStyle='#e7dfd6';ctx.fillRect(0,0,w,h*.11);
@@ -153,8 +134,8 @@ export function buildBedroomBed(room,x,z,colors,tools) {
       ctx.beginPath();ctx.moveTo(0,row*h);ctx.lineTo(w,row*h);ctx.stroke();
     }
   });
-  const cloth=material(colors.quilt,{map:textile,roughness:.96,side:DoubleSide});
-  const linen=material(0xf0e6d7,{roughness:.97});
+  const cloth=material(colors.quilt,{...tools.surfaces.linen,map:textile,side:DoubleSide});
+  const linen=material(0xf0e6d7,tools.surfaces.linen);
   function cushion(width,length,thickness,radius,mat,y,offsetX=0,offsetZ=0) {
     const shape=new Shape(), a=width/2-radius, b=length/2-radius;
     shape.moveTo(-a,-b);shape.lineTo(a,-b);shape.lineTo(a,b);shape.lineTo(-a,b);shape.closePath();
@@ -167,7 +148,7 @@ export function buildBedroomBed(room,x,z,colors,tools) {
   for(const side of [-1,1]) for(const end of [-1,1]) {
     addMesh(room,leg,wood,[x+side*1.02,0,z+end*1.16]);
   }
-  const reveal=material(0x644338,{map:grain,roughness:.55});
+  const reveal=material(0x644338,tools.surfaces.wood);
   addMesh(room,easedBoard(2.31,2.83,.061,.012,.07),reveal,[x,.235,z],[-Math.PI/2,0,0]);
   addMesh(room,easedBoard(2.39,2.89,.184,.022,.095),wood,[x,.351,z],[-Math.PI/2,0,0]);
   addMesh(room,easedBoard(2.30,2.8,.035,.009,.06),reveal,[x,.448,z],[-Math.PI/2,0,0]);
@@ -402,18 +383,10 @@ function furnishDesk(room,tools) {
   const desk=new Group();
   desk.position.set(1.72,0,2.74);room.add(desk);
   const brass=material(0xb49a67,{metalness:.64,roughness:.33});
-  const walnut=material(0x98785d,{map:tools.grain,roughness:.68});
-  const endGrain=material(0x745943,{map:tools.grain,roughness:.68});
-  const hide=canvasTexture(384,256,(ctx,w,h)=>{
-    ctx.fillStyle='#ede1d1';ctx.fillRect(0,0,w,h);
-    for(let i=0;i<3300;i++) {
-      const x=(i*138.517)%w, y=(i*89.408)%h;
-      ctx.fillStyle=i%3===0 ? '#f9f3e947' : '#614b3c26';
-      ctx.fillRect(x,y,.65+i%4*.27,.75);
-    }
-  });
-  const mat=material(0x576a60,{map:hide,bumpMap:hide,bumpScale:.0028,roughness:.91});
-  const leather=material(0x996f50,{map:hide,bumpMap:hide,bumpScale:.004,roughness:.79});
+  const walnut=material(0x98785d,tools.surfaces.wood);
+  const endGrain=material(0x745943,tools.surfaces.wood);
+  const mat=material(0x576a60,tools.surfaces.hide);
+  const leather=material(0x996f50,tools.surfaces.hide);
   const floor=-Math.PI/2;
   addMesh(desk,easedBoard(3.27,1.04,.068,.014,.082),walnut,[0,.841,0],[floor,0,0]);
   addMesh(desk,easedBoard(3.19,.96,.029,.007,.059),endGrain,[0,.796,0],[floor,0,0]);
@@ -471,6 +444,7 @@ function furnishDesk(room,tools) {
   const diary=new Group();
   diary.position.set(-.38,.908,-.025);diary.rotation.y=Math.PI-.12;desk.add(diary);
   addMesh(diary,easedBoard(.60,.397,.014,.004,.012),leather,[0,-.013,0],[floor,0,0]);
+  tools.shadow(diary,0,0,.704,.454,-.021);
   const pageEdges=canvasTexture(384,128,(ctx,w,h)=>{
     ctx.fillStyle='#efdfc4';ctx.fillRect(0,0,w,h);
     for(let row=6;row<h;row+=7) {
@@ -497,16 +471,18 @@ function furnishDesk(room,tools) {
   const pen=material(0x353d40,{roughness:.38,metalness:.21});
   const fountainPen=new Group();
   fountainPen.position.set(.16,.896,-.08);fountainPen.rotation.y=-.17;desk.add(fountainPen);
+  tools.shadow(fountainPen,.006,0,.239,.038,-.009);
   const sideways=[0,0,Math.PI/2];
   cylinder(fountainPen,.007,.009,.165,pen,[0,0,0],20,sideways);
   cylinder(fountainPen,.010,.010,.027,brass,[.085,0,0],20,sideways);
 
   const cupX=-1.26,cupZ=.279;
-  const stoneware=material(0xa9a58d,{map:tools.glaze,roughness:.46});
+  const stoneware=material(0xa9a58d,tools.surfaces.ceramic);
   const foot=addMesh(desk,easedBoard(.293,.248,.013,.004,.029),endGrain,[cupX,.88,cupZ],[floor,0,0]);
   foot.castShadow=false;
   const cupProfile=[[0,0],[.081,0],[.086,.017],[.094,.149],[.089,.159],[.081,.159],[.075,.147],[.070,.02],[0,.02]];
   addMesh(desk,new LatheGeometry(cupProfile.map(([r,h])=>new Vector2(r,h)),40),stoneware,[cupX,.887,cupZ]);
+  tools.shadow(desk,cupX,cupZ,.226,.226,.887);
   const graphite=material(0x3c3c35,{roughness:.82});
   for(const [offset,tilt,color,height] of [[-.030,.16,0x95624a,.231],[.021,-.23,0x426155,.277]]) {
     const woodPencil=new Group();
@@ -517,6 +493,7 @@ function furnishDesk(room,tools) {
   }
 
   const lampX=1.16,lampZ=.226;
+  tools.shadow(desk,lampX,lampZ,.49,.49,.876);
   const enamel=material(0x5d746a,{roughness:.36,metalness:.24});
   const porcelain=material(0xffe1bf,{roughness:.44,emissive:0xffcf99,emissiveIntensity:.68});
   cylinder(desk,.162,.179,.010,brass,[lampX,.881,lampZ],40);
@@ -572,8 +549,8 @@ function furnishDesk(room,tools) {
 }
 
 export function buildDavidFurniture(room,tools) {
-  const oak=tools.material(0xc5a38d,{map:tools.grain,roughness:.56});
-  const darkWood=tools.material(0x8e7667,{map:tools.grain,roughness:.63});
+  const oak=tools.material(0xc5a38d,tools.surfaces.wood);
+  const darkWood=tools.material(0x8e7667,tools.surfaces.wood);
   const lamp=furnishDesk(room,tools);
   furnishBookcase(room,tools,oak,darkWood);
   return {lamp,obstacles:[
@@ -610,7 +587,7 @@ export function addLoungeCushions(room,sofa,{addMesh,material,canvasTexture}) {
   }
 }
 
-export function dressDavidCoffeeTable(room,table,{box,cylinder,addMesh,material,glaze}) {
+export function dressDavidCoffeeTable(room,table,{box,cylinder,addMesh,material,surfaces,shadow}) {
   room.updateWorldMatrix(true,false);
   const bounds=new Box3().setFromObject(table);
   const center=room.worldToLocal(bounds.getCenter(new Vector3()));
@@ -621,7 +598,8 @@ export function dressDavidCoffeeTable(room,table,{box,cylinder,addMesh,material,
   box(room,[.335,.035,.25],paper,[x,top+.024,z],angle);
   for(const y of [.006,.045]) addMesh(room,easedBoard(.359,.273,.012,.004),linen,[x,top+y,z],[-Math.PI/2,-.16,0,'YXZ']);
   const cupX=center.x+.05, cupZ=center.z-.19;
-  const ceramic=material(0xc6ad86,{map:glaze,roughness:.33});
+  shadow(room,cupX,cupZ,.31,.31,top+.001);
+  const ceramic=material(0xc6ad86,surfaces.ceramic);
   cylinder(room,.12,.107,.012,linen,[cupX,top+.007,cupZ],36);
   const profile=[[0,0],[.055,0],[.069,.018],[.077,.101],[.073,.11],[.064,.103],[.060,.022],[0,.018]];
   addMesh(room,new LatheGeometry(profile.map(([r,y])=>new Vector2(r,y)),40),ceramic,[cupX,top+.013,cupZ]);

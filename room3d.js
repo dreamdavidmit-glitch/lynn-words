@@ -1,3 +1,4 @@
+import { furnitureFinishes, satinFinish } from './room-finishes.js';
 import { frameValley } from './room-valley-forest.js';
 import { flutedPanel, contactShadows, readingNook } from './room-bedside.js';
 import * as THREE from './vendor/three/three.module.min.js';
@@ -13,7 +14,7 @@ import { drapeSofaThrow, furnishSideTable } from './room-lounge-details.js';
 import { buildHarborFireworks } from './room-fireworks.js';
 import { buildReadingCart } from './room-reading-corner.js';
 import { bindRoomPlayer, playerEyeHeight, playerLookDown, playerSeatDrop, seatedFacing, stepLength } from './room-player.js';
-import { davidRoomX, hallZ, suiteZone, canWalkSuite, doorLeft, doorRight, buildBedroomBed, buildConnectedStructure, buildDavidFurniture, furnitureGrain, addLoungeCushions, dressDavidCoffeeTable } from './room-suite.js';
+import { davidRoomX, hallZ, suiteZone, canWalkSuite, doorLeft, doorRight, buildBedroomBed, buildConnectedStructure, buildDavidFurniture, addLoungeCushions, dressDavidCoffeeTable } from './room-suite.js';
 import { mountRoomCorners } from './room-corners.js';
 import { mountHallBoard } from './room-hall-board.js';
 import { mountThreshold } from './room-threshold.js';
@@ -145,7 +146,10 @@ function loadRealModel(parent, url, options = {}) {
             mat.emissiveIntensity = options.liftIntensity ?? .12;
           }
           if (mat.map) { mat.map.colorSpace = THREE.SRGBColorSpace; mat.map.anisotropy = 8; }
-          if (mat.normalMap) mat.normalScale?.set?.(.72,.72);
+          const furniture=options.dye || options.name==='real-coffee-table';
+          if (furniture) satinFinish(mat,options.dye ? .69 : .43);
+          if (options.name==='real-vase') satinFinish(mat,.28);
+          if (mat.normalMap) mat.normalScale?.setScalar(furniture ? 1 : .72);
         });
       });
       const firstBox = new THREE.Box3().setFromObject(root, options.preciseBounds);
@@ -246,7 +250,7 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
     wood.normalMap=null;wood.needsUpdate=true;
   });
   const floorArm = textureLoader.load('assets/textures/wood_floor/wood_floor_arm_1k.jpg',undefined,undefined,() => {
-    wood.aoMap=null;wood.needsUpdate=true;
+    wood.roughnessMap=null;wood.aoMap=null;wood.needsUpdate=true;
   });
   floorDiffuse.colorSpace = THREE.SRGBColorSpace;
   for (const texture of [floorDiffuse,floorNormal,floorArm]) {
@@ -258,9 +262,10 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
   const side = material(0xffffff, {map:plaster, roughness: .9, bumpMap:plaster, bumpScale:.008});
   const wood = new THREE.MeshPhysicalMaterial({
     color:0xeee7df, map:floorDiffuse, normalMap:floorNormal, aoMap:floorArm,
-    aoMapIntensity:.45, roughness:.76, specularIntensity:.26
+    aoMapIntensity:.49, roughnessMap:floorArm, roughness:1, specularIntensity:.26
   });
-  wood.normalScale.set(.40,.40);
+  satinFinish(wood,.53);
+  wood.normalScale.set(.65,.65);
   const trim = material(0xe4dcd3, {roughness: .7});
   const gold = material(COLORS.gold, {roughness: .26, metalness: .42});
 
@@ -735,7 +740,7 @@ function buildLamp(parent, scene) {
   group.name = 'lamp';
   group.position.set(-5.92, 0, 2.42);
   parent.add(group);
-  const gold = material(COLORS.gold, {roughness:.24,metalness:.48});
+  const gold = material(COLORS.gold, {roughness:.43,metalness:.56});
   cylinder(group,.38,.48,.13,gold,[0,.08,0],40);
   addMesh(group,new THREE.TorusGeometry(.34,.045,12,40),gold,[0,.16,0],[Math.PI/2,0,0]);
   cylinder(group,.045,.065,1.55,gold,[0,.91,0],24);
@@ -1465,7 +1470,9 @@ export function mountRoom3D(stage, options = {}) {
     modelLoads.push(request);
     return request;
   };
-  const roomTools={material,addMesh,box,cylinder,sphere,canvasTexture,glaze:handGlaze(),grain:furnitureGrain(canvasTexture)};
+  const glaze=handGlaze(), surfaces=furnitureFinishes(glaze);
+  const roomTools={material,addMesh,box,cylinder,sphere,canvasTexture,glaze,surfaces};
+  const shadow=roomTools.shadow=contactShadows(roomTools);
   const finish=roomFinishes[options.theme] || roomFinishes.everyday;
   const windowBench=buildWindowBench(room,options.theme || 'everyday',roomTools);
   if(options.theme) buildRug(room,finish); else buildEverydayRug(room);
@@ -1473,10 +1480,9 @@ export function mountRoom3D(stage, options = {}) {
   const lynnBed=buildBedroomBed(room,4.6,-2.53,{fabric:0xba9bb7,runner:0x976184,quilt:0xd6bdcf,thread:'#a58397'},roomTools);
   const {lamp:davidDeskLamp,obstacles:davidObstacles}=buildDavidFurniture(davidRoom,roomTools);
   const davidBed=buildBedroomBed(davidRoom,1.08,-2.61,{fabric:0x637f79,runner:0x466961,quilt:0xa8b7a9,thread:'#778d84'},roomTools);
-  const shadow=contactShadows(roomTools);
   function furnishBed(parent,bounds,accent){
     const [left,right,back,front]=bounds,x=(left+right)/2,z=back+1.57;
-    flutedPanel(parent,x,z,material(accent,{roughness:.92}),addMesh);
+    flutedPanel(parent,x,z,material(accent,surfaces.linen),addMesh);
     shadow(parent,x,(back+front)/2,3.24,3.76);
     return readingNook(parent,x-1.76,z-1.18,accent,roomTools,shadow);
   }

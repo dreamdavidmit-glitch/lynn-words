@@ -87,14 +87,17 @@ export function drapeSofaThrow(room, sofa, {addMesh}, tint) {
   room.add(tassels);
 }
 
-export function furnishSideTable(room, object, {material,addMesh,cylinder,glaze}) {
+export function furnishSideTable(room, object, {material,addMesh,cylinder,surfaces,shadow}) {
   const table=new THREE.Box3().setFromObject(object);
   const middle=table.getCenter(new THREE.Vector3());
-  const top=table.max.y+.006;
-  const porcelain=material(0xe5d3bd,{map:glaze,bumpMap:glaze,bumpScale:.003,roughness:.29});
+  const top=table.max.y+.001;
+  shadow(room,middle.x,middle.z,.253,.253,top);
+  const porcelain=material(0xe5d3bd,surfaces.ceramic);
   const brass=material(0xc5a57c,{roughness:.48,metalness:.43});
   const tea=material(0x864f31,{roughness:.19});
   const x=middle.x+.20, z=middle.z-.28;
+  shadow(room,x,z,.36,.36,top);
+  shadow(room,x,z,.18,.18,top+.014);
   const profile=[[.012,0],[.058,.002],[.075,.018],[.091,.098],[.096,.109],[.089,.110],[.084,.096],[.065,.031],[.002,.023]];
   cylinder(room,.131,.116,.013,porcelain,[x,top+.006,z],40);
   addMesh(room,new THREE.TorusGeometry(.111,.005,8,40),brass,[x,top+.016,z],[Math.PI/2,0,0]);

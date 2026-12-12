@@ -24,17 +24,15 @@ export function handGlaze() {
   return texture;
 }
 
-export function buildWindowBench(room, theme, {material,addMesh,box,cylinder,sphere,glaze}) {
+export function buildWindowBench(room, theme, {material,addMesh,box,cylinder,sphere,glaze,surfaces}) {
   const bench = new THREE.Group();
   bench.name = 'window-bench';
   bench.position.set(2.72,0,3.44);
   room.add(bench);
-  const grain = new THREE.TextureLoader().load('assets/textures/wood_floor/wood_floor_diff_1k.jpg');
-  grain.colorSpace = THREE.SRGBColorSpace;
-  const timber = material(0xa88c70,{map:grain,bumpMap:grain,bumpScale:.012,roughness:.65});
+  const timber=material(0x927052,surfaces.wood);
   const metal = material(0x8f7452,{roughness:.44,metalness:.65});
   const paper = material(0xeee2c9,{roughness:.92});
-  const ceramic = (color,roughness=.34) => material(color,{map:glaze,bumpMap:glaze,bumpScale:.003,roughness});
+  const ceramic = (color,roughness=.49) => material(color,{...surfaces.ceramic,roughness});
   const cream = ceramic(0xe9dcc7);
   const green = material(0x68836c,{roughness:.82,side:THREE.DoubleSide});
   const twine = material(0xbba587,{roughness:.97});
@@ -65,7 +63,7 @@ export function buildWindowBench(room, theme, {material,addMesh,box,cylinder,sph
   }),timber,[0,top-.063,0],[-Math.PI/2,0,0]);
   const uv = topMesh.geometry.attributes.uv;
   for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)*.78+.5,uv.getY(i)*.86+.5);
-  grain.wrapS=grain.wrapT=THREE.RepeatWrapping;
+
 
   function dish(x,z,mat,size=.22) {
     lathe([[0,0],[size*.47,0],[size*.73,.018],[size,.053],[size,.060],[size*.91,.057],[size*.65,.03],[0,.025]],mat,x,top,z);

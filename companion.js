@@ -233,7 +233,7 @@
     }) : Promise.resolve();
     room3DLoader = localAssets.then(() => new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'room3d.bundle.js?v=alpine-1';
+      script.src = 'room3d.bundle.js?v=satin-1';
       script.async = true;
       script.dataset.room3dEngine = 'true';
       script.onload = () => root.LynnRoom3D ? resolve(root.LynnRoom3D) : reject(new Error('3D engine did not initialize'));
