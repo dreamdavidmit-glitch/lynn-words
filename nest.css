@@ -141,3 +141,175 @@ body .mood-calendar .mood-cal-grid button {border-radius:12px;min-height:44px;fo
   .main .daily-planner .plan-option:hover,.mood-calendar .mood-cal-grid button:enabled:hover {outline:2px solid #aa91cd;outline-offset:-2px}
   .main .learning-focus .focus-cta:hover,.sync-entry-layer .sync-required .sync-login-main:hover,#care-app .login-copy .primary:hover {background:#573483}
 }
+
+/* Learning pages */
+.shell:not([data-route=home]) .main {
+  --iris:#6940ac;
+  --plum:#36244e;
+  --lilac:#f2edff;
+}
+.shell .main .page-heading {margin-block:12px 24px}
+.shell .page-heading .eyebrow,.care-page .daily-eyebrow {
+  display:flex;align-items:center;gap:8px;
+  color:#76559e;font-size:11px;letter-spacing:.14em;font-weight:700;
+}
+.shell .page-heading .eyebrow::before,.care-page .daily-eyebrow::before {
+  content:"";width:16px;height:2px;border-radius:2px;background:#9665d3;
+}
+.shell .page-heading h1 {color:var(--plum);letter-spacing:-.035em;line-height:1.28}
+.shell .main .page-heading p {color:#6e647b;line-height:1.65;margin-top:7px}
+.shell:not([data-route=home]) .main :is(.panel:not(.notice),.deck-card,.word-card),
+#care-app .care-page :is(.paper-panel,.daily-card) {
+  background:white;box-shadow:var(--nest-shadow);border:1px solid var(--nest-line);border-radius:22px;
+}
+.shell:not([data-route=home]) .main .btn:not(.secondary,.ghost,.danger,.choice,.wrong,.correct) {
+  background:#6841aa;color:white;box-shadow:0 4px 10px #5826971c;border:1px solid transparent;
+}
+.shell:not([data-route=home]) .main .btn {border-radius:13px;font-weight:650}
+.shell .main .btn.secondary {color:#59368b;border-color:#e1d5f3}
+.shell .main .progress-track {background:#ebe5f7;border-radius:20px}
+.shell .main .progress-fill {background:linear-gradient(90deg,#ae81ee,#7045b7)}
+.shell .main :is(input:not([type=checkbox],[type=radio],[type=range]),textarea,select):focus-visible,
+.care-page :is(input,textarea,select):focus-visible {outline:3px solid #cfb8ef;outline-offset:2px}
+
+/* A study card with a separate answer surface */
+.shell[data-route=study] .main .page-heading {margin-bottom:8px}
+.shell[data-route=study] .page-heading .eyebrow {display:none}
+.shell[data-route=study] .page-heading h1 {font-size:clamp(19px,2vw,26px)}
+.shell[data-route=study] .session-progress {margin:0 0 14px;gap:14px}
+.shell[data-route=study] .session-progress .progress-track {height:6px}
+.shell[data-route=study] .main .word-card {padding:0;overflow:hidden;display:block;min-height:0}
+.word-card .word-face {
+  text-align:center;position:relative;isolation:isolate;overflow:hidden;
+  padding:28px 16px;
+  background:radial-gradient(ellipse at top left,#8862c5,transparent 70%),linear-gradient(125deg,#593698,#392469);
+}
+.word-card .word-face::before,.word-card .word-face::after {
+  content:"";position:absolute;z-index:-1;width:290px;height:290px;
+  border:1px solid #ffffff24;border-radius:50%;box-shadow:0 0 0 22px #ffffff08,0 0 0 45px #ffffff08;
+}
+.word-card .word-face::before {right:-186px;top:-155px}
+.word-card .word-face::after {left:-204px;bottom:-218px}
+.shell .word-face .word-label {position:static;display:inline-flex;align-items:center;gap:7px;background:none;color:#f2eaff;font-size:13px;padding:0}
+.word-face .word-label::before {content:"✦";color:#ffdb9c}
+.shell .word-face .word {font:500 clamp(42px,5.5vw,74px)/1.16 Georgia,serif;letter-spacing:-.025em;color:white;overflow-wrap:anywhere;margin:20px 0 6px}
+.shell .word-face .phonetic {color:#ede2ff;font-size:19px;margin:0 0 14px}
+.shell .main .word-face .pronounce-btn {
+  display:inline-flex;gap:9px;align-items:center;justify-content:center;
+  color:white;background:#ffffff1c;border:1px solid #ffffff61;
+  min-height:44px;min-width:130px;width:auto;border-radius:30px;box-shadow:none;
+}
+.shell .word-card .meaning {border:0;margin:0;padding:20px 24px 0;line-height:1.65;font-size:17px;text-align:left}
+.shell .word-card .pos {background:var(--lilac);color:var(--iris);font-weight:700}
+.shell :is(.word-card,.feedback) .word-usage {border-left:3px solid #ad8bdc;background:#f8f5ff;border-radius:0 12px 12px 0;padding:8px 14px;color:#493565}
+.shell :is(.word-card,.feedback) .word-usage p {font-size:16px;line-height:1.5}
+.shell :is(.word-card,.feedback) .word-usage small {font-size:12px;color:#716083}
+.shell :is(.word-card,.feedback) .word-usage [lang=en] {font:17px/1.45 Georgia,serif}
+.shell .word-card .card-actions {padding:18px 24px;margin:0}
+.shell .word-card .card-actions .btn {width:100%;max-width:380px;min-height:48px}
+.shell .study-side {background:#eee8fa;border-radius:22px}
+
+/* Keep answer states distinct from navigation buttons. */
+.shell .main .recall-card {padding:24px 18px;background:#f2edfc;border:1px solid #e4dbf2;border-radius:20px}
+.shell .main .choices {gap:9px}
+.shell .main .choices .choice {padding:12px 16px;min-height:58px;box-shadow:none;line-height:1.5}
+.shell .main .choice:not(.correct,.wrong) {background:white;border:1px solid #ded7ee;color:#392d50}
+.shell .main .choice:not(.correct,.wrong) .letter {background:#f0e9ff;color:#653aa3}
+.shell .main .choice:enabled:is(:hover,:focus-visible) {border-color:#8656c2;background:#f6f2ff}
+.shell .main .feedback .word-usage {color:inherit;background:#ffffffaa}
+@media(max-width:760px) {
+  .study-layout section:has(.choices) .word-face {padding:14px}
+  .shell .study-layout section:has(.choices) .word {margin:6px 0;font-size:34px}
+  .shell .study-layout section:has(.choices) .phonetic {display:inline-block;margin:0 12px 0 0;overflow-wrap:anywhere}
+  .shell .main .choices .choice {padding:10px 12px}
+}
+
+/* Books, weekly letter and review */
+.shell .main .deck-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px}
+.shell[data-route=library] .main .deck-card {padding:22px;position:relative;overflow:hidden}
+.shell[data-route=library] .main .deck-card.active {border-color:#d0bcee;background:linear-gradient(110deg,white,#f6f0ff)}
+.deck-grid .deck-card::before {
+  content:"";float:right;width:74px;height:98px;margin:0 0 14px 14px;
+  border-radius:4px 12px 12px 4px;background:linear-gradient(90deg,#421f6399 4%,#ffffff55 6%,transparent 10%),url("assets/checkin/checkin-07.webp") center/cover;
+  box-shadow:0 3px white,0 5px #6a447f,0 9px 15px #50266b30;
+}
+.deck-grid .deck-card:nth-child(even)::before {background-image:linear-gradient(90deg,#421f6399 4%,#ffffff55 6%,transparent 10%),url("assets/checkin/checkin-12.webp")}
+.shell .deck-card .progress-track {clear:both;height:7px}
+.shell .deck-card h3 {overflow-wrap:anywhere;font-size:20px;color:var(--plum)}
+.shell .deck-card .toolbar {margin:16px 0 0;gap:8px}
+.shell .deck-card .tag.current {color:white;background:var(--iris)}
+.shell .main .empty {padding:18px 12px;background:#f9f7fe;border:0;border-radius:16px}
+.shell .main .empty h3 {font-size:17px}
+.shell .main .empty p {line-height:1.7;margin:6px auto 0}
+.shell[data-route=review] .empty .drop-emoji {display:none}
+.shell[data-route=review] .panel:not(.mistakes-panel) .empty::before {
+  content:"";display:block;width:84px;height:84px;margin:0 auto 12px;border-radius:50%;
+  background:url("assets/checkin/checkin-03.webp") center/cover;box-shadow:0 0 0 5px #ede4fa;
+}
+.shell[data-route=review] .main .rescue-panel.is-clear {background:none;border:0;padding:0 6px;box-shadow:none;margin:12px 0 20px}
+.shell[data-route=review] .rescue-panel.is-clear h2 {font-size:14px;color:#66517c}
+.rescue-panel.is-clear h2::before {content:"✓";display:inline-block;background:#e8e0f8;padding:3px 7px;border-radius:50%;margin-right:8px}
+.shell[data-route=report] .main .weekly-letter {background:linear-gradient(#f2ebff,white 78%)}
+.shell .weekly-summary {position:relative;padding-right:110px;min-height:100px}
+.shell .weekly-summary::after {
+  content:"";position:absolute;right:6px;top:0;width:84px;height:84px;transform:rotate(5deg);
+  background:url("assets/checkin/checkin-12.webp") center/cover;border:5px solid white;border-radius:8px;box-shadow:0 6px 14px #58328429;
+}
+.shell .main .report-stats > * {background:white;border-radius:15px;border:1px solid #e9dff5}
+.shell .main .week-day {grid-template-rows:86px auto auto}
+.shell .main .week-bar {height:86px}
+.shell .main .makeup-card {background:#f5f1ff;border-radius:14px;padding:14px}
+.shell .main .dropzone {background:#f7f3ff;border:2px dashed #c5ace8;border-radius:18px}
+.shell .settings-grid .field :is(input,select),.shell .import-grid .field input {border-radius:12px;background:#faf9fe;border-color:#e6dff0;min-height:46px}
+@media(max-width:760px) {
+  .shell .main .page-heading {margin-block:6px 18px}
+  .shell .main .page-heading h1 {font-size:25px}
+  .shell[data-route=study] .main .page-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0}
+  .shell[data-route=study] .main .page-heading h1 {font-size:17px;overflow-wrap:anywhere}
+  .shell[data-route=study] .main .page-heading p {margin:0;font-size:12px;flex-shrink:0;max-width:48%}
+  .shell[data-route=study] .session-progress {margin-bottom:8px}
+  .word-card .word-face {padding:20px 14px}
+  .shell .word-face .word {margin:12px 0 5px;font-size:clamp(36px,10vw,52px)}
+  .shell .word-face .phonetic {font-size:17px;margin-bottom:12px}
+  .shell .word-card .meaning {font-size:16px;padding:14px 16px 0}
+  .shell .word-card .card-actions {padding:14px 16px}
+  .shell .main .deck-card .btn {padding-inline:10px;min-height:42px}
+  .shell .weekly-summary {padding-right:84px}
+  .shell .weekly-summary::after {width:64px;height:72px}
+  .shell .weekly-summary h2 {font-size:19px;line-height:1.5}
+}
+
+
+.shell .main .mistakes-panel .empty {margin-top:16px}
+.shell .main .word-face .pronounce-btn:hover {color:white;background:#ffffff30}
+.shell .main .word-face .pronounce-btn:focus-visible {outline:3px solid #ffde9a;outline-offset:3px}
+.shell .main .word-face .pronounce-btn::before {
+  content:"";width:19px;height:20px;
+  background:linear-gradient(currentColor,currentColor) 0 50%/2px 26%,
+    linear-gradient(currentColor,currentColor) 25% 50%/2px 65%,
+    linear-gradient(currentColor,currentColor) 50% 50%/2px 100%,
+    linear-gradient(currentColor,currentColor) 75% 50%/2px 54%,
+    linear-gradient(currentColor,currentColor) 100% 50%/2px 30%;
+  background-repeat:no-repeat;
+}
+/* Care */
+#care-app .care-page .words-entry {
+  background:radial-gradient(ellipse at top left,#805cbc,transparent 76%),linear-gradient(120deg,#543487,#38245e);
+  border:0;border-radius:22px;padding:22px;color:white;box-shadow:0 10px 24px #4a22701f;
+}
+.care-page .words-entry .words-entry-copy strong {color:white}
+.care-page .words-entry .words-entry-copy :is(small,span) {color:#ede4ff}
+.care-page .words-entry .words-entry-icon {background:#ffffff17;color:white;border-color:#ffffff40}
+.care-page .words-entry .words-entry-action {background:white;color:#543487;border-radius:13px}
+.care-page .care-content :is(.paper-panel,.daily-card) h2 {color:#38264c;font:700 clamp(20px,2vw,25px)/1.4 system-ui,sans-serif}
+.care-page .david-mood-options label > span {background:#f9f7fd;border-color:#ece6f4;min-height:76px;gap:6px;color:#594b6a}
+.care-page .david-mood-options input:checked + span {box-shadow:inset 0 0 0 1px #8755c2;background:#efe5ff;color:#512381;border-color:#8755c2}
+.care-page .david-mood-options input:checked + span::after {content:"✓";position:absolute;right:8px;top:5px;font-size:13px}
+.care-page .daily-card textarea {background:#fbfaff;border-color:#e5dfef;border-radius:14px;line-height:1.65}
+@media(min-width:850px) {
+  .care-page .david-mood-options {grid-template-columns:repeat(6,minmax(0,1fr))}
+  .care-page .david-mood-options label > span {min-height:90px}
+}
+@media(max-width:600px) {
+  #care-app .care-page .words-entry {padding:16px}
+}
