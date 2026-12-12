@@ -31,6 +31,21 @@ async function req(role,path,method='GET',body,status=200){
   return r.headers.get('Content-Type')?.startsWith('image/')?new Uint8Array(await r.arrayBuffer()):r.json();
 }
 try{
+  const day='2026-11-30',calendar='/daily/david',own='/care'+calendar;
+  const edit={day,note:'November',level:'good',calendarEdit:true};
+  await req('care',own,'PUT',{...edit,calendarEdit:false},409);
+  await req('care',own,'PUT',edit);
+  await req('care',own,'PUT',{...edit,note:'edited'});
+  await req('user',own,'PUT',edit,401);
+  for(const bad of ['2026-12-04','2026-02-30']){
+    await req('care',own,'PUT',{...edit,day:bad},400);
+    await req('user','/mood','POST',{date:bad,level:'good'},400);
+  }
+  for(const note of ['first','second'])await req('user','/mood','POST',{date:day,level:'low',note},201);
+  const past=await req('user',calendar+'?day='+day);
+  assert.equal(past.entries.lynn.note,'second');assert.equal(past.entries.david.note,'edited');
+  assert.equal((await req('care',own)).mood,null);
+  assert.deepEqual((await req('care',own+'?month=2026-11')).days,{david:[day],lynn:[day]});
   await req(null,lynn+'overview','GET',null,401);
   await req('user',david+'inbox','GET',null,401);
   await req('david-words',david+'inbox','GET',null,401);

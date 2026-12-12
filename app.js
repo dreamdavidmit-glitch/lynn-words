@@ -214,7 +214,44 @@ function trackQuestion(){
 }
 function homeV2(){home();let d=deck(),rescue=d?M.rescueWords(state,d):[];if(rescue.length){let section=document.createElement('section');section.className='rescue-card panel';section.innerHTML=`<div class="rescue-icon">🩹</div><div><span class="tag">今日错词急救 · ${rescue.length} 个</span><h2>先把最容易卡住的词照顾好</h2><p>${rescue.slice(0,3).map(item=>`${E(item.word.word)}（${E(item.reasons[0])}）`).join('、')}${rescue.length>3?' 等':''}</p></div>${B('开始急救 →','rescue-start')}`;let target=A.querySelector('.today-card')||A.querySelector('.stats');target?.parentNode.insertBefore(section,target);}if(installPrompt&&!standalone()&&!local.get('installTip')){let tip=document.createElement('div');tip.className='notice tip install-tip';tip.innerHTML=`<span>📲 把小词窝安装到桌面，下次可以从图标打开。</span><span class="tip-actions">${B('安装到桌面','install-app','','compact')}${B('暂时不用','dismiss-tip','data-tip="installTip"','ghost compact')}</span>`;A.querySelector('.hero')?.insertAdjacentElement('beforebegin',tip);}}
 function reviewV2(){review();let d=deck(),rescue=d?M.rescueWords(state,d):[];let section=document.createElement('section');section.className=`panel rescue-panel ${rescue.length?'':'is-clear'}`;section.innerHTML=rescue.length?`<div class="section-head"><div><span class="tag">每天只安排 5～10 个</span><h2>🩹 错词专项急救</h2><p class="help">连续答错、反应偏慢或总是混淆的词，会自动来到这里。</p></div>${B(`开始急救 · ${rescue.length} 词`,'rescue-start')}</div><div class="rescue-list">${rescue.map(item=>`<article><strong>${E(item.word.word)}</strong><span>${item.reasons.map(E).join(' · ')}</span></article>`).join('')}</div>`:'<h2>✅ 今天没有需要急救的词</h2><p class="help">容易卡住的词已经处理过，或者目前还没有形成连续错误。</p>';A.querySelector('.page-heading')?.insertAdjacentElement('afterend',section);}
-function reportV2(){report();let calendar=M.activityCalendar(state),level=cell=>cell.attempts>=30?'high':cell.attempts>=12?'mid':cell.attempts||cell.minutes?'low':'none',section=document.createElement('section');section.className='panel activity-panel';section.innerHTML=`<div class="section-head"><div><span class="tag">${calendar.label}</span><h2>🗓️ 学习趋势日历</h2><p class="help">颜色只表示当天学习量，不排名，也不把休息标成失败。</p></div></div><div class="activity-weekdays">${['日','一','二','三','四','五','六'].map(day=>`<span>${day}</span>`).join('')}</div><div class="activity-calendar">${calendar.cells.map(cell=>`<div class="activity-day ${cell.inMonth?'':'outside'} ${cell.today?'today':''} is-${level(cell)}" title="${cell.date} · ${cell.attempts} 次练习 · 正确率 ${cell.accuracy===null?'—':Math.round(cell.accuracy*100)+'%'} · ${cell.minutes} 分钟"><span>${+cell.date.slice(8,10)}</span>${cell.attempts?`<small>${cell.attempts}题<br>${cell.accuracy===null?'':Math.round(cell.accuracy*100)+'%'}</small>`:''}</div>`).join('')}</div><div class="calendar-legend"><span>休息</span><i class="low"></i><i class="mid"></i><i class="high"></i><span>练得多一些</span></div>`;A.querySelector('.hardest-panel')?.insertAdjacentElement('beforebegin',section);}
+window.LynnCalendarSave=async ({level,note,date})=>{
+  if(replacing||!state||!window.LynnSync?.saveMood)throw Error('请先登录小词窝。');
+  const entry=M.recordMood(state,level,note,Date.now(),date);
+  if(date===M.day()&&deck())M.setDailyPlan(state,M.moodMode(level),deck(),state.settings);
+  if(!await save())throw Error('本机保存失败，请保留草稿并重试。');
+  if(!await window.LynnSync.saveMood(level,entry.note,date))throw Error('请重新登录后重试。');
+};
+function makeupCard(section){
+  const date=M.addDays(M.beijingDay(Date.now()),-1),old=state.wordMakeups?.[date];
+  const card=document.createElement('details');
+  card.className='makeup-card';
+  const recorded=state.studyDays.includes(date);
+  card.innerHTML='<summary>🔥 连续 '+M.streak(state).count+' 天 · '+(recorded?'昨天已学习':old?'昨天已补记 '+old.count+' 词':'补记昨天的单词')+'</summary>'+
+    '<p class="help">'+date+'（北京时间） · '+(recorded?'已自动记录，无需补记。':'填写昨天实际背过的词数。补记可接续火花，不改变今日目标、答题记录或复习安排。')+'</p>';
+  if(!recorded){
+    const form=document.createElement('form');
+    form.innerHTML='<label>昨天背了 <input type="number" inputmode="numeric" min="1" max="50000" required step="1"> 个词</label><button type="submit">'+(old?'修改补记':'确认补记')+'</button><small role="status"></small>';
+    const input=form.querySelector('input'),btn=form.querySelector('button'),status=form.querySelector('small');
+    input.value=old?.count||'';
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      if(replacing||btn.disabled)return;
+      btn.disabled=true;
+      try{
+        const count=input.valueAsNumber;
+        M.makeUpYesterday(state,date,count);
+        if(!await save())throw Error('本机未保存，请重试。');
+        if(section.isConnected){
+          const pos=window.scrollY;render();window.scrollTo(0,pos);
+          toast('已补记 '+date+' 的 '+count+' 词，连续 '+M.streak(state).count+' 天 🔥');
+        }
+      }catch(e){status.textContent=e.message;}finally{btn.disabled=false;}
+    };
+    card.append(form);
+  }
+  section.append(card);
+}
+function reportV2(){report();let calendar=M.activityCalendar(state),level=cell=>state.wordMakeups?.[cell.date]?'manual':cell.attempts>=30?'high':cell.attempts>=12?'mid':cell.attempts||cell.minutes?'low':'none',section=document.createElement('section');section.className='panel activity-panel';section.innerHTML=`<div class="section-head"><div><span class="tag">${calendar.label}</span><h2>🗓️ 学习趋势日历</h2><p class="help">颜色只表示当天学习量，不排名，也不把休息标成失败。</p></div></div><div class="activity-weekdays">${['日','一','二','三','四','五','六'].map(day=>`<span>${day}</span>`).join('')}</div><div class="activity-calendar">${calendar.cells.map(cell=>`<div class="activity-day ${cell.inMonth?'':'outside'} ${cell.today?'today':''} is-${level(cell)}" title="${cell.date} · ${cell.attempts} 次练习 · 正确率 ${cell.accuracy===null?'—':Math.round(cell.accuracy*100)+'%'} · ${cell.minutes} 分钟"><span>${+cell.date.slice(8,10)}</span>${state.wordMakeups?.[cell.date]?`<small>补记<br>${state.wordMakeups[cell.date].count}词</small>`:cell.attempts?`<small>${cell.attempts}题<br>${cell.accuracy===null?'':Math.round(cell.accuracy*100)+'%'}</small>`:''}</div>`).join('')}</div><div class="calendar-legend"><span>休息</span><i class="low"></i><i class="mid"></i><i class="high"></i><span>练得多一些</span></div>`;makeupCard(section);A.querySelector('.hardest-panel')?.insertAdjacentElement('beforebegin',section);}
 function settingsV2(){settings();let audio=A.querySelector('.settings-grid section:nth-of-type(2)');if(audio){let label=document.createElement('label');label.className='check big-check';label.innerHTML=`<input name="autoAdvance" type="checkbox" ${state.settings.autoAdvance!==false?'checked':''}>答对后自动跳到下一题`;audio.querySelector('.big-check')?.insertAdjacentElement('afterend',label);let help=document.createElement('p');help.className='help';help.textContent='关闭后答案会一直停留，直到手动继续；下一题读音仍会提前缓存。';label.insertAdjacentElement('afterend',help);}let install=document.createElement('section');install.className='panel install-panel';install.innerHTML=`<div><h2>📲 安装到桌面</h2><p class="help">${standalone()?'已经安装好，可以像 App 一样独立打开。':isIOS?'在 Safari 点“分享”，再选“添加到主屏幕”。':installPrompt?'安装后可以从桌面图标打开，进入时仍需验证同步密码。':'可在浏览器菜单中选择“安装应用”或“创建快捷方式”。'}</p></div>${!standalone()?B('安装小词窝','install-app','','secondary'):''}`;A.querySelector('.about')?.insertAdjacentElement('beforebegin',install);}
 async function initSync(){if(!window.LynnSync)return;window.LynnSync.init({model:M,getState:()=>state,getSavedState:()=>replacing||failedReplacement||failedSave?null:committed,getPresence:()=>({studying:route==='study'}),applyState:replaceLocal,notify:toast});await window.LynnSync.bootstrap();}
 try{state=await M.load();committed=M.validate(state);await initSync();if(!state.decks.length)await cet4();render();openingWelcome();window.LynnSync?.showSetup?.();if(birthday())toast('🎂 今天是 Lynn 的生日！小紫怪准备了一点小惊喜');if(!/Firefox/.test(navigator.userAgent))navigator.storage?.persist?.().catch(()=>{});}catch(err){state=state||M.fresh();error=why(err);try{await initSync();}catch(_){}render();openingWelcome();window.LynnSync?.showSetup?.();}

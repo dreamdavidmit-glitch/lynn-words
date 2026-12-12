@@ -290,7 +290,7 @@
   function makeMoodCalendar(){
     const section=node('section');section.className='daily-card mood-calendar';
     section.id='mood-calendar';
-    section.innerHTML='<div class="daily-eyebrow">OUR LITTLE DAYS</div><h2>心情日历</h2><p>点一天，看看两个人那天留下了什么。空白只是没写。</p><div class="mood-cal-head"><button type="button" data-move="-1" aria-label="上个月">‹</button><strong data-month aria-live="polite">心情日历</strong><button type="button" data-move="1" aria-label="下个月">›</button></div><div class="mood-cal-days" aria-hidden="true"></div><div class="mood-cal-grid" role="group" aria-label="选择日期"></div><div class="mood-cal-legend"><span><i class="david-dot"></i>David</span><span><i class="lynn-dot"></i>Lynn</span><button type="button" data-today>回到今天</button></div><p class="daily-status" data-calendar-status role="status"></p><button type="button" data-calendar-retry hidden>重试</button><div class="mood-cal-read" aria-live="polite"></div>';
+    section.innerHTML='<div class="daily-eyebrow">OUR LITTLE DAYS</div><h2>心情日历</h2><p>选一天，看看彼此的心情，也可以补记或修改自己的记录。</p><div class="mood-cal-head"><button type="button" data-move="-1" aria-label="上个月">‹</button><strong data-month aria-live="polite">心情日历</strong><button type="button" data-move="1" aria-label="下个月">›</button></div><div class="mood-cal-days" aria-hidden="true"></div><div class="mood-cal-grid" role="group" aria-label="选择日期"></div><div class="mood-cal-legend"><span><i class="david-dot"></i>David</span><span><i class="lynn-dot"></i>Lynn</span><button type="button" data-today>回到今天</button></div><p class="daily-status" data-calendar-status role="status"></p><button type="button" data-calendar-retry hidden>重试</button><div class="mood-cal-read" aria-live="polite"></div>';
     const find=s=>section.querySelector(s),grid=find('.mood-cal-grid'),display=find('.mood-cal-read'),feedback=find('[data-calendar-status]'),retry=find('[data-calendar-retry]');
     let today='',month='',selected='',index={david:[],lynn:[]},desired='current',monthGeneration=0,dayGeneration=0,mode=null,retryAction=null;
     let loadedMonth='',shownDetail='';
@@ -324,9 +324,46 @@
         btn.disabled=key>today;
       }
     }
+    const drafts=new Map();
+    let editing='',posting=false;
+    function edit(date,value,article,button){
+      if(posting)return;
+      editing=date;button.hidden=true;
+      const form=node('form');form.className='calendar-editor';
+      form.innerHTML='<div class="david-mood-options">'+moodOptions()+'</div><textarea rows="3" aria-label="心情文字" placeholder="想给这一天留点什么？"></textarea><div><button type="submit">保存心情</button> <button type="button">取消</button></div><small role="status"></small>';
+      const field=form.querySelector('textarea'),status=form.querySelector('small'),draft=drafts.get(date)||value;
+      field.value=draft?.note||'';
+      for(const radio of form.elements.level)radio.checked=radio.value===draft?.level;
+      const data=()=>({level:form.elements.level.value||null,note:field.value.trim()});
+      form.oninput=()=>drafts.set(date,{...data(),note:field.value});
+      form.querySelector('[type=button]').onclick=()=>{drafts.delete(date);editing='';form.remove();button.hidden=false;};
+      form.onsubmit=async e=>{
+        e.preventDefault();if(posting)return;
+        const item=data();
+        if(!item.level&&(!care||!item.note)){status.textContent='请选择心情。';return;}
+        posting=true;status.textContent='正在保存…';
+        for(const el of form.elements)el.disabled=true;
+        try{
+          if(care){
+            const saved=await api(davidPath,{method:'PUT',...jsonBody({day:date,calendarEdit:true,...item})});
+            if(saved.day!==date)throw Error('日期不一致，请刷新重试。');
+            section.dispatchEvent(new CustomEvent('calendar-saved',{detail:saved}));
+          }else await window.LynnCalendarSave({...item,date});
+          drafts.delete(date);editing='';
+          if(section.isConnected&&selected===date){
+            shownDetail='';await load(month,{quiet:true});
+            if(!form.isConnected)feedback.textContent=date+' 的心情已保存。';
+            else {form.remove();button.hidden=false;feedback.textContent='已保存，重新选择日期可查看。';}
+          }
+        }catch(err){status.textContent=err.message||'保存失败，请重试。';}
+        finally{posting=false;for(const el of form.elements)el.disabled=false;}
+      };
+      article.append(form);field.focus();
+    }
     function error(message,again){feedback.textContent=message;retryAction=again;retry.hidden=false;}
     async function choose(date,{quiet=false}={}){
-      const turn=++dayGeneration;selected=date;paint();
+      if(quiet&&editing)return;
+      editing='';const turn=++dayGeneration;selected=date;paint();
       if(!quiet)display.replaceChildren(node('p','正在打开 '+date+'…'));
       try{
         const result=await api(davidPath+'?day='+date);
@@ -339,6 +376,12 @@
           article.append(node('h3',title));
           if(Object.hasOwn(moodChoices,value?.level))article.append(moodBadge(value.level));
           article.append(moodText(value?.note||(value?'只选择了心情，没有留下文字。':title+' 这天没有留记录。')));
+          if(role===(care?'david':'lynn')){
+            const button=node('button',drafts.has(date)?'继续编辑':value?'编辑这天的心情':date===today?'记录今天的心情':'补记这天的心情');
+            button.type='button';button.className='calendar-edit';
+            button.onclick=()=>edit(date,value,article,button);article.append(button);
+            if(drafts.has(date))edit(date,value,article,button);
+          }
           return article;
         });
         display.replaceChildren(node('h3',date.replaceAll('-',' / ')),...entries);
@@ -349,11 +392,13 @@
       }
     }
     async function load(target='current',{quiet=false,jump=false}={}){
+      if(quiet&&editing)return;
       const turn=++monthGeneration;desired=target;mode=true;
       if(!quiet){++dayGeneration;retry.hidden=true;feedback.textContent='正在翻日历…';}
       try{
         const next=await api(davidPath+'?month='+encodeURIComponent(target));
         if(turn!==monthGeneration||!section.isConnected)return;
+        if(quiet&&editing)return;
         const oldMonth=month,previous=selected;today=next.today;month=next.month;index=next.days;
         selected=jump?today:previous.startsWith(month+'-')&&previous<=today?previous:today.startsWith(month+'-')?today:
           [...new Set([...index.david,...index.lynn])].sort().at(-1)||month+'-01';
@@ -364,6 +409,7 @@
         if(turn===monthGeneration&&section.isConnected&&!quiet)error('日历暂时没连上，请重试。',()=>load(target,{jump}));
       }finally{if(turn===monthGeneration)mode=null;}
     }
+    section.addEventListener("click",e=>{if(posting){e.preventDefault();e.stopPropagation();}},true);
     grid.onclick=e=>{const btn=e.target.closest('button[data-date]');if(btn){retry.hidden=true;feedback.textContent='';choose(btn.dataset.date);}};
     for(const btn of section.querySelectorAll('[data-move]'))btn.onclick=()=>{if(month)load(monthStep(month,Number(btn.dataset.move)));};
     find('[data-today]').onclick=()=>load('current',{jump:true});
@@ -442,6 +488,11 @@
           save.disabled=busy||loading||!davidDay||(!pick&&!value)||(value===(davidSaved?.note||'')&&pick===(davidSaved?.level||null));
           clear.hidden=!davidSaved;clear.disabled=busy||loading;
         };
+        davidCalendar.section.addEventListener('calendar-saved',({detail})=>{
+          if(detail.day!==davidDay)return;
+          const clean=field.value.trim()===(davidSaved?.note||'')&&level()===(davidSaved?.level||null);
+          davidSaved=detail.mood;if(clean)apply(davidSaved);update();
+        });
         const load=async()=>{
           if(busy||loading)return;
           const previous=edits,clean=field.value.trim()===(davidSaved?.note||'')&&level()===(davidSaved?.level||null);

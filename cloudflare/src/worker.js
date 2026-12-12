@@ -133,7 +133,8 @@ async function stateSummaryFromPayload(payload, encoding) {
       if ((Number(progress?.longTermSuccesses) || 0) > 0) remembered++;
     }
   }
-  const studyDates = [...new Set(Array.isArray(state.studyDays) ? state.studyDays.filter(value => /^\d{4}-\d{2}-\d{2}$/.test(value)) : [])].sort();
+  const studyDates = [...new Set([...(Array.isArray(state.studyDays)?state.studyDays:[]),
+    ...Object.keys(state.wordMakeups||{})].filter(value=>validDay(value)&&value<=dailyClock().day))].sort();
   let streak = 0;
   if (studyDates.length) {
     let cursor = studyDates[studyDates.length - 1];
@@ -666,18 +667,22 @@ async function davidDaily(request,env,care,clock,query){
   }
   if(care&&request.method==='PUT'){
     const body=await writtenTextJSON(request);
-    if(body?.day!==clock.day)return reply({error:'已经跨到新的一天。下面的草稿还在，请确认后再保存。',day:clock.day},409);
+    const target=body?.day;
+    if(body?.calendarEdit===true){
+      if(!validDay(target)||target>clock.day||new Date(target+'T12:00:00Z').toISOString().slice(0,10)!==target)
+        return reply({error:'请选择今天或过去的日期。'},400);
+    }else if(target!==clock.day)return reply({error:'已经跨到新的一天。下面的草稿还在，请确认后再保存。',day:clock.day},409);
     if(typeof body.note!=='string')return reply({error:'请填写有效的心情文字。'},400);
     const note=body.note.trim(),level=body.level??null;
     if(level!==null&&(!moodBucket(level)||typeof level!=='string'))return reply({error:'请选择有效的心情。'},400);
     if(new TextEncoder().encode(note).byteLength>512*1024)return reply({error:'这次记录太长，超出了单条存储容量。'},413);
     if(!note&&level===null){
-      await db.prepare('DELETE FROM david_daily_moods WHERE day=?').bind(clock.day).run();
-      return reply({day:clock.day,mood:null});
+      await db.prepare('DELETE FROM david_daily_moods WHERE day=?').bind(target).run();
+      return reply({day:target,mood:null});
     }
     const updatedAt=new Date(clock.now).toISOString();
-    const row=await db.prepare('INSERT INTO david_daily_moods(day,note,updated_at,level) VALUES(?,?,?,?) ON CONFLICT(day) DO UPDATE SET note=excluded.note,updated_at=excluded.updated_at,level=CASE WHEN ? THEN excluded.level ELSE david_daily_moods.level END RETURNING day,note,updated_at AS updatedAt,level').bind(clock.day,note,updatedAt,level,Object.hasOwn(body,'level')?1:0).first();
-    return reply({day:clock.day,mood:row});
+    const row=await db.prepare('INSERT INTO david_daily_moods(day,note,updated_at,level) VALUES(?,?,?,?) ON CONFLICT(day) DO UPDATE SET note=excluded.note,updated_at=excluded.updated_at,level=CASE WHEN ? THEN excluded.level ELSE david_daily_moods.level END RETURNING day,note,updated_at AS updatedAt,level').bind(target,note,updatedAt,level,Object.hasOwn(body,'level')?1:0).first();
+    return reply({day:target,mood:row});
   }
   if(request.method!=='GET')return reply({error:'不支持此操作。'},405);
   const monthQuery=query.get('month'), month=monthQuery==='current'?clock.day.slice(0,7):monthQuery, selected=query.get('day');
@@ -1162,7 +1167,7 @@ async function recordMood(request, env) {
   if (!await userAuthorized(request, env)) return json(request, env, {error:'请先连接云端进度。'}, 401);
   const body = await writtenTextJSON(request), choice = String(body?.level || ''), note = typeof body?.note === 'string' ? body.note.trim() : '', moodDate = String(body?.date || '');
   const level=moodBucket(choice),feeling=choice!==level?choice:null;
-  if (!level || !validDay(moodDate)) return json(request, env, {error:'今天的心情格式不正确。'}, 400);
+  if (!level || !validDay(moodDate) || moodDate>dailyClock().day || new Date(moodDate+'T12:00:00Z').toISOString().slice(0,10)!==moodDate) return json(request, env, {error:'今天的心情格式不正确。'}, 400);
   const createdAt = new Date().toISOString();
   await env.DB.prepare('INSERT INTO moods (mood_date, level, note, created_at, feeling) VALUES (?, ?, ?, ?, ?)').bind(moodDate, level, note, createdAt, feeling).run();
   await env.DB.prepare('DELETE FROM moods WHERE id NOT IN (SELECT id FROM moods ORDER BY id DESC LIMIT 400)').run();

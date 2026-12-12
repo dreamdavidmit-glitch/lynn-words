@@ -23,7 +23,17 @@
   function uuid(prefix) { return prefix + '-' + (root.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)); }
   function fresh() { return {version: VERSION, decks: [], settings: {...DEFAULT_SETTINGS}, activeDeckId: null, studyDays: [], dailyLog: {}, dailyPlan: null, moodLog: {}}; }
   function markStudyDay(state, now = Date.now()) { checkStamp(now); const today = day(now); if (!Array.isArray(state.studyDays)) state.studyDays = []; if (!state.studyDays.includes(today)) { state.studyDays.push(today); state.studyDays.sort(); if (state.studyDays.length > 3660) state.studyDays.splice(0, state.studyDays.length - 3660); } return state.studyDays; }
-  function streak(state, now = Date.now()) { const days = new Set(Array.isArray(state.studyDays) ? state.studyDays : []); let cursor = day(now), count = 0; if (!days.has(cursor)) cursor = addDays(cursor, -1); while (days.has(cursor)) { count++; cursor = addDays(cursor, -1); } return {count, today: days.has(day(now)), total: days.size}; }
+  const beijingDay = now => new Date(now+28800000).toISOString().slice(0,10);
+  function makeUpYesterday(state,date,count,now=Date.now()){
+    checkStamp(now);
+    if(date!==addDays(beijingDay(now),-1))throw Error('已跨日，请重新打开学习日历。');
+    if(!Number.isInteger(count)||count<1||count>MAX_WORDS)throw Error('请填写昨天实际学习的单词数。');
+    if(state.studyDays?.includes(date))throw Error('昨天已有学习记录，无需补记。');
+    state.wordMakeups ||= {};
+    state.wordMakeups[date]={count,createdAt:now};
+    return streak(state,now);
+  }
+  function streak(state, now = Date.now()) { const days = new Set([...(state.studyDays||[]),...Object.keys(state.wordMakeups||{})]); let cursor = beijingDay(now), count = 0; if (!days.has(cursor)) cursor = addDays(cursor, -1); while (days.has(cursor)) { count++; cursor = addDays(cursor, -1); } return {count, today: days.has(beijingDay(now)), total: days.size}; }
   function dailyEntry(state, now = Date.now()) {
     checkStamp(now); const key = day(now);
     if (!isRecord(state.dailyLog)) state.dailyLog = {};
@@ -43,17 +53,17 @@
     if (typeof right !== 'boolean') throw new Error('答题结果必须是对或错。');
     const entry = dailyEntry(state, now); entry.attempts++; entry.correct += right ? 1 : 0; entry.wrong += right ? 0 : 1; markStudyDay(state, now); return entry;
   }
-  function recordMood(state, level, note = '', now = Date.now()) {
+  function recordMood(state, level, note = '', now = Date.now(), date = day(now)) {
     checkStamp(now);
     const bucket=moodBucket(level);
     if(!bucket)throw new Error('请选择今天的心情。');
     const text = cleanText(note, Infinity, '今日心情');
     if (!isRecord(state.moodLog)) state.moodLog = {};
-    const date = day(now);
+    if(!validDay(date)||date>beijingDay(now))throw Error('只能记录今天或过去的心情。');
     state.moodLog[date] = {level:bucket, ...(bucket!==level?{feeling:level}:{}), note: text, createdAt: now};
     const keys = Object.keys(state.moodLog).filter(validDay).sort();
     if (keys.length > 400) for (const old of keys.slice(0, keys.length - 400)) delete state.moodLog[old];
-    state.dailyPlan = null;
+    if(date===day(now))state.dailyPlan = null;
     return state.moodLog[date];
   }
   function cleanText(value, max, label, empty = true) {
@@ -382,6 +392,11 @@
       const localAttempts = localEntry.attempts || 0, remoteAttempts = remoteEntry.attempts || 0, preferred = remoteAttempts > localAttempts ? remoteEntry : localEntry;
       out.dailyLog[date] = {activeMs: Math.max(localEntry.activeMs || 0, remoteEntry.activeMs || 0), attempts: preferred.attempts || 0, correct: preferred.correct || 0, wrong: preferred.wrong || 0, rescueDone: [...new Set([...(localEntry.rescueDone || []), ...(remoteEntry.rescueDone || [])])].slice(-100)};
     }
+    for(const [date,item] of Object.entries(remote.wordMakeups||{})){
+      out.wordMakeups ||= {};
+      if(!out.wordMakeups[date]||out.wordMakeups[date].createdAt<item.createdAt)out.wordMakeups[date]=item;
+    }
+    for(const date of out.studyDays)if(out.wordMakeups)delete out.wordMakeups[date];
     for (const [date, remoteMood] of Object.entries(remote.moodLog || {})) {
       const localMood = out.moodLog?.[date];
       if (!localMood || remoteMood.createdAt > localMood.createdAt) out.moodLog[date] = remoteMood;
@@ -461,6 +476,15 @@
     if (raw.activeDeckId != null && !deckIds.has(raw.activeDeckId)) throw new Error('当前词表已经不存在。');
     state.activeDeckId = raw.activeDeckId ?? null;
     if (raw.studyDays != null) { if (!Array.isArray(raw.studyDays) || raw.studyDays.length > 3660 || raw.studyDays.some(d => !validDay(d))) throw new Error('打卡记录格式不正确。'); state.studyDays = [...new Set(raw.studyDays)].sort(); }
+    if(raw.wordMakeups!=null){
+      if(!isRecord(raw.wordMakeups)||Object.keys(raw.wordMakeups).length>3660)throw Error('补记格式不正确。');
+      state.wordMakeups={};
+      for(const [date,item] of Object.entries(raw.wordMakeups)){
+        if(!validDay(date)||!validStamp(item?.createdAt)||date!==addDays(beijingDay(item.createdAt),-1))
+          throw Error('补记日期不正确。');
+        state.wordMakeups[date]={count:integer(item.count,1,MAX_WORDS,'补记词数'),createdAt:item.createdAt};
+      }
+    }
     if (raw.dailyLog != null) {
       if (!isRecord(raw.dailyLog) || Object.keys(raw.dailyLog).length > 400) throw new Error('每日学习记录格式不正确。');
       state.dailyLog = {};
@@ -549,7 +573,7 @@
     });
     saveQueue = operation; return operation;
   }
-  const api = {VERSION, APP_ID, DB_NAME, DEFAULT_SETTINGS, LONG_TERM_GAP_MS, SLOW_RESPONSE_MS, day, addDays, markStudyDay, streak, recordStudyTime, recordDailyAnswer, recordMood, moodMode, recommendDailyPlans, dailyPlan, setDailyPlan, weeklyReport, activityCalendar, rescueWords, markRescueDone, mergeStates, validDay, daysBetween, fresh, createDeck, updateDeckWords, wordState, see, answer, reviewInfo, dueWords, reviewBatch, nextNewWords, stats, shuffle, overlap, chooseOptions, validate, validatedSettings, exportBackup, importBackup, load, save};
+  const api = {VERSION, APP_ID, DB_NAME, DEFAULT_SETTINGS, LONG_TERM_GAP_MS, SLOW_RESPONSE_MS, day, addDays, beijingDay, makeUpYesterday, markStudyDay, streak, recordStudyTime, recordDailyAnswer, recordMood, moodMode, recommendDailyPlans, dailyPlan, setDailyPlan, weeklyReport, activityCalendar, rescueWords, markRescueDone, mergeStates, validDay, daysBetween, fresh, createDeck, updateDeckWords, wordState, see, answer, reviewInfo, dueWords, reviewBatch, nextNewWords, stats, shuffle, overlap, chooseOptions, validate, validatedSettings, exportBackup, importBackup, load, save};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.PublicModel = api;
 })(typeof window !== 'undefined' ? window : globalThis);
