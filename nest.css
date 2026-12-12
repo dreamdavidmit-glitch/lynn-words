@@ -1,0 +1,143 @@
+/* Shared illustrated entrances */
+:root {
+  --nest-ink:#30263f;
+  --nest-accent:#69449c;
+  --nest-line:#e9e3ef;
+  --nest-shadow:0 6px 24px #46345c08;
+}
+body .sync-entry-layer, #care-app .login-wrap {
+  background:radial-gradient(ellipse at 85% 90%,#ffece1,transparent 55%),linear-gradient(135deg,#e9e3fa,#faf6fc);
+}
+#care-app .login-wrap {background:linear-gradient(132deg,#dbdff7,#f7f0fa 65%,#efdfeb)}
+body .sync-entry-layer .sync-required, #care-app .login-paper {
+  display:grid;
+  grid-template-columns:46% minmax(0,1fr);
+  grid-template-rows:1fr auto auto auto 1fr;
+  align-items:center;
+  gap:0;
+  width:min(900px,100%);
+  max-width:900px;
+  min-height:0;
+  padding:0;
+  border:1px solid #fff;
+  border-radius:28px;
+  background:#fffdfc;
+  color:var(--nest-ink);
+  box-shadow:0 24px 70px #432a6920;
+}
+.sync-required > :is(.sync-entry-brand,h2,#sync-login-description,.sync-login-form,.sync-login-help),
+#care-app .login-paper > :is(.login-copy,.login-brand) {
+  grid-column:2;
+  margin-inline:clamp(24px,4vw,54px);
+}
+.sync-required .nest-sky, #care-app .login-paper .login-friend {
+  grid-area:1/1/6/2;
+  align-self:stretch;
+  min-height:500px;
+  border-radius:27px 0 0 27px;
+  background:center 45%/cover url("assets/checkin/checkin-11.webp") #c4afd9;
+}
+#care-app .login-paper .login-friend {background-image:url("assets/checkin/checkin-08.webp")}
+#care-app .login-friend::before,#care-app .login-friend::after {display:none}
+.sync-required .sync-entry-brand,#care-app .login-paper .login-brand {align-self:end;margin-block:36px 26px}
+#care-app .login-paper .login-copy {grid-row:2/3;padding:0;margin-block:0 38px;align-self:start}
+#care-app .login-paper .login-brand {position:static}
+#care-app .login-copy form {margin-top:20px}
+#care-app .login-copy .paper-label {display:none}
+#care-app .login-copy h1, .sync-entry-layer .sync-required h2 {
+  color:var(--nest-ink);
+  font:750 clamp(26px,2.6vw,34px)/1.35 system-ui,sans-serif;
+  margin-block:0 10px;
+  letter-spacing:-.04em;
+}
+.sync-entry-layer .sync-required #sync-login-description,#care-app .login-copy > p {
+  color:#766e80;font-size:14px;line-height:1.8;margin-block:0 24px;
+}
+.sync-required .sync-login-help {align-self:start;margin-bottom:32px}
+.sync-entry-layer .sync-required .sync-login-main,#care-app .login-copy .primary {
+  background:var(--nest-accent);min-height:48px;border-radius:14px;
+}
+@media(max-width:740px),(max-height:560px){
+  body .sync-entry-layer .sync-required,#care-app .login-paper {
+    display:flex;flex-direction:column;align-items:stretch;max-width:440px;border-radius:22px;
+  }
+  .sync-required .nest-sky,#care-app .login-paper .login-friend {
+    order:-1;flex:none;min-height:0;height:clamp(120px,24svh,210px);border-radius:21px 21px 0 0;
+  }
+  .sync-required .sync-entry-brand,#care-app .login-paper .login-brand {align-self:start;margin-block:22px 16px}
+  .sync-required .sync-login-help,#care-app .login-paper .login-copy {margin-bottom:24px;align-self:stretch}
+}
+@media(max-height:610px){
+  .sync-required .nest-sky,#care-app .login-paper .login-friend {display:none}
+}
+
+/* Study desk */
+body:has(.shell) {background:#f8f7fb}
+.shell .sidebar {background:#fffdfd;border-color:var(--nest-line)}
+.shell .nav-icon svg {display:block;margin:auto}
+.shell .nav button.active {background:#eee7fb;color:#593588;box-shadow:none}
+.shell[data-route=home] .main :is(.daily-planner,.stats,.learning-focus,.weekly-teaser),
+body .mood-calendar {
+  background:white;
+  border:1px solid var(--nest-line);
+  box-shadow:var(--nest-shadow);
+  border-radius:22px;
+}
+.shell[data-route=home] .main .learning-focus {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:24px;
+  padding:clamp(24px,3vw,44px);
+  background:linear-gradient(90deg,#fffbf6 37%,#fffbf6ea 45%,transparent 70%),
+    right 60% / 64% auto no-repeat url("assets/checkin/checkin-02.webp") #fffbf6;
+}
+.main .learning-focus .focus-copy {width:60%}
+.main .learning-focus .focus-label {color:#825389;letter-spacing:.08em;font-size:13px}
+.focus-label span {margin-inline:6px;color:#bf8641}
+.main .learning-focus #learning-title {color:var(--nest-ink);font-size:clamp(26px,3vw,38px);line-height:1.3;overflow-wrap:anywhere}
+.main .learning-focus .focus-progress {width:min(360px,50%);background:none;border:0;box-shadow:none;padding:0}
+.main .learning-focus .focus-actions .btn {min-height:48px;border-radius:14px}
+.main .learning-focus .focus-cta {background:var(--nest-accent);box-shadow:0 5px 14px #613c9b26}
+.main .daily-planner .planner-head {display:block}
+.main .daily-planner .plan-option {border-radius:16px;box-shadow:none}
+.main .daily-planner .plan-option.active {background:#f3edff;color:#593588;border:2px solid #9168c1;box-shadow:none}
+.main .daily-planner .plan-option.active :is(small,span,strong,i) {color:inherit}
+.main .daily-planner .plan-option.active i {background:#e5d7ff}
+.main .stats .stat strong {color:#513771}
+body .mood-calendar .mood-cal-grid button:not([aria-pressed=true]) {background:#faf8fc;border-color:transparent;color:#423751}
+body .mood-calendar .mood-cal-grid button[aria-pressed=true] {background:var(--nest-accent);color:white}
+body .mood-calendar .mood-cal-grid button {border-radius:12px;min-height:44px;font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+  .shell[data-route=home] .main .learning-focus {
+    padding:20px;gap:16px;
+    background:linear-gradient(0deg,#fffbf6 calc(100% - 166px),transparent calc(100% - 110px)),
+      linear-gradient(90deg,#fffbf6 40%,#fffbf6d9 49%,transparent 74%),
+      right -18px top -48px / max(68%,230px) auto no-repeat url("assets/checkin/checkin-02.webp") #fffbf6;
+  }
+  .main .learning-focus :is(.focus-copy,.focus-progress) {width:100%}
+  .main .learning-focus #learning-title {max-width:65%;font-size:clamp(19px,5.85vw,26px);text-wrap:pretty}
+  #care-app .login-paper .login-friend {background-position:center 30%}
+  .main .learning-focus .title-divider {display:block;font-size:0}
+  .main .learning-focus .focus-context {max-width:64%;font-size:13px}
+  .main .learning-focus .focus-label {font-size:11px;letter-spacing:0}
+  .main .learning-focus .focus-actions {margin-top:22px}
+  .shell .nav button.active {color:#5b3589;background:#eee7fb}
+}
+
+@media(min-width:741px) and (min-height:561px) {
+  #care-app .login-paper {grid-template-rows:1fr auto 1fr}
+  #care-app .login-paper .login-friend {grid-row:1/4}
+  #care-app .login-paper .login-copy {margin-bottom:0}
+  #care-app .login-paper .login-brand {margin-top:24px}
+}
+@media(max-height:450px) {
+  .sync-required .sync-entry-brand,#care-app .login-paper .login-brand {margin-block:12px}
+  .sync-entry-layer .sync-required #sync-login-description,#care-app .login-copy > p {margin-bottom:8px;font-size:12px}
+  #care-app .login-copy form {margin-top:8px}
+}
+@media(hover:hover) {
+  .main .daily-planner .plan-option:hover,.mood-calendar .mood-cal-grid button:enabled:hover {outline:2px solid #aa91cd;outline-offset:-2px}
+  .main .learning-focus .focus-cta:hover,.sync-entry-layer .sync-required .sync-login-main:hover,#care-app .login-copy .primary:hover {background:#573483}
+}
