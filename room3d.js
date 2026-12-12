@@ -1,3 +1,4 @@
+import { frameValley } from './room-valley-forest.js';
 import { flutedPanel, contactShadows, readingNook } from './room-bedside.js';
 import * as THREE from './vendor/three/three.module.min.js';
 import { GLTFLoader } from './vendor/three/addons/loaders/GLTFLoader.js';
@@ -288,8 +289,8 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
       movingSun:{value:skyLight===exterior.sunset ? 1 : 0},
       moonMap:{value:moonMap}, moonFixed:{value:skyLight===exterior.lake ? 1 : 0},
       moonAngles:{value:new THREE.Vector3(-.155,.293,skyLight===exterior.lake ? .0185 : .012)},
-      nightStars:{value:skyLight===exterior.stars ? .7 : 0}
-    }, defines:{...(harborFlashes ? {VALLEY_FLASH:1} : {}),...(valley.enabled ? {VALLEY_UHD:1} : {}),...(showMoon ? {VALLEY_MOON:1} : {})},
+      nightStars:{value:skyLight===exterior.stars ? .7 : skyLight===exterior.snow ? .34 : 0}
+    }, defines:{...(skyLight===exterior.snow || skyLight.snowCover ? {WINTER_LIGHT:1} : {}),...(harborFlashes ? {VALLEY_FLASH:1} : {}),...(valley.enabled ? {VALLEY_UHD:1} : {}),...(showMoon ? {VALLEY_MOON:1} : {})},
     side:THREE.BackSide, depthWrite:true,
     vertexShader:`varying vec3 direction;
       void main() {
@@ -324,6 +325,14 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
         vec2 dx=dFdx(p),dy=dFdy(p);
         float phase=movingSun*smoothstep(.06,1.,skyTime);
         vec3 sky=valleyPhoto(p,phase,dx,dy);
+        #ifdef WINTER_LIGHT
+        // Broaden only warm village lights, leaving the moon and snow crisp.
+        if (uv.y<.42 && uv.y>.15) {
+          vec3 lamps=textureLod(valleyPreview,p,3.4).rgb;
+          float amber=max(0.,lamps.r-lamps.b*.98);
+          sky+=vec3(1.,.46,.15)*amber*.35;
+        }
+        #endif
         if(movingSun>.5 && valleyAfterReady>.5 && land>.5 && phase>.01 && phase<.99) {
           vec3 late = textureGrad(valleyAfter,p,dx,dy).rgb;
           float warm = smoothstep(.02,.12,late.r-max(late.g,late.b));
@@ -337,7 +346,10 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
         vec2 angles=vec2(atan(ray.x,ray.z),asin(clamp(ray.y,-1.0,1.0)));
         float dist=length((angles-valleySun)*vec2(cos(valleySun.y),1.0));
         float solar=movingSun*(1.0-smoothstep(.62,.79,skyTime))*(1.0-land);
-        sky += vec3(1.0,.43,.15)*exp(-dist*22.0)*solar*.11;
+        sky += vec3(1.0,.43,.15)*solar*(exp(-dist*19.0)*.22+exp(-dist*5.0)*.06);
+        // Thin backlit mist in the valley below the sunset.
+        float mist=exp(-abs(ray.y-.055)*10.)*land*exp(-abs(angles.x-valleySun.x)*2.);
+        sky+=vec3(1.,.52,.22)*mist*movingSun*(1.-phase)*.081;
         sky=mix(sky,vec3(1.0,.83,.58),(1.0-smoothstep(.011,.013,dist))*solar);
         #ifdef VALLEY_MOON
         vec2 m=(angles-moonAngles.xy)*vec2(cos(moonAngles.y),1.0)/moonAngles.z;
@@ -565,8 +577,8 @@ function buildOutdoorSnow(room, mobile, soft) {
         p.x+=.45*sin(seed*116.0+elapsed*.46+p.y*.47);
         vec4 eye=modelViewMatrix*vec4(p,1.0);
         gl_Position=projectionMatrix*eye;
-        gl_PointSize=clamp(pixels*strength*(.009+seed*.020)/max(1.0,-eye.z),1.25,6.0);
-        opacity=strength*(.32+.45*seed)*smoothstep(-.12,.14,p.y);
+        gl_PointSize=clamp(pixels*strength*(.017+seed*.034)/max(1.0,-eye.z),1.65,7.0);
+        opacity=strength*(.38+.46*seed)*smoothstep(-.12,.14,p.y)*(1.-smoothstep(10.,24.,-eye.z));
       }`,
     fragmentShader:`varying float opacity;
       void main(){vec2 q=gl_PointCoord*2.0-1.0;
@@ -1365,6 +1377,7 @@ export function mountRoom3D(stage, options = {}) {
   };
   const {room,davidRoom,valley,harborFlashes,valleyMask,duskPhase,valleySun,moonMap,windowGlass,balconyDoors} =
     buildRoom(scene,skyLight,windowQuality,options.theme || 'everyday');
+  const tintForest=frameValley(scene,{snow:snowNight || skyLight.snowCover,night,mobile});
   backdropRetry.onclick=valley.retry;
   const fireworks = harborFlashes ? buildHarborFireworks(room,scene,harborFlashes,mobile) : null;
   let fireworksTime = 0, fireworksPainted = false;
@@ -1653,6 +1666,7 @@ export function mountRoom3D(stage, options = {}) {
 
   const dusk = sunset ? mountDuskControl(sceneTools,preferences.dusk,(phase,label)=>{
     transition = duskPhase.value = phase;
+    tintForest(THREE.MathUtils.smoothstep(phase,.22,.98));
     updateNaturalLight(darkLevel);
     if (label !== daylightLabel) {
       daylightLabel = label;

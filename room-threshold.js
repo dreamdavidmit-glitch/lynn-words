@@ -212,6 +212,12 @@ export function mountThreshold({scene,stage,hud,canvas,box,camera,snow,shared,ch
       const p=camera.position;
       near=available?rooms.find(r=>Math.abs(p.x-doors[r].x)<1.45&&Math.abs(p.z-hallZ)<1.2):null;
       pane=available&&snow?rooms.find(r=>Math.abs(p.x-walls[r].x)<1.85&&p.z>2.85&&p.z<4.61):null;
+      // Keep the view clear from the desk. Restore contrast at writing distance.
+      if(snow) for(const r of rooms){
+        const w=walls[r], distance=Math.hypot(p.x-w.x,p.z-4.535);
+        const close=1-T.MathUtils.smoothstep(distance,2.56,4.2);
+        w.mesh.material.opacity=editing===r || pane===r ? 1 : .105+.895*close;
+      }
       doorBtn.hidden=!near;bellBtn.hidden=!near || (near==='lynn'?p.x>doors.lynn.x:p.x<doors.david.x);inkBtn.hidden=!pane;
       replyBtn.hidden=!arrival||arrival.until<Date.now()||suiteZone(p.x)!==arrival.room;
       inkHint.hidden=!pane||!fine.matches||!!editor;

@@ -7,7 +7,7 @@
   document.title=document.querySelector('[data-david-title]').textContent='David 的 3D 房间';
   stage.classList.add('is-loading');
   if(!window.LynnRoom3D)await new Promise((resolve,reject)=>{
-    const script=document.createElement('script');script.src='room3d.bundle.js?v=joinery-1';
+    const script=document.createElement('script');script.src='room3d.bundle.js?v=alpine-1';
     script.onload=resolve;script.onerror=()=>reject(Error('房间的 3D 资源暂时没读到。'));document.head.append(script);
   });
   const engine=window.LynnRoom3D;

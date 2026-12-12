@@ -15024,6 +15024,139 @@ var LynnRoom3D = (() => {
     }
   };
 
+  // room-valley-forest.js
+  function bough(snow, random) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 768;
+    canvas.height = 384;
+    const c = canvas.getContext("2d");
+    function shoot(x, y, length, angle, size2) {
+      c.save();
+      c.translate(x, y);
+      c.rotate(angle);
+      c.strokeStyle = snow ? "#213345" : "#363b28";
+      c.lineWidth = size2 * 0.3;
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.lineTo(length, 0);
+      c.stroke();
+      for (let i = 0; i < 46; i++) {
+        const u = i / 46, h = size2 * (1 - 0.64 * u) * (0.7 + random() * 0.7);
+        c.strokeStyle = snow ? ["#263849", "#172939", "#43596a"][i % 3] : ["#384e37", "#183028", "#899157"][i % 3];
+        c.lineWidth = 2 + random() * 3;
+        c.beginPath();
+        c.moveTo(length * u, 0);
+        c.lineTo(length * u + h * 0.85, (i % 2 ? 1 : -1) * h);
+        c.stroke();
+      }
+      if (snow && random() > 0.29) {
+        const drifts = 3 + Math.floor(random() * 5);
+        for (let k = 0; k < drifts; k++) {
+          const t = k / drifts, r = size2 * (1 - 0.5 * t) * (0.38 + random() * 0.67);
+          c.fillStyle = "#69819c";
+          c.beginPath();
+          c.ellipse(t * length, -r * 0.52, r * 1.54, r * 0.88, 0, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = random() > 0.4 ? "#b1c6de" : "#c3d6e9";
+          c.beginPath();
+          c.ellipse(t * length, -r * 0.93, r * 1.46, r * 0.66, -0.08, 0, Math.PI * 2);
+          c.fill();
+        }
+      }
+      c.restore();
+    }
+    for (let i = 0; i < 61; i++) {
+      const u = i / 61, x = 30 + 635 * u, y = 128 + 113 * Math.sin(u * 2.17);
+      const length = (1 - u * 0.56) * (113 + random() * 86);
+      shoot(x, y, length, i % 3 === 0 ? -0.52 - random() * 0.6 : 0.2 + random() * 0.63, 16 + random() * 10);
+    }
+    shoot(642, 225, 94, -0.43, 18);
+    c.fillStyle = "#685449";
+    c.fillRect(0, 0, 32, 32);
+    const map = new CanvasTexture(canvas);
+    map.colorSpace = SRGBColorSpace;
+    return map;
+  }
+  function frameValley(scene, { snow, night, mobile }) {
+    let seed = 19643;
+    const random = () => (seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296;
+    const map = bough(snow, random);
+    const forest = new Group();
+    forest.name = "Alpine terrace";
+    scene.add(forest);
+    const pos = [], uv = [], rgb = [], indices = [];
+    const trees = [
+      [-26, 11, 4.7],
+      [-23, 14, 2.45],
+      [-21, 12, -0.18],
+      [-13, 15, 0.82],
+      [-11.3, 11, 3.8],
+      [-8.7, 14, 5.8],
+      [-7.15, 10.85, 3.45],
+      [-4.45, 13, 0.63],
+      [-2.7, 11, -0.87],
+      [4.8, 14, 0.36],
+      [6.9, 12, 3.35],
+      [8.9, 10, 5.6],
+      [12, 15, 4.3]
+    ];
+    for (const [x, z, top2] of trees) {
+      const radius = 1.47 + random() * 0.58;
+      const height = top2 + 6.4;
+      const trunk = pos.length / 3;
+      for (let i = 0; i <= 6; i++) {
+        const angle = i * Math.PI / 3;
+        for (const base of [0, 1]) {
+          const r = base ? 0.081 : 6e-3;
+          pos.push(x + r * Math.cos(angle), top2 + 0.05 - height * base, z + r * Math.sin(angle));
+          rgb.push(0.42, 0.45, 0.49);
+          uv.push(0.02, 0.96);
+        }
+        const k = trunk + 2 * i;
+        if (i) indices.push(k - 2, k - 1, k, k, k - 1, k + 1);
+      }
+      const count = Math.ceil(height * (mobile ? 2.55 : 3.45)), n = mobile ? 6 : 8;
+      for (let row = 0; row < count; row++) {
+        const drop = row * height / count;
+        const span = 0.09 + radius * (1 - Math.exp(-drop * 0.267));
+        for (let j = 0; j < n; j++) {
+          const a = (j + 0.21 * random()) * Math.PI * 2 / n + row * 2.4;
+          const dx = Math.cos(a), dz = Math.sin(a);
+          const len = span * (0.68 + 0.53 * random());
+          const y = top2 - drop - random() * 0.24;
+          const tilt = 0.3 / (drop + 0.56) - 0.09 - 0.31 * random();
+          const shade = (0.51 + 0.6 * random()) * (0.85 + 0.22 * dx);
+          const roll = (j % 2 ? 1 : -1) * (0.24 + random() * 0.32);
+          const start = pos.length / 3;
+          for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
+            const d = len * (u - 0.035);
+            const lateral = len * (v - 0.65) * roll;
+            pos.push(x + d * dx - dz * lateral, y + len * (v - 0.65) * 0.56 + d * tilt, z + d * dz + dx * lateral);
+            const light = shade * (0.26 + 0.59 * v + 0.52 * u);
+            const rim2 = snow ? 0 : Math.max(0, dx * 0.8 + dz * 0.45) * u * v * shade * 1.72;
+            rgb.push(light + rim2 * 1.8, light + rim2, light + rim2 * 0.42);
+            uv.push(0.066 + 0.934 * u, v);
+          }
+          indices.push(start, start + 1, start + 2, start, start + 2, start + 3);
+        }
+      }
+    }
+    const geo = new BufferGeometry();
+    geo.setAttribute("position", new Float32BufferAttribute(pos, 3));
+    geo.setAttribute("uv", new Float32BufferAttribute(uv, 2));
+    geo.setAttribute("color", new Float32BufferAttribute(rgb, 3));
+    geo.setIndex(indices);
+    const needles = new MeshBasicMaterial({ map, vertexColors: true, side: DoubleSide, alphaToCoverage: true, alphaTest: 0.23, toneMapped: false });
+    const canopy = new Mesh(geo, needles);
+    canopy.raycast = () => {
+    };
+    forest.add(canopy);
+    const day = new Color(16769469), blue = new Color(snow ? 9676494 : 7373993);
+    const setPhase = (t) => needles.color.copy(day).lerp(blue, t);
+    setPhase(night ? 1 : 0);
+    return setPhase;
+  }
+
   // room-bedside.js
   function flutedPanel(room, x, z, fabric, addMesh2) {
     const panel = new PlaneGeometry(2.16, 0.86, 112, 16);
@@ -22519,6 +22652,11 @@ var LynnRoom3D = (() => {
         const p = camera.position;
         near2 = available ? rooms.find((r) => Math.abs(p.x - doors[r].x) < 1.45 && Math.abs(p.z - hallZ) < 1.2) : null;
         pane = available && snow ? rooms.find((r) => Math.abs(p.x - walls[r].x) < 1.85 && p.z > 2.85 && p.z < 4.61) : null;
+        if (snow) for (const r of rooms) {
+          const w = walls[r], distance = Math.hypot(p.x - w.x, p.z - 4.535);
+          const close2 = 1 - MathUtils.smoothstep(distance, 2.56, 4.2);
+          w.mesh.material.opacity = editing === r || pane === r ? 1 : 0.105 + 0.895 * close2;
+        }
         doorBtn.hidden = !near2;
         bellBtn.hidden = !near2 || (near2 === "lynn" ? p.x > doors.lynn.x : p.x < doors.david.x);
         inkBtn.hidden = !pane;
@@ -31107,9 +31245,9 @@ var LynnRoom3D = (() => {
         moonMap: { value: moonMap },
         moonFixed: { value: skyLight === exterior.lake ? 1 : 0 },
         moonAngles: { value: new Vector3(-0.155, 0.293, skyLight === exterior.lake ? 0.0185 : 0.012) },
-        nightStars: { value: skyLight === exterior.stars ? 0.7 : 0 }
+        nightStars: { value: skyLight === exterior.stars ? 0.7 : skyLight === exterior.snow ? 0.34 : 0 }
       },
-      defines: { ...harborFlashes ? { VALLEY_FLASH: 1 } : {}, ...valley.enabled ? { VALLEY_UHD: 1 } : {}, ...showMoon ? { VALLEY_MOON: 1 } : {} },
+      defines: { ...skyLight === exterior.snow || skyLight.snowCover ? { WINTER_LIGHT: 1 } : {}, ...harborFlashes ? { VALLEY_FLASH: 1 } : {}, ...valley.enabled ? { VALLEY_UHD: 1 } : {}, ...showMoon ? { VALLEY_MOON: 1 } : {} },
       side: BackSide,
       depthWrite: true,
       vertexShader: `varying vec3 direction;
@@ -31145,6 +31283,14 @@ var LynnRoom3D = (() => {
         vec2 dx=dFdx(p),dy=dFdy(p);
         float phase=movingSun*smoothstep(.06,1.,skyTime);
         vec3 sky=valleyPhoto(p,phase,dx,dy);
+        #ifdef WINTER_LIGHT
+        // Broaden only warm village lights, leaving the moon and snow crisp.
+        if (uv.y<.42 && uv.y>.15) {
+          vec3 lamps=textureLod(valleyPreview,p,3.4).rgb;
+          float amber=max(0.,lamps.r-lamps.b*.98);
+          sky+=vec3(1.,.46,.15)*amber*.35;
+        }
+        #endif
         if(movingSun>.5 && valleyAfterReady>.5 && land>.5 && phase>.01 && phase<.99) {
           vec3 late = textureGrad(valleyAfter,p,dx,dy).rgb;
           float warm = smoothstep(.02,.12,late.r-max(late.g,late.b));
@@ -31158,7 +31304,10 @@ var LynnRoom3D = (() => {
         vec2 angles=vec2(atan(ray.x,ray.z),asin(clamp(ray.y,-1.0,1.0)));
         float dist=length((angles-valleySun)*vec2(cos(valleySun.y),1.0));
         float solar=movingSun*(1.0-smoothstep(.62,.79,skyTime))*(1.0-land);
-        sky += vec3(1.0,.43,.15)*exp(-dist*22.0)*solar*.11;
+        sky += vec3(1.0,.43,.15)*solar*(exp(-dist*19.0)*.22+exp(-dist*5.0)*.06);
+        // Thin backlit mist in the valley below the sunset.
+        float mist=exp(-abs(ray.y-.055)*10.)*land*exp(-abs(angles.x-valleySun.x)*2.);
+        sky+=vec3(1.,.52,.22)*mist*movingSun*(1.-phase)*.081;
         sky=mix(sky,vec3(1.0,.83,.58),(1.0-smoothstep(.011,.013,dist))*solar);
         #ifdef VALLEY_MOON
         vec2 m=(angles-moonAngles.xy)*vec2(cos(moonAngles.y),1.0)/moonAngles.z;
@@ -31413,8 +31562,8 @@ var LynnRoom3D = (() => {
         p.x+=.45*sin(seed*116.0+elapsed*.46+p.y*.47);
         vec4 eye=modelViewMatrix*vec4(p,1.0);
         gl_Position=projectionMatrix*eye;
-        gl_PointSize=clamp(pixels*strength*(.009+seed*.020)/max(1.0,-eye.z),1.25,6.0);
-        opacity=strength*(.32+.45*seed)*smoothstep(-.12,.14,p.y);
+        gl_PointSize=clamp(pixels*strength*(.017+seed*.034)/max(1.0,-eye.z),1.65,7.0);
+        opacity=strength*(.38+.46*seed)*smoothstep(-.12,.14,p.y)*(1.-smoothstep(10.,24.,-eye.z));
       }`,
       fragmentShader: `varying float opacity;
       void main(){vec2 q=gl_PointCoord*2.0-1.0;
@@ -32287,6 +32436,7 @@ var LynnRoom3D = (() => {
       anisotropy: MathUtils.clamp(renderer.capabilities.getMaxAnisotropy(), 1, 16)
     };
     const { room, davidRoom, valley, harborFlashes, valleyMask, duskPhase, valleySun, moonMap, windowGlass, balconyDoors } = buildRoom(scene, skyLight, windowQuality, options.theme || "everyday");
+    const tintForest = frameValley(scene, { snow: snowNight || skyLight.snowCover, night, mobile });
     backdropRetry.onclick = valley.retry;
     const fireworks = harborFlashes ? buildHarborFireworks(room, scene, harborFlashes, mobile) : null;
     let fireworksTime = 0, fireworksPainted = false;
@@ -32623,6 +32773,7 @@ var LynnRoom3D = (() => {
     applyLightState(false);
     const dusk = sunset ? mountDuskControl(sceneTools, preferences.dusk, (phase, label2) => {
       transition = duskPhase.value = phase;
+      tintForest(MathUtils.smoothstep(phase, 0.22, 0.98));
       updateNaturalLight(darkLevel);
       if (label2 !== daylightLabel) {
         daylightLabel = label2;
