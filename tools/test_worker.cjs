@@ -1,7 +1,5 @@
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
-const fs = require('node:fs');
-const path = require('node:path');
 
 function base64url(value) {
   return Buffer.from(value).toString('base64url');
@@ -34,8 +32,7 @@ function mockDB(row, generation) {
 }
 
 (async () => {
-  const source = fs.readFileSync(path.join(__dirname, '..', 'cloudflare', 'src', 'worker.js'), 'utf8');
-  const worker = (await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`)).default;
+  const {default: worker} = await import('../cloudflare/src/worker.js');
   const secret = 'test-session-secret-with-enough-entropy';
   const generation = 3;
   const payload = Uint8Array.from([31, 139, 8, 0, 76, 121, 110, 110, 0, 255]);

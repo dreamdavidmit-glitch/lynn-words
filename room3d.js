@@ -1,3 +1,4 @@
+import { flutedPanel, contactShadows, readingNook } from './room-bedside.js';
 import * as THREE from './vendor/three/three.module.min.js';
 import { GLTFLoader } from './vendor/three/addons/loaders/GLTFLoader.js';
 import { RectAreaLightUniformsLib } from './vendor/three/addons/lights/RectAreaLightUniformsLib.js';
@@ -572,27 +573,6 @@ function buildWindow(parent) {
   return group;
 }
 
-function buildShelf(parent) {
-  const group = new THREE.Group();
-  group.name = 'shelf';
-  group.position.set(-3.65, 3.85, -2.7);
-  parent.add(group);
-  const frame = material(COLORS.lavenderDark, {roughness: .74});
-  const shelf = material(COLORS.lavender, {roughness: .72});
-  box(group, [2.35, 2.05, .18], frame, [0, 0, 0]);
-  box(group, [2.05, 1.76, .2], material(0xd7a6bc), [0, 0, .13]);
-  for (const y of [-.62, .02, .66]) box(group, [2.15, .12, .5], shelf, [0, y, .34]);
-  const bookColors = [0xe7a3b8, 0xa98bc9, 0xe4bb64, 0x7f76b1, 0x6eae91];
-  let x = -.78;
-  for (let i = 0; i < 8; i += 1) {
-    const h = .42 + (i % 3) * .07;
-    box(group, [.17, h, .25], material(bookColors[i % bookColors.length]), [x, -.32 + h / 2, .55], [0, 0, (i % 2 ? -.03 : .04)]);
-    x += .22;
-  }
-  sphere(group, .18, material(COLORS.cream), [.52, .5, .55], [1, .7, .7]);
-  return group;
-}
-
 function addRugName(rug,name,ink,height) {
   const lettering=canvasTexture(1024,384,(ctx,w,h)=>{
     ctx.font='italic 600 258px Georgia, serif';
@@ -791,25 +771,6 @@ function buildPlant(parent) {
   return group;
 }
 
-function buildOutfit(parent) {
-  const group = new THREE.Group();
-  group.name = 'outfit';
-  group.position.set(3.72, .05, 2.08);
-  parent.add(group);
-  const wood=material(0x6d405b,{roughness:.48});
-  const gold=material(COLORS.gold,{roughness:.25,metalness:.42});
-  for(const x of [-.56,.56]) cylinder(group,.045,.065,1.9,wood,[x,.96,0],18,[0,0,x<0?-.11:.11]);
-  cylinder(group,.04,.055,1.75,wood,[0,.9,.34],18,[.14,0,0]);
-  box(group,[1.35,.1,.12],gold,[0,.62,.03]);
-  box(group,[1.35,1.02,.12],gold,[0,1.28,.02]);
-  const artTexture=paintingTexture(8);
-  const canvas=addMesh(group,new THREE.PlaneGeometry(1.15,.83),new THREE.MeshBasicMaterial({map:artTexture,toneMapped:false}),[0,1.28,.09]);
-  canvas.castShadow=false;
-  box(group,[1.42,.13,.5],material(COLORS.cream,{roughness:.72}),[0,.18,.08]);
-  sphere(group,.09,gold,[0,.64,.12]);
-  return group;
-}
-
 function buildSpotBeam(parent, spot, direction) {
   const length = 5.5;
   const beam = addMesh(parent,
@@ -891,47 +852,6 @@ function buildCeilingLights(parent, scene, mobile) {
   return {fixtures,channels};
 }
 
-function buildMascot(parent, withCrown) {
-  const group = new THREE.Group();
-  group.name = 'mascot';
-  group.position.set(0, .17, .92);
-  parent.add(group);
-  const purple = material(0xa985cf, {roughness: .92});
-  const purpleDark = material(0x8060ab, {roughness: .94});
-  const cream = material(0xf8e8e1, {roughness: .98});
-  const ink = material(COLORS.ink, {roughness: .5});
-  sphere(group, 1, purple, [0, 1.02, 0], [1.05, 1.08, .92]);
-  sphere(group, .6, cream, [0, .76, .79], [1.02, .92, .28]);
-  for (const x of [-.43, .43]) {
-    const eye = sphere(group, .23, material(COLORS.white, {roughness: .34}), [x, 1.34, .79], [1, 1.12, .46]);
-    eye.castShadow = false;
-    sphere(group, .12, ink, [x, 1.34, .94], [1, 1.1, .4]).castShadow = false;
-    sphere(group, .045, material(COLORS.white), [x - .035, 1.41, 1.01], [1, 1, .3]).castShadow = false;
-    sphere(group, .18, material(0xed8daa), [x * 1.38, 1.02, .88], [1.15, .62, .34]);
-  }
-  for (const x of [-.86, .86]) sphere(group, .31, purpleDark, [x, .62, .18], [1, .85, .9]);
-  for (const x of [-.48, .48]) sphere(group, .34, purpleDark, [x, .12, .12], [1.15, .55, 1]);
-  for (const x of [-.58, .58]) sphere(group, .18, purple, [x, 1.92, -.05], [1, 1.35, .7]);
-
-  const book = new THREE.Group();
-  book.position.set(0, .6, 1.16);
-  book.rotation.x = -.12;
-  group.add(book);
-  box(book, [.63, .72, .09], material(0xf2a5bd, {roughness: .8}), [-.31, 0, 0], [0, .12, 0]);
-  box(book, [.63, .72, .09], material(0xf6b1c7, {roughness: .8}), [.31, 0, 0], [0, -.12, 0]);
-  box(book, [.055, .75, .11], material(COLORS.gold), [0, 0, .02]);
-  if (withCrown) {
-    const crown = new THREE.Group();
-    crown.position.set(0, 2.18, 0);
-    group.add(crown);
-    cylinder(crown, .42, .52, .22, material(COLORS.gold, {metalness: .24, roughness: .35}), [0, 0, 0], 32);
-    for (const x of [-.34, 0, .34]) addMesh(crown, new THREE.ConeGeometry(.18, .48, 18), material(COLORS.gold, {metalness: .24, roughness: .35}), [x, .3 + (x === 0 ? .1 : 0), 0]);
-  }
-  group.userData.hitTargets = [];
-  group.traverse(object => { if (object.isMesh) group.userData.hitTargets.push(object); });
-  return group;
-}
-
 function canvasTexture(width, height, draw) {
   const canvas = document.createElement('canvas');
   canvas.width = width; canvas.height = height;
@@ -952,24 +872,6 @@ function labelTexture(text) {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const label = String(text || '房间里的画').slice(0, 24);
     ctx.fillText(label, width / 2, height / 2, width - 48);
-  });
-}
-
-function paintingTexture(index) {
-  const palettes = [['#8263a6','#e8a7bd','#ffd79a'],['#574778','#a78bc8','#f5e7d7'],['#b46d8d','#e9b7c8','#745887']];
-  return canvasTexture(720, 520, (ctx, width, height) => {
-    const colors = palettes[index % palettes.length];
-    const gradient = ctx.createLinearGradient(0, 0, width, height);
-    gradient.addColorStop(0, colors[0]); gradient.addColorStop(.55, colors[1]); gradient.addColorStop(1, colors[2]);
-    ctx.fillStyle = gradient; ctx.fillRect(0, 0, width, height);
-    ctx.globalAlpha = .78;
-    for (let i = 0; i < 18; i += 1) {
-      const x = (i * 137 + index * 61) % width, y = (i * 83 + index * 47) % height;
-      ctx.fillStyle = i % 3 ? '#fff2d5' : '#6f4d86';
-      ctx.beginPath(); ctx.arc(x, y, 8 + (i % 4) * 7, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.globalAlpha = 1; ctx.fillStyle = '#fff9ef'; ctx.font = '700 42px system-ui, sans-serif';
-    ctx.fillText('星光习作 ' + String(index + 1).padStart(2, '0'), 38, height - 44);
   });
 }
 
@@ -1053,6 +955,15 @@ function buildGallery(parent, photos, textures, owner, loadPhotoURL) {
     ctx.fillStyle=g;ctx.fillRect(-2,-1,4,3);ctx.restore();
   });
   pool.channel=0;
+  // Only rigid fittings share draws. Each photo, caption and switch stays independent.
+  const batches=new Map();
+  function hardware(group,shape,mat,offset,scale=[1,1,1]){
+    const key=shape.uuid+mat.uuid+group.rotation.y;
+    if(!batches.has(key)) batches.set(key,{shape,mat,poses:[]});
+    const pose=new THREE.Matrix4().makeScale(...scale).setPosition(...offset);
+    batches.get(key).poses.push(pose.premultiply(group.matrix));
+  }
+  const cube=new THREE.BoxGeometry();
   const railGeometry=frameMoulding(1.90,1.51,.071);
   const lipGeometry=frameMoulding(1.733,1.343,.016);
   const glassMat = new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.032,roughness:.12,clearcoat:1,depthWrite:false});
@@ -1062,9 +973,10 @@ function buildGallery(parent, photos, textures, owner, loadPhotoURL) {
     group.position.set(rotationY ? Math.sign(x)*6.84 : x,y,rotationY ? z : -4.455);
     group.rotation.y=rotationY; parent.add(group);
     const style=frameStyles[item.photo?.frameStyle] || frameStyles[owner==='david' ? 'black' : 'walnut'];
-    box(group,[1.89,1.50,.085],style.outer,[0,0,-.012]);
-    addMesh(group,railGeometry,style.outer,[0,0,.045]);
-    addMesh(group,lipGeometry,style.edge,[0,0,.032]);
+    group.updateMatrix();
+    hardware(group,cube,style.outer,[0,0,-.012],[1.89,1.50,.085]);
+    hardware(group,railGeometry,style.outer,[0,0,.045]);
+    hardware(group,lipGeometry,style.edge,[0,0,.032]);
     const matBoard=material(0xeee7d9,{roughness:.97});
     matBoard.lightMap=pool;
     addMesh(group,new THREE.PlaneGeometry(1.755,1.37),matBoard,[0,0,.057]);
@@ -1078,8 +990,8 @@ function buildGallery(parent, photos, textures, owner, loadPhotoURL) {
     const glass=addMesh(group,new THREE.PlaneGeometry(1.72,1.33),glassMat,[0,0,.092]);
     glass.castShadow=glass.receiveShadow=false;
     const lamp=material(0xffe5b3,{emissive:0xffbf76,emissiveIntensity:1.65,roughness:.4});
-    box(group,[.14,.09,.06],style.edge,[0,.865,.035]);
-    box(group,[.037,.04,.20],style.edge,[0,.875,.14]);
+    hardware(group,cube,style.edge,[0,.865,.035],[.14,.09,.06]);
+    hardware(group,cube,style.edge,[0,.875,.14],[.037,.04,.20]);
     const hood=cylinder(group,.046,.046,.66,style.edge,[0,.865,.237],24,[0,0,Math.PI/2]);
     const strip=box(group,[.60,.023,.048],lamp,[0,.824,.237]);
     hood.castShadow=strip.castShadow=false;
@@ -1090,6 +1002,12 @@ function buildGallery(parent, photos, textures, owner, loadPhotoURL) {
     plaque.castShadow=false;
     channels[(owner==='david' ? 'david-' : '')+'picture-'+n]={label:`${owner==='david' ? 'David ' : ''}${n} · ${caption}`,material:lamp,onIntensity:1.65,fixtures:[hood,strip],wash};
   });
+  for(const {shape,mat,poses} of batches.values()){
+    const batch=new THREE.InstancedMesh(shape,mat,poses.length);
+    poses.forEach((pose,i)=>batch.setMatrixAt(i,pose));
+    batch.castShadow=batch.receiveShadow=true;
+    parent.add(batch);
+  }
   textures.push(pool);
   return {targets,channels};
 }
@@ -1483,6 +1401,8 @@ export function mountRoom3D(stage, options = {}) {
     }
   }
   const setSofa=(roomName,model)=>{
+    if(roomName==='lynn') shadow(room,-4.35,.55,4.36,1.85);
+    else shadow(davidRoom,-4.68,-.21,1.85,4.13);
     sofas[roomName].model=model;
     model.updateWorldMatrix(true,true);
     const bounds=sofas[roomName].bounds.setFromObject(model);
@@ -1512,7 +1432,16 @@ export function mountRoom3D(stage, options = {}) {
   const lynnBed=buildBedroomBed(room,4.6,-2.53,{fabric:0xba9bb7,quilt:0xd6bdcf,thread:'#a58397'},roomTools);
   const {lamp:davidDeskLamp,obstacles:davidObstacles}=buildDavidFurniture(davidRoom,roomTools);
   const davidBed=buildBedroomBed(davidRoom,1.08,-2.61,{fabric:0x637f79,quilt:0xa8b7a9,thread:'#778d84'},roomTools);
-  davidObstacles.push(davidBed);
+  const shadow=contactShadows(roomTools);
+  function furnishBed(parent,bounds,accent){
+    const [left,right,back,front]=bounds,x=(left+right)/2,z=back+1.57;
+    flutedPanel(parent,x,z,material(accent,{roughness:.92}),addMesh);
+    shadow(parent,x,(back+front)/2,3.24,3.76);
+    return readingNook(parent,x-1.76,z-1.18,accent,roomTools,shadow);
+  }
+  const lynnNook=furnishBed(room,lynnBed,0xba9bb7);
+  const davidNook=furnishBed(davidRoom,davidBed,0x637f79);
+  davidObstacles.push(davidBed,davidNook.obstacle);
   placeModel('assets/models/sofa_02/sofa_02_1k.gltf',{
     name:'real-sofa',targetWidth:3.24,heightScale:.64,position:[-4.68,.008,-.21],
     rotationY:Math.PI/2,tint:0x43635c,replaceColorMap:true,roughness:.85
@@ -1593,6 +1522,8 @@ export function mountRoom3D(stage, options = {}) {
     ...(floorLamp ? {'floor-lamp':floorLamp} : {}),
     'david-main':{label:'David 房间顶灯',light:davidCeiling},
     'david-desk':davidDeskLamp,
+    'lynn-bedside':lynnNook.channel,
+    'david-bedside':davidNook.channel,
     'hall-main':{label:'走廊灯',light:hallLight,material:hallBulb,onIntensity:1,fixtures:hallFixtures},
     ...gallery.channels, ...davidGallery.channels, ...season?.channels, ...davidFestivalLights, ...windowBench.channels
   };
@@ -1870,7 +1801,7 @@ export function mountRoom3D(stage, options = {}) {
       updateSeatControls();
     }
   };
-  const obstacles = [windowBenchBounds,lynnBed,...(options.kitchenEnabled||options.kitchenApi?[deliveryBounds]:[]),...davidObstacles.map(([left,right,near,far])=>[left+davidRoomX,right+davidRoomX,near,far])];
+  const obstacles = [windowBenchBounds,lynnBed,lynnNook.obstacle,...(options.kitchenEnabled||options.kitchenApi?[deliveryBounds]:[]),...davidObstacles.map(([left,right,near,far])=>[left+davidRoomX,right+davidRoomX,near,far])];
   if (season) obstacles.push(season.obstacle);
   if (owned.has('bed')) obstacles.push([-6.19,-2.52,-.36,1.53]);
   if (owned.has('lamp')) obstacles.push([-6.35,-5.45,1.78,3.05]);

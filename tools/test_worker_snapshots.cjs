@@ -157,12 +157,11 @@ function memoryDB() {
     if (sql.startsWith('DELETE FROM progress_snapshots')) { data.snapshots.sort((a,b)=>b.id-a.id); data.snapshots = data.snapshots.slice(0,7); return {meta:{changes:1}}; }
     throw new Error(`Unexpected batch statement: ${sql}`);
   }
-  return {data, rooms, prepare:sql=>/\broom_(?:photos|wishes)\b/.test(sql) ? roomStatement(sql) : statement(sql), async batch(statements) { const copy = structuredClone(data); try { return await Promise.all(statements.map(execute)); } catch (error) { Object.assign(data,copy); throw error; } }};
+  return {data, rooms, prepare:sql=>/\b(?:room_(?:photos|wishes)|david_\w+)\b/.test(sql) ? roomStatement(sql) : statement(sql), async batch(statements) { const copy = structuredClone(data); try { return await Promise.all(statements.map(execute)); } catch (error) { Object.assign(data,copy); throw error; } }};
 }
 
 (async () => {
-  const source = fs.readFileSync(path.join(__dirname, '..', 'cloudflare', 'src', 'worker.js'), 'utf8');
-  const worker = (await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`)).default;
+  const {default: worker} = await import('../cloudflare/src/worker.js');
   const secret = 'snapshot-test-secret-with-enough-entropy', db = memoryDB();
   const adminPassword = 'Admin-Test-2026!', adminSalt = Buffer.from('0123456789abcdef');
   const env = {SESSION_SECRET:secret, ALLOWED_ORIGIN:'https://example.test', DB:db, ADMIN_PASSWORD_SALT:adminSalt.toString('base64url'), ADMIN_PASSWORD_HASH:crypto.pbkdf2Sync(adminPassword,adminSalt,100000,32,'sha256').toString('base64url'), ADMIN_PASSWORD_ITERATIONS:'100000', CLAIM_TOKEN:'one-time-claim', CLAIM_TOKEN_EXPIRES_AT:String(Math.floor(Date.now()/1000)+600)};
