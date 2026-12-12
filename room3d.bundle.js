@@ -20725,28 +20725,66 @@ var LynnRoom3D = (() => {
       const bend = (d) => 0.14 * (1 - Math.exp(-d / 0.14));
       const edgeWave = Math.sin(17 * along + 2 * Math.sin(5 * along) + across);
       const px2 = across - Math.sign(across) * (side - bend(side) - 0.048 * side * edgeWave);
-      const pz2 = along - foot + bend(foot) + 0.01 * Math.sin(3.1 * across + 0.7) * (1 - v);
+      const pz2 = along - foot + bend(foot) + 0.115 * foot + 0.01 * Math.sin(3.1 * across + 0.7) * (1 - v);
       const drop = Math.hypot(side - bend(side), foot - bend(foot));
       const rolls = 0.021 * Math.sin(across * 7 + along * 2.2) * Math.cos(along * 3.7) + 0.012 * Math.cos(across * 14 - along * 6) * Math.exp(-4 * v);
       const seam = Math.cos(across * 8.8 + 0.18 * Math.sin(4 * along)) ** 18;
       const turnover = 0.044 * Math.exp(-(((v - 0.106) / 0.046) ** 2));
       const foldHeight = fold ? 0.012 + 0.024 * Math.sin(Math.PI * t) + 0.023 * t ** 7 : 0;
-      vertices.setXYZ(i, px2, 0.729 - drop + rolls - 0.013 * seam + turnover + foldHeight, pz2);
+      vertices.setXYZ(i, px2, 0.729 - drop + rolls - 0.025 * seam + 0.012 * Math.sin(8 * along) ** 2 + turnover + foldHeight, pz2);
     }
     geo.computeVertexNormals();
     return geo;
+  }
+  function knittedRunner(room, x, z, color2, { addMesh: addMesh2, material: material2, canvasTexture: canvasTexture2 }) {
+    const knit = canvasTexture2(1024, 256, (ctx, w, h) => {
+      ctx.fillStyle = "#efe2d4";
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < w; i += 8) {
+        ctx.strokeStyle = i % 32 === 0 ? "#9a8676" : "#b8a79c";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let j = 0; j < h; j += 6) {
+          ctx.moveTo(i, j);
+          ctx.lineTo(i + 4, j + 5);
+          ctx.lineTo(i + 8, j);
+        }
+        ctx.stroke();
+      }
+      for (const start of [41, w - 41]) {
+        ctx.fillStyle = "#fff8ed";
+        ctx.fillRect(start - 10, 0, 20, h);
+        ctx.fillStyle = "#856c5f";
+        ctx.fillRect(start - 3, 0, 6, h);
+      }
+    });
+    const mesh2 = new PlaneGeometry(1, 1, 80, 30);
+    const { position, uv } = mesh2.attributes;
+    for (let i = 0; i < position.count; i++) {
+      const u = uv.getX(i), v = 1 - uv.getY(i);
+      const a = 3.08 * (u - 0.51), d = Math.max(0, Math.abs(a) - 1.02);
+      const arc = 0.194 * (1 - Math.exp(-d / 0.194));
+      const b = 0.51 + 0.63 * v + 0.065 * a + 0.017 * Math.sin(6 * a + v);
+      const ripple = Math.sin(16 * b + 2 * a) + 0.46 * Math.sin(35 * b - a);
+      const roll = 0.018 * Math.cos(13 * b + Math.sin(5 * a)) + 0.012 * Math.sin(7 * a + 2 * b);
+      const hem = Math.min(v, 1 - v);
+      const y = 0.794 + roll + 9e-3 * ripple + 6e-3 * Math.sin(57 * b) - d + arc - 0.047 * Math.exp(-hem * 68) - 0.02 * Math.exp(-Math.min(u, 1 - u) * 95);
+      position.setXYZ(i, a - Math.sign(a) * (d - arc - 0.042 * d * ripple), y, b);
+    }
+    mesh2.computeVertexNormals();
+    addMesh2(room, mesh2, material2(color2, { side: DoubleSide, map: knit, bumpMap: knit, bumpScale: 3e-3, roughness: 0.98 }), [x, 0, z]);
   }
   function furnitureGrain(canvasTexture2) {
     return canvasTexture2(768, 256, (ctx, w, h) => {
       ctx.fillStyle = "#c09a79";
       ctx.fillRect(0, 0, w, h);
-      for (let row = -12; row < h + 12; row += 1.2) {
+      for (let row = -24; row < h + 24; row += 1.2) {
         const phase = row * 0.021;
-        ctx.strokeStyle = "rgba(81,46,27," + (0.12 + 0.09 * Math.sin(5.2 * row)) + ")";
+        ctx.strokeStyle = "rgba(81,46,27," + (0.16 + 0.075 * Math.sin(5.2 * row) + 0.07 * Math.sin(0.37 * row) + 0.045 * Math.sin(0.113 * row)) + ")";
         ctx.lineWidth = 0.75 + 0.32 * Math.sin(row * 1.24);
         ctx.beginPath();
         for (let col = 0; col <= w; col += 8) {
-          const y = row + 2.8 * Math.sin(col * 9e-3 + phase) + 5 * Math.sin(col * 5e-3 - phase) + 8 * Math.exp(-((col - 486) ** 2) / 8500) * Math.sin(phase * 3);
+          const y = row + 2.8 * Math.sin(col * 9e-3 + phase) + 5 * Math.sin(col * 5e-3 - phase) + 13 * Math.exp(-((col - 486) ** 2) / 8500) * Math.sin(phase * 3) + 16 * Math.exp(-((col - 168) ** 2) / 22e3) * Math.sin(phase * 2 + 0.45);
           if (col === 0) ctx.moveTo(col, y);
           else ctx.lineTo(col, y);
         }
@@ -20764,7 +20802,8 @@ var LynnRoom3D = (() => {
     s.closePath();
     return s;
   }
-  function buildBedroomBed(room, x, z, colors2, { box: box3, addMesh: addMesh2, material: material2, canvasTexture: canvasTexture2, grain }) {
+  function buildBedroomBed(room, x, z, colors2, tools2) {
+    const { addMesh: addMesh2, material: material2, canvasTexture: canvasTexture2, grain } = tools2;
     const wood = material2(12031106, { map: grain, roughness: 0.58 });
     const fabric = material2(colors2.fabric, { roughness: 0.93 });
     const textile = canvasTexture2(768, 640, (ctx, w, h) => {
@@ -20807,10 +20846,15 @@ var LynnRoom3D = (() => {
       });
       return addMesh2(room, geo, mat, [x + offsetX, y, z + offsetZ], [-Math.PI / 2, 0, 0]);
     }
+    const foot = [[0, 0], [0.055, 0], [0.058, 0.027], [0.064, 0.031], [0.064, 0.055], [0.058, 0.064], [0.081, 0.185], [0.09, 0.195], [0.09, 0.26], [0, 0.26]];
+    const leg = new LatheGeometry(foot.map((p) => new Vector2(...p)), 16);
     for (const side of [-1, 1]) for (const end of [-1, 1]) {
-      box3(room, [0.14, 0.26, 0.16], wood, [x + side * 1.02, 0.13, z + end * 1.16]);
+      addMesh2(room, leg, wood, [x + side * 1.02, 0, z + end * 1.16]);
     }
-    cushion(2.36, 2.87, 0.27, 0.08, wood, 0.29);
+    const reveal = material2(6570808, { map: grain, roughness: 0.55 });
+    addMesh2(room, easedBoard(2.31, 2.83, 0.061, 0.012, 0.07), reveal, [x, 0.235, z], [-Math.PI / 2, 0, 0]);
+    addMesh2(room, easedBoard(2.39, 2.89, 0.184, 0.022, 0.095), wood, [x, 0.351, z], [-Math.PI / 2, 0, 0]);
+    addMesh2(room, easedBoard(2.3, 2.8, 0.035, 9e-3, 0.06), reveal, [x, 0.448, z], [-Math.PI / 2, 0, 0]);
     cushion(2.25, 2.69, 0.24, 0.105, linen, 0.5, 0, 0.045);
     const back = archedBack(2.4, 1.1), insert = archedBack(2.23, 0.94);
     const bevel = { depth: 0.063, bevelSize: 0.027, bevelThickness: 0.026, bevelSegments: 4 };
@@ -20830,6 +20874,7 @@ var LynnRoom3D = (() => {
       addMesh2(body, pillow.piping, cord);
     }
     addMesh2(room, duvetGeometry(), cloth, [x, 0, z]);
+    knittedRunner(room, x, z, colors2.runner, tools2);
     const ticking = canvasTexture2(512, 128, (ctx, w, h) => {
       ctx.fillStyle = "#f6e9da";
       ctx.fillRect(0, 0, w, h);
@@ -20979,13 +21024,30 @@ var LynnRoom3D = (() => {
     const brass = material2(11704934, { roughness: 0.39, metalness: 0.53 });
     box3(shelf, [1.71, 1.035, 0.036], darkWood, [0, 0.646, -0.197]);
     for (const side of [-1, 1]) {
-      box3(shelf, [0.062, 1.09, 0.422], oak2, [side * 0.862, 0.64, 0]);
+      addMesh2(shelf, easedBoard(0.422, 1.09, 0.062, 8e-3), oak2, [side * 0.862, 0.64, 0], [0, Math.PI / 2, 0]);
       for (const end of [-1, 1]) cylinder2(shelf, 0.041, 0.031, 0.132, darkWood, [side * 0.802, 0.066, end * 0.16], 16);
     }
     for (const y of [0.138, 0.605, 1.183]) {
-      box3(shelf, [y > 1 ? 1.82 : 1.68, 0.052, 0.441], oak2, [0, y, 0]);
-      box3(shelf, [1.67, 0.012, 9e-3], darkWood, [0, y - 0.012, 0.223]);
+      addMesh2(shelf, easedBoard(y > 1 ? 1.84 : 1.68, y > 1 ? 0.476 : 0.441, 0.052, 7e-3, 0.014), oak2, [0, y, 0], [-Math.PI / 2, 0, 0]);
+      box3(shelf, [1.67, 9e-3, 9e-3], darkWood, [0, y - 0.012, y > 1 ? 0.238 : 0.223]);
     }
+    addMesh2(shelf, easedBoard(1.8, 0.44, 0.029, 6e-3, 0.012), darkWood, [0, 1.145, 0], [-Math.PI / 2, 0, 0]);
+    const recess = tools2.canvasTexture(256, 96, (ctx, w, h) => {
+      ctx.fillStyle = "#a38472";
+      ctx.fillRect(0, 0, w, h);
+      for (let row = 0; row < h; row++) {
+        ctx.fillStyle = "rgba(46,22,16," + (0.62 * Math.exp(-row / 17) + 0.45 * Math.exp((row - h) / 9)) + ")";
+        ctx.fillRect(0, row, w, 1);
+      }
+      for (let col = 0; col < w; col += 16) {
+        ctx.fillStyle = "#31160f66";
+        ctx.fillRect(col, 0, 1, h);
+        ctx.fillStyle = "#ffe4bc33";
+        ctx.fillRect(col + 1, 0, 1, h);
+      }
+    });
+    const slats = material2(9464661, { map: recess, roughness: 0.74 });
+    for (const [y, h] of [[0.372, 0.42], [0.885, 0.51]]) addMesh2(shelf, new PlaneGeometry(1.666, h), slats, [0, y, -0.177]);
     const book = makeShelfBooks(shelf, tools2);
     let edge = -0.782;
     for (const [edition, w, h, d] of [[0, 0.078, 0.44, 0.296], [1, 0.094, 0.401, 0.3], [2, 0.108, 0.457, 0.337], [3, 0.071, 0.373, 0.268], [4, 0.092, 0.417, 0.316]]) {
@@ -21284,18 +21346,32 @@ var LynnRoom3D = (() => {
     }
     addMesh2(chair, easedBoard(0.62, 0.559, 0.056, 0.016, 0.028), walnut, [0, 0.441, 0], [floor, 0, 0]);
     addMesh2(chair, easedBoard(0.57, 0.493, 0.084, 0.034, 0.024), leather, [0, 0.497, 0.028], [floor, 0, 0]);
-    const back = archedBack(0.56, 0.277);
-    const upholstery = addMesh2(
-      chair,
-      new ExtrudeGeometry(back, { depth: 0.035, bevelThickness: 0.021, bevelSize: 0.017, bevelSegments: 5 }),
-      leather,
-      [0, 0.542, -0.269],
-      [0.11, 0, 0]
-    );
-    const welt = back.getPoints(28).map((p) => new Vector3(p.x, p.y, 0.046));
+    function bendBack(geometry) {
+      const { position, uv } = geometry.attributes;
+      for (let i = 0; i < position.count; i++) {
+        const x = position.getX(i), y = position.getY(i);
+        position.setZ(i, position.getZ(i) + 0.82 * x * x);
+        uv.setXY(i, 0.5 + x / 0.66, (y + 0.035) / 0.36);
+      }
+      geometry.computeVertexNormals();
+      return geometry;
+    }
+    const shell = bendBack(new ExtrudeGeometry(
+      archedBack(0.616, 0.31),
+      { depth: 0.023, bevelThickness: 8e-3, bevelSize: 9e-3, bevelSegments: 3 }
+    ));
+    const frame = addMesh2(chair, shell, walnut, [0, 0.546, -0.315], [0.11, 0, 0]);
+    for (const side of [-1, 1]) {
+      cylinder2(frame, 0.014, 0.014, 8e-3, brass, [side * 0.218, 0.074, 0.029], 16, [Math.PI / 2, 0, 0]);
+      cylinder2(chair, 0.018, 0.016, 0.465, endGrain, [0, 0.236, side * 0.19], 16, [0, 0, Math.PI / 2]);
+    }
+    const back = archedBack(0.56, 0.264);
+    const padBack = bendBack(new ExtrudeGeometry(back, { depth: 0.045, bevelThickness: 0.021, bevelSize: 0.017, bevelSegments: 5 }));
+    const upholstery = addMesh2(chair, padBack, leather, [0, 0.565, -0.27], [0.11, 0, 0]);
+    const welt = back.getPoints(28).map((p) => new Vector3(p.x, p.y, 0.066 + 0.82 * p.x * p.x));
     addMesh2(
       upholstery,
-      new TubeGeometry(new CatmullRomCurve3(welt), 78, 35e-4, 6, false),
+      new TubeGeometry(new CatmullRomCurve3(welt, true), 78, 35e-4, 6, true),
       material2(6834999, { roughness: 0.92 })
     );
     return { label: "David \u4E66\u684C\u53F0\u706F", light, material: porcelain, onIntensity: 0.68, fixtures: [shade, bulb] };
@@ -21331,17 +21407,17 @@ var LynnRoom3D = (() => {
     const pillow = pillowParts(), cord = material2(12035981, { roughness: 0.88 });
     const ray = new Raycaster(), inward = new Vector3(-1, 0, 0);
     for (const [offset, color2, twist] of [[-0.24, 12757112, -0.13], [0.27, 13352897, 0.18]]) {
-      const z = mid.z + offset * size2.z, y = mid.y + 0.18 * size2.y;
+      const z = mid.z + offset * size2.z, y = mid.y + 0.285 * size2.y;
       ray.set(room.localToWorld(new Vector3(mid.x + size2.x, y, z)), inward);
       const back = ray.intersectObject(sofa, true)[0];
-      const x = back ? room.worldToLocal(back.point.clone()).x + 0.125 : mid.x + 0.025;
+      const x = back ? room.worldToLocal(back.point.clone()).x + 0.175 : mid.x + 0.025;
       const pad = addMesh2(
         room,
         pillow.body,
         material2(color2, { map: weave, roughness: 0.93 }),
         [x, y, z],
-        [1.26, Math.PI / 2 + twist, 0],
-        [0.52, 0.66, 0.63]
+        [1.27, Math.PI / 2 + twist, twist * 0.7],
+        [0.56, 0.83, 0.7]
       );
       pad.rotation.order = "YXZ";
       addMesh2(pad, pillow.piping, cord);
@@ -21354,9 +21430,9 @@ var LynnRoom3D = (() => {
     const top2 = bounds.max.y;
     const linen = material2(8019287, { roughness: 0.88 });
     const paper = material2(14865339, { roughness: 0.88 });
-    const x = center2.x - 0.051, z = center2.z + 0.2, angle = [0, -0.16, 0];
+    const x = center2.x, z = center2.z + 0.2, angle = [0, -0.16, 0];
     box3(room, [0.335, 0.035, 0.25], paper, [x, top2 + 0.024, z], angle);
-    for (const y of [6e-3, 0.045]) addMesh2(room, easedBoard(0.359, 0.273, 0.012, 4e-3), linen, [x, top2 + y, z], [-Math.PI / 2, 0, -0.16]);
+    for (const y of [6e-3, 0.045]) addMesh2(room, easedBoard(0.359, 0.273, 0.012, 4e-3), linen, [x, top2 + y, z], [-Math.PI / 2, -0.16, 0, "YXZ"]);
     const cupX = center2.x + 0.05, cupZ = center2.z - 0.19;
     const ceramic = material2(13020550, { map: glaze, roughness: 0.33 });
     cylinder2(room, 0.12, 0.107, 0.012, linen, [cupX, top2 + 7e-3, cupZ], 36);
@@ -30812,6 +30888,27 @@ var LynnRoom3D = (() => {
   var cylinder = (group2, radiusTop, radiusBottom, height, mat, position, radial = 24, rotation = [0, 0, 0]) => addMesh(group2, new CylinderGeometry(radiusTop, radiusBottom, height, radial), mat, position, rotation);
   var gltfLoader = new GLTFLoader();
   var characterAsset = "assets/models/room-character/room-character.glb";
+  function dyeUpholstery(map, tint, sofa) {
+    const canvas = document.createElement("canvas");
+    canvas.width = map.image.width;
+    canvas.height = map.image.height;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(map.image, 0, 0);
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const data2 = pixels.data, colors2 = [tint >> 16, tint >> 8 & 255, tint & 255];
+    for (let i = 0; i < data2.length; i += 4) {
+      const r = data2[i], g = data2[i + 1];
+      const timber = sofa ? MathUtils.smoothstep(r - g, 5, 13) : 0;
+      const light = sofa ? 0.795 + 0.012 * g : 0.64 + 36e-4 * g;
+      const grain = 0.55 + 8e-3 * r;
+      data2[i] = colors2[0] * light * (1 - timber) + 119 * grain * timber;
+      data2[i + 1] = colors2[1] * light * (1 - timber) + 74 * grain * timber;
+      data2[i + 2] = colors2[2] * light * (1 - timber) + 50 * grain * timber;
+    }
+    ctx.putImageData(pixels, 0, 0);
+    map.image = canvas;
+    map.needsUpdate = true;
+  }
   function loadRealModel(parent, url, options = {}) {
     return new Promise((resolve, reject) => {
       gltfLoader.load(url, (gltf) => {
@@ -30823,6 +30920,7 @@ var LynnRoom3D = (() => {
         }
         root.name = options.name || "real-furniture";
         root.rotation.y = options.rotationY || 0;
+        const dyedMaps = /* @__PURE__ */ new Set();
         root.traverse((object) => {
           if (!object.isMesh) return;
           object.castShadow = true;
@@ -30831,11 +30929,15 @@ var LynnRoom3D = (() => {
           materials.forEach((mat) => {
             if (!mat) return;
             mat.envMapIntensity = 0.82;
-            if (options.replaceColorMap && mat.map) {
-              mat.map.dispose?.();
-              mat.map = null;
+            if (options.dye && mat.map) {
+              if (!dyedMaps.has(mat.map)) {
+                dyeUpholstery(mat.map, options.tint, options.name === "real-sofa");
+                dyedMaps.add(mat.map);
+              }
+              mat.color.set(16777215);
+            } else if (options.tint && mat.color) {
+              mat.color.lerp(new Color(options.tint), options.tintStrength ?? 0.18);
             }
-            if (options.tint && mat.color) options.replaceColorMap ? mat.color.set(options.tint) : mat.color.lerp(new Color(options.tint), options.tintStrength ?? 0.18);
             if (Number.isFinite(options.roughness)) mat.roughness = options.roughness;
             if (Number.isFinite(options.metalness)) mat.metalness = options.metalness;
             if (options.lift && mat.emissive) {
@@ -32290,9 +32392,9 @@ var LynnRoom3D = (() => {
     if (options.theme) buildRug(room, finish);
     else buildEverydayRug(room);
     buildRug(davidRoom, { rug: 9215637, trim: 3823697 }, "David");
-    const lynnBed = buildBedroomBed(room, 4.6, -2.53, { fabric: 12229559, quilt: 14073295, thread: "#a58397" }, roomTools);
+    const lynnBed = buildBedroomBed(room, 4.6, -2.53, { fabric: 12229559, runner: 9920900, quilt: 14073295, thread: "#a58397" }, roomTools);
     const { lamp: davidDeskLamp, obstacles: davidObstacles } = buildDavidFurniture(davidRoom, roomTools);
-    const davidBed = buildBedroomBed(davidRoom, 1.08, -2.61, { fabric: 6520697, quilt: 11057065, thread: "#778d84" }, roomTools);
+    const davidBed = buildBedroomBed(davidRoom, 1.08, -2.61, { fabric: 6520697, runner: 4614497, quilt: 11057065, thread: "#778d84" }, roomTools);
     const shadow = contactShadows(roomTools);
     function furnishBed(parent, bounds, accent) {
       const [left2, right2, back, front] = bounds, x = (left2 + right2) / 2, z = back + 1.57;
@@ -32310,7 +32412,7 @@ var LynnRoom3D = (() => {
       position: [-4.68, 8e-3, -0.21],
       rotationY: Math.PI / 2,
       tint: 4416348,
-      replaceColorMap: true,
+      dye: true,
       roughness: 0.85
     }, () => {
       const fallback = buildBed(davidRoom);
@@ -32335,7 +32437,7 @@ var LynnRoom3D = (() => {
     });
     davidObstacles.push([-5.47, -3.92, -1.96, 1.54], [-3.48, -2.3, -1.13, 0.37]);
     if (owned.has("bed")) {
-      placeModel("assets/models/sofa_02/sofa_02_1k.gltf", { name: "real-sofa", targetWidth: 3.45, heightScale: 0.605, position: [-4.35, 7e-3, 0.55], rotationY: 0, tint: 9205912, replaceColorMap: true, roughness: 0.87 }, () => {
+      placeModel("assets/models/sofa_02/sofa_02_1k.gltf", { name: "real-sofa", targetWidth: 3.45, heightScale: 0.605, position: [-4.35, 7e-3, 0.55], rotationY: 0, tint: 9665697, dye: true, roughness: 0.87 }, () => {
         const fallback = buildBed(room);
         fallback.scale.y = 0.5;
         fallback.position.y = 0.015;
@@ -32348,7 +32450,7 @@ var LynnRoom3D = (() => {
         drapeSofaThrow(room, model, roomTools, finish.throw);
       }, () => {
       });
-      placeModel("assets/models/throw_pillows_01/throw_pillows_01_1k.gltf", { name: "real-pillows", targetWidth: 1.05, position: [-5.18, 0.52, 0.43], rotationY: 0, tint: 13020852, replaceColorMap: true, roughness: 0.92 });
+      placeModel("assets/models/throw_pillows_01/throw_pillows_01_1k.gltf", { name: "real-pillows", targetWidth: 1.05, position: [-5.18, 0.449, 0.545], rotationY: 0, tint: 16767933, dye: true, roughness: 0.92 });
     }
     const floorLamp = owned.has("lamp") ? buildLamp(room, scene) : null;
     if (owned.has("plant")) placeModel("assets/models/potted_plant_01/potted_plant_01_1k.gltf", { name: "real-plant", targetHeight: 1.9, position: [5.12, 0.02, 2.25], rotationY: -0.35 }, () => buildPlant(room));

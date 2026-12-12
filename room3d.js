@@ -84,6 +84,29 @@ const cylinder = (group, radiusTop, radiusBottom, height, mat, position, radial 
 const gltfLoader = new GLTFLoader();
 const characterAsset='assets/models/room-character/room-character.glb';
 
+// The sofa atlas packs dark neutral upholstery and reddish timber together.
+// Re-dye the weave in sRGB while keeping the grain and the tuft shadows.
+function dyeUpholstery(map,tint,sofa) {
+  const canvas=document.createElement('canvas');
+  canvas.width=map.image.width;canvas.height=map.image.height;
+  const ctx=canvas.getContext('2d');
+  ctx.drawImage(map.image,0,0);
+  const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
+  const data=pixels.data, colors=[tint>>16,(tint>>8)&255,tint&255];
+  for(let i=0;i<data.length;i+=4){
+    const r=data[i],g=data[i+1];
+    const timber=sofa ? THREE.MathUtils.smoothstep(r-g,5,13) : 0;
+    const light=sofa ? .795+.012*g : .64+.0036*g;
+    const grain=.55+.008*r;
+    data[i]=colors[0]*light*(1-timber)+119*grain*timber;
+    data[i+1]=colors[1]*light*(1-timber)+74*grain*timber;
+    data[i+2]=colors[2]*light*(1-timber)+50*grain*timber;
+  }
+  ctx.putImageData(pixels,0,0);
+  map.image=canvas;
+  map.needsUpdate=true;
+}
+
 function loadRealModel(parent, url, options = {}) {
   return new Promise((resolve, reject) => {
     gltfLoader.load(url, gltf => {
@@ -95,6 +118,7 @@ function loadRealModel(parent, url, options = {}) {
       }
       root.name = options.name || 'real-furniture';
       root.rotation.y = options.rotationY || 0;
+      const dyedMaps=new Set();
       root.traverse(object => {
         if (!object.isMesh) return;
         object.castShadow = true;
@@ -103,11 +127,15 @@ function loadRealModel(parent, url, options = {}) {
         materials.forEach(mat => {
           if (!mat) return;
           mat.envMapIntensity = .82;
-          if (options.replaceColorMap && mat.map) {
-            mat.map.dispose?.();
-            mat.map = null;
+          if (options.dye && mat.map) {
+            if (!dyedMaps.has(mat.map)) {
+              dyeUpholstery(mat.map,options.tint,options.name==='real-sofa');
+              dyedMaps.add(mat.map);
+            }
+            mat.color.set(0xffffff);
+          } else if (options.tint && mat.color) {
+            mat.color.lerp(new THREE.Color(options.tint), options.tintStrength ?? .18);
           }
-          if (options.tint && mat.color) options.replaceColorMap ? mat.color.set(options.tint) : mat.color.lerp(new THREE.Color(options.tint), options.tintStrength ?? .18);
           if (Number.isFinite(options.roughness)) mat.roughness = options.roughness;
           if (Number.isFinite(options.metalness)) mat.metalness = options.metalness;
           if (options.lift && mat.emissive) {
@@ -1429,9 +1457,9 @@ export function mountRoom3D(stage, options = {}) {
   const windowBench=buildWindowBench(room,options.theme || 'everyday',roomTools);
   if(options.theme) buildRug(room,finish); else buildEverydayRug(room);
   buildRug(davidRoom,{rug:0x8c9e95,trim:0x3a5851},'David');
-  const lynnBed=buildBedroomBed(room,4.6,-2.53,{fabric:0xba9bb7,quilt:0xd6bdcf,thread:'#a58397'},roomTools);
+  const lynnBed=buildBedroomBed(room,4.6,-2.53,{fabric:0xba9bb7,runner:0x976184,quilt:0xd6bdcf,thread:'#a58397'},roomTools);
   const {lamp:davidDeskLamp,obstacles:davidObstacles}=buildDavidFurniture(davidRoom,roomTools);
-  const davidBed=buildBedroomBed(davidRoom,1.08,-2.61,{fabric:0x637f79,quilt:0xa8b7a9,thread:'#778d84'},roomTools);
+  const davidBed=buildBedroomBed(davidRoom,1.08,-2.61,{fabric:0x637f79,runner:0x466961,quilt:0xa8b7a9,thread:'#778d84'},roomTools);
   const shadow=contactShadows(roomTools);
   function furnishBed(parent,bounds,accent){
     const [left,right,back,front]=bounds,x=(left+right)/2,z=back+1.57;
@@ -1444,7 +1472,7 @@ export function mountRoom3D(stage, options = {}) {
   davidObstacles.push(davidBed,davidNook.obstacle);
   placeModel('assets/models/sofa_02/sofa_02_1k.gltf',{
     name:'real-sofa',targetWidth:3.24,heightScale:.64,position:[-4.68,.008,-.21],
-    rotationY:Math.PI/2,tint:0x43635c,replaceColorMap:true,roughness:.85
+    rotationY:Math.PI/2,tint:0x43635c,dye:true,roughness:.85
   },()=>{
     const fallback=buildBed(davidRoom);
     fallback.position.set(-4.68,.018,-.21);
@@ -1463,7 +1491,7 @@ export function mountRoom3D(stage, options = {}) {
   },()=>{});
   davidObstacles.push([-5.47,-3.92,-1.96,1.54],[-3.48,-2.30,-1.13,.37]);
   if (owned.has('bed')) {
-    placeModel('assets/models/sofa_02/sofa_02_1k.gltf',{name:'real-sofa',targetWidth:3.45,heightScale:.605,position:[-4.35,.007,.55],rotationY:0,tint:0x8c7898,replaceColorMap:true,roughness:.87},() => {
+    placeModel('assets/models/sofa_02/sofa_02_1k.gltf',{name:'real-sofa',targetWidth:3.45,heightScale:.605,position:[-4.35,.007,.55],rotationY:0,tint:0x937ca1,dye:true,roughness:.87},() => {
       const fallback = buildBed(room);
       fallback.scale.y = .50;
       fallback.position.y = .015;
@@ -1475,7 +1503,7 @@ export function mountRoom3D(stage, options = {}) {
       setSofa('lynn',model);
       drapeSofaThrow(room,model,roomTools,finish.throw);
     }, () => {});
-    placeModel('assets/models/throw_pillows_01/throw_pillows_01_1k.gltf',{name:'real-pillows',targetWidth:1.05,position:[-5.18,.52,.43],rotationY:0,tint:0xc6aeb4,replaceColorMap:true,roughness:.92});
+    placeModel('assets/models/throw_pillows_01/throw_pillows_01_1k.gltf',{name:'real-pillows',targetWidth:1.05,position:[-5.18,.449,.545],rotationY:0,tint:0xffdbbd,dye:true,roughness:.92});
   }
   const floorLamp=owned.has('lamp') ? buildLamp(room, scene) : null;
   if (owned.has('plant')) placeModel('assets/models/potted_plant_01/potted_plant_01_1k.gltf',{name:'real-plant',targetHeight:1.9,position:[5.12,.02,2.25],rotationY:-.35},() => buildPlant(room));

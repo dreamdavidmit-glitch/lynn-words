@@ -58,29 +58,67 @@ function duvetGeometry(fold=false) {
     const bend=d=>.14*(1-Math.exp(-d/.14));
     const edgeWave=Math.sin(17*along+2*Math.sin(5*along)+across);
     const px=across-Math.sign(across)*(side-bend(side)-.048*side*edgeWave);
-    const pz=along-foot+bend(foot)+.010*Math.sin(3.1*across+.7)*(1-v);
+    const pz=along-foot+bend(foot)+.115*foot+.010*Math.sin(3.1*across+.7)*(1-v);
     const drop=Math.hypot(side-bend(side),foot-bend(foot));
     const rolls=.021*Math.sin(across*7+along*2.2)*Math.cos(along*3.7)
       +.012*Math.cos(across*14-along*6)*Math.exp(-4*v);
     const seam=Math.cos(across*8.8+.18*Math.sin(4*along))**18;
     const turnover=.044*Math.exp(-(((v-.106)/.046)**2));
     const foldHeight=fold ? .012+.024*Math.sin(Math.PI*t)+.023*t**7 : 0;
-    vertices.setXYZ(i,px,.729-drop+rolls-.013*seam+turnover+foldHeight,pz);
+    vertices.setXYZ(i,px,.729-drop+rolls-.025*seam+.012*Math.sin(8*along)**2+turnover+foldHeight,pz);
   }
   geo.computeVertexNormals();
   return geo;
 }
 
+// A folded runner with a rolled edge. The return on each side drops under
+// gravity while the central section rests on the crown of the quilt.
+function knittedRunner(room,x,z,color,{addMesh,material,canvasTexture}) {
+  const knit=canvasTexture(1024,256,(ctx,w,h)=>{
+    ctx.fillStyle='#efe2d4';ctx.fillRect(0,0,w,h);
+    for(let i=0;i<w;i+=8) {
+      ctx.strokeStyle=i%32===0 ? '#9a8676' : '#b8a79c';
+      ctx.lineWidth=2;ctx.beginPath();
+      for(let j=0;j<h;j+=6) {
+        ctx.moveTo(i,j);ctx.lineTo(i+4,j+5);ctx.lineTo(i+8,j);
+      }
+      ctx.stroke();
+    }
+    for(const start of [41,w-41]) {
+      ctx.fillStyle='#fff8ed';ctx.fillRect(start-10,0,20,h);
+      ctx.fillStyle='#856c5f';ctx.fillRect(start-3,0,6,h);
+    }
+  });
+  const mesh=new PlaneGeometry(1,1,80,30);
+  const {position,uv}=mesh.attributes;
+  for(let i=0;i<position.count;i++){
+    const u=uv.getX(i),v=1-uv.getY(i);
+    const a=3.08*(u-.51),d=Math.max(0,Math.abs(a)-1.02);
+    const arc=.194*(1-Math.exp(-d/.194));
+    const b=.51+.63*v+.065*a+.017*Math.sin(6*a+v);
+    const ripple=Math.sin(16*b+2*a)+.46*Math.sin(35*b-a);
+    const roll=.018*Math.cos(13*b+Math.sin(5*a))+.012*Math.sin(7*a+2*b);
+    const hem=Math.min(v,1-v);
+    const y=.794+roll+.009*ripple+.006*Math.sin(57*b)-d+arc
+      -.047*Math.exp(-hem*68)-.02*Math.exp(-Math.min(u,1-u)*95);
+    position.setXYZ(i,a-Math.sign(a)*(d-arc-.042*d*ripple),y,b);
+  }
+  mesh.computeVertexNormals();
+  addMesh(room,mesh,material(color,{side:DoubleSide,map:knit,bumpMap:knit,bumpScale:.003,roughness:.98}),[x,0,z]);
+}
+
 export function furnitureGrain(canvasTexture) {
   return canvasTexture(768,256,(ctx,w,h)=>{
     ctx.fillStyle='#c09a79';ctx.fillRect(0,0,w,h);
-    for(let row=-12;row<h+12;row+=1.2) {
+    // Cathedral grain and alternating early/late growth bands.
+    for(let row=-24;row<h+24;row+=1.2) {
       const phase=row*.021;
-      ctx.strokeStyle='rgba(81,46,27,'+(.12+.09*Math.sin(5.2*row))+')';
+      ctx.strokeStyle='rgba(81,46,27,'+(.16+.075*Math.sin(5.2*row)+.07*Math.sin(.37*row)+.045*Math.sin(.113*row))+')';
       ctx.lineWidth=.75+.32*Math.sin(row*1.24);ctx.beginPath();
       for(let col=0;col<=w;col+=8) {
         const y=row+2.8*Math.sin(col*.009+phase)+5*Math.sin(col*.005-phase)
-          +8*Math.exp(-((col-486)**2)/8500)*Math.sin(phase*3);
+          +13*Math.exp(-((col-486)**2)/8500)*Math.sin(phase*3)
+          +16*Math.exp(-((col-168)**2)/22000)*Math.sin(phase*2+.45);
         if(col===0) ctx.moveTo(col,y); else ctx.lineTo(col,y);
       }
       ctx.stroke();
@@ -96,7 +134,8 @@ function archedBack(width,height) {
   s.closePath();return s;
 }
 
-export function buildBedroomBed(room,x,z,colors,{box,addMesh,material,canvasTexture,grain}) {
+export function buildBedroomBed(room,x,z,colors,tools) {
+  const {addMesh,material,canvasTexture,grain}=tools;
   const wood=material(0xb79482,{map:grain,roughness:.58});
   const fabric=material(colors.fabric,{roughness:.93});
   const textile=canvasTexture(768,640,(ctx,w,h)=>{
@@ -123,10 +162,15 @@ export function buildBedroomBed(room,x,z,colors,{box,addMesh,material,canvasText
       bevelSize:radius,bevelSegments:4,steps:1});
     return addMesh(room,geo,mat,[x+offsetX,y,z+offsetZ],[-Math.PI/2,0,0]);
   }
+  const foot=[[0,0],[.055,0],[.058,.027],[.064,.031],[.064,.055],[.058,.064],[.081,.185],[.09,.195],[.09,.26],[0,.26]];
+  const leg=new LatheGeometry(foot.map(p=>new Vector2(...p)),16);
   for(const side of [-1,1]) for(const end of [-1,1]) {
-    box(room,[.14,.26,.16],wood,[x+side*1.02,.13,z+end*1.16]);
+    addMesh(room,leg,wood,[x+side*1.02,0,z+end*1.16]);
   }
-  cushion(2.36,2.87,.27,.08,wood,.29);
+  const reveal=material(0x644338,{map:grain,roughness:.55});
+  addMesh(room,easedBoard(2.31,2.83,.061,.012,.07),reveal,[x,.235,z],[-Math.PI/2,0,0]);
+  addMesh(room,easedBoard(2.39,2.89,.184,.022,.095),wood,[x,.351,z],[-Math.PI/2,0,0]);
+  addMesh(room,easedBoard(2.30,2.8,.035,.009,.06),reveal,[x,.448,z],[-Math.PI/2,0,0]);
   cushion(2.25,2.69,.24,.105,linen,.50,0,.045);
   const back=archedBack(2.40,1.10), insert=archedBack(2.23,.94);
   const bevel={depth:.063,bevelSize:.027,bevelThickness:.026,bevelSegments:4};
@@ -142,6 +186,7 @@ export function buildBedroomBed(room,x,z,colors,{box,addMesh,material,canvasText
     addMesh(body,pillow.piping,cord);
   }
   addMesh(room,duvetGeometry(),cloth,[x,0,z]);
+  knittedRunner(room,x,z,colors.runner,tools);
   const ticking=canvasTexture(512,128,(ctx,w,h)=>{
     ctx.fillStyle='#f6e9da';ctx.fillRect(0,0,w,h);
     ctx.fillStyle=colors.thread;
@@ -263,13 +308,27 @@ function furnishBookcase(room,tools,oak,darkWood) {
   const brass=material(0xb29a66,{roughness:.39,metalness:.53});
   box(shelf,[1.71,1.035,.036],darkWood,[0,.646,-.197]);
   for(const side of [-1,1]) {
-    box(shelf,[.062,1.09,.422],oak,[side*.862,.64,0]);
+    addMesh(shelf,easedBoard(.422,1.09,.062,.008),oak,[side*.862,.64,0],[0,Math.PI/2,0]);
     for(const end of [-1,1]) cylinder(shelf,.041,.031,.132,darkWood,[side*.802,.066,end*.16],16);
   }
   for(const y of [.138,.605,1.183]) {
-    box(shelf,[y>1 ? 1.82 : 1.68,.052,.441],oak,[0,y,0]);
-    box(shelf,[1.67,.012,.009],darkWood,[0,y-.012,.223]);
+    addMesh(shelf,easedBoard(y>1 ? 1.84 : 1.68,y>1 ? .476 : .441,.052,.007,.014),oak,[0,y,0],[-Math.PI/2,0,0]);
+    box(shelf,[1.67,.009,.009],darkWood,[0,y-.012,y>1 ? .238 : .223]);
   }
+  addMesh(shelf,easedBoard(1.8,.44,.029,.006,.012),darkWood,[0,1.145,0],[-Math.PI/2,0,0]);
+  const recess=tools.canvasTexture(256,96,(ctx,w,h)=>{
+    ctx.fillStyle='#a38472';ctx.fillRect(0,0,w,h);
+    for(let row=0;row<h;row++){
+      ctx.fillStyle='rgba(46,22,16,'+(.62*Math.exp(-row/17)+.45*Math.exp((row-h)/9))+')';
+      ctx.fillRect(0,row,w,1);
+    }
+    for(let col=0;col<w;col+=16){
+      ctx.fillStyle='#31160f66';ctx.fillRect(col,0,1,h);
+      ctx.fillStyle='#ffe4bc33';ctx.fillRect(col+1,0,1,h);
+    }
+  });
+  const slats=material(0x906b55,{map:recess,roughness:.74});
+  for(const [y,h] of [[.372,.42],[.885,.51]]) addMesh(shelf,new PlaneGeometry(1.666,h),slats,[0,y,-.177]);
   const book=makeShelfBooks(shelf,tools);
   let edge=-.782;
   for(const [edition,w,h,d] of [[0,.078,.44,.296],[1,.094,.401,.30],[2,.108,.457,.337],[3,.071,.373,.268],[4,.092,.417,.316]]) {
@@ -485,11 +544,29 @@ function furnishDesk(room,tools) {
   }
   addMesh(chair,easedBoard(.62,.559,.056,.016,.028),walnut,[0,.441,0],[floor,0,0]);
   addMesh(chair,easedBoard(.57,.493,.084,.034,.024),leather,[0,.497,.028],[floor,0,0]);
-  const back=archedBack(.56,.277);
-  const upholstery=addMesh(chair,new ExtrudeGeometry(back,{depth:.035,bevelThickness:.021,bevelSize:.017,bevelSegments:5}),
-    leather,[0,.542,-.269],[.11,0,0]);
-  const welt=back.getPoints(28).map(p=>new Vector3(p.x,p.y,.046));
-  addMesh(upholstery,new TubeGeometry(new CatmullRomCurve3(welt),78,.0035,6,false),
+  // Bend both layers around the same axis so the reveal stays even.
+  function bendBack(geometry) {
+    const {position,uv}=geometry.attributes;
+    for(let i=0;i<position.count;i++) {
+      const x=position.getX(i),y=position.getY(i);
+      position.setZ(i,position.getZ(i)+.82*x*x);
+      uv.setXY(i,.5+x/.66,(y+.035)/.36);
+    }
+    geometry.computeVertexNormals();
+    return geometry;
+  }
+  const shell=bendBack(new ExtrudeGeometry(archedBack(.616,.31),
+    {depth:.023,bevelThickness:.008,bevelSize:.009,bevelSegments:3}));
+  const frame=addMesh(chair,shell,walnut,[0,.546,-.315],[.11,0,0]);
+  for(const side of [-1,1]) {
+    cylinder(frame,.014,.014,.008,brass,[side*.218,.074,.029],16,[Math.PI/2,0,0]);
+    cylinder(chair,.018,.016,.465,endGrain,[0,.236,side*.19],16,[0,0,Math.PI/2]);
+  }
+  const back=archedBack(.56,.264);
+  const padBack=bendBack(new ExtrudeGeometry(back,{depth:.045,bevelThickness:.021,bevelSize:.017,bevelSegments:5}));
+  const upholstery=addMesh(chair,padBack,leather,[0,.565,-.27],[.11,0,0]);
+  const welt=back.getPoints(28).map(p=>new Vector3(p.x,p.y,.066+.82*p.x*p.x));
+  addMesh(upholstery,new TubeGeometry(new CatmullRomCurve3(welt,true),78,.0035,6,true),
     material(0x684b37,{roughness:.92}));
   return {label:'David 书桌台灯',light,material:porcelain,onIntensity:.68,fixtures:[shade,bulb]};
 }
@@ -522,12 +599,12 @@ export function addLoungeCushions(room,sofa,{addMesh,material,canvasTexture}) {
   const pillow=pillowParts(), cord=material(0xb7a78d,{roughness:.88});
   const ray=new Raycaster(), inward=new Vector3(-1,0,0);
   for (const [offset,color,twist] of [[-.24,0xc2a878,-.13],[.27,0xcbbfc1,.18]]) {
-    const z=mid.z+offset*size.z,y=mid.y+.18*size.y;
+    const z=mid.z+offset*size.z,y=mid.y+.285*size.y;
     ray.set(room.localToWorld(new Vector3(mid.x+size.x,y,z)),inward);
     const back=ray.intersectObject(sofa,true)[0];
-    const x=back ? room.worldToLocal(back.point.clone()).x+.125 : mid.x+.025;
+    const x=back ? room.worldToLocal(back.point.clone()).x+.175 : mid.x+.025;
     const pad=addMesh(room,pillow.body,material(color,{map:weave,roughness:.93}),
-      [x,y,z],[1.26,Math.PI/2+twist,0],[.52,.66,.63]);
+      [x,y,z],[1.27,Math.PI/2+twist,twist*.7],[.56,.83,.70]);
     pad.rotation.order='YXZ';
     addMesh(pad,pillow.piping,cord);
   }
@@ -540,9 +617,9 @@ export function dressDavidCoffeeTable(room,table,{box,cylinder,addMesh,material,
   const top=bounds.max.y;
   const linen=material(0x7a5d57,{roughness:.88});
   const paper=material(0xe2d3bb,{roughness:.88});
-  const x=center.x-.051,z=center.z+.20, angle=[0,-.16,0];
+  const x=center.x,z=center.z+.20, angle=[0,-.16,0];
   box(room,[.335,.035,.25],paper,[x,top+.024,z],angle);
-  for(const y of [.006,.045]) addMesh(room,easedBoard(.359,.273,.012,.004),linen,[x,top+y,z],[-Math.PI/2,0,-.16]);
+  for(const y of [.006,.045]) addMesh(room,easedBoard(.359,.273,.012,.004),linen,[x,top+y,z],[-Math.PI/2,-.16,0,'YXZ']);
   const cupX=center.x+.05, cupZ=center.z-.19;
   const ceramic=material(0xc6ad86,{map:glaze,roughness:.33});
   cylinder(room,.12,.107,.012,linen,[cupX,top+.007,cupZ],36);
