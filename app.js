@@ -98,6 +98,8 @@ const SIDE=[['再坚持一点点 💜','不用默写，看到英文能想起中�
 const NAV=[['home','今日学习','今日'],['review','到期复习','复习'],['library','我的词本','词本'],['report','学习周报','周报'],['import','导入 PDF','导入 PDF'],['settings','学习设置','学习设置']];
 function navGlyph(id) {
   const paths = {
+    together:'M12 20C8 17 2 13 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 5-6 9-10 12Z',
+    room:'M4 21h16M6 21V4l12-2v19M14 12h.1',
     home:'M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
     review:'M3 5v6h6 M3 11a9 9 0 1 1 2 7 M12 7v5l3 2',
     library:'M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
@@ -110,12 +112,54 @@ function navGlyph(id) {
 function mainNavigation(due){
   const active=route==='study'?'home':route;
   const item=([id,label,short],extra='')=>`<button type="button" class="${active===id?'active ':''}${extra}" data-action="nav" data-page="${id}" ${active===id?'aria-current="page"':''} aria-label="${label}${id==='review'&&due?`，${due} 个待复习`:''}"><span class="nav-icon" aria-hidden="true">${navGlyph(id)}</span><span class="nav-label"><span class="nav-long">${label}</span><span class="nav-short">${short}</span></span>${id==='review'&&due?`<span class="badge" aria-hidden="true">${Math.min(due,99)}${due>99?'+':''}</span>`:''}</button>`;
-  return `<nav class="nav" aria-label="学习导航">${NAV.slice(0,4).map(x=>item(x)).join('')}${NAV.slice(4).map(x=>item(x,'nav-desktop')).join('')}<details class="nav-more"><summary class="${active==='import'||active==='settings'?'active':''}"><span class="nav-icon" aria-hidden="true">···</span><span>更多</span></summary><div class="nav-extra">${NAV.slice(4).map(x=>item(x)).join('')}</div></details></nav>`;
+  return `<nav class="nav" aria-label="学习导航">${NAV.slice(0,4).map(x=>item(x)).join('')}${NAV.slice(4).map(x=>item(x,'nav-desktop')).join('')}<div class="side-spaces"><span>小窝</span><button type="button" data-space="together">${navGlyph('together')}彼此</button><button type="button" data-space="room">${navGlyph('room')}我的小屋</button></div><details class="nav-more"><summary class="${active==='import'||active==='settings'?'active':''}"><span class="nav-icon" aria-hidden="true">···</span><span>更多</span></summary><div class="nav-extra">${NAV.slice(4).map(x=>item(x)).join('')}</div></details></nav>`;
 }
 function shell(content){let x=window.LynnChristmas?.apply?.(),f=window.LynnFestivals?.apply?.(),soon=daysToBirthday(),due=renderedDue,st=M.streak(state),note=x?`<strong>${x.label}</strong>${x.signOff}`:f?`<strong>${f.icon} ${f.label}</strong>${f.signOff}`:birthday()?'<strong>🎂 今天是你的生日！</strong>小紫怪戴上了派对帽，今天你最大。':soon<=14?`<strong>🤫 小紫怪有个秘密</strong>还有 ${soon} 天，就是某个很重要的日子了……`:st.count>=2?`<strong>🔥 已经连续打卡 ${st.count} 天</strong>${st.today?'今天也打卡啦，真棒！':'今天也可以从一小组开始。'}`:'<strong>再背一个，就奖励自己一下。</strong>词本和进度会先保存在这台设备，再同步到云端。';
 A.innerHTML=`<div data-route="${route}" class="shell ${birthday()?'is-birthday':''}"><aside class="sidebar"><button class="brand" data-action="nav" data-page="home" data-logo="1"><span class="brand-mark">L</span><span><strong>Lynn的小词窝</strong><small>WORDS & LITTLE MONSTERS</small></span></button>${mainNavigation(due)}<div class="sidebar-note"><img src="${mascot()}" width="120" height="120" loading="lazy" decoding="async" alt="小紫怪"><p>${note}</p></div></aside><main class="main"><div class="topline"><span>JUST ONE MORE WORD, LYNN.</span><span class="edition">${E(greeting())}</span></div>${error?`<div class="saving-warning notice error">${E(error)}</div>`:''}${content}<footer class="footer"><span>For Lynn · 认真背词，也要开心生活 💜</span><span>小紫怪陪你背单词 · 原创形象</span></footer></main></div>`;}
 function birthdayBanner(){return `<section class="birthday panel"><div class="bday-cake" data-action="blow" role="button" tabindex="0" aria-label="吹蜡烛"><span class="flames">🕯️🕯️🕯️</span><span class="cake">🎂</span><small>点我吹蜡烛</small></div><div class="bday-text"><span class="bday-tag">10 / 08 · 今日特别版</span><h1>生日快乐，Lynn！</h1><p>童雯凌，又长大一岁啦！愿你新的一岁：考试全会、单词全对、奶茶永远有位子、烦恼统统 abandon。</p><p class="bday-small">今天允许你先吃蛋糕，再背单词。小紫怪特批，不接受反驳 💜</p><p class="bday-sign">—— 黄科源 &amp; 小紫怪 敬上 💌</p><div class="wish" id="wish" hidden>🌟 愿望已收到！小紫怪会帮你保密，一个字都不说 🤫<br><span>黄科源也偷偷补一句：生日快乐，新的一岁也要闪闪发光 ✨</span></div></div></section>`;}
 function tips(t){let out='';if(isIOS&&!standalone()&&!local.get('a2hs'))out+=`<div class="notice tip"><span>📲 在 ${/iPhone|iPod/.test(navigator.userAgent)?'iPhone':'iPad'} 上，点浏览器的<b>分享</b>按钮 → <b>添加到主屏幕</b>，就能像 App 一样打开，学习记录也更不容易被清掉。</span>${B('知道了','dismiss-tip','data-tip="a2hs"','ghost compact')}</div>`;let last=+local.get('backupAt')||0,snooze=+local.get('backupSnooze')||0;if(t&&t.seen>=30&&Date.now()-last>14*864e5&&Date.now()>snooze)out+=`<div class="notice tip"><span>💾 已经背了 ${t.seen} 个词啦！记得导出一份备份，换设备或清理浏览器都不怕丢。</span><span class="tip-actions">${B('现在备份','export','','compact')}${B('过几天再说','snooze-backup','','ghost compact')}</span></div>`;return out;}
+function recentStudy(streak) {
+  const today=M.beijingDay(Date.now());
+  const days=new Set(state.studyDays || []);
+  const buttons=Array.from({length:7},(_,i)=>{
+    const date=M.addDays(today,i-6);
+    const week='日一二三四五六'[new Date(date+'T12:00:00Z').getUTCDay()];
+    const recorded=days.has(date);
+    const manual=state.wordMakeups?.[date]?.count;
+    const status=recorded?'已学习':manual?'已补记':'暂无记录';
+    return `<button type="button" data-log-day="${date}" class="${recorded?'studied':manual?'made-up':''}" aria-pressed="${i===6}" aria-label="${date} 周${week}，${status}">
+      <span>${i===6?'今':week}</span><b>${Number(date.slice(8))}</b><i aria-hidden="true"></i></button>`;
+  });
+  return `<section class="recent-study" aria-label="近七天学习记录">
+    <div class="recent-title"><h2>近七天</h2><span>${streak.count?'连续学习 '+streak.count+' 天':'按自己的节奏来'}</span></div>
+    <div class="recent-days">${buttons.join('')}</div>
+    <div class="recent-detail"><output aria-live="polite"></output>
+    <button type="button" data-action="nav" data-page="report" data-log-link>学习日历</button></div>
+  </section>`;
+}
+function showStudyDate(section,date){
+  const today=M.beijingDay(Date.now()), yesterday=M.addDays(today,-1);
+  const entry=state.dailyLog?.[date],manual=state.wordMakeups?.[date]?.count;
+  const recorded=state.studyDays?.includes(date);
+  const label=date===today?'今天':date===yesterday?'昨天':Number(date.slice(5,7))+' 月 '+Number(date.slice(8))+' 日';
+  const parts=[];
+  if(entry?.attempts)parts.push('练习 '+entry.attempts+' 题');
+  if(entry?.activeMs)parts.push(entry.activeMs<60000?'不足 1 分钟':Math.round(entry.activeMs/60000)+' 分钟');
+  if(manual)parts.push('补记 '+manual+' 词');
+  if(!parts.length)parts.push(recorded?'已学习':'暂无记录');
+  section.querySelector('output').textContent=label+' · '+parts.join(' · ');
+  for(const day of section.querySelectorAll('[data-log-day]')){
+    day.setAttribute('aria-pressed',String(day.dataset.logDay===date));
+  }
+  const link=section.querySelector('[data-log-link]');
+  const offer=date===yesterday && !recorded;
+  link.toggleAttribute('data-show-makeup',offer);
+  link.textContent=offer?(manual?'修改补记':'补记昨天'):'学习日历';
+}
+A.addEventListener('click',event=>{
+  const day=event.target.closest('[data-log-day]');
+  if(day)showStudyDate(day.closest('.recent-study'),day.dataset.logDay);
+});
 function home(){
   const d=deck(),plan=d?planInfo():null,settings=plan?{...state.settings,dailyTarget:plan.target}:state.settings,t=d&&M.stats(d,settings),st=M.streak(state);
   const goal=!!t&&t.newToday>=settings.dailyTarget,remaining=t?Math.max(0,settings.dailyTarget-t.newToday):0;
@@ -126,11 +170,20 @@ function home(){
   const primary=!d?B('加入四级词库','cet4','','focus-cta'):session?B('继续上次练习','resume','','focus-cta'):t.due?B(`开始复习 · ${t.due} 词`,'review-start','','focus-cta'):nextCount?B('开始今天的学习','learn','','focus-cta'):B(goal?'看看学习周报':'去我的词本','nav',`data-page="${goal?'report':'library'}"`,'focus-cta');
   const secondary=!d?B('导入 PDF','nav','data-page="import"','secondary'):session?review:t.due&&nextCount?B('先学新词','learn','','secondary'):'';
   const copy=!d?'打开内置四级词本，或导入自己的词表。':session?position:goal?'今天的新词目标已完成，可以安心休息。':t.due?(nextCount?'可以先巩固到期词，也可以先学新词。':'今天还有到期词需要复习。'):nextCount?`先认识 ${nextCount} 个新词，慢慢来。`:'这本词本暂时没有可学的新词。';
-  const focus=`<section class="panel learning-focus" aria-labelledby="learning-title"><div class="focus-copy"><div class="focus-label">今日学习 <span>✦</span> ${new Date().toLocaleDateString("zh-CN",{month:"long",day:"numeric",weekday:"short"})}</div><h1 id="learning-title">${d?E(d.title).replace(" · ",'<span class="title-divider"> · </span>'):'今天，从一小组开始'}</h1><p class="focus-context">${copy}</p><div class="focus-actions">${primary}${secondary}</div></div>${t?`<div class="focus-progress"><div class="focus-progress-label"><span>今日新词</span><strong>${t.newToday}<span> / ${settings.dailyTarget} 词</span></strong></div><progress max="${settings.dailyTarget}" value="${Math.min(t.newToday,settings.dailyTarget)}" aria-label="今日新词目标"></progress><small>${goal?'目标达成':`还差 ${remaining} 词`}${st.count?` · 连续 ${st.count} 天`:''}</small></div>`:''}</section>`;
+  const focus=`<section class="panel learning-focus" aria-labelledby="learning-title">
+    <div class="valley-art" aria-hidden="true"><img src="mascot-room-3d-v1.webp" width="760" height="760" alt=""></div>
+    <div class="focus-copy">
+      <div class="focus-label">${new Date().toLocaleDateString("zh-CN",{month:"long",day:"numeric",weekday:"long"})}</div>
+      <h1 id="learning-title">${d?E(d.title).replace(" · ",'<span class="title-divider"> · </span>'):'今天，从一小组开始'}</h1>
+      <p class="focus-context">${copy}</p>
+    </div>
+    ${t?`<div class="focus-progress"><div class="focus-progress-label"><span>今日新词</span><strong>${t.newToday}<span> / ${settings.dailyTarget} 词</span></strong></div><progress max="${settings.dailyTarget}" value="${Math.min(t.newToday,settings.dailyTarget)}" aria-label="今日新词目标"></progress><small>${goal?'目标达成':`还差 ${remaining} 词`}${st.count?` · 连续 ${st.count} 天`:''}</small></div>`:''}
+    <div class="focus-actions">${primary}${secondary}</div>
+  </section>`;
   const planner=plan?`<section class="panel daily-planner"><div class="planner-head"><div><h2>今天的节奏</h2><p>${E(plan.reason)}</p></div></div><div class="plan-options">${plan.plans.map(item=>`<button type="button" class="plan-option ${plan.selected===item.mode?'active':''}" data-action="daily-plan" data-mode="${item.mode}" aria-pressed="${plan.selected===item.mode}"><span>${item.name}${plan.recommended===item.mode?'<i>推荐</i>':''}</span><strong>${item.target} 个</strong><small>约 ${item.estimatedMinutes} 分钟</small></button>`).join('')}</div></section>`:'';
-  const stats=t?`<div class="stats">${[['见过面的词',t.seen],['今天新认识',t.newToday],['等你复习',t.due],['长期记住',t.longTerm]].map(([a,b])=>`<div class="stat"><p>${a}</p><strong>${b}</strong><small>词</small></div>`).join('')}</div><div class="weekly-teaser"><div><span>这一周的学习记录</span><small>查看趋势、补记昨天的学习。</small></div>${B('查看本周报告','nav','data-page="report"','secondary compact')}</div>${t.nextDelayedAt?`<div class="notice">⏰ ${new Date(t.nextDelayedAt).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})} 左右，有几个词会回到「到期复习」。</div>`:''}`:'';
+  const stats=t?`<div class="stats">${[['见过面的词',t.seen],['今天新认识',t.newToday],['等你复习',t.due],['长期记住',t.longTerm]].map(([a,b])=>`<div class="stat"><p>${a}</p><strong>${b}</strong><small>词</small></div>`).join('')}</div><div class="weekly-teaser"><div><span>当前词本</span><small>查看本周练习与难词。</small></div>${B('查看本周报告','nav','data-page="report"','secondary compact')}</div>${t.nextDelayedAt?`<div class="notice">⏰ ${new Date(t.nextDelayedAt).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})} 左右，有几个词会回到「到期复习」。</div>`:''}`:'';
   const hello=`<section class="hero home-hello"><div class="hero-copy"><div class="eyebrow">小紫怪陪你背单词</div><h2>每天一点，把陌生词变成老朋友。</h2><p>${E(greeting())}</p></div><div class="mascot"><button class="mascot-btn" data-action="poke" aria-label="戳一戳小紫怪"><img src="${mascot()}" width="80" height="80" loading="lazy" decoding="async" alt="抱着单词本的小紫怪"></button><div class="bubble" id="bubble">${pokes?E(pick(POKES)):'戳戳我试试？'}</div></div></section>`;
-  shell('<div class="study-desk">'+focus+planner+'</div>'+stats+(birthday()?birthdayBanner():'')+tips(t)+hello+`<details class="how-to"><summary>第一次背词？看看练习流程</summary><div class="steps"><div class="step"><div class="num">01</div><h3>听一听，看一看</h3><p>四级词库已经备好，读音可以随时重听。</p></div><div class="step"><div class="num">02</div><h3>先想，再对答案</h3><p>选项先藏起来。看了选项才认出来，可以标记为不确定。</p></div><div class="step"><div class="num">03</div><h3>过一会儿，再见面</h3><p>旧词会混进来检查，隔天还能复习。</p></div></div></details>`);
+  shell('<div class="study-desk">'+focus+planner+(t?recentStudy(st):'')+'</div>'+stats+(birthday()?birthdayBanner():'')+tips(t)+hello+`<details class="how-to"><summary>第一次背词？看看练习流程</summary><div class="steps"><div class="step"><div class="num">01</div><h3>听一听，看一看</h3><p>四级词库已经备好，读音可以随时重听。</p></div><div class="step"><div class="num">02</div><h3>先想，再对答案</h3><p>选项先藏起来。看了选项才认出来，可以标记为不确定。</p></div><div class="step"><div class="num">03</div><h3>过一会儿，再见面</h3><p>旧词会混进来检查，隔天还能复习。</p></div></div></details>`);
   if(birthday()&&!partyDone){partyDone=true;setTimeout(confetti,300);}
 }
 function library(){shell(heading('Lynn 的词本书架','选一本，接着上次的进度学。','MY BOOKS')+`<div class="toolbar">${B('加入四级词库','cet4')}${B('导入 PDF 词表','nav','data-page="import"','secondary')}</div><div class="deck-grid section-head">${state.decks.map(d=>{let st=M.stats(d,state.settings);return `<section class="deck-card ${d.id===state.activeDeckId?'active':''}"><span class="tag">${d.words.length} 词</span>${d.id===state.activeDeckId?'<span class="tag current">正在背</span>':''}<h3>${E(d.title)}</h3><p>已经见过 ${st.seen} 词 · 还剩 ${st.unseen} 词没见面${st.mistakes?` · 错过 ${st.mistakes} 词`:''}</p><div class="progress-track"><div class="progress-fill" style="width:${Math.round(100*st.seen/Math.max(1,st.total))}%"></div></div><div class="toolbar" style="margin-top:16px">${B(d.session&&d.session.phase!=='done'?'继续练习':'选用这本','select',`data-id="${E(d.id)}"`,'compact')}${B('编辑词表','edit',`data-id="${E(d.id)}"`,'compact secondary')}${B('导出词表','csv',`data-id="${E(d.id)}"`,'compact ghost')}</div></section>`;}).join('')}</div>`);}
@@ -163,7 +216,8 @@ function prefetchNext(){
 }
 function quietSpeak(text){try{Pronunciation.speak(text,state.settings).catch(()=>{});}catch(_){}}
 function study(){let d=deck(),s=d?.session;if(!s){route='home';home();return;}if(['repair','done'].includes(s.phase)){let settings=todaySettings(),score=Math.round(100*s.firstCorrect/Math.max(1,s.firstTotal)),t=M.stats(d,settings),more=s.kind==='learn'&&M.nextNewWords(d,settings).length,goal=s.kind==='learn'&&s.phase==='done'&&t.newToday>=settings.dailyTarget,st=M.streak(state);shell(heading(E(d.title))+`<section class="panel result ${goal?'goal':''}"><img class="result-mascot" src="${mascot()}" alt=""><span class="tag">第一次就想起来的比例</span><div class="result-score">${score}<span>%</span></div><h2>${s.phase==='repair'?`还有 ${s.wrongIds.length} 个小调皮没记住`:goal?`今天的 ${settings.dailyTarget} 个新词，全部拿下！🎉`:birthday()?'生日当天还在背单词，Lynn 你也太厉害了吧！🎂':score>=90?'这组完美拿下，Lynn！🎉':'这组拿下啦，Lynn！🎉'}</h2><p>${s.phase==='repair'?'把它们再看一遍、再考一遍，就能过关。':goal?`小紫怪宣布：今天做到这里就可以休息啦。${st.count?`🔥 已经连续打卡 ${st.count} 天。`:''}`:`当下答对只是开始，约 ${state.settings.delayMinutes} 分钟后它们会回来突击检查，隔天还会再见面。`}</p><div class="card-actions">${s.phase==='repair'?B('把错词再过一遍','retry'):(more?B(goal?'还想再背一组 →':'趁热再来一组 →','learn'):'')+B('回到首页','nav','data-page="home"',more?'secondary':'')}</div></section>`);if(s.phase==='done'&&(goal||score>=80))confetti(goal?120:40);return;}let w=word(d,s.ids[s.index]);if(s.phase==='quiz'&&!s.options)s.options=M.chooseOptions(w,d.words);let answered=s.selected!==null,[sideTitle,sideText]=SIDE[(s.index+s.round)%SIDE.length],label=s.name||(s.kind==='learn'?(s.phase==='learn'?'认识新词':'小测验'):'到期复习');
-shell(heading(E(d.title),`${E(label)} · ${s.index+1} / ${s.ids.length}${s.allIds.length>s.primaryIds.length&&s.phase==='quiz'?' · 混进了几个旧词 👀':''}`)+`<div class="session-progress"><div class="progress-track"><div class="progress-fill" style="width:${100*s.index/s.ids.length}%"></div></div>${B('先歇会儿','nav','data-page="home"','ghost compact')}</div><div class="study-layout"><section><div class="word-card"><div class="word-face"><span class="word-label">${s.phase==='learn'?'听读音，记词义':'先在心里想中文，再对答案'}</span><h2 class="word" lang="en">${E(window.VocabUsage?.display(w.word)||w.word)}</h2>${w.phonetic?`<p class="phonetic">/${E(w.phonetic)}/</p>`:''}${B('听读音','speak',`data-id="${E(w.id)}"`,'secondary pronounce-btn')}</div> ${s.phase==='learn'?(s.revealed?`<div class="meaning">${meaningHTML(w.meaning)}${window.VocabUsage?.html(w)||''}</div><div class="card-actions">${B('记住了，下一个 →','learn-next')}</div>`:`<div class="card-actions">${B('查看释义','reveal')}</div>`):''}</div>${s.phase==='quiz'?(!s.recalled&&!answered?`<div class="recall-card"><h3>在心里默念它的中文意思～</h3><p>别急，给大脑三秒钟。</p><div class="card-actions">${B('想起来了，对答案','recall')}${B('想不起来，投降 🏳️','unknown','','secondary')}</div></div>`:`${s.options.length===1&&!answered?`<div class="recall-card"><p>词本太小，没法出选择题，那就自己判断：</p>${meaningHTML(w.meaning)}<div class="card-actions">${B('刚才真的想对了','self-right')}${B('没想起来','unknown','','secondary')}</div></div>`:`<div class="choices">${s.options.map((o,i)=>B(`<span class="letter">${'ABCD'[i]}</span><span class="choice-text">${E(short(o.text))}</span>`,'answer',`data-id="${E(o.id)}" ${answered?'disabled':''}`,`choice ${answered?(o.id===w.id?'correct':o.id===s.selected?'wrong':''):''}`)).join('')}</div>`}${answered?`<div role="status" class="feedback ${s.selected===w.id&&!s.guessed?'':'error'}"><strong>${E(cheer)}</strong>${meaningHTML(w.meaning)}${window.VocabUsage?.html(w)||''}</div><div class="card-actions">${B(s.index+1<s.ids.length?'下一题 →':'看看成绩','quiz-next')}</div>`:`<label class="check guess-check"><input id="guessed" type="checkbox" ${s.guessed?'checked':''}>我是看了选项才认出来的 / 不太确定</label>`}`):''}<p class="kbd-hint">⌨️ 快捷键：空格 = 继续，1–4 = 选答案，R = 听读音</p></section><aside class="study-side"><img src="${mascot()}" width="100%" alt="小紫怪"><h3>${sideTitle}</h3><p>${sideText}</p></aside></div>`);}
+const completed=s.index+Number(s.phase==='quiz'&&answered);
+shell(heading(E(d.title),`${E(label)} · ${s.index+1} / ${s.ids.length}${s.allIds.length>s.primaryIds.length&&s.phase==='quiz'?' · 混进了几个旧词 👀':''}`)+`<div class="session-progress"><div class="progress-track" role="progressbar" aria-label="当前阶段已完成" aria-valuemin="0" aria-valuemax="${s.ids.length}" aria-valuenow="${completed}"><div class="progress-fill" style="width:${100*completed/s.ids.length}%"></div></div>${B('先歇会儿','nav','data-page="home"','ghost compact')}</div><div class="study-layout" data-phase="${s.phase}"><section><div class="word-card"><div class="word-face"><span class="word-label">${s.phase==='learn'?'听读音，记词义':'先在心里想中文，再对答案'}</span><h2 class="word" lang="en">${E(window.VocabUsage?.display(w.word)||w.word)}</h2>${w.phonetic?`<p class="phonetic">/${E(w.phonetic)}/</p>`:''}${B('听读音','speak',`data-id="${E(w.id)}"`,'secondary pronounce-btn')}</div> ${s.phase==='learn'?(s.revealed?`<div class="meaning">${meaningHTML(w.meaning)}${window.VocabUsage?.html(w)||''}</div><div class="card-actions">${B(s.index+1===s.ids.length?'进入回想自测 →':'下一个单词 →','learn-next')}</div>`:`<div class="card-actions">${B('查看释义','reveal')}</div>`):''}</div>${s.phase==='quiz'?(!s.recalled&&!answered?`<div class="recall-card"><h3>在心里默念它的中文意思～</h3><p>别急，给大脑三秒钟。</p><div class="card-actions">${B('想好了，显示选项','recall')}${B('还没想起来，看看释义','unknown','','secondary')}</div></div>`:`${s.options.length===1&&!answered?`<div class="recall-card"><p>词本太小，没法出选择题，那就自己判断：</p>${meaningHTML(w.meaning)}<div class="card-actions">${B('刚才真的想对了','self-right')}${B('没想起来','unknown','','secondary')}</div></div>`:`<div class="choices">${s.options.map((o,i)=>B(`<span class="letter">${'ABCD'[i]}</span><span class="choice-text">${E(short(o.text))}</span>`,'answer',`data-id="${E(o.id)}" ${answered?'disabled':''}`,`choice ${answered?(o.id===w.id?'correct':o.id===s.selected?'wrong':''):''}`)).join('')}</div>`}${answered?`<div role="status" class="feedback ${s.selected===w.id&&!s.guessed?'':'error'}"><strong>${E(cheer)}</strong>${meaningHTML(w.meaning)}${window.VocabUsage?.html(w)||''}</div><div class="card-actions">${B(s.index+1<s.ids.length?'下一题 →':'看看成绩','quiz-next')}</div>`:`<label class="check guess-check"><input id="guessed" type="checkbox" ${s.guessed?'checked':''}>我是看了选项才认出来的 / 不太确定</label>`}`):''}<p class="kbd-hint">⌨️ 快捷键：空格 = 继续，1–4 = 选答案，R = 听读音</p></section><aside class="study-side"><img src="${mascot()}" width="100%" alt="小紫怪"><h3>${sideTitle}</h3><p>${sideText}</p></aside></div>`);}
 function settings(){let v=state.settings; shell(heading('按你的节奏来','这里设置长期目标。每天的学习量仍可在首页调整。','PREFERENCES')+`<form id="settings-form" class="settings-grid"><section class="panel"><h2>📅 学习安排</h2>${[['dailyTarget','每日新词基准（会智能上下调整）',5,200],['batchSize','每组几个词',5,30],['delayMinutes','多少分钟后突击复测',5,120]].map(([k,l,min,max])=>`<label class="field">${l}<input name="${k}" type="number" inputmode="numeric" min="${min}" max="${max}" value="${v[k]}" required></label>`).join('')}<p class="help">不用每天手动改。首页会结合最近正确率、到期复习量和学习时长，给出当天三个更合适的任务量。</p></section><section class="panel"><h2>🔊 读音</h2><label class="check big-check"><input name="autoPlay" type="checkbox" ${v.autoPlay!==false?'checked':''}>翻到新词、答完题时自动读一遍</label><label class="field">口音<select name="accent"><option value="en-US" ${v.accent==='en-US'?'selected':''}>美式英语（用内置读音）</option><option value="en-GB" ${v.accent==='en-GB'?'selected':''}>英式英语（用浏览器自带朗读）</option></select></label><label class="field">语速<select name="rate">${[[.75,'慢一点'],[1,'正常'],[1.15,'快一点']].map(([r,n])=>`<option ${r===v.rate?'selected':''} value="${r}">${n}（${r} 倍）</option>`).join('')}</select></label><label class="field">浏览器朗读声音<select name="voiceURI"><option value="">自动选择</option>${Pronunciation.voices().map(w=>`<option value="${E(w.voiceURI)}" ${w.voiceURI===v.voiceURI?'selected':''}>${E(w.name)}</option>`).join('')}</select></label><p class="help">四级词库每个词都有内置美式读音；自己导入的词如果没有内置读音，会用浏览器自带的朗读。</p></section><div class="toolbar"><button type="submit" class="btn">保存设置</button>${B('试听一下','voice-test','','secondary')}</div></form><section class="panel" style="margin-top:25px"><h2>💾 备份你的词本</h2><p class="help">云端同步会帮助 Lynn 在不同设备继续学习；也建议偶尔导出一份完整备份，把词本、设置、打卡和进度另外保存一份。${isIOS?'在 iPad 上导出时会弹出分享面板，选“存储到文件”就好。':''}</p><div class="toolbar" style="margin-top:17px">${B('导出完整备份','export')}${B('导入备份','import-backup','','secondary')}<input hidden type="file" id="backup-file" accept="application/json,.json"></div></section><div class="about"><p>中文释义和四级标记来自 ECDICT（MIT），内置四级词库 3,849 词，不代表所有考试资料完全一样。<a href="ECDICT-LICENSE.txt">词典许可</a>。读音是微软 Edge 朗读的 Emma 美式神经语音合成，不是真人录音。</p><p>复习用的是自适应间隔：刚学完过一会儿突击复测，隔天到期再测。同一天反复答对、刚看过答案就答对，都不会直接拉长复习间隔。</p></div>`);}
 const plainShell=shell;
 shell=function(content){let x=christmas(),f=x?null:festival();if(route==='home'){let active=deck(),settings=todaySettings(),stats=active&&M.stats(active,settings);const banner=x?window.LynnChristmas?.banner?.(stats,settings):f?window.LynnFestivals?.banner?.(stats,settings):'';if(banner)content=content.replace('<section class="hero home-hello">',()=>banner+'<section class="hero home-hello">');}return plainShell(content);};
@@ -197,10 +251,28 @@ function updateReportTitle(main,view){
   heading.querySelector('h1').textContent=copy[view][0];
   heading.querySelector('p').textContent=copy[view][1];
 }
+function syncSpaces(){
+  const selected=route==='home'?homeView:'';
+  const home=A.querySelector('nav [data-page=home]');
+  if(route==='home' && home){
+    if(selected==='today')home.setAttribute('aria-current','page');
+    else home.removeAttribute('aria-current');
+  }
+  for(const button of A.querySelectorAll('[data-space]')){
+    const current=button.dataset.space===selected;
+    button.classList.toggle('active',current);
+    if(current)button.setAttribute('aria-current','page');
+    else button.removeAttribute('aria-current');
+  }
+  A.querySelector('.shell').dataset.spaceView=selected;
+}
 function layoutPage(){
+  syncSpaces();
   const main=A.querySelector('.main');
   if(route==='home'){
     main.dataset.view=homeView;
+    const recent=main.querySelector('.recent-study');
+    if(recent)showStudyDate(recent,M.beijingDay(Date.now()));
     const picker=viewPicker('首页分区',[['today','今日学习'],['together','彼此'],['room','我的小屋']],homeView);
     main.querySelector('.study-desk').before(picker);
     const checkIn=main.querySelector('.daily-home');
@@ -275,10 +347,18 @@ function layoutPage(){
   }
 }
 A.addEventListener('click',event=>{
+  const space=event.target.closest('[data-space]');
+  if(space){
+    const destination=space.dataset.space;
+    if(route!=='home')A.querySelector('nav [data-page=home]')?.click();
+    A.querySelector('.view-picker [data-view="'+destination+'"]')?.click();
+    A.querySelector('[data-space="'+destination+'"]')?.focus({preventScroll:true});
+    return;
+  }
   const button=event.target.closest('.view-picker [data-view]');
   if(!button)return;
   const main=button.closest('.main');
-  if(route==='home')homeView=button.dataset.view;
+  if(route==='home'){homeView=button.dataset.view;syncSpaces();}
   if(route==='report'){reportView=button.dataset.view;updateReportTitle(main,reportView);}
   main.dataset.view=button.dataset.view;
   for(const other of button.parentElement.children)other.setAttribute('aria-pressed',String(other===button));
@@ -299,8 +379,16 @@ A.addEventListener('click',e=>{if(e.target.closest('[data-action="nav"]')){clear
 A.addEventListener('click',async e=>{let el=e.target.closest('[data-action]');if(!el)return;let action=el.dataset.action;if(!['daily-plan','toggle-review','confirm-row','confirm-page','add-row','save-deck','edit'].includes(action))return;e.stopImmediatePropagation();try{if(action==='daily-plan'){let plan=M.setDailyPlan(state,el.dataset.mode,deck(),state.settings);if(!await save())return;render();toast(`今天按“${plan.plans.find(x=>x.mode===plan.selected).name}”节奏走，做到目标就休息 💜`);}else if(action==='toggle-review'){draft.reviewOnly=!draft.reviewOnly;page=0;render();}else if(action==='confirm-row'){draft.rows[+el.dataset.index].confirmed=true;render();}else if(action==='confirm-page'){let list=(draft.reviewOnly?draft.rows.filter(w=>w.needsReview&&!w.confirmed):draft.rows).slice(page*60,page*60+60);list.forEach(row=>{if(row.needsReview)row.confirmed=true;});render();}else if(action==='add-row'){let row={word:'',meaning:'',selected:true,confirmed:false};ExtractWords.audit([row]);draft.rows.push(row);draft.reviewOnly=false;page=Math.floor((draft.rows.length-1)/60);render();}else if(action==='save-deck'){let pending=draft.rows.filter(w=>w.selected!==false&&w.needsReview&&!w.confirmed);if(pending.length)return toast(`还有 ${pending.length} 条需要确认后才能保存。`);let rows=draft.rows.filter(w=>w.selected!==false&&w.word.trim());if(!rows.length)throw Error('至少留一个词吧～');const next=M.validate(state);let target=next.decks.find(d=>d.id===editId);if(target){M.updateDeckWords(target,rows);target.title=draft.title;}else{target=M.createDeck(draft.title,rows);next.decks.push(target);}next.activeDeckId=target.id;next.dailyPlan=null;await replaceLocal(next,{upload:true,success:()=>{draft=null;route='home';toast('词本存好啦，可以开背了 📚');}});}else if(action==='edit'){let target=state.decks.find(d=>d.id===el.dataset.id),rows=target.words.map(w=>({...w,selected:true,confirmed:true}));ExtractWords.audit(rows);rows.forEach(w=>w.confirmed=true);draft={title:target.title,rows,reviewOnly:false};editId=target.id;page=0;route='import';render();}}catch(err){toast(why(err));}});
 A.addEventListener('click',async e=>{let el=e.target.closest('[data-action]');if(!el||el.disabled)return;let action=el.dataset.action,d=deck(),s=d?.session;visible();try{if(action==='nav'){if(el.dataset.logo)tapLogo();
 if(el.dataset.page==='home')homeView='today';
-if(el.dataset.page==='report')reportView=el.hasAttribute('data-open-mood')?'mood':'week';
-route=el.dataset.page;Pronunciation.stop();save();render();if(!el.dataset.logo)window.scrollTo(0,0);}else if(action==='cet4')await cet4();else if(action==='select'){
+if(el.dataset.page==='report')reportView=el.hasAttribute('data-open-mood')?'mood':el.hasAttribute('data-log-link')?'activity':'week';
+route=el.dataset.page;Pronunciation.stop();save();render();if(!el.dataset.logo)window.scrollTo(0,0);
+if(el.hasAttribute('data-show-makeup')){
+  const card=A.querySelector('.makeup-card');
+  if(card){
+    card.open=true;
+    card.scrollIntoView({block:'center'});
+    card.querySelector('input')?.focus({preventScroll:true});
+  }
+}}else if(action==='cet4')await cet4();else if(action==='select'){
   state.activeDeckId=el.dataset.id;
   homeView='today';
   const selected=deck();

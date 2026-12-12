@@ -83,23 +83,6 @@ body .mood-calendar {
   box-shadow:var(--nest-shadow);
   border-radius:22px;
 }
-.shell[data-route=home] .main .learning-focus {
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  justify-content:center;
-  gap:24px;
-  padding:clamp(24px,3vw,44px);
-  background:linear-gradient(90deg,#fffbf6 37%,#fffbf6ea 45%,transparent 70%),
-    right 60% / 64% auto no-repeat url("assets/checkin/checkin-02.webp") #fffbf6;
-}
-.main .learning-focus .focus-copy {width:60%}
-.main .learning-focus .focus-label {color:#825389;letter-spacing:.08em;font-size:13px}
-.focus-label span {margin-inline:6px;color:#bf8641}
-.main .learning-focus #learning-title {color:var(--nest-ink);font-size:clamp(26px,3vw,38px);line-height:1.3;overflow-wrap:anywhere}
-.main .learning-focus .focus-progress {width:min(360px,50%);background:none;border:0;box-shadow:none;padding:0}
-.main .learning-focus .focus-actions .btn {min-height:48px;border-radius:14px}
-.main .learning-focus .focus-cta {background:var(--nest-accent);box-shadow:0 5px 14px #613c9b26}
 .main .daily-planner .planner-head {display:block}
 .main .daily-planner .plan-option {border-radius:16px;box-shadow:none}
 .main .daily-planner .plan-option.active {background:#f3edff;color:#593588;border:2px solid #9168c1;box-shadow:none}
@@ -110,19 +93,7 @@ body .mood-calendar .mood-cal-grid button:not([aria-pressed=true]) {background:#
 body .mood-calendar .mood-cal-grid button[aria-pressed=true] {background:var(--nest-accent);color:white}
 body .mood-calendar .mood-cal-grid button {border-radius:12px;min-height:44px;font-variant-numeric:tabular-nums}
 @media(max-width:760px){
-  .shell[data-route=home] .main .learning-focus {
-    padding:20px;gap:16px;
-    background:linear-gradient(0deg,#fffbf6 calc(100% - 166px),transparent calc(100% - 110px)),
-      linear-gradient(90deg,#fffbf6 40%,#fffbf6d9 49%,transparent 74%),
-      right -18px top -48px / max(68%,230px) auto no-repeat url("assets/checkin/checkin-02.webp") #fffbf6;
-  }
-  .main .learning-focus :is(.focus-copy,.focus-progress) {width:100%}
-  .main .learning-focus #learning-title {max-width:65%;font-size:clamp(19px,5.85vw,26px);text-wrap:pretty}
   #care-app .login-paper .login-friend {background-position:center 30%}
-  .main .learning-focus .title-divider {display:block;font-size:0}
-  .main .learning-focus .focus-context {max-width:64%;font-size:13px}
-  .main .learning-focus .focus-label {font-size:11px;letter-spacing:0}
-  .main .learning-focus .focus-actions {margin-top:22px}
   .shell .nav button.active {color:#5b3589;background:#eee7fb}
 }
 
@@ -139,7 +110,102 @@ body .mood-calendar .mood-cal-grid button {border-radius:12px;min-height:44px;fo
 }
 @media(hover:hover) {
   .main .daily-planner .plan-option:hover,.mood-calendar .mood-cal-grid button:enabled:hover {outline:2px solid #aa91cd;outline-offset:-2px}
-  .main .learning-focus .focus-cta:hover,.sync-entry-layer .sync-required .sync-login-main:hover,#care-app .login-copy .primary:hover {background:#573483}
+  .sync-entry-layer .sync-required .sync-login-main:hover,#care-app .login-copy .primary:hover {background:#573483}
+}
+
+/* Illustrated study desk */
+.shell[data-route=home] .main .study-desk {
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;
+}
+.shell[data-route=home] .study-desk .learning-focus {
+  isolation:isolate;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  grid-column:1/-1;gap:20px;padding:34px 4.5%;min-height:308px;
+  border:0;border-radius:26px;color:white;background:#392764 url("assets/iris-valley.svg") center/100% 100% no-repeat;
+  box-shadow:0 12px 24px #3e20631a;
+}
+.valley-art {position:absolute;inset:0;z-index:-1;pointer-events:none}
+.valley-art::before {
+  content:"";position:absolute;right:7%;top:12%;width:4.5%;aspect-ratio:1;
+  border-radius:50%;box-shadow:-8px 6px 0 #ffedbd;transform:rotate(-10deg);
+}
+.valley-art img {
+  position:absolute;width:clamp(178px,25%,257px);height:auto;bottom:6%;right:12%;
+  filter:drop-shadow(0 9px 7px #2d114c59);
+}
+.study-desk .focus-copy {width:60%}
+.study-desk .learning-focus .focus-label {
+  display:inline-flex;align-items:center;gap:9px;font-size:13px;color:#f7eaff;
+  font-weight:550;letter-spacing:.055em;
+}
+.focus-label::before {content:"✦";color:#ffe6a3}
+.study-desk .learning-focus #learning-title {font:750 clamp(28px,3.2vw,44px)/1.18 system-ui,sans-serif;color:white;margin:12px 0 8px;overflow-wrap:anywhere;letter-spacing:-.035em}
+.study-desk .learning-focus .focus-context {color:#eee4ff;font-size:15px;line-height:1.6;margin:0}
+.study-desk .learning-focus .focus-progress {width:min(45%,360px);border:0;padding:0;box-shadow:none;background:none}
+.study-desk .learning-focus .focus-progress-label {color:white;display:flex;align-items:baseline;justify-content:space-between}
+.study-desk .focus-progress-label strong,.study-desk .focus-progress-label strong span {color:#fff}
+.study-desk .focus-progress-label strong {font-size:21px}
+.study-desk .focus-progress small {font-size:12px;color:#e5dafa}
+.study-desk .focus-progress progress {background:#ffffff35;margin:5px 0 3px;height:6px}
+.study-desk .focus-progress progress::-webkit-progress-bar {background:transparent}
+.study-desk .focus-progress progress::-webkit-progress-value {background:#ffdf9c}
+.study-desk .focus-progress progress::-moz-progress-bar {background:#ffdf9c}
+.study-desk .learning-focus .focus-actions {display:flex;flex-wrap:wrap;gap:10px;margin:0;max-width:65%}
+.shell .main .study-desk .focus-actions .btn {
+  display:inline-flex;align-items:center;justify-content:center;gap:12px;
+  background:#382462ba;color:#fff;border:1px solid #ffffff80;border-radius:14px;box-shadow:none;padding:12px 22px;min-height:48px;
+}
+.shell .main .study-desk .focus-actions .btn.focus-cta {background:#fffaf5;color:#422466;border-color:transparent;font-weight:750}
+.shell .study-desk .focus-actions .focus-cta::after {content:"→";font-size:20px;line-height:1}
+.shell .study-desk .focus-actions .btn:focus-visible {outline:3px solid #ffdd8c}
+.shell .main .study-desk .focus-actions .btn:hover {background:#583780;color:white}
+.shell .main .study-desk .focus-actions .focus-cta:hover {background:#ffeac6;color:#402165}
+.recent-study {
+  min-width:0;padding:20px;background:white;border-radius:22px;border:1px solid var(--nest-line);
+  box-shadow:var(--nest-shadow);display:flex;flex-direction:column;justify-content:space-between;gap:14px;
+}
+.recent-title,.recent-detail {display:flex;justify-content:space-between;align-items:center;gap:6px}
+.recent-title h2 {font-size:18px;margin:0;color:#37264b}
+.recent-title span {font-size:12px;color:#745b94}
+.recent-days {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.recent-days button {display:grid;justify-items:center;gap:6px;min-width:0;cursor:pointer;border:0;border-radius:14px;color:#453453;padding:8px 0;background:#faf8fd;font-variant-numeric:tabular-nums}
+.recent-days span {font-size:12px;color:#736483}
+.recent-days b {font-size:16px}
+.recent-days i {display:block;width:6px;height:6px;background:#dcd5e7;border-radius:50%}
+.recent-days .studied i {background:#7742bb}
+.recent-days .made-up i {background:#c48333}
+.recent-days [aria-pressed=true] {color:white;background:#6640a1}
+.recent-days [aria-pressed=true] span {color:#fff}
+.recent-days [aria-pressed=true] i {background:#ac91d8}
+.recent-days [aria-pressed=true]:is(.studied,.made-up) i {background:#ffe291}
+.recent-days button:is(:hover,:focus-visible) {outline:2px solid #ae92dc;outline-offset:1px}
+.recent-detail {min-height:40px;color:#675b74;font-size:13px;line-height:1.5}
+.recent-detail button {cursor:pointer;color:#643799;font:inherit;font-weight:700;background:#f2edfb;border:0;border-radius:11px;min-height:40px;flex:none;padding:6px 11px}
+.recent-detail button::after {content:" ›"}
+.shell .study-desk .daily-planner .plan-option {padding:13px 10px}
+.shell .study-desk .daily-planner .plan-option span {flex-wrap:wrap}
+.shell .study-desk .plan-option.active {box-shadow:inset 0 0 0 1px #9168c1;border-width:1px}
+@media(max-width:1080px) {
+  .shell[data-route=home] .main .study-desk {grid-template-columns:minmax(0,1fr)}
+  .study-desk .focus-copy {width:58%}
+}
+@media(max-width:650px) {
+  .shell[data-route=home] .study-desk .learning-focus {padding:22px 18px 18px;min-height:0;gap:13px;background-size:124% 100%;background-position:right center;border-radius:22px}
+  .valley-art {background:linear-gradient(90deg,#392664 0%,#442977cc 36%,transparent 66%),linear-gradient(0deg,#2e1d51b0,transparent 40%)}
+  .valley-art img {width:min(43%,172px);right:1%;bottom:25%}
+  .valley-art::before {width:7%;top:6%;right:10%;box-shadow:-6px 4px 0 #ffeac3}
+  .study-desk .learning-focus #learning-title {font-size:clamp(21px,6.2vw,29px);margin:10px 0}
+  .study-desk .focus-label {font-size:12px}
+  .study-desk .title-divider {display:block;font-size:0}
+  .study-desk .learning-focus .focus-context {font-size:13px}
+  .study-desk .learning-focus .focus-progress {width:55%}
+  .study-desk .learning-focus .focus-actions {max-width:none;width:100%;gap:8px}
+  .shell .main .study-desk .focus-actions .btn {padding:10px 9px;gap:6px;font-size:14px;flex:1 1 auto}
+  .shell .study-desk .focus-actions .focus-cta {flex-grow:2}
+  .recent-study {padding:15px;gap:11px}
+  .recent-days {gap:2px}
+  .recent-days button {border-radius:11px}
+  .recent-detail {font-size:12px}
 }
 
 /* Learning pages */
@@ -293,14 +359,6 @@ body .mood-calendar .mood-cal-grid button {border-radius:12px;min-height:44px;fo
   background-repeat:no-repeat;
 }
 /* Care */
-#care-app .care-page .words-entry {
-  background:radial-gradient(ellipse at top left,#805cbc,transparent 76%),linear-gradient(120deg,#543487,#38245e);
-  border:0;border-radius:22px;padding:22px;color:white;box-shadow:0 10px 24px #4a22701f;
-}
-.care-page .words-entry .words-entry-copy strong {color:white}
-.care-page .words-entry .words-entry-copy :is(small,span) {color:#ede4ff}
-.care-page .words-entry .words-entry-icon {background:#ffffff17;color:white;border-color:#ffffff40}
-.care-page .words-entry .words-entry-action {background:white;color:#543487;border-radius:13px}
 .care-page .care-content :is(.paper-panel,.daily-card) h2 {color:#38264c;font:700 clamp(20px,2vw,25px)/1.4 system-ui,sans-serif}
 .care-page .david-mood-options label > span {background:#f9f7fd;border-color:#ece6f4;min-height:76px;gap:6px;color:#594b6a}
 .care-page .david-mood-options input:checked + span {box-shadow:inset 0 0 0 1px #8755c2;background:#efe5ff;color:#512381;border-color:#8755c2}
@@ -310,8 +368,64 @@ body .mood-calendar .mood-cal-grid button {border-radius:12px;min-height:44px;fo
   .care-page .david-mood-options {grid-template-columns:repeat(6,minmax(0,1fr))}
   .care-page .david-mood-options label > span {min-height:90px}
 }
-@media(max-width:600px) {
-  #care-app .care-page .words-entry {padding:16px}
+
+/* Care overview and personal vocabulary shortcut. */
+#care-app .care-page .presence-card {
+  min-height:240px;padding:26px 32px;grid-template-columns:minmax(0,1fr) 180px;
+  color:white;background:#38245e url("assets/iris-valley.svg") center/100% 100% no-repeat;
+  border:0;box-shadow:0 12px 22px #49336616;border-radius:23px;
+}
+.care-page .presence-card::before,.care-page .presence-card::after {display:none}
+.care-page .presence-card .presence-kicker,.care-page .presence-card .presence-copy p {color:#ece3ff}
+.care-page .presence-copy h1 {font:700 clamp(25px,3vw,36px)/1.25 system-ui,sans-serif;color:white;margin:15px 0 8px}
+.care-page .presence-copy p {font-size:14px;line-height:1.6;max-width:85%}
+.care-page .presence-copy .last-seen {color:white;background:#35206070;border-color:#ffffff45;margin-top:14px}
+.care-page .presence-friend {display:none}
+.care-page .presence-separated-rings .presence-friend {display:block;position:absolute;inset:0;height:auto;pointer-events:none}
+.care-page .presence-friend .speech {display:none}
+.care-page .presence-friend img {position:absolute;bottom:5%;width:min(26%,190px);right:11%;animation:none}
+.care-page .presence-card .today-ring {align-self:center;background:#37205de8;border-radius:50%;width:164px;aspect-ratio:1;margin:0}
+.care-page .today-ring svg {width:100%;height:auto}
+.care-page .today-ring .ring-copy {top:50%;transform:translateY(-50%)}
+.care-page .today-ring .ring-copy :is(strong,small,span,em) {color:white}
+.care-page .today-ring .ring-progress {stroke:#ffde96}
+.care-page .today-ring .ring-track {stroke:#ffffff32}
+.care-page .today-ring .ring-note {display:none}
+.care-page .dual-study-rings .port-ring {background:white;border:1px solid #ebe5f4;border-radius:20px;box-shadow:var(--nest-shadow)}
+.care-page .dual-study-rings .port-ring[data-track=listening] circle:last-child {stroke:#ce718b}
+.care-page .dual-study-rings .port-ring[data-track=cet4] circle:last-child {stroke:#7351bf}
+#care-app .care-page .words-entry {padding:14px 18px;background:white;border:1px solid var(--nest-line);box-shadow:var(--nest-shadow);color:#50367a}
+.care-page .words-entry .words-entry-copy strong {color:#3b2858;font-size:18px}
+.care-page .words-entry .words-entry-copy :is(small,span) {color:#766586}
+.care-page .words-entry .words-entry-icon {color:#72519c;background:#f0eafc}
+.care-page .words-entry .words-entry-action {background:#6840a2;color:white;font-size:14px}
+@media(max-width:680px) {
+  #care-app .care-page .presence-card {grid-template-columns:minmax(0,1fr) 112px;gap:5px;padding:19px 14px;min-height:206px}
+  .care-page .presence-copy h1 {font-size:21px}
+  .care-page .presence-copy p {font-size:12px;max-width:100%}
+  .care-page .presence-card .today-ring {width:110px}
+  .care-page .today-ring .ring-copy strong {font-size:21px;margin:0}
+  .care-page .today-ring .ring-copy strong span {font-size:12px}
+  .care-page .presence-friend img {width:36%;right:0;bottom:13%}
+  #care-app .care-page .words-entry {grid-template-columns:minmax(0,1fr) auto;padding:12px 14px;gap:8px}
+  .care-page .words-entry .words-entry-icon,.care-page .words-entry .words-entry-copy small {display:none}
+  .care-page .words-entry .words-entry-copy>span {font-size:11px}
+  .care-page .words-entry .words-entry-action {grid-column:auto;min-height:44px;padding:10px 14px}
+}
+
+
+.shell .nav .side-spaces {display:none}
+@media(min-width:801px) {
+  .shell .nav .side-spaces {display:grid;gap:5px;margin-top:14px;padding-top:14px;border-top:1px solid #ede8f2}
+  .side-spaces > span {padding:0 16px;color:#756982;font-size:12px;letter-spacing:.12em}
+  .shell[data-route=home] .main .view-picker {display:none}
+  .shell:is([data-space-view=room],[data-space-view=together]) .nav [data-page=home] {background:none;color:#635871;box-shadow:none}
+  .shell .nav .side-spaces button {justify-content:flex-start;gap:14px}
+  .shell .sidebar {overflow-y:auto}
+}
+@media(min-width:801px) and (max-height:800px) {
+  .shell .sidebar .sidebar-note img {width:76px;height:76px}
+  .shell .sidebar .sidebar-note p {line-height:1.5}
 }
 
 /* Section navigation. Inactive panels stay mounted to retain unfinished edits. */
@@ -379,16 +493,6 @@ body .mood-calendar .mood-cal-grid button {border-radius:12px;min-height:44px;fo
 .shell[data-route=study] .main .result .card-actions {flex-wrap:wrap}
 .shell[data-route=study] .feedback {scroll-margin-block:20px 100px}
 @media(min-width:1120px) {
-  .shell[data-route=home] .main .study-desk:has(.daily-planner) {grid-template-columns:minmax(0,1.85fr) minmax(295px,1fr)}
-  .shell[data-route=home] .main .study-desk .learning-focus {padding:28px;background-size:auto,65% auto;background-position:0 0,right 60%}
-  .shell .study-desk .learning-focus .focus-copy {width:64%}
-  .shell .study-desk .learning-focus .focus-progress {width:48%}
-  .shell .study-desk .learning-focus #learning-title {font-size:30px}
-  .shell .study-desk .learning-focus .focus-actions .btn {padding-inline:16px}
-  .study-desk .daily-planner .plan-options {display:grid;grid-template-columns:1fr;gap:9px}
-  .study-desk .daily-planner .plan-option {display:grid;grid-template-columns:1fr auto 1fr;gap:5px;align-items:center;min-height:58px;padding:10px 12px}
-  .study-desk .daily-planner .plan-option strong {font-size:17px;margin:0}
-  .study-desk .daily-planner .plan-option small {text-align:right;margin:0}
   .shell .main[data-view=together] .david-home-overview {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
   .shell .main[data-view=together] .david-home-overview > * {margin:0;min-width:0;grid-column:auto}
   .shell[data-route=report] .main[data-view=week] .weekly-letter {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
@@ -415,7 +519,7 @@ body .mood-calendar .mood-cal-grid button {border-radius:12px;min-height:44px;fo
   .study-path li {font-size:12px;padding:6px 0}
 }
 .care-page .view-picker {margin:0 auto 18px}
-#care-app .care-page:not([data-view=overview]) :is(.words-entry,.presence-card,.today-strip,.dashboard-grid),
+#care-app .care-page:not([data-view=overview]) :is(.words-entry,.presence-card,.dual-study-rings,.today-strip,.dashboard-grid),
 #care-app .care-page:not([data-view=mood]) .care-content > .daily-care:has(.david-mood-picker),
 #care-app .care-page:not([data-view=letters]) .care-content > :is(.owner-chat-panel,.care-companion-panel,.shared-care),
 #care-app .care-page:not([data-view=manage]) .care-content > :is(.sites-panel,.wish-admin,.care-david-album),
@@ -424,3 +528,48 @@ body .mood-calendar .mood-cal-grid button {border-radius:12px;min-height:44px;fo
 .care-page[data-view=letters] .owner-chat-panel {order:-2}
 .care-page[data-view=letters] .shared-care {order:-1}
 .care-page[data-view=letters] .care-content > footer {order:2}
+
+/* Let the prompt stay in view as the answer opens alongside it. */
+.shell[data-route=study] .main .study-path {max-width:none;gap:4px}
+.shell .study-path li {background:none;border-radius:0;border-bottom:3px solid #e5dfed;color:#736781}
+.shell .study-path li[aria-current] {color:#61359a;border-color:#7e52bc;font-weight:750}
+.shell .study-path li.passed {color:#564477;border-color:#bca2e1}
+.shell .study-layout .word-face {
+  background:linear-gradient(180deg,#351c6888,#341b69b8),url("assets/iris-valley.svg") right center/auto 100% no-repeat,#4f3183;
+}
+.shell .word-face::before,.shell .word-face::after {display:none}
+@media(min-width:1050px) {
+  .shell .main .study-layout {display:block}
+  .shell .study-layout .study-side {display:none}
+  .shell .main .study-layout[data-phase=learn] .word-card {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-rows:1fr auto;min-height:380px;
+  }
+  .shell .study-layout .word-face {
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-width:0;padding:36px 24px;
+  }
+  .shell .study-layout .word-face .word-label {align-self:center}
+  .shell .study-layout .word-face :is(.word,.phonetic) {max-width:100%;overflow-wrap:anywhere}
+  .shell .study-layout .word-face .word {font-size:clamp(40px,4.2vw,66px)}
+  .shell .study-layout[data-phase=learn] .word-face {grid-area:1 / 1 / 3 / 2;align-self:stretch}
+  .shell .study-layout[data-phase=learn] .word-card .meaning {grid-area:1 / 2;align-self:center;padding:30px 30px 0}
+  .shell .study-layout[data-phase=learn] .word-card .card-actions {grid-area:2 / 2;padding:20px 30px 30px}
+  .shell .study-layout[data-phase=learn] .word-card:not(:has(.meaning))::after {
+    content:"先想想，这个词是什么意思？";
+    grid-area:1 / 2;align-self:center;text-align:center;color:#654e7d;
+    background:url("mascot-room-3d-v1.webp") center top/126px auto no-repeat;
+    padding:148px 16px 0;line-height:1.6;
+  }
+  .shell .study-layout[data-phase=quiz] > section {
+    display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);
+    gap:14px 20px;align-items:start;
+  }
+  .shell .study-layout[data-phase=quiz] .word-card {grid-area:1 / 1 / span 2 / 2;align-self:stretch}
+  .shell .study-layout[data-phase=quiz] .word-face {min-height:320px;height:100%}
+  .shell .study-layout[data-phase=quiz] :is(.choices,.recall-card,.guess-check) {grid-column:2;margin:0}
+  .shell .study-layout[data-phase=quiz] .choices {grid-template-columns:1fr}
+  .shell .study-layout[data-phase=quiz] .recall-card {align-self:center;grid-row:1 / span 2}
+  .shell .study-layout[data-phase=quiz] > section > :is(.feedback,.card-actions,.kbd-hint) {grid-column:1/-1;margin:0}
+  .shell .study-layout[data-phase=quiz] .feedback .word-usage {max-width:none}
+}
