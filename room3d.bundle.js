@@ -15024,6 +15024,108 @@ var LynnRoom3D = (() => {
     }
   };
 
+  // room-terrace-metal.js
+  function terraceMetal(snowy) {
+    const size2 = 256, data2 = new Uint8Array(size2 * size2 * 4);
+    let seed = 6312;
+    const rand = () => (seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296 - 0.5;
+    for (let i = 0; i < data2.length; i += 4) {
+      const grain = rand();
+      data2[i] = 202 + grain * 58;
+      data2[i + 1] = 206 + grain * 34 + rand() * 24;
+      data2[i + 2] = data2[i];
+      data2[i + 3] = 255;
+    }
+    const grit = new DataTexture(data2, size2, size2);
+    grit.wrapS = grit.wrapT = RepeatWrapping;
+    grit.magFilter = LinearFilter;
+    grit.minFilter = LinearMipmapLinearFilter;
+    grit.generateMipmaps = true;
+    grit.anisotropy = 4;
+    grit.needsUpdate = true;
+    const finish = (color2, roughness) => new MeshPhysicalMaterial({
+      color: color2,
+      map: grit,
+      bumpMap: grit,
+      bumpScale: 55e-5,
+      roughnessMap: grit,
+      roughness,
+      metalness: 0.06,
+      specularIntensity: 0.54
+    });
+    const shapes = /* @__PURE__ */ new Map();
+    function bar(parent, dimensions, mat, position, r = 4e-3) {
+      const key = dimensions.join(",") + ":" + r;
+      if (!shapes.has(key)) shapes.set(key, roundedSection(dimensions, r));
+      const mesh2 = new Mesh(shapes.get(key), mat);
+      mesh2.position.set(...position);
+      mesh2.castShadow = mesh2.receiveShadow = true;
+      parent.add(mesh2);
+      return mesh2;
+    }
+    return { bar, rail: finish(snowy ? 8816780 : 6973542, 0.96), frame: finish(6052183, 0.94), base: finish(7367012, 1) };
+  }
+  function roundedSection(dimensions, r) {
+    const half = dimensions.map((d) => d / 2);
+    const inner = half.map((h) => h - r);
+    const pos = [], normal = [], uv = [], indices = [];
+    const stops = [-1, 0, 0, 1];
+    const coord = (axis, i) => Math.sign(i - 1.5) * inner[axis] + stops[i] * r;
+    for (let axis = 0; axis < 3; axis++) for (const sign2 of [-1, 1]) {
+      const u = (axis + 1) % 3, v = (axis + 2) % 3;
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
+        const point = [0, 0, 0];
+        point[axis] = half[axis] * sign2;
+        point[u] = coord(u, i);
+        point[v] = coord(v, j);
+        const core = point.map((p2, k2) => MathUtils.clamp(p2, -inner[k2], inner[k2]));
+        const n = new Vector3(...point).sub(new Vector3(...core)).normalize();
+        normal.push(n.x, n.y, n.z);
+        const p = new Vector3(...core).addScaledVector(n, r);
+        pos.push(p.x, p.y, p.z);
+        uv.push(point[u] * 2.5, point[v] * 2.5);
+        const k = pos.length / 3 - 1;
+        if (i && j) {
+          if (sign2 > 0) indices.push(k - 5, k - 4, k, k - 5, k, k - 1);
+          else indices.push(k - 5, k, k - 4, k - 5, k - 1, k);
+        }
+      }
+    }
+    const geometry = new BufferGeometry();
+    geometry.setIndex(indices);
+    for (const [key, array, stride] of [["position", pos, 3], ["normal", normal, 3], ["uv", uv, 2]])
+      geometry.setAttribute(key, new Float32BufferAttribute(array, stride));
+    return geometry;
+  }
+  function railSnow(parent, length, x, z, angle, mat) {
+    const steps = Math.ceil(length / 0.048);
+    const section = [[-1, 0], [-0.94, 0.42], [-0.69, 0.81], [-0.18, 1], [0.48, 0.92], [0.89, 0.57], [1, 0]];
+    const pos = [], idx = [];
+    for (let i = 0; i <= steps; i++) {
+      const u = (i / steps - 0.5) * length;
+      const t = u + x + z;
+      const drift = 0.021 + 4e-3 * Math.sin(4 * t) + 3e-3 * Math.sin(9.2 * t) + 16e-4 * Math.sin(21 * t);
+      for (const [side, h] of section) {
+        const w = 0.037 + 27e-4 * Math.sin(7 * t + side) + 14e-4 * Math.sin(28 * t - side);
+        const k = pos.length / 3;
+        pos.push(u, h * drift, side * w);
+        if (i && side !== -1) {
+          const a = k - section.length;
+          idx.push(a - 1, a, k, k, k - 1, a - 1);
+        }
+      }
+    }
+    const geo = new BufferGeometry();
+    geo.setAttribute("position", new Float32BufferAttribute(pos, 3));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    const mesh2 = new Mesh(geo, mat);
+    mesh2.position.set(x, 1.003, z);
+    mesh2.rotation.y = angle;
+    mesh2.castShadow = mesh2.receiveShadow = true;
+    parent.add(mesh2);
+  }
+
   // room-finishes.js
   function satinFinish(mat, minimum) {
     if (!mat.roughnessMap) return;
@@ -31423,17 +31525,18 @@ var LynnRoom3D = (() => {
     sky.frustumCulled = false;
     sky.renderOrder = -5;
     sky.castShadow = sky.receiveShadow = false;
-    const lynnWindow = buildWindowWall(room, skyLight);
+    const metal = terraceMetal(skyLight === exterior.snow || skyLight.snowCover);
+    const lynnWindow = buildWindowWall(room, skyLight, metal);
     const { glass: windowGlass } = lynnWindow;
-    const davidWindow = buildWindowWall(davidRoom, skyLight, windowGlass);
+    const davidWindow = buildWindowWall(davidRoom, skyLight, metal, windowGlass);
     const balconyDoors = { lynn: lynnWindow.door, david: davidWindow.door };
-    return { room, davidRoom, valley, harborFlashes, valleyMask, duskPhase, valleySun, moonMap, windowGlass, balconyDoors };
+    return { room, davidRoom, metal, valley, harborFlashes, valleyMask, duskPhase, valleySun, moonMap, windowGlass, balconyDoors };
   }
-  function buildWindowWall(room, skyLight, sharedGlass) {
+  function buildWindowWall(room, skyLight, metal, sharedGlass) {
     const balcony = new Group();
     balcony.position.y = 0.105;
     room.add(balcony);
-    buildBalcony(balcony, skyLight === exterior.snow || skyLight.snowCover);
+    buildBalcony(balcony, metal, skyLight === exterior.snow || skyLight.snowCover);
     const glass = sharedGlass || new MeshPhysicalMaterial({
       color: 16054266,
       transparent: true,
@@ -31452,7 +31555,7 @@ var LynnRoom3D = (() => {
       #include <opaque_fragment>
     `);
     };
-    const mullion = material(3420206, { roughness: 0.34, metalness: 0.5 });
+    const { bar, frame: mullion } = metal;
     function pane(parent, width2, height, x, y, z = 4.61) {
       const mesh2 = addMesh(parent, new PlaneGeometry(width2, height), glass, [x, y, z], [0, Math.PI, 0]);
       mesh2.castShadow = mesh2.receiveShadow = false;
@@ -31461,60 +31564,58 @@ var LynnRoom3D = (() => {
     for (const [left2, right2] of [[-6.85, doorLeft], [doorRight, 6.85]]) {
       const width2 = right2 - left2, x = (right2 + left2) / 2;
       pane(room, width2, 2.59, x, 1.32);
-      box2(room, [width2, 0.116, 0.3], mullion, [x, 0.057, 4.45]).castShadow = false;
+      bar(room, [width2, 0.116, 0.3], mullion, [x, 0.057, 4.45]).castShadow = false;
     }
     const door = new Group();
     room.add(door);
     const width = doorRight - doorLeft, center2 = (doorLeft + doorRight) / 2;
     pane(door, width - 0.09, 2.52, center2, 1.35, 4.56);
     for (const x of [doorLeft + 0.051, doorRight - 0.051]) {
-      box2(door, [0.082, 2.6, 0.087], mullion, [x, 1.33, 4.55]);
+      bar(door, [0.082, 2.6, 0.087], mullion, [x, 1.33, 4.55]);
     }
-    for (const y of [0.065, 2.61]) box2(door, [width - 0.045, 0.079, 0.105], mullion, [center2, y, 4.55]);
-    const hardware = material(10388054, { metalness: 0.61, roughness: 0.39 });
+    for (const y of [0.065, 2.61]) bar(door, [width - 0.045, 0.079, 0.105], mullion, [center2, y, 4.55]);
+    const hardware = material(10388054, { metalness: 0.61, roughness: 0.55 });
     const stileX = doorRight - 0.051;
     for (const face of [-1, 1]) {
       box2(door, [0.052, 0.29, 0.012], hardware, [stileX, 1.075, 4.55 + face * 0.047]);
       for (const y of [0.96, 1.19]) cylinder(door, 0.016, 0.016, 0.066, hardware, [stileX, y, 4.55 + face * 0.083], 20, [Math.PI / 2, 0, 0]);
       cylinder(door, 0.016, 0.016, 0.258, hardware, [stileX, 1.075, 4.55 + face * 0.115], 24);
     }
-    for (const x of [-6.82, -3.42, 3.42, 6.82]) box2(room, [0.085, 6.35, 0.1], mullion, [x, 3.18, 4.55]);
-    box2(room, [0.085, 3.78, 0.1], mullion, [0, 4.49, 4.55]);
-    for (const [y, height] of [[2.64, 0.126], [6.35, 0.085]]) box2(room, [13.75, height, 0.125], mullion, [0, y, 4.55]);
-    box2(room, [width, 0.028, 0.26], mullion, [center2, 0.015, 4.51]).castShadow = false;
+    for (const x of [-6.82, -3.42, 3.42, 6.82]) bar(room, [0.085, 6.35, 0.1], mullion, [x, 3.18, 4.55]);
+    bar(room, [0.085, 3.78, 0.1], mullion, [0, 4.49, 4.55]);
+    for (const [y, height] of [[2.64, 0.126], [6.35, 0.085]]) bar(room, [13.75, height, 0.125], mullion, [0, y, 4.55]);
+    bar(room, [width, 0.028, 0.26], mullion, [center2, 0.015, 4.51]).castShadow = false;
     for (const z of [4.48, 4.56]) box2(room, [width, 0.014, 0.014], hardware, [center2, 0.033, z]).castShadow = false;
     return { glass, door };
   }
-  function buildBalcony(room, snowy) {
+  function buildBalcony(room, metal, snowy) {
     const width = 14.8, back = 4.64, front = 7.22;
     const depth = front - back, middle = (front + back) / 2;
     const stone2 = material(10128256, { roughness: 0.91 });
-    const bronze = material(4735034, { roughness: 0.48, metalness: 0.46 });
+    const { bar, rail, base } = metal;
     box2(room, [width, 0.18, depth], stone2, [0, -0.195, middle]);
     box2(room, [width, 0.075, 0.18], stone2, [0, -0.093, front]);
     addTerracePavers(room, width, back, depth);
-    const anchor = material(7101778, { metalness: 0.53, roughness: 0.52 });
-    const post = (x, z) => {
-      box2(room, [0.054, 1.08, 0.054], bronze, [x, 0.452, z]);
-      box2(room, [0.13, 0.016, 0.13], anchor, [x, -0.081, z]).castShadow = false;
-    };
-    const right2 = width / 2 - 0.12;
-    const railZ = front - 0.085;
+    const right2 = width / 2 - 0.12, railZ = front - 0.085;
+    function post(x, z) {
+      bar(room, [0.054, 1.023, 0.054], rail, [x, 0.442, z], 5e-3);
+      const deck = z === railZ ? -0.0555 : -0.077;
+      bar(room, [0.13, 0.021, 0.13], base, [x, deck + 0.0105, z], 3e-3).castShadow = false;
+    }
     for (let i = 0; i <= 10; i++) post(right2 * (i / 5 - 1), railZ);
     for (const x of [-right2, right2]) post(x, middle);
-    for (const [y, height, depthOfRail] of [[0.98, 0.055, 0.077], [0.59, 0.03, 0.033], [0.25, 0.03, 0.033]]) {
-      box2(room, [2 * right2, height, depthOfRail], bronze, [0, y, railZ]);
-      for (const x of [-right2, right2]) {
-        box2(room, [depthOfRail, height, railZ - back], bronze, [x, y, (railZ + back) / 2]);
-      }
+    function run(y, h, d, mat, radius) {
+      bar(room, [2 * right2 + d, h, d], mat, [0, y, railZ], radius);
+      const end = railZ - d / 2;
+      for (const x of [-right2, right2]) bar(room, [d, h, end - back], mat, [x, y, (end + back) / 2], radius);
     }
+    run(0.98, 0.055, 0.077, rail, 0.011);
+    for (const y of [0.59, 0.25]) run(y, 0.03, 0.033, rail, 4e-3);
     if (snowy) {
       const snow = material(14608110, { roughness: 0.98 });
       box2(room, [width - 0.034, 0.034, depth - 0.028], snow, [0, -0.057, middle]);
-      box2(room, [2 * right2, 0.018, 0.076], snow, [0, 1.015, railZ]);
-      for (const x of [-right2, right2]) {
-        box2(room, [0.076, 0.018, railZ - back], snow, [x, 1.015, (railZ + back) / 2]);
-      }
+      railSnow(room, 2 * right2 + 0.072, 0, railZ, 0, snow);
+      for (const x of [-right2, right2]) railSnow(room, railZ - back, x, (railZ + back) / 2, Math.PI / 2, snow);
     }
   }
   function addTerracePavers(room, width, back, depth) {
@@ -32431,7 +32532,7 @@ var LynnRoom3D = (() => {
     key.shadow.camera.left = -20;
     key.shadow.camera.right = 20;
     key.shadow.camera.top = sunset ? 7.5 : 9;
-    key.shadow.camera.bottom = sunset ? -3.2 : -7;
+    key.shadow.camera.bottom = -7;
     key.shadow.camera.near = 0.5;
     key.shadow.camera.far = 70;
     key.shadow.bias = -12e-5;
@@ -32516,7 +32617,7 @@ var LynnRoom3D = (() => {
       hd: !dataSaving && textureLimit >= 3548,
       anisotropy: MathUtils.clamp(renderer.capabilities.getMaxAnisotropy(), 1, 16)
     };
-    const { room, davidRoom, valley, harborFlashes, valleyMask, duskPhase, valleySun, moonMap, windowGlass, balconyDoors } = buildRoom(scene, skyLight, windowQuality, options.theme || "everyday");
+    const { room, davidRoom, metal, valley, harborFlashes, valleyMask, duskPhase, valleySun, moonMap, windowGlass, balconyDoors } = buildRoom(scene, skyLight, windowQuality, options.theme || "everyday");
     const tintForest = frameValley(scene, { snow: snowNight || skyLight.snowCover, night, mobile });
     backdropRetry.onclick = valley.retry;
     const fireworks = harborFlashes ? buildHarborFireworks(room, scene, harborFlashes, mobile) : null;
@@ -32572,17 +32673,19 @@ var LynnRoom3D = (() => {
         facing: index ? -Math.PI / 2 : Math.PI
       }));
     });
+    const glaze = handGlaze(), surfaces = furnitureFinishes(glaze);
+    const woodSeat = material(10847088, surfaces.wood);
     for (const [name2, offset] of [["lynn", 0], ["david", davidRoomX]]) {
       const bench = new Group();
       bench.position.set(offset + 2.8, 0, 5.42);
       scene.add(bench);
-      const woodSeat = material(8673346, { roughness: 0.53 }), legs = material(4011320, { roughness: 0.47, metalness: 0.35 });
       for (const x of [-0.91, 0.91]) {
-        box2(bench, [0.07, 0.45, 0.45], legs, [x, 0.08, 0]);
-        box2(bench, [0.062, 0.68, 0.05], legs, [x, 0.5, -0.23]);
+        for (const z of [-0.18, 0.18]) metal.bar(bench, [0.054, 0.317, 0.055], metal.rail, [x, 0.18, z]);
+        metal.bar(bench, [0.067, 0.05, 0.455], metal.rail, [x, 0.343, 0]);
+        metal.bar(bench, [0.052, 0.55, 0.047], metal.rail, [x, 0.593, -0.194]);
       }
-      for (const z of [-0.17, -0.056, 0.056, 0.17]) box2(bench, [2.17, 0.068, 0.105], woodSeat, [0, 0.4, z]);
-      for (const y of [0.63, 0.75, 0.87]) box2(bench, [2.17, 0.091, 0.055], woodSeat, [0, y, -0.235]);
+      for (const z of [-0.17, -0.056, 0.056, 0.17]) metal.bar(bench, [2.17, 0.068, 0.105], woodSeat, [0, 0.4, z], 9e-3);
+      for (const y of [0.63, 0.75, 0.87]) metal.bar(bench, [2.17, 0.091, 0.055], woodSeat, [0, y, -0.235], 8e-3);
       for (const [side, dx] of [["left", -0.47], ["right", 0.47]]) {
         sofaSeats.push({
           id: name2 + "-terrace-" + side,
@@ -32617,7 +32720,6 @@ var LynnRoom3D = (() => {
       modelLoads.push(request);
       return request;
     };
-    const glaze = handGlaze(), surfaces = furnitureFinishes(glaze);
     const roomTools = { material, addMesh, box: box2, cylinder, sphere, canvasTexture, glaze, surfaces };
     const shadow = roomTools.shadow = contactShadows(roomTools);
     const finish = roomFinishes[options.theme] || roomFinishes.everyday;

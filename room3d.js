@@ -1,3 +1,4 @@
+import { terraceMetal, railSnow } from './room-terrace-metal.js';
 import { furnitureFinishes, satinFinish } from './room-finishes.js';
 import { frameValley } from './room-valley-forest.js';
 import { flutedPanel, contactShadows, readingNook } from './room-bedside.js';
@@ -389,18 +390,19 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
   sky.frustumCulled = false;
   sky.renderOrder = -5;
   sky.castShadow = sky.receiveShadow = false;
-  const lynnWindow=buildWindowWall(room,skyLight);
+  const metal=terraceMetal(skyLight===exterior.snow || skyLight.snowCover);
+  const lynnWindow=buildWindowWall(room,skyLight,metal);
   const {glass:windowGlass}=lynnWindow;
-  const davidWindow=buildWindowWall(davidRoom,skyLight,windowGlass);
+  const davidWindow=buildWindowWall(davidRoom,skyLight,metal,windowGlass);
   const balconyDoors={lynn:lynnWindow.door,david:davidWindow.door};
-  return {room,davidRoom,valley,harborFlashes,valleyMask,duskPhase,valleySun,moonMap,windowGlass,balconyDoors};
+  return {room,davidRoom,metal,valley,harborFlashes,valleyMask,duskPhase,valleySun,moonMap,windowGlass,balconyDoors};
 }
 
-function buildWindowWall(room,skyLight,sharedGlass) {
+function buildWindowWall(room,skyLight,metal,sharedGlass) {
   const balcony=new THREE.Group();
   balcony.position.y=.105;
   room.add(balcony);
-  buildBalcony(balcony, skyLight===exterior.snow || skyLight.snowCover);
+  buildBalcony(balcony, metal, skyLight===exterior.snow || skyLight.snowCover);
   const glass = sharedGlass || new THREE.MeshPhysicalMaterial({
     color:0xf4f7fa,transparent:true,opacity:.026,roughness:.095,ior:1.46,
     envMapIntensity:.29,specularIntensity:.62,depthWrite:false,side:THREE.DoubleSide
@@ -412,7 +414,7 @@ function buildWindowWall(room,skyLight,sharedGlass) {
       #include <opaque_fragment>
     `);
   };
-  const mullion=material(0x34302e,{roughness:.34,metalness:.5});
+  const {bar,frame:mullion}=metal;
   function pane(parent,width,height,x,y,z=4.61) {
     const mesh=addMesh(parent,new THREE.PlaneGeometry(width,height),glass,[x,y,z],[0,Math.PI,0]);
     mesh.castShadow=mesh.receiveShadow=false;
@@ -421,61 +423,61 @@ function buildWindowWall(room,skyLight,sharedGlass) {
   for(const [left,right] of [[-6.85,doorLeft],[doorRight,6.85]]) {
     const width=right-left,x=(right+left)/2;
     pane(room,width,2.59,x,1.32);
-    box(room,[width,.116,.30],mullion,[x,.057,4.45]).castShadow=false;
+    bar(room,[width,.116,.30],mullion,[x,.057,4.45]).castShadow=false;
   }
   const door=new THREE.Group();
   room.add(door);
   const width=doorRight-doorLeft, center=(doorLeft+doorRight)/2;
   pane(door,width-.09,2.52,center,1.35,4.56);
   for(const x of [doorLeft+.051,doorRight-.051]) {
-    box(door,[.082,2.6,.087],mullion,[x,1.33,4.55]);
+    bar(door,[.082,2.6,.087],mullion,[x,1.33,4.55]);
   }
-  for (const y of [.065,2.61]) box(door,[width-.045,.079,.105],mullion,[center,y,4.55]);
-  const hardware=material(0x9e8256,{metalness:.61,roughness:.39});
+  for (const y of [.065,2.61]) bar(door,[width-.045,.079,.105],mullion,[center,y,4.55]);
+  const hardware=material(0x9e8256,{metalness:.61,roughness:.55});
   const stileX=doorRight-.051;
   for(const face of [-1,1]) {
     box(door,[.052,.29,.012],hardware,[stileX,1.075,4.55+face*.047]);
     for(const y of [.96,1.19]) cylinder(door,.016,.016,.066,hardware,[stileX,y,4.55+face*.083],20,[Math.PI/2,0,0]);
     cylinder(door,.016,.016,.258,hardware,[stileX,1.075,4.55+face*.115],24);
   }
-  for(const x of [-6.82,-3.42,3.42,6.82]) box(room,[.085,6.35,.10],mullion,[x,3.18,4.55]);
-  box(room,[.085,3.78,.10],mullion,[0,4.49,4.55]);
-  for(const [y,height] of [[2.64,.126],[6.35,.085]]) box(room,[13.75,height,.125],mullion,[0,y,4.55]);
-  box(room,[width,.028,.26],mullion,[center,.015,4.51]).castShadow=false;
+  for(const x of [-6.82,-3.42,3.42,6.82]) bar(room,[.085,6.35,.10],mullion,[x,3.18,4.55]);
+  bar(room,[.085,3.78,.10],mullion,[0,4.49,4.55]);
+  for(const [y,height] of [[2.64,.126],[6.35,.085]]) bar(room,[13.75,height,.125],mullion,[0,y,4.55]);
+  bar(room,[width,.028,.26],mullion,[center,.015,4.51]).castShadow=false;
   for(const z of [4.48,4.56]) box(room,[width,.014,.014],hardware,[center,.033,z]).castShadow=false;
   return {glass,door};
 }
 
-function buildBalcony(room, snowy) {
+function buildBalcony(room, metal, snowy) {
   const width=14.8, back=4.64, front=7.22;
   const depth=front-back, middle=(front+back)/2;
   const stone = material(0x9a8b80,{roughness:.91});
-  const bronze = material(0x48403a,{roughness:.48,metalness:.46});
+  const {bar,rail,base}=metal;
   box(room,[width,.18,depth],stone,[0,-.195,middle]);
   box(room,[width,.075,.18],stone,[0,-.093,front]);
   addTerracePavers(room,width,back,depth);
-  const anchor=material(0x6c5d52,{metalness:.53,roughness:.52});
-  const post = (x,z) => {
-    box(room,[.054,1.08,.054],bronze,[x,.452,z]);
-    box(room,[.13,.016,.13],anchor,[x,-.081,z]).castShadow=false;
-  };
-  const right=width/2-.12;
-  const railZ=front-.085;
+  const right=width/2-.12,railZ=front-.085;
+  function post(x,z) {
+    bar(room,[.054,1.023,.054],rail,[x,.442,z],.005);
+    // The perimeter curb sits above the paving.
+    const deck=z===railZ ? -.0555 : -.077;
+    bar(room,[.13,.021,.13],base,[x,deck+.0105,z],.003).castShadow=false;
+  }
   for(let i=0;i<=10;i++) post(right*(i/5-1),railZ);
   for(const x of [-right,right]) post(x,middle);
-  for(const [y,height,depthOfRail] of [[.98,.055,.077],[.59,.03,.033],[.25,.03,.033]]) {
-    box(room,[2*right,height,depthOfRail],bronze,[0,y,railZ]);
-    for(const x of [-right,right]) {
-      box(room,[depthOfRail,height,railZ-back],bronze,[x,y,(railZ+back)/2]);
-    }
+  function run(y,h,d,mat,radius) {
+    // Run the front cap through both corners. Butt the returns up against it.
+    bar(room,[2*right+d,h,d],mat,[0,y,railZ],radius);
+    const end=railZ-d/2;
+    for(const x of [-right,right]) bar(room,[d,h,end-back],mat,[x,y,(end+back)/2],radius);
   }
+  run(.98,.055,.077,rail,.011);
+  for(const y of [.59,.25]) run(y,.03,.033,rail,.004);
   if (snowy) {
     const snow=material(0xdee6ee,{roughness:.98});
     box(room,[width-.034,.034,depth-.028],snow,[0,-.057,middle]);
-    box(room,[2*right,.018,.076],snow,[0,1.015,railZ]);
-    for(const x of [-right,right]) {
-      box(room,[.076,.018,railZ-back],snow,[x,1.015,(railZ+back)/2]);
-    }
+    railSnow(room,2*right+.072,0,railZ,0,snow);
+    for(const x of [-right,right]) railSnow(room,railZ-back,x,(railZ+back)/2,Math.PI/2,snow);
   }
 }
 
@@ -1294,7 +1296,8 @@ export function mountRoom3D(stage, options = {}) {
   key.shadow.camera.left = -20;
   key.shadow.camera.right = 20;
   key.shadow.camera.top = sunset ? 7.5 : 9;
-  key.shadow.camera.bottom = sunset ? -3.2 : -7;
+  // Include the sun-facing terrace floor at the highest dusk elevation.
+  key.shadow.camera.bottom = -7;
   key.shadow.camera.near=.5;
   key.shadow.camera.far=70;
   key.shadow.bias = -.00012;
@@ -1380,7 +1383,7 @@ export function mountRoom3D(stage, options = {}) {
     hd:!dataSaving && textureLimit >= 3548,
     anisotropy:THREE.MathUtils.clamp(renderer.capabilities.getMaxAnisotropy(),1,16)
   };
-  const {room,davidRoom,valley,harborFlashes,valleyMask,duskPhase,valleySun,moonMap,windowGlass,balconyDoors} =
+  const {room,davidRoom,metal,valley,harborFlashes,valleyMask,duskPhase,valleySun,moonMap,windowGlass,balconyDoors} =
     buildRoom(scene,skyLight,windowQuality,options.theme || 'everyday');
   const tintForest=frameValley(scene,{snow:snowNight || skyLight.snowCover,night,mobile});
   backdropRetry.onclick=valley.retry;
@@ -1431,15 +1434,17 @@ export function mountRoom3D(stage, options = {}) {
       facing:index ? -Math.PI/2 : Math.PI
     }));
   });
+  const glaze=handGlaze(), surfaces=furnitureFinishes(glaze);
+  const woodSeat=material(0xa58370,surfaces.wood);
   for(const [name,offset] of [['lynn',0],['david',davidRoomX]]){
     const bench=new THREE.Group();bench.position.set(offset+2.8,0,5.42);scene.add(bench);
-    const woodSeat=material(0x845842,{roughness:.53}),legs=material(0x3d3538,{roughness:.47,metalness:.35});
     for(const x of [-.91,.91]){
-      box(bench,[.07,.45,.45],legs,[x,.08,0]);
-      box(bench,[.062,.68,.05],legs,[x,.50,-.23]);
+      for(const z of [-.18,.18]) metal.bar(bench,[.054,.317,.055],metal.rail,[x,.18,z]);
+      metal.bar(bench,[.067,.05,.455],metal.rail,[x,.343,0]);
+      metal.bar(bench,[.052,.55,.047],metal.rail,[x,.593,-.194]);
     }
-    for(const z of [-.17,-.056,.056,.17])box(bench,[2.17,.068,.105],woodSeat,[0,.40,z]);
-    for(const y of [.63,.75,.87])box(bench,[2.17,.091,.055],woodSeat,[0,y,-.235]);
+    for(const z of [-.17,-.056,.056,.17]) metal.bar(bench,[2.17,.068,.105],woodSeat,[0,.40,z],.009);
+    for(const y of [.63,.75,.87]) metal.bar(bench,[2.17,.091,.055],woodSeat,[0,y,-.235],.008);
     for(const [side,dx] of [['left',-.47],['right',.47]]){
       sofaSeats.push({id:name+'-terrace-'+side,room:name,terrace:true,sofa:{model:bench},facing:Math.PI,
         eye:new THREE.Vector3(offset+2.8+dx,playerEyeHeight-playerSeatDrop-.08,5.56),
@@ -1470,7 +1475,6 @@ export function mountRoom3D(stage, options = {}) {
     modelLoads.push(request);
     return request;
   };
-  const glaze=handGlaze(), surfaces=furnitureFinishes(glaze);
   const roomTools={material,addMesh,box,cylinder,sphere,canvasTexture,glaze,surfaces};
   const shadow=roomTools.shadow=contactShadows(roomTools);
   const finish=roomFinishes[options.theme] || roomFinishes.everyday;
