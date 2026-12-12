@@ -131,3 +131,12 @@
   [data-listening-module] .tasks .task-list li {gap:8px}
   [data-listening-module] .tasks .task-list .btn {padding:10px}
 }
+/* In the embedded player the outer header already provides a title and exit. */
+@media(max-width:800px) {
+  [data-listening-module] .main-col {position:relative}
+  [data-listening-module] .main-col .mobile-top {position:absolute;right:7px;top:5px;padding:0;border:0;background:transparent;z-index:4}
+  [data-listening-module] .mobile-top .brand {display:none}
+  [data-listening-module] .main-col .mobile-top .icon-btn {width:44px;height:44px}
+  [data-listening-module] .main-col .tabbar {padding-right:55px;min-height:55px;align-items:center}
+  [data-listening-module] .main-col .tabbar button {padding-inline:0}
+}

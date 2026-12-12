@@ -313,3 +313,114 @@ body .mood-calendar .mood-cal-grid button {border-radius:12px;min-height:44px;fo
 @media(max-width:600px) {
   #care-app .care-page .words-entry {padding:16px}
 }
+
+/* Section navigation. Inactive panels stay mounted to retain unfinished edits. */
+.view-picker {
+  display:flex;gap:5px;padding:5px;background:#eeeaf6;border-radius:17px;
+  margin:0 0 20px;max-width:540px;
+}
+.view-picker button {
+  flex:1;min-width:0;border:0;border-radius:13px;background:none;color:#655776;
+  font:600 14px/1.35 system-ui,sans-serif;min-height:44px;padding:7px 4px;cursor:pointer;
+}
+.view-picker button[aria-pressed=true] {background:white;color:#572b95;box-shadow:0 2px 7px #4f38691c}
+.view-picker button:focus-visible {outline:3px solid #8c66c6;outline-offset:-2px}
+.view-picker button:hover {color:#50258a}
+.shell[data-route=home] .main[data-view]:not([data-view=today]) > :is(.study-desk,.stats,.weekly-teaser,.rescue-card,.home-hello,.how-to,.daily-home,.install-tip),
+.shell[data-route=home] .main[data-view]:not([data-view=together]) > .david-home-overview,
+.shell[data-route=home] .main:not([data-view=room]) .companion-space > :is(.room-card,.milestone-card),
+.shell[data-route=home] .main:not([data-view=together]) .companion-space > .mood-card,
+.shell[data-route=home] .main[data-view=room] .companion-space > .surprise-card,
+.shell[data-route=home] .main[data-view=today] .companion-space:not(:has(.surprise-card)),
+.shell[data-route=report] .main[data-view]:not([data-view=week]) > :is(.weekly-letter,.hardest-panel),
+.shell[data-route=report] .main[data-view]:not([data-view=activity]) > .activity-panel,
+.shell[data-route=report] .main[data-view]:not([data-view=mood]) > .mood-calendar {display:none}
+.shell[data-route=home] .main[data-view] .companion-space {grid-template-columns:minmax(0,1fr)}
+.shell[data-route=home] .main[data-view] .companion-space > * {grid-column:1/-1}
+.shell[data-route=home] .main .study-desk {display:grid;gap:16px;margin:0 0 18px}
+.shell[data-route=home] .main .study-desk > :is(.daily-planner,.learning-focus) {margin:0;min-width:0}
+.shell .main .study-desk .daily-planner {padding:20px}
+.shell .main .study-desk .planner-head h2 {font-size:18px}
+.shell .main .study-desk .planner-head p {font-size:13px;line-height:1.5}
+.shell[data-route=home] .main .stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;border-radius:20px 20px 0 0;border-bottom:0}
+.shell[data-route=home] .main .stats .stat {border:0;padding:16px;background:none}
+.shell[data-route=home] .main .weekly-teaser {border-radius:0 0 20px 20px;margin:0 0 20px;padding:12px 18px;align-items:center;display:flex;justify-content:space-between}
+.shell .main .weekly-teaser > div span {font-size:14px;font-weight:650}
+.shell .main .weekly-teaser .btn {width:auto;flex:none}
+.shell .how-to {margin:18px 0;padding:16px;background:white;border-radius:16px;border:1px solid #ece6f2}
+.shell .how-to summary {cursor:pointer;color:#62458b;font-weight:650;font-size:14px}
+.shell .how-to .steps {margin:16px 0 0}
+.shell .main[data-view=together] .david-home-overview {margin-top:0}
+.main:not([data-view=together]) > .together-actions,.main .together-actions:empty {display:none}
+.main .together-actions,.review-resume {display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.main .together-actions .btn {min-height:46px;flex:1 1 auto;border-radius:14px}
+.main .together-actions .btn:first-child:not(.secondary) {background:#6841aa}
+.main .mood-card,.main .mood-calendar {scroll-margin-top:78px}
+@media(max-width:800px) {
+  .shell .main .mood-card,.shell .main .mood-calendar {scroll-margin-top:calc(128px + env(safe-area-inset-top))}
+}
+.main .review-resume {justify-content:space-between;background:#eee7fa;padding:16px;border-radius:16px}
+.main[data-view=mood] .mood-calendar > :is(.daily-eyebrow,h2,p:not(.daily-status):first-of-type) {display:none}
+.main[data-view=mood] .mood-calendar .mood-cal-head {margin-top:0}
+.main[data-view=activity] .activity-panel .section-head h2 {font-size:18px}
+.main[data-view] .view-picker,.care-page .view-picker {position:sticky;top:8px;z-index:5}
+@media(max-width:800px) {
+  .shell .main[data-view] .view-picker {top:calc(65px + env(safe-area-inset-top))}
+  .shell .main[data-view] :is(input,select,textarea,button,summary) {scroll-margin-top:130px}
+}
+.shell .main[data-view=room] .companion-space {margin-top:0}
+.shell .main .study-path {display:flex;gap:6px;list-style:none;padding:0;margin:0 0 16px;max-width:630px}
+.study-path li {flex:1;text-align:center;font-size:13px;font-weight:600;line-height:1.4;padding:9px 1px;color:#6f647e;background:#eeeaf4;border-radius:12px}
+.study-path .passed {color:#65458d;background:#e6ddfa}
+.study-path [aria-current] {background:#67419e;color:white}
+.shell[data-route=study] .main .session-progress {gap:10px}
+.shell[data-route=study] .main .session-progress .btn {min-height:40px}
+.shell[data-route=study] .main .study-layout > section {min-width:0}
+.shell[data-route=study] .main .result .card-actions {flex-wrap:wrap}
+.shell[data-route=study] .feedback {scroll-margin-block:20px 100px}
+@media(min-width:1120px) {
+  .shell[data-route=home] .main .study-desk:has(.daily-planner) {grid-template-columns:minmax(0,1.85fr) minmax(295px,1fr)}
+  .shell[data-route=home] .main .study-desk .learning-focus {padding:28px;background-size:auto,65% auto;background-position:0 0,right 60%}
+  .shell .study-desk .learning-focus .focus-copy {width:64%}
+  .shell .study-desk .learning-focus .focus-progress {width:48%}
+  .shell .study-desk .learning-focus #learning-title {font-size:30px}
+  .shell .study-desk .learning-focus .focus-actions .btn {padding-inline:16px}
+  .study-desk .daily-planner .plan-options {display:grid;grid-template-columns:1fr;gap:9px}
+  .study-desk .daily-planner .plan-option {display:grid;grid-template-columns:1fr auto 1fr;gap:5px;align-items:center;min-height:58px;padding:10px 12px}
+  .study-desk .daily-planner .plan-option strong {font-size:17px;margin:0}
+  .study-desk .daily-planner .plan-option small {text-align:right;margin:0}
+  .shell .main[data-view=together] .david-home-overview {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .shell .main[data-view=together] .david-home-overview > * {margin:0;min-width:0;grid-column:auto}
+  .shell[data-route=report] .main[data-view=week] .weekly-letter {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+  .shell .weekly-letter .weekly-summary {grid-column:1/-1}
+  .shell .weekly-letter .report-stats {grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+  .shell .weekly-letter .chart-note {grid-column:1/-1;margin:0}
+}
+@media(max-width:760px) {
+  .view-picker {margin:0 0 14px;max-width:none;gap:3px;padding:4px}
+  .view-picker button {font-size:13px}
+  .shell[data-route=home] .main .study-desk {gap:12px;margin-bottom:12px}
+  .shell .main .study-desk .daily-planner {padding:14px}
+  .shell .study-desk .daily-planner .planner-head {margin-bottom:10px}
+  .shell .study-desk .daily-planner .planner-head p {margin:4px 0}
+  .shell .study-desk .daily-planner .plan-option {padding:8px 6px}
+  .shell[data-route=home] .main .stats .stat {padding:12px 1px;text-align:center}
+  .shell[data-route=home] .main .stats .stat p {font-size:11px;margin:0 0 4px}
+  .shell[data-route=home] .main .stats .stat strong {font-size:19px}
+  .shell[data-route=home] .main .weekly-teaser {padding:10px 12px;flex-direction:row;gap:6px}
+  .shell .main .weekly-teaser > div small {display:none}
+  .shell .main .weekly-teaser > div span {font-size:12px}
+  .shell .main .weekly-teaser .btn {padding-inline:10px;font-size:12px}
+  .shell .main .study-path {margin:0 0 8px}
+  .study-path li {font-size:12px;padding:6px 0}
+}
+.care-page .view-picker {margin:0 auto 18px}
+#care-app .care-page:not([data-view=overview]) :is(.words-entry,.presence-card,.today-strip,.dashboard-grid),
+#care-app .care-page:not([data-view=mood]) .care-content > .daily-care:has(.david-mood-picker),
+#care-app .care-page:not([data-view=letters]) .care-content > :is(.owner-chat-panel,.care-companion-panel,.shared-care),
+#care-app .care-page:not([data-view=manage]) .care-content > :is(.sites-panel,.wish-admin,.care-david-album),
+#care-app .care-page:not([data-view=manage]) .care-content > .daily-care:not(.shared-care):not(:has(.david-mood-picker)) {display:none}
+.care-page[data-view=letters] .care-content {display:flex;flex-direction:column}
+.care-page[data-view=letters] .owner-chat-panel {order:-2}
+.care-page[data-view=letters] .shared-care {order:-1}
+.care-page[data-view=letters] .care-content > footer {order:2}
