@@ -315,15 +315,6 @@ body .mood-calendar .mood-cal-grid button {border-radius:12px;min-height:44px;fo
 .shell[data-route=review] .main .rescue-panel.is-clear {background:none;border:0;padding:0 6px;box-shadow:none;margin:12px 0 20px}
 .shell[data-route=review] .rescue-panel.is-clear h2 {font-size:14px;color:#66517c}
 .rescue-panel.is-clear h2::before {content:"✓";display:inline-block;background:#e8e0f8;padding:3px 7px;border-radius:50%;margin-right:8px}
-.shell[data-route=report] .main .weekly-letter {background:linear-gradient(#f2ebff,white 78%)}
-.shell .weekly-summary {position:relative;padding-right:110px;min-height:100px}
-.shell .weekly-summary::after {
-  content:"";position:absolute;right:6px;top:0;width:84px;height:84px;transform:rotate(5deg);
-  background:url("assets/checkin/checkin-12.webp") center/cover;border:5px solid white;border-radius:8px;box-shadow:0 6px 14px #58328429;
-}
-.shell .main .report-stats > * {background:white;border-radius:15px;border:1px solid #e9dff5}
-.shell .main .week-day {grid-template-rows:86px auto auto}
-.shell .main .week-bar {height:86px}
 .shell .main .makeup-card {background:#f5f1ff;border-radius:14px;padding:14px}
 .shell .main .dropzone {background:#f7f3ff;border:2px dashed #c5ace8;border-radius:18px}
 .shell .settings-grid .field :is(input,select),.shell .import-grid .field input {border-radius:12px;background:#faf9fe;border-color:#e6dff0;min-height:46px}
@@ -340,9 +331,6 @@ body .mood-calendar .mood-cal-grid button {border-radius:12px;min-height:44px;fo
   .shell .word-card .meaning {font-size:16px;padding:14px 16px 0}
   .shell .word-card .card-actions {padding:14px 16px}
   .shell .main .deck-card .btn {padding-inline:10px;min-height:42px}
-  .shell .weekly-summary {padding-right:84px}
-  .shell .weekly-summary::after {width:64px;height:72px}
-  .shell .weekly-summary h2 {font-size:19px;line-height:1.5}
 }
 
 
@@ -446,7 +434,7 @@ body .mood-calendar .mood-cal-grid button {border-radius:12px;min-height:44px;fo
 .shell[data-route=home] .main:not([data-view=together]) .companion-space > .mood-card,
 .shell[data-route=home] .main[data-view=room] .companion-space > .surprise-card,
 .shell[data-route=home] .main[data-view=today] .companion-space:not(:has(.surprise-card)),
-.shell[data-route=report] .main[data-view]:not([data-view=week]) > :is(.weekly-letter,.hardest-panel),
+.shell[data-route=report] .main[data-view]:not([data-view=week]) > .week-report,
 .shell[data-route=report] .main[data-view]:not([data-view=activity]) > .activity-panel,
 .shell[data-route=report] .main[data-view]:not([data-view=mood]) > .mood-calendar {display:none}
 .shell[data-route=home] .main[data-view] .companion-space {grid-template-columns:minmax(0,1fr)}
@@ -495,10 +483,6 @@ body .mood-calendar .mood-cal-grid button {border-radius:12px;min-height:44px;fo
 @media(min-width:1120px) {
   .shell .main[data-view=together] .david-home-overview {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
   .shell .main[data-view=together] .david-home-overview > * {margin:0;min-width:0;grid-column:auto}
-  .shell[data-route=report] .main[data-view=week] .weekly-letter {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
-  .shell .weekly-letter .weekly-summary {grid-column:1/-1}
-  .shell .weekly-letter .report-stats {grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
-  .shell .weekly-letter .chart-note {grid-column:1/-1;margin:0}
 }
 @media(max-width:760px) {
   .view-picker {margin:0 0 14px;max-width:none;gap:3px;padding:4px}

@@ -1,5 +1,6 @@
 (function (root) {
   'use strict';
+  const Week = typeof module !== 'undefined' && module.exports ? require('./weekly.js') : root.StudyWeek;
   const VERSION = 1;
   const APP_ID = 'wordsequence-public';
   const DB_NAME = 'wordsequence-public-v1';
@@ -37,6 +38,7 @@
   function dailyEntry(state, now = Date.now()) {
     checkStamp(now); const key = day(now);
     if (!isRecord(state.dailyLog)) state.dailyLog = {};
+    if (!isRecord(state.dailyLog[key])) Week?.trim(state.dailyLog, key);
     if (!isRecord(state.dailyLog[key])) state.dailyLog[key] = {activeMs: 0, attempts: 0, correct: 0, wrong: 0, rescueDone: []};
     if (!Array.isArray(state.dailyLog[key].rescueDone)) state.dailyLog[key].rescueDone = [];
     const keys = Object.keys(state.dailyLog).filter(validDay).sort();
@@ -49,9 +51,17 @@
     if (elapsedMs >= 5000) markStudyDay(state, now);
     return entry;
   }
-  function recordDailyAnswer(state, right, now = Date.now()) {
+  function recordDailyAnswer(state, right, now = Date.now(), deckId, wordId) {
     if (typeof right !== 'boolean') throw new Error('答题结果必须是对或错。');
-    const entry = dailyEntry(state, now); entry.attempts++; entry.correct += right ? 1 : 0; entry.wrong += right ? 0 : 1; markStudyDay(state, now); return entry;
+    const entry = dailyEntry(state, now);
+    entry.attempts++;
+    if (right) entry.correct++;
+    else {
+      entry.wrong++;
+      if (safeId(deckId) && safeId(wordId)) Week?.miss(entry, deckId, wordId);
+    }
+    markStudyDay(state, now);
+    return entry;
   }
   function recordMood(state, level, note = '', now = Date.now(), date = day(now)) {
     checkStamp(now);
@@ -340,23 +350,16 @@
     const recommendation = recommendDailyPlans(state, deck, settings, now), plan = recommendation.plans.find(item => item.mode === mode);
     state.dailyPlan = {date: recommendation.date, mode, target: plan.target}; return dailyPlan(state, deck, settings, now);
   }
-  function weeklyReport(state, now = Date.now()) {
-    const end = day(now), start = addDays(end, -6), days = [];
-    const allProgress = [];
-    for (const deck of state.decks || []) for (const word of deck.words || []) { const progress = deck.progress?.[word.id]; if (progress) allProgress.push({word, deck, progress}); }
-    for (let offset = 0; offset < 7; offset++) {
-      const date = addDays(start, offset), entry = state.dailyLog?.[date] || {};
-      days.push({date, activeMinutes: Math.round((entry.activeMs || 0) / 60000), attempts: entry.attempts || 0, correct: entry.correct || 0, wrong: entry.wrong || 0, newWords: allProgress.filter(item => item.progress.firstSeenDate === date).length, remembered: allProgress.filter(item => item.progress.lastLongTermSuccessDate === date).length});
+  function weeklyReport(state, now = Date.now(), offset = 0) {
+    const dates = new Set(state.studyDays), words = [];
+    for (const deck of state.decks) for (const word of deck.words) {
+      const p = deck.progress?.[word.id];
+      if (p) words.push({id: word.id, source: deck.id, group: deck.id, deck: deck.title,
+        word: word.word, meaning: word.meaning, attempts: p.attempts,
+        first: p.firstSeenDate, remembered: p.lastLongTermSuccessDate, lapse: p.lastLapseDate});
     }
-    const attempts = days.reduce((sum, item) => sum + item.attempts, 0), correct = days.reduce((sum, item) => sum + item.correct, 0);
-    const studyDays = days.filter(item => (state.studyDays || []).includes(item.date)).length;
-    const hardest = allProgress.filter(item => item.progress.wrong > 0).sort((a, b) => b.progress.wrong - a.progress.wrong || (a.progress.correct / Math.max(1, a.progress.attempts)) - (b.progress.correct / Math.max(1, b.progress.attempts))).slice(0, 5).map(item => ({word: item.word.word, meaning: item.word.meaning, wrong: item.progress.wrong, attempts: item.progress.attempts, deck: item.deck.title}));
-    const newWords = days.reduce((sum, item) => sum + item.newWords, 0), remembered = days.reduce((sum, item) => sum + item.remembered, 0), minutes = days.reduce((sum, item) => sum + item.activeMinutes, 0);
-    let summary = '这一周从一个词开始也很好，小紫怪会在这里等你。';
-    if (studyDays >= 6) summary = '这一周你几乎每天都来见它们，稳定本身就是很厉害的能力，今天也可以放心休息。';
-    else if (studyDays >= 3) summary = '不需要每天拼命，能一次次回来，就已经在把陌生慢慢变成熟悉。';
-    else if (studyDays > 0) summary = '哪怕只学了几天，这些认真花过的时间都算数；下周继续轻轻往前走。';
-    return {start, end, days, studyDays, newWords, remembered, minutes, attempts, accuracy: attempts ? correct / attempts : null, hardest, summary};
+    return Week.build({today: day(now), offset, words, log: state.dailyLog || {},
+      activity: date => dates.has(date), makeups: state.wordMakeups});
   }
   function activityCalendar(state, now = Date.now()) {
     const current = new Date(now), year = current.getFullYear(), month = current.getMonth();
@@ -391,6 +394,10 @@
       const localEntry = out.dailyLog[date] || {activeMs: 0, attempts: 0, correct: 0, wrong: 0, rescueDone: []};
       const localAttempts = localEntry.attempts || 0, remoteAttempts = remoteEntry.attempts || 0, preferred = remoteAttempts > localAttempts ? remoteEntry : localEntry;
       out.dailyLog[date] = {activeMs: Math.max(localEntry.activeMs || 0, remoteEntry.activeMs || 0), attempts: preferred.attempts || 0, correct: preferred.correct || 0, wrong: preferred.wrong || 0, rescueDone: [...new Set([...(localEntry.rescueDone || []), ...(remoteEntry.rescueDone || [])])].slice(-100)};
+      // The daily totals and their attributions must come from the same snapshot.
+      const details = preferred.misses || (localAttempts === remoteAttempts &&
+        localEntry.correct === remoteEntry.correct ? remoteEntry.misses : null);
+      if (details) out.dailyLog[date].misses = details;
     }
     for(const [date,item] of Object.entries(remote.wordMakeups||{})){
       out.wordMakeups ||= {};
@@ -463,17 +470,18 @@
   }
   function validate(raw) {
     if (!isRecord(raw) || raw.version !== VERSION || !Array.isArray(raw.decks) || raw.decks.length > MAX_DECKS) throw new Error('不是受支持的词序公开版备份。');
-    const state = fresh(); state.settings = validatedSettings(raw.settings); const deckIds = new Set(); let total = 0;
+    const state = fresh(); state.settings = validatedSettings(raw.settings); const wordsByDeck = new Map(); let total = 0;
     for (const source of raw.decks) {
-      if (!isRecord(source) || !safeId(source.id) || deckIds.has(source.id) || !Array.isArray(source.words) || !source.words.length || source.words.length > MAX_DECK_WORDS || !isRecord(source.progress)) throw new Error('词表记录不完整或编号重复。');
-      deckIds.add(source.id); total += source.words.length; if (total > MAX_WORDS) throw new Error('备份超过 50,000 个词的容量上限。');
+      if (!isRecord(source) || !safeId(source.id) || wordsByDeck.has(source.id) || !Array.isArray(source.words) || !source.words.length || source.words.length > MAX_DECK_WORDS || !isRecord(source.progress)) throw new Error('词表记录不完整或编号重复。');
+      total += source.words.length; if (total > MAX_WORDS) throw new Error('备份超过 50,000 个词的容量上限。');
       const createdAt = source.createdAt; if (!validStamp(createdAt) || (source.updatedAt != null && !validStamp(source.updatedAt))) throw new Error('词表创建时间无效。');
       const d = {id: source.id, title: cleanText(source.title, 200, '词表名称', false), createdAt, updatedAt: source.updatedAt ?? createdAt, sourceName: cleanText(source.sourceName ?? '', 300, '来源文件名'), sourceType: cleanText(source.sourceType ?? '', 100, '来源类型'), words: [], progress: {}, session: null}, wordIds = new Set();
       for (const row of source.words) { const word = validateWord(row, row?.id); if (wordIds.has(word.id)) throw new Error('词汇编号重复。'); wordIds.add(word.id); d.words.push(word); }
       for (const [id, p] of Object.entries(source.progress)) { if (!safeId(id) || !wordIds.has(id)) throw new Error('进度包含不属于当前词表的词。'); d.progress[id] = validateProgress(p); }
       d.session = validateSession(source.session, d.words); state.decks.push(d);
+      wordsByDeck.set(d.id, wordIds);
     }
-    if (raw.activeDeckId != null && !deckIds.has(raw.activeDeckId)) throw new Error('当前词表已经不存在。');
+    if (raw.activeDeckId != null && !wordsByDeck.has(raw.activeDeckId)) throw new Error('当前词表已经不存在。');
     state.activeDeckId = raw.activeDeckId ?? null;
     if (raw.studyDays != null) { if (!Array.isArray(raw.studyDays) || raw.studyDays.length > 3660 || raw.studyDays.some(d => !validDay(d))) throw new Error('打卡记录格式不正确。'); state.studyDays = [...new Set(raw.studyDays)].sort(); }
     if(raw.wordMakeups!=null){
@@ -494,6 +502,7 @@
         for (const [key, max] of [['activeMs', 86400000], ['attempts', 1000000], ['correct', 1000000], ['wrong', 1000000]]) item[key] = integer(entry[key] ?? 0, 0, max, '每日学习记录');
         if (item.correct + item.wrong !== item.attempts) throw new Error('每日答题次数记录不一致。');
         if (entry.rescueDone != null) { if (!Array.isArray(entry.rescueDone) || entry.rescueDone.length > 100 || entry.rescueDone.some(id => !safeId(id))) throw new Error('错词急救记录格式不正确。'); item.rescueDone = [...new Set(entry.rescueDone)]; } else item.rescueDone = [];
+        Week?.restore(item, entry.misses, (source, id) => wordsByDeck.get(source)?.has(id));
         state.dailyLog[date] = item;
       }
     }
