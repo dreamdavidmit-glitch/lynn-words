@@ -12,12 +12,83 @@ button.universe-room:hover,.header-actions .universe-room:hover{background:#5536
 .david-room-page header .universe-room{margin-left:auto}
 .shell .room-card .room-copy{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .side-spaces [data-universe] span{font-size:21px;line-height:1;width:20px;text-align:center}
-.shell .mobile-universe{display:none}
 @media(max-width:900px){
   .care-header:has([data-universe]){height:auto;min-height:84px;flex-wrap:wrap;gap:9px;padding:13px 0}
   .care-header .header-actions:has([data-universe]){flex-wrap:wrap;gap:6px}
-  .shell .study-desk .mobile-universe{display:flex;align-items:center;justify-content:space-between;gap:7px;cursor:pointer;
-    width:100%;margin-top:12px;padding:13px 18px;border-radius:17px;background:linear-gradient(100deg,#342451,#4b3c76);color:white;border:0}
-  .mobile-universe small{color:#ddd0ff;font-size:10px;letter-spacing:.09em}
   .david-room-page header:has([data-universe]){flex-wrap:wrap;height:auto;gap:7px}
+}
+
+/* The illustrated portal is available before any WebGL or private state loads. */
+.care-portals{display:none}
+.care-page[data-view=overview] .care-portals{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:16px;
+  width:min(1180px,calc(100% - 42px));margin:0 auto 18px
+}
+#care-app .care-page .care-portals .words-entry{width:100%;margin:0}
+.care-page[data-view=overview] .care-header .universe-room{display:none}
+.care-portals,.shell .main .study-desk{container-type:inline-size}
+button.sky-portal{
+  position:relative;isolation:isolate;overflow:hidden;grid-column:1/-1;box-sizing:border-box;
+  appearance:none;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  width:100%;min-width:0;min-height:100px;text-align:left;cursor:pointer;padding:18px clamp(23px,4.5cqw,54px);
+  color:#fffaf9;line-height:1.3;font:inherit;border:0;border-radius:22px;
+  background:radial-gradient(ellipse at 58% 120%,#92588366,transparent 57%),linear-gradient(106deg,#201937,#37295d 43%,#443676 63%,#1e1a3b);
+  box-shadow:0 6px 18px #44346018,inset 0 0 0 1px #f3d9ff1f;transition:box-shadow .25s
+}
+.sky-portal::before,.sky-portal::after{content:"";position:absolute;pointer-events:none;inset:0;z-index:-1}
+.sky-portal::before{
+  opacity:.72;background:radial-gradient(circle at 23% 15%,#f9cf97 0 1px,transparent 1.6px) 0 0/157px 93px,
+  radial-gradient(circle at 69% 51%,#e6d6ff 0 .6px,transparent 1.2px) 0 0/67px 53px,
+  radial-gradient(circle at 27% 73%,#fff6ce 0 .8px,transparent 1.3px) 0 0/127px 67px;
+  mask-image:linear-gradient(90deg,transparent,#000 24%,#000 90%,transparent)
+}
+.sky-portal::after{left:70%;background:url("portal.svg") center/contain no-repeat;
+  width:400px;transform:translateX(-50%);transition:transform .72s cubic-bezier(.23,.89,.33,1)}
+.sky-portal .portal-title{display:grid;gap:4px;white-space:nowrap}
+.sky-portal .portal-title small{font:600 10px/1.4 system-ui,sans-serif;color:#dcc7ff;letter-spacing:.21em}
+.sky-portal .portal-title strong{font-size:25px;line-height:1.3;color:#fffaf6;font-weight:700;letter-spacing:.1em}
+.sky-portal .portal-route{position:absolute;left:26%;color:#eee6fc;font-size:13px;white-space:nowrap}
+.sky-portal .portal-cta{
+  display:flex;align-items:center;justify-content:center;white-space:nowrap;gap:8px;background:#f8edff;
+  color:#382458;border-radius:30px;padding:0 17px;min-height:42px;font-size:14px;font-weight:700;transition:background .2s
+}
+.sky-portal .portal-cta svg{width:16px;height:16px;transition:transform .35s}
+#care-app .care-portals button.sky-portal{grid-column:auto;padding:14px 21px;min-height:92px}
+#care-app .care-portals button.sky-portal:only-child{grid-column:1/-1}
+.care-portals .sky-portal .portal-route{display:none}
+.care-portals .sky-portal .portal-title strong{font-size:22px}
+.care-portals .sky-portal::after{left:55%;width:330px}
+@media (hover:hover){
+  button.sky-portal:hover{box-shadow:0 8px 24px #43326b33}
+  .sky-portal:hover::after{transform:translateX(-50%) scale(1.09) rotate(-3deg)}
+  .sky-portal:hover .portal-cta{background:#fff2d3}
+  .sky-portal:hover .portal-cta svg{transform:translate(1px,-1px)}
+}
+button.sky-portal:focus-visible{outline:3px solid #9b66d7;outline-offset:3px}
+@container (max-width:900px){
+  .sky-portal .portal-route{display:none}
+  .sky-portal::after{left:56%;width:368px}
+}
+@media(max-width:940px){
+  .care-page[data-view=overview] .care-portals{grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:14px}
+}
+@media(max-width:720px){
+  .care-page[data-view=overview] .care-portals{width:calc(100% - 28px)}
+}
+@container (max-width:575px){
+  button.sky-portal,#care-app .care-portals button.sky-portal{min-height:80px;border-radius:18px;padding:14px 17px}
+  .sky-portal::after,.care-portals .sky-portal::after{width:min(64cqw,265px);left:54%}
+  .sky-portal .portal-title strong,.care-portals .sky-portal .portal-title strong{font-size:21px}
+  .sky-portal .portal-title small{font-size:8px;letter-spacing:.13em}
+  .sky-portal .portal-cta{gap:3px;padding:0 11px;min-height:37px;font-size:13px}
+  .sky-portal .portal-cta svg{width:14px;height:14px}
+}
+@container (max-width:325px){
+  button.sky-portal,#care-app .care-portals button.sky-portal{padding-inline:12px}
+  .sky-portal .portal-title small{letter-spacing:.04em}
+  .sky-portal .portal-cta{font-size:12px;padding-inline:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  .sky-portal,.sky-portal::after,.sky-portal .portal-cta,.sky-portal .portal-cta svg{transition:none!important}
+  .sky-portal:hover::after{transform:translateX(-50%)}
 }

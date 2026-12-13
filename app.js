@@ -306,7 +306,7 @@ function layoutPage(){
       shortcuts.insertAdjacentHTML('beforeend',B('心情日历','nav','data-page="report" data-open-mood','secondary'));
     }
     shortcuts.insertAdjacentHTML('beforeend','<button type="button" class="btn secondary" data-universe="home">✧ 小小宇宙</button>');
-    main.querySelector('.study-desk').insertAdjacentHTML('beforeend','<button type="button" class="mobile-universe" data-universe="home"><b>✧　小小宇宙</b><small>OUR LITTLE UNIVERSE　↗</small></button>');
+    main.querySelector('.learning-focus').insertAdjacentHTML('afterend','<button type="button" data-universe="home" class="sky-portal"><span class="portal-title"><small lang="en">OUR LITTLE UNIVERSE</small><strong>小小宇宙</strong></span><span class="portal-route" aria-hidden="true">飞船漫游　·　空间站　·　回忆星图</span><span class="portal-cta">进入宇宙 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15 15 4M5 4h10v10"/></svg></span></button>');
     picker.after(shortcuts);
     if(!window.LynnSync?.connected?.()){
       picker.querySelector('[data-view=together]').textContent='我的心情';

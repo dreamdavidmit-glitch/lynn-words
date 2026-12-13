@@ -9,7 +9,7 @@ function session(){
     const r=await call(role,'universe/'+path,method,data);
     assert.equal(r.status,status,role+' '+path+' '+r.status+(r.status!==status?' '+await r.clone().text():''));
     assert.equal(r.headers.get('cache-control'),'no-store');
-    return r.headers.get('content-type').includes('json')?r.json():r.blob();
+    return r.headers.get('content-type').includes('application/json')?r.json():r.blob();
   }
   const make=(kind='star',extra={})=>({name:'New body',event:'2026-12-01',id:uid(),op:uid(),version:0,
     kind,audience:'private',style:{color:'#bbaaff',tags:['test']},detail:{text:'hello',files:[]},...extra});
@@ -163,4 +163,65 @@ test('learning summaries never return the other profile or raw vocabulary histor
   assert.equal(right.learned,1);assert.equal(right.listening,1);
   assert.doesNotMatch(JSON.stringify(right),/Lynn|secret/);
   assert.equal(left.learned,0);
+});
+
+test('the same reference is filtered within films, galleries, stories, archive and live flight',async()=>{
+  const {state,save,get,make,api,update}=session();
+  const star=make('star',{audience:'shared',style:{xyz:[1.3,4,7],serial:'0617'}});
+  await save(star);
+  const arrangement=[];
+  for(const kind of ['film','story','exhibit']){
+    const o=make(kind,{audience:'shared',style:{frames:[{ref:star.id,caption:'hidden caption',pose:[1,2,3,4,5,6]},{ref:'home'}]}});
+    await save(o,'care');arrangement.push(o);
+    assert.equal((await get(o)).style.frames.length,2);
+  }
+  const nonce=uid();
+  const live=(who,action)=>api(who,'camera','POST',{nonce,action,pose:[0,1,3,0,0,0],target:star.id,
+    flight:{ship:[0,3,2,0,0,-1],seats:true,secret:'ignored'}});
+  await live('user','invite');await live('care','accept');await live('user','pose');
+  const first=await live('care','pose');assert.equal(first.target,star.id);assert.ok(first.flight.seats);
+  assert.equal(first.flight.secret,undefined);
+  await save(update(star,1,{audience:'private'}));
+  assert.equal((await live('care','pose')).target,undefined);
+  const projected=await state();
+  assert.doesNotMatch(JSON.stringify(projected),new RegExp(star.id+'|hidden caption'));
+  assert.doesNotMatch(JSON.stringify(await api('care','mine')),new RegExp(star.id+'|hidden caption'));
+  for(const o of arrangement)assert.deepEqual((await get(o)).style.frames.map(f=>f.ref),['home']);
+  await save({...arrangement[0],id:uid(),op:uid()},'care',404);
+});
+test('only the owner edits their flight deck, planet, landmarks and memorial dates',async()=>{
+  const {make,save,api,state,update,get}=session();
+  for(const kind of ['vessel','landmark','occasion','creature']){
+    const o=make(kind,{style:{ground:[2,4],site:'knowledge',insignia:'D',festival:'birthday',xyz:[.1,42,0],roughness:.66}});
+    await save(o,'care');
+    const copy=await get(o);assert.deepEqual(copy.style.xyz,o.style.xyz);assert.equal(copy.style.roughness,.66);
+    await save(update(o,1),'user',404);await get(o,'user',404);
+    assert.equal((await state('user')).items.length,0);
+    if(kind==='vessel')await save({...o,id:uid(),op:uid()},'care',409);
+    if(kind==='landmark')await save(update(o,1,{style:{ground:[2,44]}}),'care',400);
+  }
+  await save(make('planet',{style:{xyz:[0,999,0]}}),'user',400);
+  await save(make('film',{style:{frames:[{ref:'home',pose:[1,2,3]}]}}),'user',400);
+  await save(make('settings',{audience:'shared',style:{bookmarks:['home','not-a-body']}}));
+  const prefs=(await state('user')).items[0];assert.deepEqual(prefs.style.bookmarks,['home']);assert.equal(prefs.audience,'private');
+});
+test('bounded embedded glTF, private model transport, invalid external resources and excessive geometry',async()=>{
+  const {make,save,call,api}=session();
+  const file=uid(),mime={'Content-Type':'model/gltf+json'};
+  const points=new Float32Array([0,0,0,0,1,0,1,0,0]);
+  const doc={asset:{version:'2.0'},buffers:[{byteLength:36,uri:'data:application/octet-stream;base64,'+Buffer.from(points.buffer).toString('base64')}],
+    bufferViews:[{buffer:0,byteLength:36}],accessors:[{bufferView:0,count:3,type:'VEC3',componentType:5126}],
+    meshes:[{primitives:[{attributes:{POSITION:0}}]}]};
+  async function upload(d,id=file){
+    const res=await call('user','universe/files/'+id,'POST',Buffer.from(JSON.stringify(d)),mime);
+    return res.status;
+  }
+  assert.equal(await upload({...doc,images:[{uri:'https://assets.example/photo.jpg'}]},uid()),400);
+  assert.equal(await upload({...doc,accessors:[{...doc.accessors[0],count:80000}]},uid()),400);
+  assert.equal(await upload({...doc,buffers:[{uri:'../secret.bin'}]},uid()),400);
+  assert.equal(await upload(doc),200);
+  const marker=make('landmark',{style:{ground:[1,1],prop:'custom',model:file},detail:{files:[file]}});
+  await save(marker,'care',400);await save(marker);
+  await api('care','files/'+file+'/'+marker.id,'GET',undefined,404);
+  assert.equal((await api('user','files/'+file+'/'+marker.id)).type,'model/gltf+json');
 });

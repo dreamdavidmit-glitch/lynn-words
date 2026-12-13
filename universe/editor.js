@@ -1,10 +1,12 @@
 import {uid,escape as E,day,stamp,names,kinds,regions,categories,freshStyle,structures,initial} from './world.js';
 import {button as b,field,area,select,range,toggle,row,note,group,palette,read} from './components.js';
+import {journal,safeModel} from './composer.js';
+import {directors} from './coordinates.js';
 const mailKinds=['signal','comet'];
 const titleMap={star:'Create a Star',constellation:'Constellation Studio',entry:'Your Perspective',
   wish:'Shooting Star',comet:'Comet Post',signal:'Starlight',personal:'My Planet'};
 const events={学习:'学习',运动:'运动',旅行:'旅行',成长:'成长',愿望:'个人目标',体验:'想体验的事',目的地:'想去的地方',其他:'自定义愿望'};
-const visual=['star','personal','wish','comet','signal',...structures];
+const visual=['vessel','occasion','creature','star','personal','wish','comet','signal',...structures];
 export function edit(ctx,kind,original=null,seed={}){
   const {me,other,now,show,refresh,loadScene,api,notify,draw,audio}=ctx;
   const id=original?.id||uid(),personal=kind==='personal',star=kind==='star',constel=kind==='constellation',
@@ -20,6 +22,7 @@ export function edit(ctx,kind,original=null,seed={}){
   const starOptions=()=>Object.fromEntries([['','请选择恒星'],...stars().map(o=>[o.id,o.name])]);
   const audience={private:'仅自己可见',[other]:'指定给 '+names[other],shared:'双方共享'};
   const tags=style.tags||[];
+  const addon=journal(ctx,kind,style,doc,id);
   const section=show(original?'编辑'+kinds[kind]:entry?'写下我的视角':mail?kind==='signal'?'送一束星光':'寄一封彗星信':kind==='personal'?'我的星球':'创建'+kinds[kind],
     titleMap[kind]||'Universe Builder',`<form class="stack" id="construct">
     ${visual.includes(kind)&&ctx.scene?'<div class="preview"><canvas aria-label="实时 3D 预览"></canvas><small>LIVE · 实时预览</small></div>':''}
@@ -33,7 +36,8 @@ export function edit(ctx,kind,original=null,seed={}){
       '<div id="schedule" hidden>'+select('选择节日','festival',{'12-25':'圣诞节','01-01':'元旦','12-24':'平安夜','10-01':'国庆节','custom':'其他日期'})+
       field('到达时间 · 北京','deliver',stamp(now()+86400000).replace(' ','T'),'datetime-local')+
       note('选择约定日期时，对方只会收到日期邀请。双方同意且到达约定时间后才会开放信件。')+'</div>':''}
-    ${!mail&&!entry?row(select('所属星域','region',regions,style.region),select('类别','category',kind==='wish'?events:categories,style.category)):''}
+    ${!mail&&!entry&&!['vessel','creature','landmark'].includes(kind)&&!directors.includes(kind)?row(select('所属星域','region',regions,style.region),select('类别','category',kind==='wish'?events:categories,style.category)):''}
+    ${addon.html}
     ${area(entry?'从我的角度':kind==='personal'?'星球介绍':mail?'留言':kind==='wish'?'我的愿望':constel?'星座介绍':'故事','text',doc.detail.text)}
     ${star||entry?toggle('双方同意后，将我的文字并列为共同回忆','join',style.join):''}
     ${mail?select('附上已开放的恒星','link',{'':'不附加',...Object.fromEntries(stars().filter(i=>i.audience!=='private').map(i=>[i.id,i.name]))},style.link):''}
@@ -80,7 +84,8 @@ export function edit(ctx,kind,original=null,seed={}){
   }
   function values(){
     for(const input of form.elements){
-      const key=input.name;if(!key||['files','from','to','deliver','festival','mode'].includes(key))continue;
+      const key=input.name;if(input.closest('[data-frame]')||key?.startsWith('axis')||key==='precise'||key==='anchorTarget')continue;
+      if(!key||['files','from','to','deliver','festival','mode'].includes(key))continue;
       if(key==='tags')input.value=style.tags.join(' ');
       else{
         const v=['text','url'].includes(key)?doc.detail[key]:key in style?style[key]:doc[key];
@@ -88,12 +93,12 @@ export function edit(ctx,kind,original=null,seed={}){
         if(input.type==='range')input.previousElementSibling.value=input.value;
       }
     }
-    if(constel)edges();media();touch();
+    extras.prune();if(constel)edges();media();touch();
   }
   function restore(a,b){
     if(!a.length)return;
     b.push(snap());const s=a.pop();
-    Object.assign(doc,s.d);Object.assign(style,s.style);doc.style=style;reconcile();values();
+    Object.assign(doc,s.d);for(const k of Object.keys(style))delete style[k];Object.assign(style,s.style);doc.style=style;reconcile();values();
   }
   function edges(){
     section.querySelector('#edgeList').innerHTML=style.edges.map(([a,c],i)=>
@@ -123,6 +128,7 @@ export function edit(ctx,kind,original=null,seed={}){
       el('deliver').value=year+'-'+fest+'T09:00';
     }
   }
+  const extras=addon.attach(section,{remember,touch});
   if(constel)edges();media();schedule();
   if(visual.includes(kind)&&ctx.scene)loadScene().then(({createScene})=>{
     if(!alive)return;
@@ -136,6 +142,7 @@ export function edit(ctx,kind,original=null,seed={}){
     if(lastInput!==input){remember();lastInput=input;}
     const v=read(input);
     if(input.type==='range')input.previousElementSibling.value=v;
+    if(extras.input(input,v)){touch();return;}
     if(key==='text'||key==='url')doc.detail[key]=v;
     else if(key==='tags')style.tags=String(v).trim().split(/[,，\s]+/).filter(Boolean).slice(0,12);
     else if(['name','audience','event'].includes(key))doc[key]=v;
@@ -144,8 +151,20 @@ export function edit(ctx,kind,original=null,seed={}){
     else if(['join','gift','rings','polar','buildings','forest'].includes(key)||Object.hasOwn(style,key))style[key]=v;
     touch();
   };
-  form.onchange=e=>{
+  form.onchange=async e=>{
     lastInput=null;
+    if(['modelFile','textureFile'].includes(e.target.name)){
+      const key=e.target.name==='modelFile'?'model':'texture',file=e.target.files[0];if(!file)return;
+      e.target.value='';
+      try{
+        const valid=key==='model'?await safeModel(file):file;
+        if(!alive||working)return;
+        const asset={file:valid,id:uid(),key};remember();
+        if(style[key])doc.detail.files=doc.detail.files.filter(f=>f!==style[key]);
+        pending=pending.filter(f=>f.key!==key);pending.push(asset);style[key]=asset.id;
+        media();touch();error('');
+      }catch(err){error(err.message);}
+    }
     if(e.target.name==='files'){
       for(const file of e.target.files)pending.push({file,id:uid()});
       e.target.value='';media();touch();
@@ -161,12 +180,20 @@ export function edit(ctx,kind,original=null,seed={}){
     else if(u==='redo')restore(redo,undo);
     else if(u==='unlink'){remember();doc.detail.files=doc.detail.files.filter(v=>v!==key);media();touch();}
     else if(u==='dropFile'){const staged=pending.find(v=>v.id===key);if(staged?.uploaded)api.json('/files/'+key,{},'DELETE').catch(()=>{});pending=pending.filter(v=>v.id!==key);media();touch();}
-    else if(u==='reset'){remember();Object.assign(style,base?.style||freshStyle(kind,id),{edges:style.edges});values();}
+    else if(u==='reset'){
+      remember();
+      for(const key of ['xyz','seed','count','period','dayLength','inclination','rotationX','rotationY','atmosphere','lamp','lux','roughness','metalness','emissive'])delete style[key];
+      Object.assign(style,freshStyle(kind,id),base?.style||{});
+      if(el('precise'))el('precise').checked=false;
+      values();
+    }
     else if(u==='cancel')ctx.dismiss();
     else if(u==='place'||u==='fold'){ctx.fold(u==='place');setPreview();}
   };
   form.onsubmit=async e=>{
     e.preventDefault();if(working||!alive)return;
+    if(directors.includes(kind)&&!style.frames.length)return error('请添加至少一个镜头或展品。');
+    for(const key of ['model','texture'])if(style[key]&&!doc.detail.files.includes(style[key])&&!pending.some(v=>v.id===style[key]))delete style[key];
     if(constel&&!style.edges.length)return error('至少需要一条连线。');
     if(doc.detail.files.length+pending.length>8)return error('附件总数超过 8 份。');
     if(!doc.name.trim())return error('请填写名称。');
@@ -188,7 +215,7 @@ export function edit(ctx,kind,original=null,seed={}){
       audio.cue(star?'star':mail?kind:'tap');
       await refresh(true,original?null:id);
       const target=personal?me:entry?doc.parent:id;
-      if(ctx.find(target))ctx.pick(target);
+      if(ctx.afterSave)ctx.afterSave(target,kind,!!original);else if(ctx.find(target))ctx.pick(target);
       notify(mail?'已经寄出。':original?'修改已保存。':'已保存在小小宇宙。');
     }catch(e){
       if(!alive)return;
@@ -212,7 +239,7 @@ export function edit(ctx,kind,original=null,seed={}){
       if(gone)error('这颗恒星目前不可见，你仍可复制自己的草稿。');
       else if(section.querySelector('#formError').textContent.startsWith('这颗恒星'))error('');
     }
-    if(!mail&&!constel)return;
+    extras.prune();if(!mail&&!constel)return;
     const options=stars().filter(i=>!mail||i.audience!=='private');
     const allowed=new Set(options.map(i=>i.id));
     for(const key of mail?['link']:['from','to']){
@@ -228,7 +255,7 @@ export function edit(ctx,kind,original=null,seed={}){
       edges();
     }
   }
-  ctx.editor={kind,id,draft,reconcile,get working(){return working;},get dirty(){return dirty;},
+  ctx.editor={kind,id,draft,reconcile,capture:extras.capture,get working(){return working;},get dirty(){return dirty;},
     pick(item){
       if(!constel)return;
       if(item?.kind!=='star'||item.base)return notify('请选择自己创建或对方开放的恒星。');

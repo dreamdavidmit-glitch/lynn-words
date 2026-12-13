@@ -1,4 +1,5 @@
 import * as T from '../vendor/three/three.module.min.js';
+import {vessel,companion} from './craft.js';
 import * as S from './light.js';
 import {hash,position} from './world.js';
 const V=T.Vector3, C=T.Color, TAU=Math.PI*2;
@@ -46,8 +47,11 @@ function lod(parent,r,material){
 }
 export function dispose(g){
   const materials=new Set(),geometries=new Set();
-  g.traverse(o=>{if(o.material)materials.add(o.material);if(o.geometry&&!o.geometry.userData.shared)geometries.add(o.geometry);o.isInstancedMesh&&o.dispose();});
-  materials.forEach(m=>m.dispose());geometries.forEach(b=>b.dispose());
+  g.traverse(o=>{o.shadow?.dispose();if(o.material)materials.add(o.material);if(o.geometry&&!o.geometry.userData.shared)geometries.add(o.geometry);o.isInstancedMesh&&o.dispose();});
+  materials.forEach(m=>{
+    for(const t of new Set([m.map,m.normalMap,m.bumpMap]))if(t?.userData?.own)t.dispose();
+    m.dispose();
+  });geometries.forEach(b=>b.dispose());
   g.removeFromParent();
 }
 function particles(parent,positions,colors,sizes,{opacity=1,glow=true}={}){
@@ -185,7 +189,7 @@ function galaxy(parent,r,col,count,seed){
   haze(parent,r*.79,col,.65);
 }
 export function environment(scene,grain,low){
-  const skyMat=shader(uni({grain,detail:low?3:5,density:.75,t:0}),S.sky,{side:T.BackSide,depthWrite:false});
+  const skyMat=shader(uni({grain,detail:low?3:5,festivalColor:0,density:.75,t:0}),S.sky,{side:T.BackSide,depthWrite:false});
   const dome=mesh(scene,new T.SphereGeometry(550,42,32),skyMat);dome.renderOrder=-10;
   const field=new T.Group();scene.add(field);
   const rnd=random(977),layers=[];
@@ -210,7 +214,7 @@ export function environment(scene,grain,low){
   trail(meteor,1.1,'#ffe4b8');
   return (camera,t,settings)=>{
     dome.position.copy(camera.position);
-    skyMat.uniforms.t.value=t;skyMat.uniforms.density.value=settings.density;
+    skyMat.uniforms.festivalColor.value=settings.season==='christmas'?1:0;skyMat.uniforms.t.value=t;skyMat.uniforms.density.value=settings.density;
     field.position.copy(camera.position).multiplyScalar(.58);
     layers[1].rotation.z=Math.sin(t*.008)*.021;
     layers[2].rotation.y=t*.0018;
@@ -234,19 +238,26 @@ export function makeBody(data,grain,low=false){
   const star=['star','comet','signal','wish'].includes(k);
   const group=new T.Group(),tilt=new T.Group(),spin=new T.Group();group.add(tilt);tilt.add(spin);
   tilt.rotation.z=T.MathUtils.degToRad(a.tilt||0);
-  const seed=hash(id)%127;
+  const seed=a.seed??hash(id)%127;
   const r=(position[id]?.[3]||(star?(k==='star'?.29:.18):k==='moon'?.39:k==='planet'?.94:.64))*a.size;
-  const u=uni({grain,seed,t:0,detail:low?3:6,tint:new C(a.color),sea:new C(a.sea),air:new C(a.air),
+  const u=uni({grain,seed,t:0,illumination:a.lux??1,reflectivity:a.metalness??.05,matte:a.roughness??.74,radiance:a.emissive??0,
+    lightHue:new C(a.lamp||'#fff9f1'),surfaceTex:null,useImage:0,detail:low?3:6,tint:new C(a.color),sea:new C(a.sea),air:new C(a.air),
     water:a.water,cloud:a.cloud,power:a.power,aurora:+!!a.polar,kind:Math.max(0,['garden','ice','desert','basalt','gas'].indexOf(a.material)),
     variant:a.material==='pearl'?1:0});
   let clouds,halo,ring,land,flare;
   const satellites=[];
-  if(star){
+  let ship,friend;
+  tilt.rotation.x=T.MathUtils.degToRad(a.rotationX||0);tilt.rotation.y=T.MathUtils.degToRad(a.rotationY||0);
+  if(k==='vessel'||k==='ship'){
+    ship=vessel(spin,a);ship.hull.scale.setScalar(r*.67);ship.hull.rotation.y=2.51;
+  }else if(k==='creature'){
+    friend=companion(spin,a);friend.g.scale.setScalar(r);friend.g.rotation.y=Math.PI;
+  }else if(star){
     lod(spin,r,shader(u,S.plasma));
     halo=haze(group,r*(a.material==='flare'?6.4:4.8),a.color,a.power*1.7,true);
     if(k!=='star')trail(tilt,r*1.54,a.color);
     const rnd=random(seed),xyz=[],cs=[],ds=[];
-    for(let i=0;i<(low?66:174);i++){
+    for(let i=0;i<(a.count??(low?66:174));i++){
       const angle=rnd()*TAU,rad=(1.1+rnd()**3*1.1)*r;
       xyz.push(Math.cos(angle)*rad,(rnd()-.5)*1.47*r,Math.sin(angle)*rad);
       cs.push(...new C(a.color).toArray());ds.push(r*(3+rnd()*10));
@@ -262,7 +273,7 @@ export function makeBody(data,grain,low=false){
   else{
     lod(spin,r,shader(u,S.surface));
     if(a.cloud>.01)clouds=lod(tilt,r*1.012,shader(u,S.clouds,{transparent:true,depthWrite:false}));
-    lod(tilt,r*1.049,shader(u,S.rim,{side:T.BackSide,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));
+    lod(tilt,r*(1+.049*(a.atmosphere??1)),shader(u,S.rim,{side:T.BackSide,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));
     if(a.rings)ring=annulus(tilt,r,a.air);
     if(a.buildings||a.forest){
       const base=new T.Group();spin.add(base);
@@ -276,10 +287,12 @@ export function makeBody(data,grain,low=false){
     }
   }
   const radius=['ring','belt','nebula'].includes(k)?r*2.1:r;
-  return {id,group,tilt,spin,land,r:radius,data,u,star,
+  if(a.lamp&&a.lux>0&&k!=='star')group.add(new T.PointLight(a.lamp,a.lux*r*2.1,r*5));
+  return {id,group,tilt,spin,land,r:radius,data,u,star,halo,clouds,satellites,
     update(time,dist){
       u.t.value=time;u.detail.value=dist<r*6?(low?4:6):dist<r*16?4:2;
-      spin.rotation.y=time*a.spin*.084;
+      spin.rotation.y=a.dayLength?time*TAU/a.dayLength:time*a.spin*.084;
+      friend?.animate(time);
       if(clouds)clouds.rotation.y=spin.rotation.y*1.12+time*.009;
       if(ring)ring.rotation.y=time*.007;
       if(land)land.visible=dist<r*14;

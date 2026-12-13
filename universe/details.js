@@ -1,5 +1,6 @@
 import {escape as E,kinds,stamp,names,day} from './world.js';
 import {row,button as b,note} from './components.js';
+import {detailExtras} from './journeys.js';
 import {list} from './panels.js';
 const explanations={
   home:'云层下有一间紫色屋顶的小屋。靠近观测台，沿着山脊降落。',
@@ -26,7 +27,7 @@ function story(c,doc,host){
       mail||doc.audience==='private'?'':b('revoke','撤回分享','',doc.id),
       b('delete',mail?(doc.delivery>c.now()||!doc.agreed?'取消寄送':'撤回寄件'):'删除','',doc.id,'danger')):''}`;
   host.append(el);
-  for(const file of d.files)c.media(el.querySelector('.attachments'),c.api.file(doc.id,file));
+  for(const file of d.files.filter(v=>v!==doc.style.model&&v!==doc.style.texture))c.media(el.querySelector('.attachments'),c.api.file(doc.id,file));
 }
 export async function inspect(c,obj){
   const key=obj.key||obj.id,real=!obj.base||obj.key,owned=obj.author===c.me;
@@ -45,6 +46,7 @@ export async function inspect(c,obj){
   if(obj.kind==='personal'&&owned&&updatable)buttons.innerHTML=b('personal','装扮我的星球','edit');
   const related=c.items().filter(o=>o.kind==='star'&&o.style.region===obj.id);
   if(obj.base&&related.length)root.querySelector('#related').innerHTML='<h3>这个星域</h3>'+list(related);
+  detailExtras(c,obj,root);
   if(!real)return;
   const entries=c.items().filter(x=>x.kind==='entry'&&x.parent===key).sort((a,b)=>a.created-b.created);
   const [doc,...views]=await Promise.all([key,...entries.map(x=>x.id)].map(i=>c.api.item(i)));

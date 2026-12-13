@@ -10,11 +10,12 @@ export const list=(items,message='这里暂时没有记录。')=>items.map(i=>it
 export function atlas(c){
   const filters=c.filters;
   const root=c.show('宇宙图鉴','Atlas',`<div class="stack">
-    ${field('','word',filters.word,'search','placeholder="搜索名称、标签" aria-label="搜索名称或标签"')}
+    ${field('','word',filters.word,'search','placeholder="搜索名称、标签或编号" aria-label="搜索名称、标签或编号"')}
     ${row(select('天体类型','kind',{'':'全部类型',...Object.fromEntries(Object.entries(kinds).filter(([k])=>!['entry','settings'].includes(k)))},filters.kind),
       select('创建者','author',{'':'所有人',...names},filters.author))}
     ${row(field('纪念日','date',filters.date,'date'),select('主题','category',{'':'所有主题',...Object.fromEntries(categories.map(v=>[v,v]))},filters.category))}
     ${row(toggle('只看收藏','favorite',filters.favorite),b('clear','清空筛选'))}
+    ${c.scene?'':b('recover','重试 3D 画面','sky')}
     <section id="results"></section></div>`,'atlas');
   const update=()=>{
     const docs=c.browse();
@@ -33,6 +34,7 @@ export function construction(c){
     ${b('new','创造恒星','star','star','primary')}
     ${row(b('new','连接星座','sky','constellation'),b('new','许一颗流星','flight','wish'))}
     ${b('personal','装扮我的星球','edit')}
+    ${c.settings.journeys?row(b('archive','故事与展览','atlas'),b('studio','制作影片','camera')):''}
     <h3>添加天体或装饰</h3><div class="grid">${structures.map(k=>b('new',kinds[k],'build',k)).join('')}</div>
     ${note('选择星域，拖动方位和高度即可安放。创作默认只有你自己能看见。')}
     <h3>我的愿望</h3>${list(c.items().filter(i=>i.kind==='wish'&&i.author===c.me),'愿望会一直保留，直到你主动修改或删除。')}</div>`);
@@ -131,6 +133,7 @@ export async function knowledge(c){
 }
 export function modes(c){
   const root=c.show('自由探索','Explore',`<div class="stack">
+    ${c.settings.journeys?row(b('launch','驾驶飞船','flight'),b('expedition','更多地点','sky')):''}
     ${row(b('orbit','环绕观察','mode'),b('free','自由飞行','flight'))}
     ${note('拖动改变方向，双指或滚轮缩放。自由飞行用 WASD 移动、Q/E 升降，也可以按住方向按钮。Shift 拖动平移。')}
     ${row(b('observe','观赏模式','eye'),b('full','全局视角','frame'))}
@@ -191,6 +194,7 @@ export function timeline(c){
 export function preferences(c){
   const s=c.settings;
   const root=c.show('宇宙设置','Preferences',`<div class="stack">
+    ${toggle('显示启程与高级功能','journeys',s.journeys)}
     ${toggle('减少动态效果','reduce',s.reduce)+toggle('显示轨道和星座','lines',s.lines)+toggle('关闭星光动画和提醒','quiet',s.quiet)}
     ${select('画质 · 下次进入生效','quality',{auto:'自动',low:'省电',high:'高细节'},s.quality)}
     ${range('星云浓度','density',s.density)+range('环境曝光','exposure',s.exposure,.35,2)+range('柔光','bloom',s.bloom)}
@@ -217,6 +221,7 @@ export function photography(c){
   if(!c.scene)return c.notify('当前设备未打开 3D 场景。');
   const p=c.scene.photo;
   const root=c.show('宇宙摄影','Photo Mode',`<div class="stack">
+    ${c.settings.journeys?b('studio','电影工作室','play'):''}
     ${row(b('freePhoto','自由取景','flight'),b('observe','隐藏界面','eye'))}
     ${toggle('暂停天体运动','paused',p.paused)}
     ${range('视野 °','fov',Math.round(c.scene.fov()),16,88,1)}

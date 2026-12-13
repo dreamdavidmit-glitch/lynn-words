@@ -1,7 +1,10 @@
 // The caller authenticates through the existing Lynn / Care token verifier.
 // Role names are never accepted from a URL, request body or attachment.
+import {extended,canonical} from '../../universe/coordinates.js';
+import {decodeModel} from '../../universe/model-data.js';
+import {canFrame,extraStyle,flightData} from './expansion.js';
 const bodies = ['star','planet','moon','station','satellite','ship','belt','ring','nebula','building','personal'];
-const kinds = new Set([...bodies,'entry','constellation','wish','signal','comet','settings']);
+const kinds = new Set([...bodies,...Object.keys(extended),'entry','constellation','wish','signal','comet','settings']);
 const idOK = id => typeof id === 'string' && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id);
 const fail = (message, status = 400) => { throw Object.assign(new Error(message), {universeStatus: status}); };
 const missing = () => fail('内容已撤回、删除或不可见。',404);
@@ -30,7 +33,7 @@ async function body(request,limit=45000) {
 function appearance(a={},kind) {
   if(!a || typeof a!=='object') fail('外观参数不完整。');
   if(kind==='settings') return {
-    quiet:!!a.quiet, reduce:!!a.reduce, lines:a.lines!==false, sound:!!a.sound,
+    journeys:a.journeys!==false, bookmarks:unique((Array.isArray(a.bookmarks)?a.bookmarks:[]).filter(canonical)),quiet:!!a.quiet, reduce:!!a.reduce, lines:a.lines!==false, sound:!!a.sound,
     volume:num(a.volume,0,1,.45), music:num(a.music,0,1,.4), air:num(a.air,0,1,.32),
     fx:num(a.fx,0,1,.5), quality:pick(a.quality,['auto','high','low'],'auto'),
     density:num(a.density,0,1,.75), exposure:num(a.exposure,.35,2,1), bloom:num(a.bloom,0,1,.36)
@@ -56,7 +59,7 @@ function appearance(a={},kind) {
     });
   }
   if(idOK(a.link))style.link=a.link;
-  return style;
+  return Object.assign(style,extraStyle(a,kind,{fail,num,pick,color,idOK,text}));
 }
 function detailData(d={}) {
   const href=text(d?.url,1500);
@@ -78,6 +81,7 @@ function acl(who,now) {
 function project(row,visible) {
   const style=JSON.parse(row.style);
   if(style.link&&!visible.has(style.link))delete style.link;
+  if(style.frames)style.frames=style.frames.filter(f=>canonical(f.ref)||visible.has(f.ref));
   if(style.edges)style.edges=style.edges.filter(pair=>pair.every(id=>visible.has(id)));
   const result={id:row.id,kind:row.kind,author:row.author,parent:row.parent,audience:row.audience,
     name:row.title,event:row.event_day,created:row.created,updated:row.updated,version:row.version,
@@ -86,6 +90,9 @@ function project(row,visible) {
   return result;
 }
 function mediaType(bytes,type){
+  if(['model/gltf-binary','model/gltf+json'].includes(type)){
+    try{return decodeModel(bytes).mime;}catch{fail('请选 4 MB 内的单网格静态 GLB 或内嵌 glTF，最多四万三角面，不含外部资源。');}
+  }
   const sig=(i,n)=>String.fromCharCode(...bytes.slice(i,i+n));
   if(bytes[0]===255&&bytes[1]===216&&bytes[2]===255)return 'image/jpeg';
   if(bytes[0]===137&&sig(1,3)==='PNG')return 'image/png';
@@ -155,6 +162,11 @@ async function camera(request,db,who,other,now,reply){
   if(d.action!=='pose'||!Array.isArray(d.pose)||d.pose.length!==6||
      d.pose.some(n=>!Number.isFinite(n)||Math.abs(n)>1000))fail('相机位置有误。');
   // Both participants must have joined. Keep only one latest, short-lived pose.
+  const live={pose:d.pose,flight:flightData(d.flight)};
+  if(idOK(d.target)){
+    const exists=await db.prepare(`SELECT s.id FROM universe_items s WHERE s.id=? AND (${acl(who,now)}) AND (${acl(other,now)})`).bind(d.target).first();
+    if(exists)live.target=exists.id;
+  }else if(canonical(d.target))live.target=d.target;
   const results=await db.batch([
     db.prepare(`UPDATE universe_invites SET expires=CASE WHEN EXISTS (
       SELECT 1 FROM universe_cameras WHERE nonce=? AND author=? AND expires>?
@@ -163,14 +175,20 @@ async function camera(request,db,who,other,now,reply){
     db.prepare(`INSERT INTO universe_cameras(nonce,author,pose,expires)
       SELECT nonce,?,?,? FROM universe_invites WHERE nonce=? AND accepted=1 AND expires>?
       ON CONFLICT(nonce,author) DO UPDATE SET pose=excluded.pose,expires=excluded.expires`)
-      .bind(who,JSON.stringify(d.pose),now+5000,key,now),
+      .bind(who,JSON.stringify(live),now+5000,key,now),
     db.prepare('SELECT pose FROM universe_cameras WHERE nonce=? AND author=? AND expires>?').bind(key,other,now)
   ]);
   if(!results[0].meta.changes){
     await db.prepare('DELETE FROM universe_invites WHERE nonce=? AND expires<=?').bind(key,now).run();
     missing();
   }
-  return reply({pose:JSON.parse(results[2].results[0]?.pose||'null')});
+  const peer=JSON.parse(results[2].results[0]?.pose||'null');
+  if(!peer||Array.isArray(peer))return reply({pose:peer});
+  if(peer.target&&!canonical(peer.target)){
+    const visible=await db.prepare(`SELECT s.id FROM universe_items s WHERE s.id=? AND (${acl(who,now)}) AND (${acl(other,now)})`).bind(peer.target).first();
+    if(!visible)delete peer.target;
+  }
+  return reply(peer);
 }
 export async function universeRoute(request,env,url,who,{reply,fileReply,learning}){
   if(!['lynn','david'].includes(who))return reply({error:'请先登录小词窝或 Care。'},401);
@@ -294,6 +312,18 @@ export async function universeRoute(request,env,url,who,{reply,fileReply,learnin
       agreed=Number(d.mode!=='agreement');
     }
     if(mail&&!detail.text&&!detail.files.length&&!style.link&&!style.gift)fail('请留下文字或附件。');
+    const targets=unique((style.frames||[]).map(f=>f.ref).filter(idOK));
+    if(targets.length){
+      const readableRefs=await db.prepare(`SELECT s.id,s.kind FROM universe_items s WHERE s.id IN
+        (SELECT value FROM json_each(?)) AND ${access}`).bind(JSON.stringify(targets)).all();
+      if(readableRefs.results.length!==targets.length||readableRefs.results.some(r=>!canFrame(r.kind)))missing();
+    }
+    for(const key of ['model','texture'])if(style[key]){
+      if(!detail.files.includes(style[key]))fail('素材需要附加在这条记录中。');
+      const row=await db.prepare('SELECT mime FROM universe_files WHERE id=? AND author=? AND (item IS NULL OR item=?)')
+        .bind(style[key],who,id).first();
+      if(!row?.mime.startsWith(key==='model'?'model/':'image/'))fail('素材类型不匹配。');
+    }
     const refs=unique([...(style.edges?.flat()||[]),...(style.link?[style.link]:[])]);
     if(refs.length){
       const valid=(await db.prepare(`SELECT s.id,s.audience,s.author FROM universe_items s
@@ -325,6 +355,9 @@ export async function universeRoute(request,env,url,who,{reply,fileReply,learnin
           db.prepare(`UPDATE universe_items SET style=json_set(style,'$.link',?),version=version+1,updated=? WHERE ${condition}`).bind(id,now,...target)
         ]);
         if(!made.meta.changes)conflict();
+      }else if(kind==='vessel'){
+        const done=await db.prepare(make+" WHERE NOT EXISTS (SELECT 1 FROM universe_items WHERE author=? AND kind='vessel' AND deleted=0)").bind(...args,who).run();
+        if(!done.meta.changes)conflict();
       }else await db.prepare(make).bind(...args).run();
     }
     return reply({id,ok:true,version:d.version+1});

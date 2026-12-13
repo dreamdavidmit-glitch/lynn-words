@@ -34,7 +34,9 @@ const vec3 sun=vec3(-.786,.484,.378);
 const vec3 warm=vec3(1.17,1.03,.93);
 `;
 export const surface=noise+`
-uniform float kind;
+uniform float kind,illumination,matte,reflectivity,radiance,useImage;
+uniform vec3 lightHue;
+uniform sampler2D surfaceTex;
 void main(){
   vec3 N=normalize(n),V=normalize(cameraPosition-wp),P=normalize(p);
   float m=clamp(dot(N,V),0.,1.),mu=dot(N,sun),light=smoothstep(-.14,.32,mu);
@@ -66,6 +68,10 @@ void main(){
     albedo=mix(sea,tint*1.3,stripes)*(.62+rough*.57);ice=0.;land=1.;
   }
   albedo=mix(albedo,ivory,ice);
+  if(useImage>.5){
+    vec2 tc=vec2(.5+atan(P.z,P.x)/6.283185,.5+asin(clamp(P.y,-1.,1.))/3.141592);
+    albedo=mix(albedo,texture2D(surfaceTex,tc).rgb,.91);
+  }
   vec3 bump=normalize(N+.17*(rough-.5)*land*normalize(vec3(h-.4,warp-.6,.37)));
   float lambert=max(.0,dot(bump,sun)+.045);
   vec3 lit=albedo*(warm*lambert*1.68+vec3(.073,.061,.145));
@@ -79,6 +85,8 @@ void main(){
   lit+=vec3(.9,.31,.16)*.11*exp(-abs(mu)*14.)*(1.-m);
   float ribbon=abs(lat-.73-warp*.17);
   lit+=aurora*night*exp(-ribbon*63.)*(.14+.5*rough)*vec3(.16,.84,.68);
+  float sheen=pow(max(.0,dot(reflect(-sun,bump),V)),mix(85.,8.,matte));
+  lit=lit*lightHue*illumination+sheen*(1.-matte)*(.05+.51*reflectivity)*land*light+albedo*radiance;
   gl_FragColor=vec4(lit*power,1.);
 }`;
 export const clouds=noise+`
@@ -132,7 +140,7 @@ void main(){
  gl_FragColor=vec4(mix(tint,vec3(.94,.8,.73),.46)*shadow,band*intensity*.85);
 }`;
 export const sky=noise+`
-uniform float density;
+uniform float density,festivalColor;
 void main(){
  vec3 P=normalize(p);
  vec3 q=P*2.8+vec3(.18,1.23,.36+t*.00055);
@@ -145,7 +153,7 @@ void main(){
  vec3 gas=mix(vec3(.047,.093,.22),vec3(.144,.064,.218),smoothstep(.21,.62,v));
  bg+=gas*(.12+arm*.78)*density*extinction*(.26+curls);
  bg+=vec3(.225,.143,.19)*pow(arm,2.3)*smoothstep(.49,.8,curls)*h*density;
- gl_FragColor=vec4(bg,1.);
+ bg+=festivalColor*vec3(.31,.129,.025)*smoothstep(.44,.81,h)*density;gl_FragColor=vec4(bg,1.);
 }`;
 export const post=`
 varying vec2 u;

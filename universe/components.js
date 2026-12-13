@@ -34,17 +34,18 @@ export const palette={garden:'山海',ice:'冰川',desert:'沙岩',basalt:'玄�
 export const top=`<canvas id="cosmos" tabindex="0" aria-label="三维宇宙。拖动环绕，滚轮缩放。打开图鉴也可以浏览全部内容。"></canvas>
   <div id="labels"></div><div id="veil"></div>
   <header class="hud"><div class="identity">${button('exit','返回小词窝','back','','round')}
-    <div><strong>小小宇宙</strong><small>OUR LITTLE UNIVERSE</small></div></div>
+    <div><strong>小小宇宙</strong><small title="Lynn’s Little World — Our Little Universe">OUR LITTLE UNIVERSE</small></div></div>
     <div class="tools">${button('mode','探索模式','mode','','round')}${button('photo','摄影','camera','','round')}${button('settings','设置','tune','','round')}</div>
   </header>
   <nav class="dock hud" aria-label="宇宙导航">
-    ${button('atlas','图鉴','atlas')}${button('mail','邮局','mail')}${button('history','时光','time')}${button('full','全景','frame')}
+    ${button('expedition','启程','flight')}${button('atlas','图鉴','atlas')}${button('mail','邮局','mail')}${button('history','时光','time')}${button('full','全景','frame')}
   </nav>
   <div id="callout" class="hud"></div>
   <div id="bottom" class="hud">${button('new','创造恒星','star','star','primary')}${button('build','建造','build')}</div>
   <div id="flight" class="hud" hidden>${['A','W','D','Q','S','E'].map((k,i)=>button('move',['←','前进','→','下降','后退','上升'][i],'','Key'+k)).join('')}</div>
   <div class="status hud"><i></i><span id="status">正在载入星图</span></div>
   <aside id="panel" hidden><div class="bar"><div><small id="kicker"></small><h2 id="heading" tabindex="-1"></h2></div>${button('dismiss','收起面板','close','','round')}</div><div id="content"></div></aside>
+  <div id="travel" hidden></div><aside id="replay" hidden></aside><div id="ritual" hidden></div>
   <div id="timeline" hidden></div>
   <button type="button" id="skip" data-u="skip">跳过动画</button>
   <button type="button" id="restore" data-u="restore" hidden>返回操作</button>

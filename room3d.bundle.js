@@ -33852,6 +33852,27 @@ var LynnRoom3D = (() => {
     for (const [type, handler] of stickEvents) moveStick.addEventListener(type, handler);
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("lynn-mailbox-visibility", onVisibility);
+    function parkForOrbit() {
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      onBlur();
+      const release = /* @__PURE__ */ new Set();
+      scene.traverse((o) => {
+        if (o.geometry) release.add(o.geometry);
+        for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+          if (!m) continue;
+          release.add(m);
+          for (const t of [m.map, m.normalMap, m.roughnessMap, m.emissiveMap, m.aoMap, m.bumpMap])
+            if (t?.image && !t.isRenderTargetTexture) release.add(t);
+        }
+      });
+      for (const o of release) o.dispose();
+      renderer.renderLists.dispose();
+      renderer.shadowMap.needsUpdate = true;
+    }
+    window.addEventListener("lynn-universe-opened", parkForOrbit);
     window.addEventListener("lynn-universe-closed", onVisibility);
     window.addEventListener("pagehide", persistRoom);
     const resizeObserver = new ResizeObserver(resize);
@@ -33907,6 +33928,7 @@ var LynnRoom3D = (() => {
         lightSceneButtons.forEach((button) => button.removeEventListener("click", chooseLightScene));
         document.removeEventListener("visibilitychange", onVisibility);
         window.removeEventListener("lynn-mailbox-visibility", onVisibility);
+        window.removeEventListener("lynn-universe-opened", parkForOrbit);
         window.removeEventListener("lynn-universe-closed", onVisibility);
         window.removeEventListener("pagehide", persistRoom);
         resizeObserver.disconnect();

@@ -466,7 +466,10 @@
           };
         }).catch(()=>{});
       }
-      if(wordsEntry.nextElementSibling!==area)area.before(wordsEntry);
+      const portals=area.parentElement.querySelector('.care-portals');
+      if(portals){
+        if(wordsEntry.parentElement!==portals)portals.prepend(wordsEntry);
+      }else if(wordsEntry.nextElementSibling!==area)area.before(wordsEntry);
       if(!sharedInbox||sharedInboxAuth!==auth){
         sharedInbox?.remove();sharedInbox=davidCareInbox();sharedInboxAuth=auth;
       }
