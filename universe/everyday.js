@@ -1,4 +1,4 @@
-import {tutorials} from './tutorial.js';
+import {tutorials} from './tutorial.js?v=learn6';
 import {button as b,field,select,note,group} from './components.js?v=quiet1';
 import {escape as E,names,categories} from './world.js?v=sky5';
 

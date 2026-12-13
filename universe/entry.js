@@ -22,10 +22,10 @@ document.addEventListener('click',async e=>{
   opening=true;btn.setAttribute('aria-busy','true');
   try{
     if(document.fullscreenElement)await document.exitFullscreen();
-    const {openUniverse}=await import('./universe.js?v=sky5');
+    const {openUniverse}=await import('./universe.js?v=learn6');
     const deep=location.hash.match(/^#u=([a-z0-9-]{1,48})$/)?.[1];
-    await openUniverse(btn.dataset.universe==='room',deep,btn.dataset.trip);
-    if(deep)history.replaceState(null,'',location.pathname+location.search);
+    const opened=await openUniverse(btn.dataset.universe==='room',deep,btn.dataset.trip);
+    if(deep&&opened!==false)history.replaceState(null,'',location.pathname+location.search);
   }catch(err){
     console.error('Could not open universe',err);
     window.alert('暂时无法打开小小宇宙，请检查网络后重试。');

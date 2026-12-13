@@ -111,6 +111,7 @@ export function edit(ctx,kind,original=null,seed={}){
     form.querySelector('[data-u=clearRing]').hidden=!style.rings;
   }
   ringControls();
+  if(!original&&(kind==='comet'||kind==='planet'))ctx.tour.attach(kind);
   const error=msg=>{section.querySelector('#formError').textContent=msg;};
   const draft=()=>({...doc,id:personal?me:id,author:me,style:{...style,tags:[...style.tags]}});
   const setPreview=()=>{

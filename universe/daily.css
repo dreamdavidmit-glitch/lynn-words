@@ -167,3 +167,60 @@ main[aria-busy=true] #veil{background:linear-gradient(90deg,#09061a91,transparen
  .coach>div{font-size:12px;gap:4px}.coach small{display:none}
  .coach .steps{gap:0;flex:none}.coach .steps button{padding-inline:5px;font-size:12px}
 }
+
+/* Isolated practice screen. Only the middle scrolls on very short displays. */
+.first-visit{
+  --edge:#dacdff38;--dim:#c2b9d7;--lilac:#d7c5ff;--ink:#f8f4ff;
+  position:absolute;inset:0;z-index:20;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;
+  background:radial-gradient(ellipse at 20% 32%,#251c47,transparent 58%),#0d0b1d;
+  padding:max(16px,env(safe-area-inset-top)) max(5vw,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(5vw,env(safe-area-inset-left));
+  font:15px/1.65 system-ui,"PingFang SC","Microsoft Yahei",sans-serif;color:var(--ink);color-scheme:dark
+}
+.first-visit>div{width:min(100%,1060px);margin-inline:auto}
+.first-visit button{min-height:46px;font-size:15px}
+.intro-top,.intro-bottom,.intro-bottom>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.intro-top span{color:#c9bee2;font-size:14px}
+.intro-top b{font-variant-numeric:tabular-nums;color:#f7dcaa}
+.intro-top .intro-out{padding:4px 0;border:0;background:transparent;color:#d9cee8}
+.intro-out svg{width:16px}
+.intro-track{display:flex;gap:6px;padding:8px 0 0}
+.intro-track i{height:3px;flex:1;background:#ffffff1c;border-radius:10px}
+.intro-track .lit{background:#d1b8f9}
+.intro-body{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;overflow:auto;overscroll-behavior:contain;gap:5%;padding:18px 0}
+.intro-stage{position:relative;width:100%;height:min(52vh,400px);background:url(halo.webp) 67% center/cover;mask-image:radial-gradient(ellipse,#000 44%,transparent 72%)}
+.intro-stage canvas{width:100%;height:100%;display:block}
+.intro-copy{padding:6px}
+.first-visit h2{font:500 clamp(28px,3.6vw,43px)/1.35 'Songti SC','STSong','SimSun',serif;letter-spacing:.045em}
+.first-visit h2:focus{outline:0}
+.intro-path{color:#f6d7a0;margin:9px 0 16px;font-size:14px;white-space:pre-wrap}
+.intro-copy p{color:#e7e0f5;font-size:16px;line-height:1.85}
+.intro-picks{display:flex;gap:8px;margin:22px 0 11px}
+.intro-picks button{flex:1;padding:7px 5px}
+.intro-picks [aria-pressed=true]{background:#a58ce33d;border-color:#d7beff;color:#faf3ff}
+.intro-result{min-height:3.4em;color:#c7bddc;font-size:14px}
+.intro-bottom{padding-top:14px;border-top:1px solid #ffffff17}
+.intro-bottom .intro-next{min-width:170px}
+@media(max-width:700px) and (orientation:portrait){
+ .first-visit{padding-block:max(6px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom))}
+ .intro-body{display:block;padding:0 0 12px}
+ .intro-stage{height:clamp(120px,30dvh,300px)}
+ .intro-copy{padding:0 4px}
+ .intro-path{margin:5px 0 10px}
+ .intro-picks{margin:14px 0 8px;gap:5px}
+ .intro-picks button{font-size:14px}
+ .intro-bottom{flex-direction:column;padding-top:9px}
+ .intro-bottom>div{width:100%}.intro-bottom .intro-next{flex:1}
+}
+@media(max-height:680px) and (orientation:portrait){
+ .intro-stage{height:18dvh}.intro-copy p{font-size:14px;line-height:1.65}
+ .intro-result{font-size:13px}.intro-picks{margin:9px 0 5px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .first-visit{padding-block:0 max(5px,env(safe-area-inset-bottom))}
+ .intro-body{grid-template-columns:34% 1fr;gap:3%;padding:4px 0}
+ .intro-track{padding:0}.intro-bottom{padding-top:4px}
+ .intro-picks{margin:6px 0}.intro-path{margin:2px 0}
+ .intro-copy p,.intro-result{font-size:13px;line-height:1.55}
+ .intro-bottom .intro-next{min-width:110px}.intro-bottom>div{flex-shrink:0}
+ .first-visit button{font-size:13px;min-height:44px;padding-inline:8px}
+}

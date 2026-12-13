@@ -2,12 +2,13 @@ import {names,kinds,defaults,sceneData,day,stamp,historical,uid,escape as E} fro
 import {top,button as b,note} from './components.js?v=quiet1';
 import {connect} from './api.js';
 import {soundscape} from './audio.js';
-import {edit} from './editor.js?v=sky5';
-import {inspect} from './details.js?v=sky5';
+import {edit} from './editor.js?v=learn6';
+import {inspect} from './details.js?v=learn6';
 import * as panels from './panels.js?v=sky5';
-import {journeys} from './journeys.js?v=sky5';
+import {journeys} from './journeys.js?v=learn6';
 import {extended} from './coordinates.js?v=sky5';
-import {everyday,welcome} from './everyday.js?v=sky5';
+import {completed,introduction} from './first-visit.js';
+import {everyday,welcome} from './everyday.js?v=learn6';
 const loadScene=()=>import('./scene.js?v=sky5');
 const payload=(o)=>o.key||o.id;
 const wait=n=>new Promise(resolve=>setTimeout(resolve,n));
@@ -19,7 +20,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
   dialog.append(shell);document.body.append(dialog);
   const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./universe.css?v=quiet1',import.meta.url);
   const ready=new Promise(done=>{css.onload=done;css.onerror=done;});
-  const basic=document.createElement('link');basic.rel='stylesheet';basic.href=new URL('./daily.css?v=sky5',import.meta.url);
+  const basic=document.createElement('link');basic.rel='stylesheet';basic.href=new URL('./daily.css?v=learn6',import.meta.url);
   const basicReady=new Promise(done=>{basic.onload=done;basic.onerror=done;});
   root.append(css,basic);
   const el=document.createElement('main');el.innerHTML=top+welcome;el.className='simple';root.append(el);
@@ -46,6 +47,8 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
   };
   const api=c.api=connect(expire);
   c.savePref=savePref;
+  const practice=replay=>introduction({who:c.me,host:el,signal:abort.signal,loadScene,settings,exit,replay});
+  c.replayIntro=()=>practice(true);
   c.command=(a,id='')=>{if(alive&&!c.switching)action(a,id).catch(c.error);};
   const trips=journeys(c,el,abort.signal);
   c.run=action;c.stopTravel=trips.stop;c.daily=everyday(c,el,opts);
@@ -402,6 +405,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
   }
   dialog.addEventListener('cancel',e=>{
     e.preventDefault();
+    if(el.inert){exit();return;}
     if(c.director){c.director.stop();return;}
     if(panel.hidden&&(c.scene?.helm||c.scene?.local)&&!el.classList.contains('observing')&&!c.editor){c.command('returnSky');return;}
     if(el.classList.contains('observing'))return action('restore');
@@ -437,6 +441,12 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
     sessionBusy=true;el.setAttribute('aria-busy','true');closePanel();bar.textContent='正在连接…';
     try{
       await refresh(true);if(!alive)return;
+      if(!completed(c.me)){
+        if(!await practice(false)||!alive)return false;
+        if(!api.checked()){expire();return false;}
+        // The user may have stayed in practice while a shared link was withdrawn.
+        await refresh(true);if(!alive)return false;
+      }
       available=true;
       if(trip)c.daily.mode(true);get('#skip').hidden=c.simple;
       try{
@@ -461,5 +471,5 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
       show('星图暂时未能连接','Our Little Universe',note(e.message)+b('retry','重新连接','star')+b('exit','返回'));
     }finally{sessionBusy=false;el.removeAttribute('aria-busy');}
   }
-  await Promise.all([ready,basicReady]);document.documentElement.classList.add('in-universe');window.dispatchEvent(new Event('lynn-universe-opened'));dialog.showModal();await boot();
+  await Promise.all([ready,basicReady]);document.documentElement.classList.add('in-universe');window.dispatchEvent(new Event('lynn-universe-opened'));dialog.showModal();return boot();
 }
