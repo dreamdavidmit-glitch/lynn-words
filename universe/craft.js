@@ -45,6 +45,11 @@ export function vessel(parent,style={},engine=false){
     shape.lineTo(1.5,1.07);shape.lineTo(.55,.81);shape.lineTo(.24,.64);shape.closePath();
     const wing=put(hull,new T.ExtrudeGeometry(shape,{depth:.037,bevelThickness:.012,bevelSize:.023,bevelSegments:2,curveSegments:9}),body,0,.011,0);
     wing.rotation.x=Math.PI/2;wing.scale.x=s;
+    const inlay=new T.Shape();
+    inlay.moveTo(.72,.12);inlay.quadraticCurveTo(.991,.542,1.439,.86);
+    inlay.lineTo(1.355,.88);inlay.bezierCurveTo(1.028,.779,.861,.46,.72,.12);
+    const ridge=put(hull,new T.ExtrudeGeometry(inlay,{depth:.016,bevelEnabled:false,curveSegments:10}),trim,0,.034,0);
+    ridge.rotation.x=Math.PI/2;ridge.scale.x=s;
     rod(hull,[s*.65,0,.14],[s*1.44,.015,.92],.023,gold);
     const fin=box(hull,.082,.055,.63,trim,s*1.35,.045,.83,.018);fin.rotation.y=.72*s;
     if(a.trim==='fin'){
@@ -58,7 +63,13 @@ export function vessel(parent,style={},engine=false){
       hoop(nacelle,r,.021,m,0,0,z);
     }
     for(let n=0;n<6;n++)box(nacelle,.057,.016,.022,dark,0,.176,-.205+n*.049,.006);
-    orb(nacelle,.107,.107,.052,hot,0,0,.69);
+    // Flared nozzles with a shadowed throat and a recessed ceramic liner.
+    const bell=new T.LatheGeometry([[.136,.615],[.147,.646],[.135,.727],[.148,.781],[.139,.808],[.12,.807],[.091,.74],[.079,.676]]
+      .map(([r,z])=>new T.Vector2(r,z)),32);
+    put(nacelle,bell,dark).rotation.x=Math.PI*.5;
+    hoop(nacelle,.138,.008,gold,0,0,.797);
+    hoop(nacelle,.096,.009,hot,0,0,.756);
+    orb(nacelle,.081,.081,.042,hot,0,0,.698);
     if(engine){
       const jet=orb(nacelle,.09,.09,.44,new T.MeshBasicMaterial({color:a.air,transparent:true,opacity:.62,depthWrite:false,blending:T.AdditiveBlending}),0,0,.76);
       plumes.push(jet);

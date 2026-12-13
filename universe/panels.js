@@ -1,5 +1,5 @@
 import {day,stamp,escape as E,uid,names,kinds,matches,structures,initial,regions,defaults,categories} from './world.js';
-import {button as b,select,range,row,note,toggle,group,field,read} from './components.js';
+import {button as b,select,range,row,note,toggle,group,field,read} from './components.js?v=quiet1';
 
 const caption=i=>i.base?'初始星域':(names[i.author]||'')+' · '+i.event;
 const title=i=>i.kind==='settings'?'个人偏好':i.name;
@@ -193,13 +193,15 @@ export function timeline(c){
 
 export function preferences(c){
   const s=c.settings;
+  const rendering=toggle('显示启程与高级功能','journeys',s.journeys)+
+    toggle('显示轨道和星座','lines',s.lines)+
+    select('画质 · 下次进入生效','quality',{auto:'自动',low:'省电',high:'高细节'},s.quality)+
+    range('星云浓度','density',s.density)+range('环境曝光','exposure',s.exposure,.35,2)+range('柔光','bloom',s.bloom);
+  const levels=range('主音量','volume',s.volume)+range('音乐','music',s.music)+range('环境','air',s.air)+range('交互音效','fx',s.fx);
   const root=c.show('宇宙设置','Preferences',`<div class="stack">
-    ${toggle('显示启程与高级功能','journeys',s.journeys)}
-    ${toggle('减少动态效果','reduce',s.reduce)+toggle('显示轨道和星座','lines',s.lines)+toggle('关闭星光动画和提醒','quiet',s.quiet)}
-    ${select('画质 · 下次进入生效','quality',{auto:'自动',low:'省电',high:'高细节'},s.quality)}
-    ${range('星云浓度','density',s.density)+range('环境曝光','exposure',s.exposure,.35,2)+range('柔光','bloom',s.bloom)}
-    <h3>声音</h3>${toggle('在本次探索中启用声音','sound',s.sound)}
-    ${range('主音量','volume',s.volume)+range('音乐','music',s.music)+range('环境','air',s.air)+range('交互音效','fx',s.fx)}
+    ${toggle('减少动态效果','reduce',s.reduce)+toggle('关闭星光动画和提醒','quiet',s.quiet)}
+    ${toggle('在本次探索中启用声音','sound',s.sound)}
+    ${c.simple?group('调节音量',levels)+group('探索与画面设置',rendering):levels+rendering}
     ${row(b('default','恢复默认'),b('savePref','保存设置','tune','','primary'))}
     <h3>我的数据</h3>${note('可单独撤回或删除自己创建的内容，包括附带的文件。导出包含自己的文字、配置和原附件，请妥善保管。')}
     ${row(b('mine','管理与删除'),b('export','导出个人数据'))}

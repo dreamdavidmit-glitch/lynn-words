@@ -34,7 +34,8 @@ const vec3 sun=vec3(-.786,.484,.378);
 const vec3 warm=vec3(1.17,1.03,.93);
 `;
 export const surface=noise+`
-uniform float kind,illumination,matte,reflectivity,radiance,useImage;
+uniform float kind,illumination,matte,reflectivity,radiance,useImage,ringed;
+uniform vec3 ringAxis;
 uniform vec3 lightHue;
 uniform sampler2D surfaceTex;
 void main(){
@@ -50,7 +51,9 @@ void main(){
   vec3 ivory=vec3(.76,.82,.98);
   vec3 earth=mix(tint*.32,tint*1.45,clamp(rough*1.5-.12,0.,1.));
   earth=mix(earth,vec3(.85,.70,.59),smoothstep(.56,.74,h+rough*.06)*.63);
-  vec3 ocean=sea*(.35+rough*.8)+vec3(.03,.23,.28)*smoothstep(threshold-.062,threshold,h);
+  vec3 ocean=sea*(.45+rough*.7)+vec3(.027,.124,.169)*smoothstep(threshold-.043,threshold,h);
+  float relief=smoothstep(threshold+.025,threshold+.17,h);
+  earth*=.86+.27*relief+.09*sin((rough+h)*43.)*relief;
   vec3 albedo=mix(ocean,earth,land);
   if(kind==1.){ // glaciated regolith and impact basins
     float crater=abs(noise3(uv*6.)-.35);
@@ -81,7 +84,13 @@ void main(){
   float lights=smoothstep(.79,.96,noise3(uv*164.))*smoothstep(.48,.64,rough)*land*night;
   if(kind==0.)lit+=vec3(1.95,.83,.26)*lights*(1.-ice)*.85;
   float veil=pow(1.-m,3.);
-  lit+=air*(veil*(.27+light*1.62)+.06*light);
+  if(ringed>.5&&mu>0.){
+    float t=-dot(N,ringAxis)/max(.001,abs(dot(sun,ringAxis)))*sign(dot(sun,ringAxis));
+    float radius=length(N+sun*t);
+    float shade=smoothstep(1.34,1.48,radius)*(1.-smoothstep(1.97,2.20,radius));
+    lit*=1.-.36*step(0.,t)*shade*(.84+.16*sin(radius*129.));
+  }
+  lit+=air*(veil*(.19+light*1.28)+.038*light);
   lit+=vec3(.9,.31,.16)*.11*exp(-abs(mu)*14.)*(1.-m);
   float ribbon=abs(lat-.73-warp*.17);
   lit+=aurora*night*exp(-ribbon*63.)*(.14+.5*rough)*vec3(.16,.84,.68);
@@ -98,7 +107,8 @@ void main(){
   q+=vec3(wind*.97,wind*.28,wind*.65);
   float density=fb(q)+.12*fb(q*6.4);
   float a=smoothstep(.71-.24*cloud,.795-.19*cloud,density)*min(1.,cloud*2.4);
-  vec3 c=vec3(.064,.063,.13)+warm*max(.0,mu+.12)*1.58;
+  vec3 c=vec3(.048,.046,.108)+warm*max(.0,mu+.12)*1.23;
+  a*=.8+.2*fb(q*11.);
   gl_FragColor=vec4(c,a*.88);
 }`;
 export const rim=noise+`
@@ -140,9 +150,11 @@ void main(){
  band*=.054+.946*smoothstep(.01,.02+aa,abs(x-split));
  band*=.35+.65*smoothstep(.002,.005+aa,abs(x-split-.127));
  band+=.22*exp(-abs(x-.967)*85.);
- float shadow=1.-.83*smoothstep(.79,.93,dot(normalize(w),normalize(vec3(.8,-.48,-.4))));
+ vec3 dir=normalize(w);
+ float d=length(cross(dir,vec3(-.786,.484,.378)))*(1.3+.92*x);
+ float shadow=1.-.77*step(.0,dot(dir,vec3(.786,-.484,-.378)))*(1.-smoothstep(.89,1.08,d));
  vec3 color=mix(tint,vec3(1.,.763,.508),.36+.206*cos(phase*.33+x*4.3));
- gl_FragColor=vec4((color+.092)*shadow,band*intensity);
+ gl_FragColor=vec4((color+.062)*shadow,band*intensity*.8);
 }`;
 export const sky=noise+`
 uniform float density,festivalColor;
@@ -155,7 +167,7 @@ void main(){
  float curls=fb(q*6.5+v*2.+h);
  float extinction=smoothstep(.33,.61,h+v*.2-.12);
  vec3 bg=vec3(.0024,.0028,.012)+vec3(.009,.006,.024)*v;
- vec3 gas=mix(vec3(.047,.093,.22),vec3(.144,.064,.218),smoothstep(.21,.62,v));
+ vec3 gas=mix(vec3(.047,.093,.22),vec3(.133,.065,.208),smoothstep(.21,.62,v));
  bg+=gas*(.12+arm*.78)*density*extinction*(.26+curls);
  bg+=vec3(.225,.143,.19)*pow(arm,2.3)*smoothstep(.49,.8,curls)*h*density;
  bg+=festivalColor*vec3(.31,.129,.025)*smoothstep(.44,.81,h)*density;gl_FragColor=vec4(bg,1.);

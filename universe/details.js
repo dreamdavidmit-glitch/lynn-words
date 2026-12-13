@@ -1,7 +1,7 @@
 import {escape as E,kinds,stamp,names,day} from './world.js';
-import {row,button as b,note} from './components.js';
-import {detailExtras} from './journeys.js';
-import {list} from './panels.js';
+import {row,button as b,note} from './components.js?v=quiet1';
+import {detailExtras} from './journeys.js?v=quiet1';
+import {list} from './panels.js?v=quiet1';
 const explanations={
   home:'云层下有一间紫色屋顶的小屋。靠近观测台，沿着山脊降落。',
   mood:'选择月面日期，回看双方已分享的心情。',
@@ -39,14 +39,18 @@ export async function inspect(c,obj){
   c.viewing=key;
   const intro=root.querySelector('#intro'),buttons=root.querySelector('#buttons'),stories=root.querySelector('#stories');
   if(obj.base)intro.innerHTML=note(explanations[obj.id]);
-  if(obj.id==='home')buttons.innerHTML=row(b('land','回到 3D 小屋','home'),b('closer','近看','eye'));
+  if(obj.id==='home')buttons.innerHTML=c.simple?b('land','进入小词窝房间','home'):row(b('land','回到 3D 小屋','home'),b('closer','近看','eye'));
   if(obj.id==='mood')buttons.innerHTML=b('mood','选择月面日期','time','','primary');
   if(obj.id==='knowledge')buttons.innerHTML=b('knowledge','查看学习足迹','atlas','','primary');
   if(obj.id==='memory')buttons.innerHTML=row(b('memories','查找回忆','atlas'),updatable?b('new','点亮一颗星','star','star','primary'):'');
   if(obj.kind==='personal'&&owned&&updatable)buttons.innerHTML=b('personal','装扮我的星球','edit');
   const related=c.items().filter(o=>o.kind==='star'&&o.style.region===obj.id);
   if(obj.base&&related.length)root.querySelector('#related').innerHTML='<h3>这个星域</h3>'+list(related);
-  detailExtras(c,obj,root);
+  if(!c.simple||(!isStar&&!isMail&&obj.kind!=='personal'))detailExtras(c,obj,root);
+  if(c.simple&&isStar){
+    stories.after(buttons);
+    if(c.scene)buttons.innerHTML=b('seeStar','去看看这颗星星','star',key);
+  }
   if(!real)return;
   const entries=c.items().filter(x=>x.kind==='entry'&&x.parent===key).sort((a,b)=>a.created-b.created);
   const [doc,...views]=await Promise.all([key,...entries.map(x=>x.id)].map(i=>c.api.item(i)));

@@ -97,7 +97,7 @@ universe-gate .quick-trips button:focus-visible{background:#5c3971}
   universe-gate .portal-title strong{font-size:clamp(26px,7.4cqw,32px)}
   universe-gate .portal-title em{display:block}
   universe-gate .portal-title{gap:5px}
-  universe-gate .portal-go,universe-gate .quick-trips button{height:40px;font-size:13px}
+  universe-gate .portal-go,universe-gate .quick-trips button{height:44px;font-size:13px}
   universe-gate .quick-trips button{background:#21102d88;border:1px solid #e4cfea45;padding:0 10px}
   universe-gate .quick-trips{gap:7px}
 }

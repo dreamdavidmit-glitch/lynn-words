@@ -1,7 +1,8 @@
 import {uid,escape as E,day,stamp,names,kinds,regions,categories,freshStyle,structures,initial,hash} from './world.js';
-import {button as b,field,area,select,range,toggle,row,note,group,palette,read} from './components.js';
+import {button as b,field,area,select,range,toggle,row,note,group,palette,read} from './components.js?v=quiet1';
 import {journal,safeModel} from './composer.js';
 import {directors} from './coordinates.js';
+import {quickForm} from './quick-form.js';
 const nameBank={
   ship:['Wayfarer','Skylark','Kestrel'],planet:['Isola','Serein','Elara','Avon'],moon:['Opal','Luma','Ciel'],
   ring:['Halo','Frostline','Silk'],belt:['Silver Strand','Aster Drift'],station:['Port Sol','Solarium','Arbour'],
@@ -97,6 +98,11 @@ export function edit(ctx,kind,original=null,seed={}){
     files.querySelector('label').firstChild.textContent='＋ 添加照片、录音或短片';
     form.querySelector('button[type=submit]').textContent=original?'保存修改':'点亮恒星';
   }
+  const compact=ctx.simple&&['star','personal','signal'].includes(kind)
+    ?quickForm(ctx,form,doc,style,original,patch=>{
+      if(working)return;
+      remember();lastInput=null;Object.assign(style,patch);values();
+    }):null;
   function ringControls(){
     if(!planet)return;
     const button=form.querySelector('[data-u=rollRing]'),caption=style.rings?'换款星环':'生成星环';
@@ -130,7 +136,7 @@ export function edit(ctx,kind,original=null,seed={}){
         if(input.type==='range')input.previousElementSibling.value=input.value;
       }
     }
-    extras.prune();if(constel)edges();ringControls();media();touch();
+    extras.prune();if(constel)edges();ringControls();compact?.sync();media();touch();
   }
   function restore(a,b){
     if(!a.length)return;
@@ -151,6 +157,7 @@ export function edit(ctx,kind,original=null,seed={}){
     audio.cue('line');touch();
   }
   function media(){
+    compact?.updateCount(pending.length);
     section.querySelector('#existing').innerHTML=doc.detail.files.map((f,i)=>b('unlink','附件 '+(i+1),'close',f)).join('')+
       pending.map(f=>b('dropFile',f.file.name,'close',f.id)).join('');
   }
@@ -167,11 +174,19 @@ export function edit(ctx,kind,original=null,seed={}){
   }
   const extras=addon.attach(section,{remember,touch});
   if(constel)edges();media();schedule();
-  if(visual.includes(kind)&&ctx.scene)loadScene().then(({createScene})=>{
-    if(!alive)return;
+  function mountPreview(){
+    if(preview||!alive||!ctx.scene)return;
+    loadScene().then(({createScene})=>{
+    if(!alive||preview)return;
     preview=createScene(section.querySelector('canvas'),null,{...ctx.settings,quality:'low'},()=>{},true);
     setPreview();
   }).catch(()=>{if(alive)notify('设备未能打开 3D 预览，仍可编辑保存。');});
+  }
+  if(visual.includes(kind)&&ctx.scene){
+    const collapsed=form.querySelector('.preview')?.closest('details');
+    if(collapsed)collapsed.addEventListener('toggle',()=>{if(collapsed.open)mountPreview();},{once:true});
+    else mountPreview();
+  }
   let lastInput=null;
   form.oninput=e=>{
     const input=e.target,key=input.name;
@@ -186,7 +201,7 @@ export function edit(ctx,kind,original=null,seed={}){
     else if(key==='mode'||key==='festival')schedule();
     else if(key==='link'){if(v)style.link=v;else delete style.link;}
     else if(['join','gift','rings','polar','buildings','forest'].includes(key)||Object.hasOwn(style,key))style[key]=v;
-    if(key==='rings')ringControls();
+    if(key==='rings')ringControls();compact?.sync();
     touch();
   };
   form.onchange=async e=>{
@@ -238,7 +253,7 @@ export function edit(ctx,kind,original=null,seed={}){
       if(el('precise'))el('precise').checked=false;
       values();
     }
-    else if(u==='cancel')ctx.dismiss();
+    else if(u==='cancel')ctx.simple?ctx.command('back'):ctx.dismiss();
     else if(u==='place'||u==='fold'){ctx.fold(u==='place');setPreview();}
   };
   form.onsubmit=async e=>{
@@ -264,10 +279,11 @@ export function edit(ctx,kind,original=null,seed={}){
       if(!alive)return;
       pending=[];dirty=false;working=false;ctx.dismiss(true);
       audio.cue(star?'star':mail?kind:'tap');
+      if(ctx.simple&&star)ctx.solo=id;
       await refresh(true,original?null:id);
       const target=personal?me:entry?doc.parent:id;
       if(ctx.afterSave)ctx.afterSave(target,kind,!!original);else if(ctx.find(target))ctx.pick(target);
-      notify(mail?'已经寄出。':original?'修改已保存。':'已保存在小小宇宙。');
+      notify(star&&!original?'已保存到「看看回忆」。':mail?'已经寄出。':original?'修改已保存。':'已保存在小小宇宙。');
     }catch(e){
       if(!alive)return;
       error(e.message||'保存失败，草稿还在。');

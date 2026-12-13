@@ -1,13 +1,14 @@
 import {names,kinds,defaults,sceneData,day,stamp,historical,uid,escape as E} from './world.js';
-import {top,button as b,note} from './components.js';
+import {top,button as b,note} from './components.js?v=quiet1';
 import {connect} from './api.js';
 import {soundscape} from './audio.js';
-import {edit} from './editor.js';
-import {inspect} from './details.js';
-import * as panels from './panels.js';
-import {journeys} from './journeys.js';
+import {edit} from './editor.js?v=quiet1';
+import {inspect} from './details.js?v=quiet1';
+import * as panels from './panels.js?v=quiet1';
+import {journeys} from './journeys.js?v=quiet1';
 import {extended} from './coordinates.js';
-const loadScene=()=>import('./scene.js');
+import {everyday,welcome} from './everyday.js';
+const loadScene=()=>import('./scene.js?v=quiet1');
 const payload=(o)=>o.key||o.id;
 const wait=n=>new Promise(resolve=>setTimeout(resolve,n));
 export async function openUniverse(fromRoom=false,deep='',trip=''){
@@ -16,10 +17,12 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
   dialog.className='little-universe';dialog.setAttribute('aria-label','小小宇宙 · Our Little Universe');
   const shell=document.createElement('div'),root=shell.attachShadow({mode:'open'});
   dialog.append(shell);document.body.append(dialog);
-  const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./universe.css?v=orbit3',import.meta.url);
+  const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./universe.css?v=quiet1',import.meta.url);
   const ready=new Promise(done=>{css.onload=done;css.onerror=done;});
-  root.append(css);
-  const el=document.createElement('main');el.innerHTML=top;root.append(el);
+  const basic=document.createElement('link');basic.rel='stylesheet';basic.href=new URL('./daily.css?v=quiet1',import.meta.url);
+  const basicReady=new Promise(done=>{basic.onload=done;basic.onerror=done;});
+  root.append(css,basic);
+  const el=document.createElement('main');el.innerHTML=top+welcome;el.className='simple';root.append(el);
   const get=selector=>root.querySelector(selector);
   const panel=get('#panel'),canvas=get('#cosmos'),notice=get('#notice'),bar=get('#status');
   const settings={...defaults,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches};
@@ -45,6 +48,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
   c.savePref=savePref;
   c.command=(a,id='')=>{if(alive&&!c.switching)action(a,id).catch(c.error);};
   const trips=journeys(c,el,abort.signal);
+  c.run=action;c.stopTravel=trips.stop;c.daily=everyday(c,el,opts);
   function notify(text){
     if(!alive)return;
     clearTimeout(closeTimer);notice.textContent=text;notice.hidden=false;
@@ -74,7 +78,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
     return !c.editor?.dirty||confirm('当前修改还没有保存。放弃这些修改？');
   }
   function closePanel(){
-    trips.beforeClose();
+    trips.beforeClose();notice.hidden=true;
     c.scene?.dates();clearMedia();c.viewing=null;c.panelUpdate=null;
     get('#content').replaceChildren();panel.hidden=true;
     el.classList.remove('open','folded');panel.className='';
@@ -84,7 +88,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
     if(!force&&!canLeave())return false;
     const editing=!!c.editor;c.editor?.dispose();c.editor=null;c.placing=false;
     closePanel();if(editing)draw();
-    if(!c.scene&&available)panels.atlas(c);
+    if(!c.scene&&available&&!c.simple)panels.atlas(c);
     return true;
   }
   function show(title,kicker,html,kind=''){
@@ -106,7 +110,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
     const inv=c.invitation;
     const box=get('#callout');
     box.innerHTML=c.timeline?'':inv&&inv.host!==c.me&&!inv.accepted?b('mode','一起看星空','eye'):
-      c.joined?b('mode','共同探索','mode'):!settings.quiet&&signal?b('open',signal.kind==='comet'?'有一封彗星信':'一束星光','star',signal.id):
+      c.joined?b('mode','共同探索','mode'):!settings.quiet&&signal?b('open',signal.kind==='comet'?'打开彗星信':'打开星光','star',signal.id):
       c.waiting.length&&!settings.quiet?b('mail','查看日期邀请','time'):'';
   }
   function draw(born){
@@ -123,7 +127,14 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
       }
     }
     if(settings.quiet)for(let i=bodies.length-1;i>=0;i--)if(['signal','comet'].includes(bodies[i].kind))bodies.splice(i,1);
-    c.scene?.set(bodies,lines,born);
+    if(c.simple&&c.scene&&!c.timeline){
+      c.daily.reconcile();
+      const solo=c.solo&&bodies.find(o=>o.id===c.solo);
+      const frame=solo?[solo]:bodies.filter(o=>o.id==='home'||o.id==='mood').map(o=>o.id!=='home'?o:
+        {...o,style:{...o.style,rings:true,tilt:21,rotationX:6,air:'#c4b8ff',color:'#a38ed2',sea:'#253479',spin:.026,cloud:.39,buildings:false,forest:false}});
+      if(!solo)frame.push(...visible.filter(o=>o.kind==='star').sort((a,b)=>b.created-a.created).slice(0,2));
+      c.scene.set(frame,[],born);
+    }else c.scene?.set(bodies,lines,born);
     el.classList.toggle('reduced',settings.reduce);callout();
   }
   async function refresh(force=false,born=null){
@@ -137,7 +148,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
         return;
       }
       if(c.me&&c.me!==result.who)return expire();
-      c.me=result.who;c.other=c.me==='lynn'?'david':'lynn';
+      c.me=result.who;c.other=c.me==='lynn'?'david':'lynn';c.daily.init();
       const old=new Map(entries.map(i=>[i.id,i.version]));
       const current=new Map(result.items.map(i=>[i.id,i.version]));
       const changed=entries.some(i=>current.get(i.id)!==i.version);
@@ -154,7 +165,9 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
       }
       initialSettings=false;
       trips.changes(changed,result.items.some(o=>!old.has(o.id)));
-      if(!c.editor&&changed&&!panel.hidden&&!c.panelUpdate)closePanel();
+      if(!c.editor&&changed&&!panel.hidden&&!c.panelUpdate){
+        closePanel();if(c.simple)c.solo=null;
+      }
       if(c.editor&&!c.editor.working){
         const target=c.editor.draft();
         if(target.version&&!current.has(c.editor.id)){
@@ -177,7 +190,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
       // A disconnected client cannot verify continued sharing. Hide received data until revalidation.
       entries=entries.filter(o=>o.author===c.me);c.waiting=[];c.invitation=null;
       trips.receive(null);trips.changes(true,false);
-      if(!c.editor)closePanel();else c.editor.reconcile();
+      if(!c.editor){closePanel();if(c.simple)c.solo=null;}else c.editor.reconcile();
       c.joined=null;c.following=false;c.scene?.follow(null);
       draw();
     }
@@ -190,7 +203,8 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
     if(el.classList.contains('observing')){action('restore');return;}
     const obj=c.find(id);
     if(c.editor)return c.editor.pick(obj);
-    if(!obj){if(panel.classList.contains('detail'))dismiss();return;}
+    if(!obj){if(panel.classList.contains('detail'))c.simple?c.command('back'):dismiss();return;}
+    if(c.simple){get('#look').hidden=true;c.daily.select(obj);}
     if(c.timeline&&c.timer){clearInterval(c.timer);c.timer=0;get('[data-u=play]').textContent='播放';}
     const target=obj.kind==='constellation'?obj.style.edges?.[0]?.[0]:obj.id;
     if(target&&!c.scene?.helm)c.scene?.focus(target);
@@ -214,6 +228,10 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
   function present(){
     clearInterval(c.timer);c.timer=0;c.timeline=null;el.classList.remove('time');
     get('#timeline').hidden=true;get('#timeline').replaceChildren();draw();
+    if(c.simpleHistory){
+      c.simpleHistory=false;c.daily.mode(true);draw();c.scene?.full();c.scene?.skip();
+      return c.daily.handle('more');
+    }
     if(!c.scene)panels.atlas(c);else if(!panel.hidden)closePanel();
   }
   function skip(){if(landed){c.scene?.skip();c.scene?.skip();}else c.scene?.skip();get('#skip').hidden=true;}
@@ -255,7 +273,12 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
     if(a==='exit')return exit();
     if(a==='skip')return skip();
     if(a==='retry')return boot();
-    if(a==='dismiss')return dismiss();
+    if(a==='dismiss'||a==='back'||a==='homePage'){
+      if(!available)return exit();
+      if(a==='dismiss'&&!c.simple)return dismiss();
+      if(!canLeave())return;
+      return c.daily.handle(a==='dismiss'?'back':a,id);
+    }
     if(a==='unfold'){
       c.editor?.capture?.();c.placing=false;draw();el.classList.remove('folded');el.classList.add('open');
       panel.hidden=false;callout();return;
@@ -266,6 +289,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
     }
     if(!available)return;
     if(c.timeline&&['new','build','edit','delete','revoke','pin','personal','perspective','realize','settings','mail','land','invite','accept'].includes(a))return notify('请先结束只读历史浏览。');
+    if(await c.daily.handle(a,id))return;
     if(!c.timeline&&await trips.action(a,id))return;
     if(c.scene?.local&&['history','tour','walk','land','closer','free','orbit'].includes(a))await c.goView('orbit');
     if(c.scene?.helm&&['history','tour','walk','land','closer','free','orbit'].includes(a))trips.stop();
@@ -291,6 +315,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
       el.classList.add('time');return panels.timeline(c);
     }
     if(a==='present')return present();
+    if(a==='full'&&c.simple)return c.daily.handle('homePage');
     if(a==='full'){
       c.scene?.follow(null);closePanel();el.classList.remove('readable');get('#flight').hidden=true;c.following=false;
       if(c.scene)c.scene.full();else panels.atlas(c);return;
@@ -307,7 +332,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
       if(!route.length)return notify('请先选择导览目的地。');
       closePanel();c.scene?.guide([...new Set(route)]);notify('自动导览中，拖动星空即可停止。');return;
     }
-    if(a==='mood'){c.scene?.focus('mood');return panels.moon(c,c.timeline?.end||day(c.now()));}
+    if(a==='mood'){if(c.simple){c.solo='mood';draw();}c.scene?.focus('mood');return panels.moon(c,c.timeline?.end||day(c.now()));}
     if(a==='knowledge')return panels.knowledge(c);
     if(a==='land'){
       closePanel();landed=true;audio.cue('land');get('#skip').hidden=false;
@@ -316,7 +341,10 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
     if(a==='new')return create(id);
     if(a==='personal'){
       const o=entries.find(i=>i.kind==='personal'&&i.author===c.me);
-      return o?edit(c,'personal',await api.item(o.id)):create('personal');
+      const doc=o&&await api.item(o.id);
+      if(!alive||c.editor||doc&&!c.find(o.id))return;
+      if(c.simple){c.solo=c.me;draw();c.scene?.focus(c.me);}
+      return doc?edit(c,'personal',doc):create('personal');
     }
     if(a==='edit'){
       const doc=await api.item(id);if(doc.author===c.me)edit(c,doc.kind,doc);return;
@@ -330,7 +358,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
         if(doc.version!==o.version)return notify('内容已更新，请重新打开。');
         await api.save({...doc,op:uid(),audience:'private'});
       }
-      closePanel();await refresh(true);notify(a==='delete'?'内容已移除。':'分享已撤回。');return;
+      closePanel();await refresh(true);if(c.simple)await c.daily.back();notify(a==='delete'?'内容已移除。':'分享已撤回。');return;
     }
     if(a==='perspective')return create('entry',{name:names[c.me]+'’s Perspective',parent:id,event:c.find(id).event});
     if(a==='realize'){
@@ -366,7 +394,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
   el.addEventListener('click',event=>{
     const btn=event.target.closest('[data-u]');if(!btn||btn.disabled)return;
     const {u,id}=btn.dataset;
-    if(c.director||c.switching||sessionBusy||landed&&u!=='skip'&&u!=='exit')return;
+    if(c.director||c.switching||(sessionBusy&&u!=='exit')||landed&&u!=='skip'&&u!=='exit')return;
     action(u,id,btn).catch(c.error);
   },opts);
   for(const btn of get('#flight').querySelectorAll('button')){
@@ -379,6 +407,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
     if(panel.hidden&&(c.scene?.helm||c.scene?.local)&&!el.classList.contains('observing')&&!c.editor){c.command('returnSky');return;}
     if(el.classList.contains('observing'))return action('restore');
     if(el.classList.contains('folded'))return action('unfold');
+    if(c.simple&&(!panel.hidden||!get('#look').hidden)){c.command('back');return;}
     if(!panel.hidden&&c.scene)dismiss();else if(c.timeline)present();else exit();
   });
   document.addEventListener('visibilitychange',()=>{
@@ -394,7 +423,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
     if(!alive)return;
     event.preventDefault();c.director?.stop(false);trips.stop();
     const lost=c.scene;c.scene=null;el.classList.add('text-only');
-    lost?.destroy(false);if(!c.editor)panels.atlas(c);
+    lost?.destroy(false);if(!c.editor&&!c.simple)panels.atlas(c);
     notify('三维画面已暂停，仍可从图鉴浏览。');
   },opts);
   let failures=0;
@@ -406,38 +435,33 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
   }
   async function boot(){
     if(sessionBusy||!alive)return;
-    sessionBusy=true;closePanel();bar.textContent='正在连接…';
+    sessionBusy=true;el.setAttribute('aria-busy','true');closePanel();bar.textContent='正在连接…';
     try{
       await refresh(true);if(!alive)return;
       available=true;
+      if(trip)c.daily.mode(true);get('#skip').hidden=c.simple;
       try{
-        // Going straight to the coast avoids allocating the full orbit scene first.
-        const direct=!deep&&!fromRoom&&settings.journeys;
-        if(direct&&trip==='beach'){
-          get('#skip').hidden=true;await c.goView('home');
-        }else{
-          const {createScene}=await loadScene();if(!alive)return;
-          c.scene=createScene(canvas,get('#labels'),settings,pick,false,c);draw();
-          if(fromRoom){c.scene.skip();c.scene.enter(true,()=>{});}
-          if(direct&&trip==='launch'){
-            c.scene.skip();get('#skip').hidden=true;await trips.action('launch');
-          }
-        }
+        const {createScene}=await loadScene();if(!alive)return;
+        c.scene=createScene(canvas,get('#labels'),settings,pick,false,c);draw();
+        if(fromRoom){c.scene.skip();c.scene.enter(true,()=>{});}
         canvas.focus({preventScroll:true});
       }catch(err){
         console.warn('Universe renderer unavailable',err);
-        el.classList.add('text-only');panels.atlas(c);
+        el.classList.add('text-only');if(!c.simple)panels.atlas(c);
       }
+      if(!deep&&trip==='memories')await c.daily.handle('memories');
+      else if(!deep&&trip==='write'){c.daily.track('memories');c.daily.track('new','star');create('star');}
+      else if(!deep&&c.simple)c.daily.homeHint();
       if(deep){
         if(c.find(deep))pick(deep);else notify('此内容目前不可见或已撤回。');
       }
       timer=setTimeout(poll,4800);coTimer=setInterval(co,1400);
-      setTimeout(()=>{if(!landed)get('#skip').hidden=true;},2700);
+      setTimeout(()=>{if(!landed&&!c.simple)get('#skip').hidden=true;},2700);
     }catch(e){
       if(!alive)return;
       offline();get('#skip').hidden=true;
       show('星图暂时未能连接','Our Little Universe',note(e.message)+b('retry','重新连接','star')+b('exit','返回'));
-    }finally{sessionBusy=false;}
+    }finally{sessionBusy=false;el.removeAttribute('aria-busy');}
   }
-  await ready;document.documentElement.classList.add('in-universe');window.dispatchEvent(new Event('lynn-universe-opened'));dialog.showModal();await boot();
+  await Promise.all([ready,basicReady]);document.documentElement.classList.add('in-universe');window.dispatchEvent(new Event('lynn-universe-opened'));dialog.showModal();await boot();
 }

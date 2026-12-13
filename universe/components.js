@@ -44,7 +44,7 @@ export const top=`<canvas id="cosmos" tabindex="0" aria-label="三维宇宙。�
   <div id="bottom" class="hud">${button('new','创造恒星','star','star','primary')}${button('build','建造','build')}</div>
   <div id="flight" class="hud" hidden>${['A','W','D','Q','S','E'].map((k,i)=>button('move',['←','前进','→','下降','后退','上升'][i],'','Key'+k)).join('')}</div>
   <div class="status hud"><i></i><span id="status">正在载入星图</span></div>
-  <aside id="panel" hidden><div class="bar"><div><small id="kicker"></small><h2 id="heading" tabindex="-1"></h2></div>${button('dismiss','收起面板','close','','round')}</div><div id="content"></div></aside>
+  <aside id="panel" hidden><div class="bar">${button('back','返回','back','','prev')}<div><small id="kicker"></small><h2 id="heading" tabindex="-1"></h2></div>${button('homePage','主页','home','','panel-home')}${button('dismiss','收起面板','close','','round')}</div><div id="content"></div></aside>
   <div id="travel" hidden></div><aside id="replay" hidden></aside><div id="ritual" hidden></div>
   <div id="timeline" hidden></div>
   <button type="button" id="skip" data-u="skip">跳过动画</button>

@@ -1,9 +1,9 @@
 import {day,names,escape as E,kinds,sceneData,stamp} from './world.js';
 import {directors,surfaces,docked,season,coords,catalogNo} from './coordinates.js';
 import {frameFor} from './composer.js';
-import {button as b,select,group,note,row} from './components.js';
-import {list,atlas,photography} from './panels.js';
-import {edit} from './editor.js';
+import {button as b,select,group,note,row} from './components.js?v=quiet1';
+import {list,atlas,photography} from './panels.js?v=quiet1';
+import {edit} from './editor.js?v=quiet1';
 import {videoType} from './recording.js';
 const point=o=>coords(o).map(n=>n.toFixed(2)).join('   ');
 const isTarget=o=>!['signal','comet','wish'].includes(o.kind);
@@ -17,7 +17,7 @@ export function detailExtras(c,o,root){
   const controls=[];
   if(!c.timeline&&c.scene){
     if(surfaces[o.id]||o.id==='haven')controls.push(b('visit',o.id==='haven'?'进入 Haven 空间站':'降落 · '+surfaces[o.id],'flight',o.id,'primary'));
-    if(target&&isTarget(o))controls.push(b('sail','驾驶飞船前往','flight',o.id));
+    if(!c.simple&&target&&isTarget(o))controls.push(b('sail','驾驶飞船前往','flight',o.id));
     if(o.kind==='vessel'&&o.author===c.me)controls.push(b('launch','开始驾驶','flight'));
     if(o.kind==='exhibit')controls.push(b('gallery','走进展览','eye',id,'primary'));
     if(directors.includes(o.kind))controls.push(b('playFilm',o.kind==='exhibit'?'自动导览':'播放','play',id,'primary'));
@@ -27,7 +27,7 @@ export function detailExtras(c,o,root){
     if(o.kind==='creature')controls.push(b('pet','星灵伙伴','star'));
   }
   if(o.kind==='occasion'&&!c.timeline)controls.push(b('greet','寄一封祝福','mail',id));
-  const nav=target?group('坐标 · '+catalogNo(o),
+  const nav=target&&!c.simple?group('坐标 · '+catalogNo(o),
     note('标准起点    '+point(o))+'<small id="spatial"></small>'+
     note('固定标识    '+id+(o.created?' · 创建于 '+stamp(o.created):' · 初始天体'))+
     row(b('copy','复制内部链接','',id),!real&&!c.timeline?b('bookmark',o.pinned?'取消收藏':'收藏坐标','pin',o.id):'')):'';
@@ -62,7 +62,7 @@ export function journeys(c,el,signal){
   c.pet=()=>c.items().find(o=>o.id===lastPet&&o.kind==='creature')||mine('creature');
   function birth(doc){
     bar.hidden=!doc;clearTimeout(bornTimer);if(!doc)return;
-    bar.innerHTML=`<span>${E(doc.name)}<small>${E(doc.event)}　 ·　${E(catalogNo(doc))}</small></span>${b('skipBirth','跳过')}`;
+    bar.innerHTML=`<span>${E(doc.name)}<small>${c.simple?'已保存到「看看回忆」':E(doc.event)+' · '+E(catalogNo(doc))}</small></span>${b('skipBirth','跳过')}`;
     bornTimer=setTimeout(()=>bar.hidden=true,5000);
   }
   function sky(){
@@ -138,7 +138,7 @@ export function journeys(c,el,signal){
     }catch(err){
       if(!alive||turn!==serial)return;
       console.warn('Unable to load the selected scene',err);
-      if(!c.scene){el.classList.add('text-only');atlas(c);}
+      if(!c.scene){el.classList.add('text-only');if(!c.simple)atlas(c);}
       if(opts.movie)throw err;
       c.notify('三维场景暂不可用，仍可使用文字图鉴。');
     }finally{if(turn===serial){c.switching=false;el.classList.remove('crossing');}}
@@ -272,6 +272,7 @@ export function journeys(c,el,signal){
       ${visible.map(o=>row(b('open',o.name,'eye',o.id),b('adopt','让它跟随','flight',o.id))).join('')}</div>`);
   }
   function afterSave(id,kind,editing){
+    if(c.daily.afterSave(id,kind))return;
     if(!editing&&['star','planet','moon','occasion'].includes(kind)&&c.scene&&!c.scene.local){
       c.scene.focus(id);return;
     }
@@ -376,6 +377,7 @@ export function journeys(c,el,signal){
     return {pose:c.scene.pose(),...c.scene.helm?.transmit()};
   }
   function bindKeys(e){
+    if(c.simple)return;
     const k=e.code,btn=e.target;
     if(btn.matches('input,select,textarea,[contenteditable]')||e.ctrlKey||e.altKey||e.metaKey||e.repeat||c.editor)return;
     if(c.director){if(k==='Space'){e.preventDefault();c.director.pause();}return;}

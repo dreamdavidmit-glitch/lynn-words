@@ -4,13 +4,13 @@ class UniverseGate extends HTMLElement{
   connectedCallback(){
     if(this.childElementCount)return;
     const source=this.getAttribute('destination')==='care'?'care':'home';
-    this.innerHTML=`<button type="button" class="sky-portal" data-universe="${source}" aria-label="进入小小宇宙星图">
+    this.innerHTML=`<button type="button" class="sky-portal" data-universe="${source}" aria-label="进入小小宇宙">
         <span class="portal-title"><small><i></i>小小宇宙</small><strong lang="en">Our Little <em>Universe</em></strong></span>
-        <span class="portal-go">进入星图 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></span>
+        <span class="portal-go">进入宇宙 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></span>
       </button>
       <div class="quick-trips">
-        <button type="button" data-universe="${source}" data-trip="launch" aria-label="直接驾驶飞船"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 10 16-6-6 16-3-7zM11 13l9-9"/></svg>开飞船</button>
-        <button type="button" data-universe="${source}" data-trip="beach" aria-label="直接降落 Iris Bay 海岸"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15h20M6 15a6 6 0 0 1 12 0M5 19h14M12 3v2M4 6l1.6 1.6M20 6l-1.6 1.6"/></svg>去海岸</button>
+        <button type="button" data-universe="${source}" data-trip="memories" aria-label="看看回忆"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h6l3 2 3-2h6v14h-6l-3 2-3-2H3zM12 7v14"/></svg>看回忆</button>
+        <button type="button" data-universe="${source}" data-trip="write" aria-label="写回忆"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4l4 4L8 20l-5 1zM14 6l4 4"/></svg>写回忆</button>
       </div>`;
   }
 }
@@ -22,7 +22,7 @@ document.addEventListener('click',async e=>{
   opening=true;btn.setAttribute('aria-busy','true');
   try{
     if(document.fullscreenElement)await document.exitFullscreen();
-    const {openUniverse}=await import('./universe.js?v=orbit3');
+    const {openUniverse}=await import('./universe.js?v=quiet1');
     const deep=location.hash.match(/^#u=([a-z0-9-]{1,48})$/)?.[1];
     await openUniverse(btn.dataset.universe==='room',deep,btn.dataset.trip);
     if(deep)history.replaceState(null,'',location.pathname+location.search);

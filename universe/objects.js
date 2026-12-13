@@ -1,6 +1,7 @@
 import * as T from '../vendor/three/three.module.min.js';
-import {vessel,companion} from './craft.js';
-import * as S from './light.js';
+import {haven} from './haven.js';
+import {vessel,companion} from './craft.js?v=quiet1';
+import * as S from './light.js?v=quiet1';
 import {hash,position} from './world.js';
 const V=T.Vector3, C=T.Color, TAU=Math.PI*2;
 export function random(seed=33){
@@ -80,7 +81,7 @@ function haze(parent,radius,tint,strength,spikes=false){
     fragmentShader:`varying vec2 v;uniform vec3 tint;uniform float strength,spikes;
       void main(){float d=length(v)*2.;float a=pow(max(0.,1.-d),4.);
       float rays=exp(-abs(v.x)*216.)+exp(-abs(v.y)*164.);
-      gl_FragColor=vec4(tint,(a+spikes*.25*rays*max(0.,1.-d))*strength);}`
+      gl_FragColor=vec4(tint,(a+spikes*.12*rays*max(0.,1.-d))*strength);}`
   });
   return mesh(parent,new T.PlaneGeometry(radius*2,radius*2),mat);
 }
@@ -99,7 +100,7 @@ function annulus(parent,r,color,angle=0){
     const a=TAU*rnd(),l=r*(1.32+(.2+.52*rnd()+.16*Math.sin(i*.5))*.91);
     pts.push(l*Math.cos(a),(rnd()-.5)*r*.024,l*Math.sin(a));cols.push(c.r,c.g,c.b);ds.push(r*(rnd()*12+2));
   }
-  particles(group,pts,cols,ds,{opacity:.28});
+  particles(group,pts,cols,ds,{opacity:.124});
   group.rotation.x=.24;return group;
 }
 
@@ -126,7 +127,18 @@ function settlement(parent,build,forest,color){
   }
   if(build){
     block(island,[.158,.089,.108],0xe3ccac,[0,.081,.046]);
-    const roof=cylinder(island,0,.109,.074,color,[0,.158,.046],4);roof.rotation.y=Math.PI/4;roof.scale.set(1.27,1,.96);
+    const gable=new T.Shape();
+    gable.moveTo(-.081,0);gable.lineTo(.081,0);gable.lineTo(0,.066);gable.closePath();
+    mesh(island,new T.ExtrudeGeometry(gable,{depth:.109,bevelEnabled:false}),matte(0xb58268),0,.124,-.008);
+    for(const side of [-1,1]){
+      const roof=block(island,[.121,.009,.139],color,[.044*side,.16,.048]);roof.rotation.z=-side*.67;
+      const beam=block(island,[.122,.005,.006],0x704550,[.044*side,.156,.119]);beam.rotation.z=roof.rotation.z;
+      block(island,[.006,.086,.006],0x70505c,[side*.074,.083,.104]);
+    }
+    block(island,[.015,.061,.019],0x925f56,[.054,.164,.01]);
+    block(island,[.019,.005,.022],0x663e41,[.054,.193,.01]);
+    const loft=cylinder(island,.014,.014,.006,0xffcf79,[0,.144,.103]);
+    loft.rotation.x=Math.PI/2;loft.material.emissive.setHex(0xb46427);
     block(island,[.028,.06,.01],0x5b4160,[0,.067,.103]);
     for(const x of [-.051,.051])block(island,[.028,.031,.006],0xffd48c,[x,.088,.103],0xe79633);
     cylinder(island,.049,.054,.11,0xf5ddc2,[-.093,.09,-.011]);
@@ -141,27 +153,14 @@ function settlement(parent,build,forest,color){
 function machinery(g,k,a,r){
   g.scale.setScalar(r);
   if(k==='building'){settlement(g,true,true,a.color).scale.setScalar(3.8);return;}
+  if(k==='station'){haven(g,a.color);return;}
   const hull=a.material==='brushed'?0xb6a9a6:0xe3dfea;
-  if(k==='ship'){
-    const nose=cylinder(g,0,.36,1.3,hull,[0,.44,0]);nose.scale.z=.7;
-    for(const s of [-1,1]){
-      const wing=block(g,[.78,.065,.48],a.color,[s*.49,-.24,0]);wing.rotation.z=-s*.46;
-      cylinder(g,.14,.2,.48,0x827d93,[s*.29,-.36,0]);
-      const thrust=sphere(g,.135,a.air,[s*.29,-.62,0]);thrust.material.emissive.set(a.air);thrust.scale.y=1.85;
-    }
-    sphere(g,.17,0x314167,[0,.28,.16]);g.rotation.z=-.92;
-  }else{
-    cylinder(g,.25,.25,1.14,hull);block(g,[2.6,.075,.075],0xafa8bb);
-    for(const s of [-1,1]){
-      for(let i=0;i<5;i++)
-        block(g,[.174,.66,.046],i%2?0x323b6c:0x475984,[s*(.48+.194*i),0,0]);
-      cylinder(g,.29,.21,.14,a.color,[0,s*.48,0]);
-    }
-    if(k==='station'){
-      mesh(g,new T.TorusGeometry(.83,.087,12,64),matte(hull)).rotation.x=.84;
-      for(let i=0;i<8;i++)sphere(g,.088,a.color,[.83*Math.cos(i*TAU/8),.55*Math.sin(i*TAU/8),.61*Math.sin(i*TAU/8)]);
-    }else mesh(g,new T.SphereGeometry(.38,24,10,0,TAU,0,1.28),matte(a.color),0,.61,0).scale.y=.4;
+  cylinder(g,.25,.25,1.14,hull);block(g,[2.6,.075,.075],0xafa8bb);
+  for(const s of [-1,1]){
+    for(let i=0;i<5;i++)block(g,[.174,.66,.046],i%2?0x323b6c:0x475984,[s*(.48+.194*i),0,0]);
+    cylinder(g,.29,.21,.14,a.color,[0,s*.48,0]);
   }
+  mesh(g,new T.SphereGeometry(.38,24,10,0,TAU,0,1.28),matte(a.color),0,.61,0).scale.y=.4;
 }
 
 function debris(parent,r,col,belt=true){
@@ -213,14 +212,15 @@ export function environment(scene,grain,low){
   }
   const meteor=new T.Group();scene.add(meteor);
   trail(meteor,1.1,'#ffe4b8');
-  return (camera,t,settings)=>{
+  return (camera,t,settings,quiet=false)=>{
     dome.position.copy(camera.position);
-    skyMat.uniforms.festivalColor.value=settings.season==='christmas'?1:0;skyMat.uniforms.t.value=t;skyMat.uniforms.density.value=settings.density;
+    skyMat.uniforms.festivalColor.value=settings.season==='christmas'?1:0;skyMat.uniforms.t.value=t;skyMat.uniforms.density.value=settings.density*(quiet?.49:1);
+    for(const [i,layer] of layers.entries())layer.material.uniforms.opacity.value=(i===2?.3:.78)*(quiet?.59:1);
     field.position.copy(camera.position).multiplyScalar(.58);
     layers[1].rotation.z=Math.sin(t*.008)*.021;
     layers[2].rotation.y=t*.0018;
     const q=(t%29)/3.6;
-    meteor.visible=q<1&&!settings.reduce;
+    meteor.visible=!quiet&&q<1&&!settings.reduce;
     meteor.position.set(-36+q*69,21-20*q,-35);meteor.rotation.z=-.27;
   };
 }
@@ -241,7 +241,7 @@ export function makeBody(data,grain,low=false){
   tilt.rotation.z=T.MathUtils.degToRad(a.tilt||0);
   const seed=a.seed??hash(id)%127;
   const r=(position[id]?.[3]||(star?(k==='star'?.29:.18):k==='moon'?.39:k==='planet'?.94:.64))*a.size;
-  const u=uni({grain,seed,t:0,illumination:a.lux??1,reflectivity:a.metalness??.05,matte:a.roughness??.74,radiance:a.emissive??0,
+  const u=uni({grain,seed,ringed:a.rings?1:0,ringAxis:new V(0,1,0),t:0,illumination:a.lux??1,reflectivity:a.metalness??.05,matte:a.roughness??.74,radiance:a.emissive??0,
     lightHue:new C(a.lamp||'#fff9f1'),surfaceTex:null,useImage:0,detail:low?3:6,tint:new C(a.color),sea:new C(a.sea),air:new C(a.air),
     water:a.water,cloud:a.cloud,power:a.power,aurora:+!!a.polar,kind:Math.max(0,['garden','ice','desert','basalt','gas'].indexOf(a.material)),
     variant:a.material==='pearl'?1:0});
@@ -266,7 +266,7 @@ export function makeBody(data,grain,low=false){
     particles(spin,xyz,cs,ds,{opacity:.65});
     flare=mesh(spin,new T.TorusGeometry(.24*r,.009*r,6,38,Math.PI),
       new T.MeshBasicMaterial({color:a.color,transparent:true,depthWrite:false}),0,r*.97,0);
-  }else if(['ship','station','satellite','building'].includes(k)){
+  }else if(['station','satellite','building'].includes(k)){
     const craft=new T.Group();spin.add(craft);machinery(craft,k,a,r);
   }else if(k==='nebula'){galaxy(spin,r*2,a.color,1700,seed);}
   else if(k==='belt')debris(tilt,r,a.color);
@@ -275,7 +275,10 @@ export function makeBody(data,grain,low=false){
     lod(spin,r,shader(u,S.surface));
     if(a.cloud>.01)clouds=lod(tilt,r*1.012,shader(u,S.clouds,{transparent:true,depthWrite:false}));
     lod(tilt,r*(1+.049*(a.atmosphere??1)),shader(u,S.rim,{side:T.BackSide,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));
-    if(a.rings)ring=annulus(tilt,r,a.air,a.tilt);
+    if(a.rings){
+      ring=annulus(tilt,r,a.air,a.tilt);
+      u.ringAxis.value.applyQuaternion(ring.quaternion).applyQuaternion(tilt.quaternion);
+    }
     if(a.buildings||a.forest){
       const base=new T.Group();spin.add(base);
       const anchor=new V(-.34,.58,.74).normalize();
@@ -298,7 +301,7 @@ export function makeBody(data,grain,low=false){
       if(ring)ring.rotation.y=time*.007;
       if(land)land.visible=dist<r*14;
       if(halo){
-        halo.material.uniforms.strength.value=a.power*(1.1+Math.min(1,dist/(r*12))*.73+.08*Math.sin(time*.72+seed));
+        halo.material.uniforms.strength.value=a.power*(.78+Math.min(1,dist/(r*12))*.58+.045*Math.sin(time*.72+seed));
         flare.material.opacity=Math.pow(Math.max(0,Math.sin(time*.36+seed)),7)*.72;
       }
       satellites.forEach((m,i)=>{
