@@ -230,7 +230,7 @@ shell(heading(E(d.title),`${E(label)} · ${s.index+1} / ${s.ids.length}${s.allId
 function settings(){let v=state.settings; shell(heading('按你的节奏来','这里设置长期目标。每天的学习量仍可在首页调整。','PREFERENCES')+`<form id="settings-form" class="settings-grid"><section class="panel"><h2>📅 学习安排</h2>${[['dailyTarget','每日新词基准（会智能上下调整）',5,200],['batchSize','每组几个词',5,30],['delayMinutes','多少分钟后突击复测',5,120]].map(([k,l,min,max])=>`<label class="field">${l}<input name="${k}" type="number" inputmode="numeric" min="${min}" max="${max}" value="${v[k]}" required></label>`).join('')}<p class="help">不用每天手动改。首页会结合最近正确率、到期复习量和学习时长，给出当天三个更合适的任务量。</p></section><section class="panel"><h2>🔊 读音</h2><label class="check big-check"><input name="autoPlay" type="checkbox" ${v.autoPlay!==false?'checked':''}>翻到新词、答完题时自动读一遍</label><label class="field">口音<select name="accent"><option value="en-US" ${v.accent==='en-US'?'selected':''}>美式英语（用内置读音）</option><option value="en-GB" ${v.accent==='en-GB'?'selected':''}>英式英语（用浏览器自带朗读）</option></select></label><label class="field">语速<select name="rate">${[[.75,'慢一点'],[1,'正常'],[1.15,'快一点']].map(([r,n])=>`<option ${r===v.rate?'selected':''} value="${r}">${n}（${r} 倍）</option>`).join('')}</select></label><label class="field">浏览器朗读声音<select name="voiceURI"><option value="">自动选择</option>${Pronunciation.voices().map(w=>`<option value="${E(w.voiceURI)}" ${w.voiceURI===v.voiceURI?'selected':''}>${E(w.name)}</option>`).join('')}</select></label><p class="help">四级词库每个词都有内置美式读音；自己导入的词如果没有内置读音，会用浏览器自带的朗读。</p></section><div class="toolbar"><button type="submit" class="btn">保存设置</button>${B('试听一下','voice-test','','secondary')}</div></form><section class="panel" style="margin-top:25px"><h2>💾 备份你的词本</h2><p class="help">云端同步会帮助 Lynn 在不同设备继续学习；也建议偶尔导出一份完整备份，把词本、设置、打卡和进度另外保存一份。${isIOS?'在 iPad 上导出时会弹出分享面板，选“存储到文件”就好。':''}</p><div class="toolbar" style="margin-top:17px">${B('导出完整备份','export')}${B('导入备份','import-backup','','secondary')}<input hidden type="file" id="backup-file" accept="application/json,.json"></div></section><div class="about"><p>中文释义和四级标记来自 ECDICT（MIT），内置四级词库 3,849 词，不代表所有考试资料完全一样。<a href="ECDICT-LICENSE.txt">词典许可</a>。读音是微软 Edge 朗读的 Emma 美式神经语音合成，不是真人录音。</p><p>复习用的是自适应间隔：刚学完过一会儿突击复测，隔天到期再测。同一天反复答对、刚看过答案就答对，都不会直接拉长复习间隔。</p></div>`);}
 const plainShell=shell;
 shell=function(content){let x=christmas(),f=x?null:festival();if(route==='home'){let active=deck(),settings=todaySettings(),stats=active&&M.stats(active,settings);const banner=x?window.LynnChristmas?.banner?.(stats,settings):f?window.LynnFestivals?.banner?.(stats,settings):'';if(banner)content=content.replace('<section class="hero home-hello">',()=>banner+'<section class="hero home-hello">');}return plainShell(content);};
- function companionContext(){const d=deck(),plan=d?planInfo():null,stats=d?M.stats(d,todaySettings()):null;return{route,date:M.day(),mood:state.moodLog?.[M.day()]||null,plan:plan?{target:plan.target,selected:plan.selected,reason:plan.reason}:null,goalDone:!!(stats&&plan&&stats.newToday>=plan.target),newToday:stats?.newToday||0};}
+ function companionContext(){const d=deck(),plan=d?planInfo():null,stats=d?M.stats(d,todaySettings()):null;return{route,date:M.day(),mood:state.moodLog?.[M.beijingDay(Date.now())]||null,plan:plan?{target:plan.target,selected:plan.selected,reason:plan.reason}:null,goalDone:!!(stats&&plan&&stats.newToday>=plan.target),newToday:stats?.newToday||0};}
 let renderedDay='', renderedDue=0;
  // Keep home and report panels mounted while switching views so draft inputs survive.
 let homeView=new URLSearchParams(location.search).get('room-style')==='christmas'?'room':'today', reportView='week', studyOrigin='home';
@@ -292,7 +292,7 @@ function layoutPage(){
       const write=document.createElement('button');
       write.type='button';
       write.className='btn';
-      write.textContent=state.moodLog?.[M.day()]?'查看今日心情':'写下今天的心情';
+      write.textContent=state.moodLog?.[M.beijingDay(Date.now())]?'查看今日心情':'写下今天的心情';
       write.onclick=()=>{
         const card=main.querySelector('.mood-card');
         if(!card)return;
@@ -441,7 +441,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(replaci
 if(birthday())document.title='🎂 生日快乐 Lynn！· Lynn的小词窝';
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;if(state&&route==='home')render();});
 window.addEventListener('appinstalled',()=>{installPrompt=null;local.set('installTip',1);if(state)render();toast('小词窝已经安装到桌面啦 💜');});
- window.addEventListener('lynn-mood-submit',async event=>{if(replacing)return;try{let {level,note}=event.detail||{};const moodDraft=window.LynnLetters?.read('mood'),now=Date.now();let entry=M.recordMood(state,level,note,now),mode=M.moodMode(level);if(deck())M.setDailyPlan(state,mode,deck(),state.settings);if(!await save())return;window.LynnLetters?.clear('mood',moodDraft);render();try{await window.LynnSync?.saveMood?.(level,entry.note,M.day(now));}catch(_){}toast(mode==='light'?'今天的任务已经变轻，完成这些就可以休息啦 💜':mode==='sprint'?'收到今天的好状态，累了也可以随时停下来。':'按舒服的节奏走，今天不用赶。');}catch(err){toast(why(err));}});
+ window.addEventListener('lynn-mood-submit',async event=>{if(replacing)return;try{let {level,note,orbit}=event.detail||{};const moodDraft=window.LynnLetters?.read('mood'),now=Date.now(),date=M.beijingDay(now);let entry=M.recordMood(state,level,note,now,date),mode=M.moodMode(level);if(deck())M.setDailyPlan(state,mode,deck(),state.settings);if(!await save())return;window.LynnLetters?.clear('mood',moodDraft);render();try{
+    const saved=await window.LynnSync?.saveMood?.(level,entry.note,date);
+    if(!saved)return toast('心情已保存在本机，登录后可在心情日历同步星星。');
+    const message=await window.LynnMoodStar?.sync(date,...(await orbit||[]));
+    if(message)return toast(message);
+  }catch(_){return toast('心情已保存在本机，云端和星星未同步，请在心情日历重试。');}toast(mode==='light'?'今天的任务已经变轻，完成这些就可以休息啦 💜':mode==='sprint'?'收到今天的好状态，累了也可以随时停下来。':'按舒服的节奏走，今天不用赶。');}catch(err){toast(why(err));}});
 function start(kind, items) {
   clearAdvance();
   const weekly = kind === 'weekly';
@@ -474,7 +479,7 @@ function reviewV2(){review();let d=deck(),rescue=d?M.rescueWords(state,d):[];let
 window.LynnCalendarSave=async ({level,note,date})=>{
   if(replacing||!state||!window.LynnSync?.saveMood)throw Error('请先登录小词窝。');
   const entry=M.recordMood(state,level,note,Date.now(),date);
-  if(date===M.day()&&deck())M.setDailyPlan(state,M.moodMode(level),deck(),state.settings);
+  if(date===M.beijingDay(Date.now())&&deck())M.setDailyPlan(state,M.moodMode(level),deck(),state.settings);
   if(!await save())throw Error('本机保存失败，请保留草稿并重试。');
   if(!await window.LynnSync.saveMood(level,entry.note,date))throw Error('请重新登录后重试。');
 };

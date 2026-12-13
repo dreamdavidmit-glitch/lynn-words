@@ -2,13 +2,13 @@ import {names,kinds,defaults,sceneData,day,stamp,historical,uid,escape as E} fro
 import {top,button as b,note} from './components.js?v=quiet1';
 import {connect} from './api.js';
 import {soundscape} from './audio.js';
-import {edit} from './editor.js?v=learn6';
-import {inspect} from './details.js?v=learn6';
+import {edit} from './editor.js?v=hands7';
+import {inspect} from './details.js?v=hands7';
 import * as panels from './panels.js?v=sky5';
-import {journeys} from './journeys.js?v=learn6';
+import {journeys} from './journeys.js?v=hands7';
 import {extended} from './coordinates.js?v=sky5';
-import {completed,introduction} from './first-visit.js';
-import {everyday,welcome} from './everyday.js?v=learn6';
+import {completed,introduction} from './first-visit.js?v=hands7';
+import {everyday,welcome,mapBodies} from './everyday.js?v=hands7';
 const loadScene=()=>import('./scene.js?v=sky5');
 const payload=(o)=>o.key||o.id;
 const wait=n=>new Promise(resolve=>setTimeout(resolve,n));
@@ -20,7 +20,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
   dialog.append(shell);document.body.append(dialog);
   const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./universe.css?v=quiet1',import.meta.url);
   const ready=new Promise(done=>{css.onload=done;css.onerror=done;});
-  const basic=document.createElement('link');basic.rel='stylesheet';basic.href=new URL('./daily.css?v=learn6',import.meta.url);
+  const basic=document.createElement('link');basic.rel='stylesheet';basic.href=new URL('./daily.css?v=hands7',import.meta.url);
   const basicReady=new Promise(done=>{basic.onload=done;basic.onerror=done;});
   root.append(css,basic);
   const el=document.createElement('main');el.innerHTML=top+welcome;el.className='simple';root.append(el);
@@ -48,7 +48,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
   const api=c.api=connect(expire);
   c.savePref=savePref;
   const practice=replay=>introduction({who:c.me,host:el,signal:abort.signal,loadScene,settings,exit,replay});
-  c.replayIntro=()=>practice(true);
+  c.replayIntro=kind=>practice(kind);
   c.command=(a,id='')=>{if(alive&&!c.switching)action(a,id).catch(c.error);};
   const trips=journeys(c,el,abort.signal);
   c.run=action;c.stopTravel=trips.stop;c.daily=everyday(c,el,opts);
@@ -81,7 +81,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
     return !c.editor?.dirty||confirm('当前修改还没有保存。放弃这些修改？');
   }
   function closePanel(){
-    trips.beforeClose();c.tour.close();notice.hidden=true;
+    trips.beforeClose();notice.hidden=true;
     c.scene?.dates();clearMedia();c.viewing=null;c.panelUpdate=null;
     get('#content').replaceChildren();panel.hidden=true;
     el.classList.remove('open','folded');panel.className='';
@@ -133,8 +133,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
     if(c.simple&&c.scene&&!c.timeline){
       c.daily.reconcile();
       const solo=c.solo&&bodies.find(o=>o.id===c.solo);
-      const frame=solo?[solo]:bodies.map(o=>o.id!=='home'?o:
-        {...o,style:{...o.style,rings:true,tilt:21,rotationX:6,air:'#c4b8ff',color:'#a38ed2',sea:'#253479',spin:.026,cloud:.39,buildings:false,forest:false}});
+      const frame=solo?[solo]:mapBodies(bodies);
       c.scene.set(frame,solo?[]:lines,born);
     }else c.scene?.set(bodies,lines,born);
     el.classList.toggle('reduced',settings.reduce);callout();
@@ -307,7 +306,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
     if(a==='memories'){c.filters={kind:'star'};return panels.atlas(c);}
     if(a==='mail')return panels.postOffice(c);
     if(a==='build')return panels.construction(c);
-    if(a==='settings'){panels.preferences(c);c.tour.attach('settings');return;}
+    if(a==='settings'){panels.preferences(c);return;}
     if(a==='savePref')return savePref();
     if(a==='export'||a==='mine')return panels.mine(c,a==='export');
     if(a==='photo')return panels.photography(c);

@@ -3,7 +3,7 @@ import {directors,surfaces,docked,season,coords,catalogNo} from './coordinates.j
 import {frameFor} from './composer.js';
 import {button as b,select,group,note,row} from './components.js?v=quiet1';
 import {list,atlas,photography} from './panels.js?v=sky5';
-import {edit} from './editor.js?v=learn6';
+import {edit} from './editor.js?v=hands7';
 import {videoType} from './recording.js';
 const point=o=>coords(o).map(n=>n.toFixed(2)).join('   ');
 const isTarget=o=>!['signal','comet','wish'].includes(o.kind);

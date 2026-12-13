@@ -1,6 +1,7 @@
+import {linkedMood} from './mood-star.js?v=hands7';
 import {escape as E,kinds,stamp,names,day} from './world.js?v=sky5';
 import {row,button as b,note} from './components.js?v=quiet1';
-import {detailExtras} from './journeys.js?v=learn6';
+import {detailExtras} from './journeys.js?v=hands7';
 import {list} from './panels.js?v=sky5';
 const explanations={
   home:'云层下有一间紫色屋顶的小屋。靠近观测台，沿着山脊降落。',
@@ -23,7 +24,7 @@ function story(c,doc,host){
     ${d.url?`<a href="${E(d.url)}" target="_blank" rel="noreferrer noopener">查看相关链接 ↗</a>`:''}
     <div class="attachments"></div>
     ${doc.style.link&&c.find(doc.style.link)?b('open','前往 '+c.find(doc.style.link).name,'star',doc.style.link):''}
-    ${controls?row(mail?'':b('edit','编辑','edit',doc.id),
+    ${controls?row(mail?'':linkedMood(doc)?note('自动同步 · 在小词窝的心情日历编辑这一天。'):b('edit','编辑','edit',doc.id),
       mail||doc.audience==='private'?'':b('revoke','撤回分享','',doc.id),
       b('delete',mail?(doc.delivery>c.now()||!doc.agreed?'取消寄送':'撤回寄件'):'删除','',doc.id,'danger')):''}`;
   host.append(el);

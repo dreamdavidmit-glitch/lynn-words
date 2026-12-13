@@ -2,7 +2,7 @@ import {uid,escape as E,day,stamp,names,kinds,regions,categories,freshStyle,stru
 import {button as b,field,area,select,range,toggle,row,note,group,palette,read} from './components.js?v=quiet1';
 import {journal,safeModel} from './composer.js';
 import {directors} from './coordinates.js?v=sky5';
-import {quickForm} from './quick-form.js?v=sky5';
+import {quickForm} from './quick-form.js?v=hands7';
 const nameBank={
   ship:['Wayfarer','Skylark','Kestrel'],planet:['雾汐星','月白星','琉璃星','暮云星'],moon:['皎月','弦月','微澜'],
   ring:['Halo','Frostline','Silk'],belt:['Silver Strand','Aster Drift'],station:['Port Sol','Solarium','Arbour'],
@@ -111,7 +111,6 @@ export function edit(ctx,kind,original=null,seed={}){
     form.querySelector('[data-u=clearRing]').hidden=!style.rings;
   }
   ringControls();
-  if(!original&&(kind==='comet'||kind==='planet'))ctx.tour.attach(kind);
   const error=msg=>{section.querySelector('#formError').textContent=msg;};
   const draft=()=>({...doc,id:personal?me:id,author:me,style:{...style,tags:[...style.tags]}});
   const setPreview=()=>{

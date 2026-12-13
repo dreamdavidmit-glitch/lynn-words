@@ -176,3 +176,12 @@
 .makeup-card input{width:6em;max-width:38vw;padding:8px;font-size:16px;border:1px solid #d8c6e3;border-radius:12px}
 .activity-day.is-manual{background:#f9e9ce;color:#774513;border:1px dashed #bd893a}
 .activity-day.is-manual small{display:block;font-size:10px}
+.mood-orbit.mood-orbit{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;margin:12px 0;padding:12px 14px;border:1px solid #a693d743;border-radius:15px;background:#ac8edf10;font:600 14px/1.55 system-ui;color:#674891}
+.mood-orbit.mood-orbit select{font:inherit;font-weight:500;max-width:100%;min-width:0;min-height:44px;padding:7px;border:1px solid #cbbce8;background:#fff;color:#58388a;border-radius:11px}
+.mood-orbit .orbit-info{grid-column:1/-1;font:400 13px/1.5 system-ui;color:#736384}
+@media(max-width:540px){.mood-orbit.mood-orbit{grid-template-columns:1fr}.mood-orbit.mood-orbit select{width:100%;font-size:16px}}
+
+.mood-cal-entry .calendar-star{background:none;border:0;color:var(--daily-accent);font-weight:600;min-height:44px;padding:5px 8px;cursor:pointer}
+.mood-cal-entry:has(.calendar-editor) .calendar-star{display:none}
+:is(.dark,[data-theme=dark]) .mood-orbit.mood-orbit{color:#e9dbff;background:#322541}
+:is(.dark,[data-theme=dark]) .mood-orbit .orbit-info{color:#d5c5e4}

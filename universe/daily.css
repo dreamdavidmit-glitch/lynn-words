@@ -153,74 +153,44 @@ main[aria-busy=true] :is(#welcome nav,.map-help,.quiet-top [data-u=more],#skip){
 main[aria-busy=true] #welcome::after{content:"正在打开小小宇宙…";display:block;text-align:center;color:#d8cde9;margin:24px 0}
 main[aria-busy=true] #veil{background:linear-gradient(90deg,#09061a91,transparent),url(halo.webp) 70% center/cover}
 
-.coach{flex:none;margin:0 14px;padding:10px 5px 0;border-bottom:1px solid #e2d1ff35;color:#f2e9ff}
-.coach small{font-size:12px;color:#f3d6a4;white-space:nowrap;letter-spacing:.05em}
-.coach>div{display:flex;gap:12px;align-items:baseline;font-size:14px;line-height:1.55}
-.coach .steps{align-items:center;gap:5px}
-.coach .steps button{background:none;color:#dcccf8;border:0;padding:4px 9px;font-size:14px}
-.coach .steps button:first-child{margin-right:auto;color:#c1bbd6;padding-left:0}
-.coach .steps button:last-child{color:#ffdfa7;font-weight:600}
-.guided{outline:2px solid #ebc68fd9;outline-offset:4px;border-radius:10px}
-.keyboard .coach{display:none}
+/* A fixed cue above an isolated instance of the real controls. */
+.workshop{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);background:#100d21;color:#f6f1ff;font:15px/1.5 system-ui,sans-serif;--edge:#ffffff24;--dim:#b6abce}
+.mentor{background:linear-gradient(110deg,#221837,#17152d);border-bottom:1px solid #c7acff2a;padding:max(5px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));z-index:2}
+.mentor>*{max-width:820px;margin-inline:auto}
+.lesson-row,.cue{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lesson-row b{font-weight:550;font-size:14px;color:#ffdc9e;text-align:center}
+.lesson-row button{padding:0;border:0;background:transparent;color:#c9bbde;font-size:13px;min-height:44px;flex:none}
+.progress{height:3px;border-radius:4px;background:#f4eaff1f;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#be9efc,#fad8a3)}
+.cue{padding-top:10px}.cue button{min-height:44px;flex:none}
+.instruction{font-weight:600;font-size:clamp(16px,2vw,19px);letter-spacing:0;outline:0}
+.practice-note{font-size:13px;color:#c8badf;margin-top:4px}
+main.training{position:relative;inset:auto;min-height:0;min-width:0}
+.training.no-render #veil{background:linear-gradient(#100b1d80,#100b1d11),url(halo.webp) center/cover}
+.training .practice-focus{outline:2px solid #ffda91!important;outline-offset:3px;border-radius:13px;box-shadow:0 0 20px #edbc7724}
+.training button[inert]:not(.sky-label){opacity:.55}
+.training #content .preview{position:relative;top:auto}
+.training #content .save-row{bottom:-2px;padding-block:10px}
+.training #content .media-edit img{max-width:100%;max-height:110px;border-radius:9px}
+.training #panel{max-height:calc(100% - 16px)}
+.training .swatches.practice-focus{outline-offset:5px}
+.training.keyboard .preview{display:none}
+.training.keyboard .save-row{position:relative}
+.training #content .media-edit:has(img){display:flex;flex-direction:column}
+.training .swatches.practice-focus button{opacity:1}
+.training .swatches.practice-focus button:hover{border-color:#ffda91}
+@media(max-width:760px){
+ .training #panel{inset:auto 0 0;width:100%;max-height:calc(100% - 10px)}
+ .training #panel.editing{height:calc(100% - 5px)}
+ .training #content{padding-inline:17px}
+ .training #content :is(input,select,textarea){font-size:16px}
+ .lesson-row{gap:5px}.lesson-row b{font-size:12px}.cue button{padding-inline:11px}
+ .training #content .save-row{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+}
 @media(max-height:530px){
- .coach{display:flex;gap:6px;align-items:center;padding-top:0}
- .coach>div{font-size:12px;gap:4px}.coach small{display:none}
- .coach .steps{gap:0;flex:none}.coach .steps button{padding-inline:5px;font-size:12px}
-}
-
-/* Isolated practice screen. Only the middle scrolls on very short displays. */
-.first-visit{
-  --edge:#dacdff38;--dim:#c2b9d7;--lilac:#d7c5ff;--ink:#f8f4ff;
-  position:absolute;inset:0;z-index:20;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;
-  background:radial-gradient(ellipse at 20% 32%,#251c47,transparent 58%),#0d0b1d;
-  padding:max(16px,env(safe-area-inset-top)) max(5vw,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(5vw,env(safe-area-inset-left));
-  font:15px/1.65 system-ui,"PingFang SC","Microsoft Yahei",sans-serif;color:var(--ink);color-scheme:dark
-}
-.first-visit>div{width:min(100%,1060px);margin-inline:auto}
-.first-visit button{min-height:46px;font-size:15px}
-.intro-top,.intro-bottom,.intro-bottom>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.intro-top span{color:#c9bee2;font-size:14px}
-.intro-top b{font-variant-numeric:tabular-nums;color:#f7dcaa}
-.intro-top .intro-out{padding:4px 0;border:0;background:transparent;color:#d9cee8}
-.intro-out svg{width:16px}
-.intro-track{display:flex;gap:6px;padding:8px 0 0}
-.intro-track i{height:3px;flex:1;background:#ffffff1c;border-radius:10px}
-.intro-track .lit{background:#d1b8f9}
-.intro-body{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;overflow:auto;overscroll-behavior:contain;gap:5%;padding:18px 0}
-.intro-stage{position:relative;width:100%;height:min(52vh,400px);background:url(halo.webp) 67% center/cover;mask-image:radial-gradient(ellipse,#000 44%,transparent 72%)}
-.intro-stage canvas{width:100%;height:100%;display:block}
-.intro-copy{padding:6px}
-.first-visit h2{font:500 clamp(28px,3.6vw,43px)/1.35 'Songti SC','STSong','SimSun',serif;letter-spacing:.045em}
-.first-visit h2:focus{outline:0}
-.intro-path{color:#f6d7a0;margin:9px 0 16px;font-size:14px;white-space:pre-wrap}
-.intro-copy p{color:#e7e0f5;font-size:16px;line-height:1.85}
-.intro-picks{display:flex;gap:8px;margin:22px 0 11px}
-.intro-picks button{flex:1;padding:7px 5px}
-.intro-picks [aria-pressed=true]{background:#a58ce33d;border-color:#d7beff;color:#faf3ff}
-.intro-result{min-height:3.4em;color:#c7bddc;font-size:14px}
-.intro-bottom{padding-top:14px;border-top:1px solid #ffffff17}
-.intro-bottom .intro-next{min-width:170px}
-@media(max-width:700px) and (orientation:portrait){
- .first-visit{padding-block:max(6px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom))}
- .intro-body{display:block;padding:0 0 12px}
- .intro-stage{height:clamp(120px,30dvh,300px)}
- .intro-copy{padding:0 4px}
- .intro-path{margin:5px 0 10px}
- .intro-picks{margin:14px 0 8px;gap:5px}
- .intro-picks button{font-size:14px}
- .intro-bottom{flex-direction:column;padding-top:9px}
- .intro-bottom>div{width:100%}.intro-bottom .intro-next{flex:1}
-}
-@media(max-height:680px) and (orientation:portrait){
- .intro-stage{height:18dvh}.intro-copy p{font-size:14px;line-height:1.65}
- .intro-result{font-size:13px}.intro-picks{margin:9px 0 5px}
-}
-@media(max-height:540px) and (orientation:landscape){
- .first-visit{padding-block:0 max(5px,env(safe-area-inset-bottom))}
- .intro-body{grid-template-columns:34% 1fr;gap:3%;padding:4px 0}
- .intro-track{padding:0}.intro-bottom{padding-top:4px}
- .intro-picks{margin:6px 0}.intro-path{margin:2px 0}
- .intro-copy p,.intro-result{font-size:13px;line-height:1.55}
- .intro-bottom .intro-next{min-width:110px}.intro-bottom>div{flex-shrink:0}
- .first-visit button{font-size:13px;min-height:44px;padding-inline:8px}
+ .mentor{padding-block:0 5px}.lesson-row button{min-height:35px}
+ .cue{padding-top:4px}.practice-note{font-size:12px;margin:0}.instruction{font-size:14px}
+ .training #panel .bar{padding-block:1px}
+ .training #content .save-row:not(:has(.practice-focus)){position:relative}
+ .training .title-page,.training .map-help{display:none}
 }

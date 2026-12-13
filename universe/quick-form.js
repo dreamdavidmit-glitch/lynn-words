@@ -80,7 +80,6 @@ export function quickForm(ctx,form,doc,style,original,apply){
   }
   advanced.insertAdjacentHTML('beforeend',note('附件可用照片、音频或短片。最多 8 份，影音每份不超过 6 MB。'));
   form.replaceChildren(...pieces,extra,error,save);
-  if(!original||planet)ctx.tour.attach(kind);
   function sync(){
     if(!planet)return;
     flags.firstChild.setAttribute('aria-pressed',!!style.rings);

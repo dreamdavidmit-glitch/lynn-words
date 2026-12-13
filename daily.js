@@ -276,6 +276,52 @@
     };
     return box;
   }
+  const role=care?'david':'lynn';
+  const links=async()=> (await import('./universe/mood-star.js?v=hands7')).moodLinks(role);
+  async function syncMood(date,choice,expected){
+    let client;
+    try{
+      client=await links();
+      return await client.sync(date,choice,expected);
+    }catch(error){
+      return '心情星未同步，原星星可能仍可见。'+(error.message||'请在日历重试。');
+    }finally{client?.close();}
+  }
+  function starField(form,date,anchor){
+    const box=node('label');box.className='mood-orbit';
+    box.innerHTML='<span>✧ 把这天的心情变成星星</span><select data-mood-star aria-label="心情星可见范围"><option value="off">不生成星星</option><option value="private">生成 · 仅自己可见</option><option value="shared">生成 · 双方共享</option></select><span class="orbit-info">只影响小小宇宙，心情日历的分享范围不变。</span>';
+    anchor.before(box);
+    const select=box.querySelector('select'),hint=box.lastChild;
+    let pending,run=0,original,initial='off';
+    function explain(){
+      hint.textContent=select.value==='off'?(original?'保存后移除这颗自动生成的星，保留日历记录。':'不影响心情日历原有的分享范围。'):
+        '保存后在「看看回忆」搜“心情”。再改这天的记录，星星也会更新。';
+    }
+    select.onchange=explain;
+    function load(day){
+      const current=++run;let client;
+      original=undefined;select.disabled=true;select.value=initial='off';hint.textContent='正在查看星星…';
+      pending=links().then(async api=>{
+        client=api;
+        const found=await api.find(day);
+        if(current!==run)return;
+        original=found||null;
+        select.value=initial=found?.audience||'off';
+        if(found)select.options[0].textContent='移除心情星';
+        else select.options[0].textContent='不生成星星';
+        explain();
+      }).catch(()=>{if(current===run)hint.textContent='未读到星星，保存时将保留原设置。';})
+        .finally(()=>{client?.close();if(current===run)select.disabled=false;});
+    }
+    if(date)load(date);
+    return {load,changed:()=>select.value!==initial,
+      async snapshot(){
+        const value=select.value,waiting=select.disabled;
+        await pending;
+        return [waiting||(original===undefined&&value==='off')?'':value,original];
+      }};
+  }
+  window.LynnMoodStar={sync:syncMood,field:starField};
   const moodChoices={exhausted:['😴','超级累'],tired:['🌙','有点累'],low:['🌧️','心情低落'],okay:['☁️','还可以'],good:['✨','状态很好'],excited:['🌈','超开心']};
   const moodBadge=level=>{
     const [icon,title]=moodChoices[level],item=node('strong',icon+' '+title);
@@ -332,6 +378,7 @@
       const form=node('form');form.className='calendar-editor';
       form.innerHTML='<div class="david-mood-options">'+moodOptions()+'</div><textarea rows="3" aria-label="心情文字" placeholder="想给这一天留点什么？"></textarea><div><button type="submit">保存心情</button> <button type="button">取消</button></div><small role="status"></small>';
       const field=form.querySelector('textarea'),status=form.querySelector('small'),draft=drafts.get(date)||value;
+      const orbit=starField(form,date,field.nextElementSibling);
       field.value=draft?.note||'';
       for(const radio of form.elements.level)radio.checked=radio.value===draft?.level;
       const data=()=>({level:form.elements.level.value||null,note:field.value.trim()});
@@ -342,18 +389,21 @@
         const item=data();
         if(!item.level&&(!care||!item.note)){status.textContent='请选择心情。';return;}
         posting=true;status.textContent='正在保存…';
+        const choice=orbit.snapshot();
         for(const el of form.elements)el.disabled=true;
         try{
+          let saved;
           if(care){
-            const saved=await api(davidPath,{method:'PUT',...jsonBody({day:date,calendarEdit:true,...item})});
+            saved=await api(davidPath,{method:'PUT',...jsonBody({day:date,calendarEdit:true,...item})});
             if(saved.day!==date)throw Error('日期不一致，请刷新重试。');
-            section.dispatchEvent(new CustomEvent('calendar-saved',{detail:saved}));
           }else await window.LynnCalendarSave({...item,date});
+          const message=await syncMood(date,...await choice);
+          if(care)section.dispatchEvent(new CustomEvent('calendar-saved',{detail:saved}));
           drafts.delete(date);editing='';
           if(section.isConnected&&selected===date){
             shownDetail='';await load(month,{quiet:true});
-            if(!form.isConnected)feedback.textContent=date+' 的心情已保存。';
-            else {form.remove();button.hidden=false;feedback.textContent='已保存，重新选择日期可查看。';}
+            if(!form.isConnected)feedback.textContent=date+' 的心情已保存。'+message;
+            else {form.remove();button.hidden=false;feedback.textContent='已保存，重新选择日期可查看。'+message;}
           }
         }catch(err){status.textContent=err.message||'保存失败，请重试。';}
         finally{posting=false;for(const el of form.elements)el.disabled=false;}
@@ -385,6 +435,23 @@
           return article;
         });
         display.replaceChildren(node('h3',date.replaceAll('-',' / ')),...entries);
+        // Look up only links visible to this account. A failed lookup must not hide the diary.
+        if(Object.values(result.entries).some(Boolean)){
+          links().then(async client=>{
+            try{
+              const stars=await client.visible(date);
+              if(turn!==dayGeneration||!section.isConnected||selected!==date)return;
+              for(const star of stars){
+                const article=display.querySelector('.mood-cal-entry.'+star.author);
+                if(!article||!result.entries[star.author])continue;
+                const go=node('button','✧ 查看心情星');
+                go.className='calendar-star';go.type='button';
+                go.dataset.universe=care?'care':'home';go.dataset.star=star.id;
+                article.append(go);
+              }
+            }finally{client.close();}
+          }).catch(()=>{});
+        }
         if(!quiet){retry.hidden=true;feedback.textContent='';}
       }catch(_){
         if(turn!==dayGeneration||!section.isConnected||quiet)return;
@@ -480,6 +547,7 @@
         box.innerHTML='<div class="daily-eyebrow">A LITTLE NOTE FROM DAVID</div><h2>David 的每日心情</h2><p>Care 在前台时，Lynn 能看到你在线和最近出现时间。心情只有点保存后才会分享。</p><form class="care-soft-form"><fieldset class="david-mood-picker"><legend>今天心里是什么天气？</legend><div class="david-mood-options"></div></fieldset><label>想跟 Lynn 说的话（可不填）<textarea name="note" rows="4" placeholder="今天忙完以后，路过了那家小店…"></textarea></label><div class="daily-actions"><button type="submit" disabled>保存并分享给 Lynn</button><button type="button" data-david-clear hidden>撤下今天的分享</button><button type="button" data-david-load hidden>重试读取</button></div></form><p role="status"></p>';
         box.querySelector('.david-mood-options').innerHTML=moodOptions();
         const form=box.querySelector('form'),field=form.elements.note,save=form.querySelector('[type=submit]'),clear=box.querySelector('[data-david-clear]'),retry=box.querySelector('[data-david-load]'),status=box.querySelector('[role=status]');
+        const orbit=starField(form,null,box.querySelector('.daily-actions'));
         davidCalendar=makeMoodCalendar();
         box.append(davidCalendar.section);
         let busy=false,loading=false,edits=0;
@@ -488,13 +556,13 @@
         const apply=mood=>{for(const radio of form.elements.level)radio.checked=radio.value===mood?.level;field.value=mood?.note||'';};
         const update=()=>{
           const value=field.value.trim(),pick=level();
-          save.disabled=busy||loading||!davidDay||(!pick&&!value)||(value===(davidSaved?.note||'')&&pick===(davidSaved?.level||null));
+          save.disabled=busy||loading||!davidDay||(!pick&&!value)||(!orbit.changed()&&value===(davidSaved?.note||'')&&pick===(davidSaved?.level||null));
           clear.hidden=!davidSaved;clear.disabled=busy||loading;
         };
         davidCalendar.section.addEventListener('calendar-saved',({detail})=>{
           if(detail.day!==davidDay)return;
           const clean=field.value.trim()===(davidSaved?.note||'')&&level()===(davidSaved?.level||null);
-          davidSaved=detail.mood;if(clean)apply(davidSaved);update();
+          davidSaved=detail.mood;orbit.load(detail.day);if(clean)apply(davidSaved);update();
         });
         const load=async()=>{
           if(busy||loading)return;
@@ -503,7 +571,7 @@
           try{
             const info=await api(davidPath);
             if(!current())return;
-            davidDay=info.day;davidSaved=info.mood;
+            davidDay=info.day;davidSaved=info.mood;orbit.load(info.day);
             if(clean&&edits===previous)apply(davidSaved);
             status.textContent='北京时间 '+davidDay+(davidSaved?' · 今天已分享':' · 今天还没有分享');
           }catch(error){if(current()){status.textContent=error.message;retry.hidden=false;}}
@@ -513,14 +581,17 @@
           if(busy||loading||!davidDay||!current())return;
           const before=edits,note=removing?'':field.value.trim(),pick=removing?null:level();
           if(!removing&&!pick&&!note)return;
+          const choice=orbit.snapshot();
           busy=true;update();status.textContent=removing?'正在撤下…':'正在保存…';
           try{
             const response=await request(davidPath,{method:'PUT',...jsonBody({day:davidDay,note,level:pick})});
             const next=await response.json();if(!current())return;
-            davidDay=next.day;davidSaved=next.mood;
+            const message=await syncMood(next.day,...(removing?['off']:await choice));
+            if(!current())return;
+            davidDay=next.day;davidSaved=next.mood;orbit.load(next.day);
             if(edits===before)apply(davidSaved);
             status.textContent=removing?'今天的分享已撤下。':'已保存，Lynn 的首页和心情日历都会更新。';
-            davidCalendar.refresh(true);
+            status.textContent+=message;davidCalendar.refresh(true);
           }catch(error){
             if(current()){status.textContent=error.message;retry.hidden=false;}
           }finally{busy=false;if(current())update();}

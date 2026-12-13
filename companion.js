@@ -186,7 +186,11 @@
     const target = document.querySelector('#app .today-card') || hero.nextElementSibling || hero;
     target.insertAdjacentElement('afterend', space);
     if (oldMood && !context.mood) space.querySelector('.mood-card').replaceWith(oldMood);
-    else root.LynnLetters?.mount(space.querySelector('.mood-form'), 'mood');
+    else {
+      const form=space.querySelector('.mood-form');
+      if(form)form.orbit=root.LynnMoodStar?.field(form,new Date(Date.now()+28800000).toISOString().slice(0,10),form.querySelector('[type=submit]'));
+      root.LynnLetters?.mount(form, 'mood');
+    }
     if (keepRoom) space.querySelector('[data-room-placeholder]').replaceWith(oldRoom);
     else {
       if (oldWish) space.querySelector('.room-wish').replaceWith(oldWish);
@@ -431,7 +435,7 @@
     }
     const form = event.target.closest('.mood-form'); if (!form) return;
     event.preventDefault(); const data = new FormData(form), level = String(data.get('level') || ''), note = String(data.get('note') || '').trim();
-    root.dispatchEvent(new CustomEvent('lynn-mood-submit', {detail:{level, note}}));
+    root.dispatchEvent(new CustomEvent('lynn-mood-submit', {detail:{level, note,orbit:form.orbit?.snapshot()}}));
   });
 
   document.addEventListener('change', async event => {

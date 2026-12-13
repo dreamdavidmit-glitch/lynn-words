@@ -1,4 +1,4 @@
-import {tutorials} from './tutorial.js?v=learn6';
+import {tutorials} from './tutorial.js?v=hands7';
 import {button as b,field,select,note,group} from './components.js?v=quiet1';
 import {escape as E,names,categories} from './world.js?v=sky5';
 
@@ -42,7 +42,7 @@ export function memories(c){
       prev=month;
       return section+`<button type="button" class="memory-item" data-u="open" data-id="${E(o.id)}">
         <i style="--light:${/^#[a-f0-9]{6}$/i.test(o.style.color)?o.style.color:'#f4cb9e'}"></i>
-        <span>${E(o.name)}<small>${E(o.event)}　${names[o.author]} · ${E(o.style.category)}</small></span>${o.pinned?'★':'›'}</button>`;
+        <span>${E(o.name)}<small>${E(o.event)}　${names[o.author]} · ${E(o.style.category)}${o.style.tags?.includes('心情')?' · #心情':''}</small></span>${o.pinned?'★':'›'}</button>`;
     }).join('')||note(word||f.category?'没有匹配的回忆，试试其他日期或名字。':f.sort==='pinned'?'在回忆里点「收藏」，以后就能在这里看到。':'写下第一段回忆，它会成为星空里的一颗星。');
   };
   root.oninput=e=>{f[e.target.name]=e.target.value;update();};
@@ -181,4 +181,9 @@ export function everyday(c,el,opts){
       return true;
     }
   };
+}
+
+export function mapBodies(bodies){
+  return bodies.map(o=>o.id!=='home'?o:
+        {...o,style:{...o.style,rings:true,tilt:21,rotationX:6,air:'#c4b8ff',color:'#a38ed2',sea:'#253479',spin:.026,cloud:.39,buildings:false,forest:false}});
 }

@@ -1,146 +1,160 @@
-import {initial,freshStyle} from './world.js?v=sky5';
-import {icon} from './components.js?v=quiet1';
+import {lessons} from './tutorial.js?v=hands7';
+import {practiceWorld} from './practice-world.js?v=hands7';
+import {stamp} from './world.js?v=sky5';
 
-// The walkthrough receives no API, editor or user records. All controls change examples only.
-const steps=[
-  {
-    title:'装扮我的星球',path:['首页','我的星球'],
-    text:'选好主题，试试开关星环和卫星。填好名字和介绍，选谁能看，再点「保存星球」。',
-    options:['星环','卫星'],toggles:true,
-    explain:([ring,moon])=>`星环${ring?'已开启':'已关闭'}，卫星${moon?'已开启':'已关闭'}。可以再点一次试试。`
-  },
-  {
-    title:'再造一颗行星',path:['自由探索','建造','行星'],
-    text:'给新行星起名，选好「所属星域」。在「光色与外观」里换材质，喜欢了就点「确认创建」。',
-    options:['山海','冰川','沙岩'],
-    explain:i=>['山海会生成海洋和陆地。','冰川会给地表铺上浅蓝色的冰层。','沙岩会生成暖金色的地表。'][i]+'位置可以用默认值。'
-  },
-  {
-    title:'把回忆变成星星',path:['看看回忆','写一段回忆'],
-    text:'写下名字和故事，可以加照片、改日期。选好「可见范围」再点「创建星星」。点星星就能重读。',
-    options:['仅自己可见','双方共享'],
-    explain:i=>i?'共享后，对方也可以读这段回忆、添加自己的视角。':'默认只有你自己能读到这段回忆。以后可以再分享。'
-  },
-  {
-    title:'寄一封彗星信',path:['更多','写彗星信'],
-    text:'写好标题和留言，选好时间，核对收件人后点「确认寄出」。短消息也可以用首页的「送束星光」。',
-    options:['现在送达','指定日期','两人约定'],
-    explain:i=>['立即寄出。收到的信在「更多 → 收到的星光与信件」里。','选好北京时间，到了那一刻对方才能看信。','先邀请对方确认日期。双方同意且时间到了，才能打开信。'][i]
-  },
-  {
-    title:'一起看星空',path:['自由探索','探索模式','共同探索'],
-    text:'点右上角的指南针，找到「共同探索」。发出邀请后，只有对方同意，才会临时共享镜头。',
-    options:['发出邀请','一起看','退出'],
-    explain:i=>['等待同意时，彼此看不到对方的镜头。','双方同意后，可以点「跟随对方」一起看同一颗星。','点「退出共同探索」即可停止共享，随时都能离开。'][i]
-  }
-];
 const memory=new Map();
+const keyFor=who=>'llu:'+who+':hands-on-v1';
 function read(key){
-  try{return localStorage.getItem(key)??memory.get(key);}catch{return memory.get(key);}
+  try{return memory.get(key)??localStorage.getItem(key);}catch{return memory.get(key);}
 }
 function write(key,value){
   memory.set(key,value);
   try{localStorage.setItem(key,value);}catch{}
 }
-const keyFor=who=>'llu:'+who+':first-visit-v1';
 export const completed=who=>read(keyFor(who))==='done';
 
-function sample(index,value){
-  const base=initial.find(b=>b.id===(index===4?'memory':'lynn'));
-  const style={...base.style,spin:.06};
-  if(index===0)return {...base,style:{...style,rings:value[0],moons:Number(value[1])}};
-  if(index===1)return {...base,kind:'planet',style:{...style,rings:false,material:['garden','ice','desert'][value],
-    color:['#a1c589','#cce4ff','#dea064'][value],sea:['#1b5280','#697aa2','#753f61'][value],polar:value===1,water:[.48,.32,.22][value]}};
-  if(index===4)return {...base,style:{...style,moons:value===1?2:1}};
-  return {id:'example',name:'星光',kind:index===2?'star':'comet',style:{...freshStyle('star','example'),color:index===2?'#ffcd89':'#afc9ff'}};
-}
-
-export function introduction({who,host,signal,loadScene,settings,exit,replay=false}){
-  const key=keyFor(who);
-  let index=replay?0:Number(read(key));
-  if(!Number.isInteger(index)||index<0||index>=steps.length)index=0;
-  const choices=[[false,false],0,0,0,0];
-  const page=document.createElement('section');
-  page.className='first-visit';
-  page.setAttribute('aria-labelledby','lesson-title');
-  page.innerHTML=`<div class="intro-top">
-    <button type="button" class="intro-out">${icon('back')}${replay?'返回教程':'退出宇宙'}</button>
-    <span>新手教程　<b></b></span></div>
-    <div class="intro-track" aria-hidden="true">${steps.map(()=>'<i></i>').join('')}</div>
-    <div class="intro-body">
-      <div class="intro-stage"><canvas aria-hidden="true"></canvas></div>
-      <div class="intro-copy">
-        <h2 id="lesson-title" tabindex="-1"></h2>
-        <div class="intro-path"></div>
-        <p></p>
-        <div class="intro-picks" role="group" aria-label="试一试"></div>
-        <div class="intro-result" role="status"></div>
-      </div>
-    </div>
-    <div class="intro-bottom">
-      <small>仅供练习，不会保存内容、寄信或发送邀请</small>
-      <div><button type="button" class="intro-back">上一步</button>
-      <button type="button" class="primary intro-next">下一步</button></div>
-    </div>`;
-  const get=sel=>page.querySelector(sel);
-  const canvas=get('canvas'),picks=get('.intro-picks');
-  const back=get('.intro-back'),next=get('.intro-next'),title=get('h2');
-  const prior=host.getRootNode().activeElement;
-  host.inert=true;host.after(page);
-  let preview,finished=false;
-  function paint(){
-    const item=steps[index],choice=choices[index];
-    for(const [i,btn] of [...picks.children].entries()){
-      const on=item.toggles?choice[i]:i===choice;
-      btn.setAttribute('aria-pressed',on);
-      btn.textContent=item.options[i]+(item.toggles?(on?'　开':'　关'):'');
-    }
-    get('.intro-result').textContent=item.explain(choice);
-    try{preview?.set([sample(index,choice)]);}catch{canvas.hidden=true;}
+export async function introduction({who,host,signal,loadScene,settings,exit,replay=false}){
+  const key=keyFor(who),single=replay&&replay!=='practice';
+  const course=single?[replay]:Object.keys(lessons).filter(k=>k!=='settings');
+  let chapter=replay?0:Math.max(0,course.indexOf(read(key))),index=0;
+  const live=host.getRootNode(),prior=live.activeElement;
+  const layer=document.createElement('div'),sandbox=layer.attachShadow({mode:'open'});
+  // Reusing the real panels in a separate tree keeps their ids and events isolated.
+  const ready=Array.from(live.querySelectorAll('link[rel=stylesheet]'),link=>new Promise(resolve=>{
+    const clone=link.cloneNode();clone.onload=clone.onerror=resolve;sandbox.append(clone);
+  }));
+  const page=document.createElement('section');page.className='workshop';
+  page.innerHTML=`<div class="mentor">
+    <div class="lesson-row"><button class="practice-out">${replay?'返回教程':'退出宇宙'}</button>
+      <b></b><button class="restart">重练本节</button></div>
+    <div class="progress"><i></i></div>
+    <div class="cue"><div aria-live="polite"><h2 class="instruction" id="guide" tabindex="-1"></h2>
+      <p class="practice-note"></p></div><button class="primary use-example" hidden></button></div>
+    </div><main class="training simple"></main>`;
+  host.inert=true;host.hidden=true;host.after(layer);sandbox.append(page);
+  const get=s=>page.querySelector(s),world=get('main'),note=get('.practice-note'),use=get('.use-example');
+  const courseTitle=get('b'),instruction=get('.instruction');
+  await Promise.all(ready);
+  if(signal.aborted){layer.remove();return false;}
+  const trial=practiceWorld(world,who,settings,loadScene);
+  let step,targets=[],busy=false,done=false,finished=false;
+  const allowed=el=>targets.some(t=>t.contains(el)||t.closest('label')?.contains(el));
+  function position(){
+    const box=get('#content'),focus=get('.practice-focus');
+    if(!focus||!box.contains(focus)||focus.closest('.save-row,.bar'))return;
+    const rect=focus.getBoundingClientRect(),area=box.getBoundingClientRect();
+    const space=area.height-(get('.save-row')?.offsetHeight||0);
+    if(rect.bottom>area.top+space-10||rect.top<area.top+10)
+      box.scrollTop+=rect.top-area.top-Math.max(10,(space-rect.height)/2);
   }
-  function render(){
-    const item=steps[index];
-    get('b').textContent=`${index+1} / ${steps.length}`;
-    page.querySelectorAll('.intro-track i').forEach((bar,i)=>bar.classList.toggle('lit',i<=index));
-    title.textContent=item.title;
-    get('.intro-path').textContent=item.path.join('  ›  ');
-    get('p').textContent=item.text;
-    picks.replaceChildren(...item.options.map((_,i)=>{
-      const btn=document.createElement('button');btn.type='button';
-      btn.onclick=()=>{
-        if(item.toggles)choices[index][i]=!choices[index][i];
-        else choices[index]=i;
-        paint();
-      };
-      return btn;
-    }));
-    back.hidden=!index;
-    next.textContent=index===steps.length-1?(replay?'完成复习':'完成教程，进入宇宙'):'下一步';
-    paint();get('.intro-body').scrollTop=0;title.focus({preventScroll:true});
-    if(!replay)write(key,String(index));
+  const resize=new ResizeObserver(position);resize.observe(world);
+  const viewport=window.visualViewport;
+  function fit(){
+    const keyboard=viewport?.scale===1&&viewport.height<innerHeight-85;
+    page.style.height=keyboard?viewport.height+'px':'';
+    page.style.top=keyboard?viewport.offsetTop+'px':'';
+    world.classList.toggle('keyboard',keyboard);
+    position();
+  }
+  viewport?.addEventListener('resize',fit);
+  viewport?.addEventListener('scroll',fit);
+  function highlight(message=''){
+    const [name,steps]=lessons[course[chapter]];
+    step=steps[index];
+    courseTitle.textContent=(single?'':(chapter+1)+' / '+course.length+'　')+name;
+    get('.progress i').style.width=100*(chapter+(index+1)/steps.length)/course.length+'%';
+    instruction.textContent=step.text;
+    note.textContent=(message||'练习不会保存或发送')+'　·　第 '+(index+1)+' / '+steps.length+' 步';
+    world.querySelectorAll('.practice-focus').forEach(el=>el.classList.remove('practice-focus'));
+    targets=[...world.querySelectorAll(step.selector)];
+    for(const t of targets){
+      for(let el=t.parentElement;el&&el!==world;el=el.parentElement)if(el.tagName==='DETAILS')el.open=true;
+      (t.closest('label,.swatches')||t).classList.add('practice-focus');t.setAttribute('aria-describedby','guide');
+    }
+    for(const el of world.querySelectorAll('button, input, textarea, select, a, canvas, summary'))el.inert=!allowed(el);
+    use.hidden=!step.example;use.textContent='用示例';
+    instruction.focus({preventScroll:true});
+    position();requestAnimationFrame(position);
+    if(!targets.length)note.textContent='页面没有打开，请点「重练本节」。';
+  }
+  function start(message){
+    index=0;if(!replay)write(key,course[chapter]);
+    trial.reset();highlight(message);
+  }
+  async function advance(){
+    if(busy||done||finished)return;
+    busy=true;
+    try{
+      await trial.display(step.view);
+      if(finished)return;
+      if(++index<lessons[course[chapter]][1].length){highlight();return;}
+      if(++chapter<course.length){start('✓ 上一节练好了，本节仍是模拟');return;}
+      done=true;world.inert=true;get('.restart').hidden=true;
+      courseTitle.textContent='练习完成';
+      instruction.textContent=single?'练好了，随时可以回来再试。':'六节都练完了，去自己的宇宙看看吧。';
+      note.textContent='练习内容已清空，没有寄信或发送邀请。';
+      trial.reset();
+      use.hidden=false;use.textContent=replay?'返回教程':'进入宇宙';use.focus();
+    }catch(err){console.error(err);note.textContent='这一步没能打开，请重练本节。';}
+    finally{busy=false;}
   }
   return new Promise(resolve=>{
-    function finish(done){
+    function finish(ok){
       if(finished)return;
-      finished=true;signal.removeEventListener('abort',abort);
-      if(done&&!replay)write(key,'done');
-      page.remove();host.inert=false;
+      finished=true;signal.removeEventListener('abort',abort);resize.disconnect();
+      viewport?.removeEventListener('resize',fit);
+      viewport?.removeEventListener('scroll',fit);
+      if(ok&&!replay)write(key,'done');
+      trial.destroy();layer.remove();host.hidden=false;host.inert=false;
       if(replay)prior?.focus({preventScroll:true});
-      try{preview?.destroy();}finally{resolve(done);}
+      resolve(ok);
     }
     const abort=()=>finish(false);
     signal.addEventListener('abort',abort,{once:true});
-    get('.intro-out').onclick=()=>{if(replay)finish(false);else exit();};
+    get('.practice-out').onclick=()=>replay?finish(false):exit();
+    get('.restart').onclick=()=>{if(!busy&&!done)start();};
     page.onkeydown=e=>{
       if(e.key==='Escape'&&replay){e.preventDefault();e.stopPropagation();finish(false);}
+      if(e.key==='Enter'&&!e.isComposing&&step.example&&e.target.tagName==='INPUT'){
+        e.preventDefault();use.click();
+      }
     };
-    next.onclick=()=>{if(index===steps.length-1)return finish(true);index++;render();};
-    back.onclick=()=>{if(index>0){index--;render();}};
-    render();
-    loadScene().then(({createScene})=>{
-      if(finished)return;
-      preview=createScene(canvas,null,{...settings,quality:'low'},()=>{},true);
-      paint();
-    }).catch(()=>{canvas.hidden=true;});
+    world.addEventListener('click',e=>{
+      if(busy||done||!allowed(e.target)){
+        e.preventDefault();e.stopImmediatePropagation();
+        if(!busy&&!done){note.textContent='试试金色边框里的操作。';position();}
+        return;
+      }
+      if(e.target.closest('button')){
+        e.preventDefault();
+        // Let the real editor's click handler update the draft first.
+        world.addEventListener('click',advance,{once:true});
+      }
+    },true);
+    world.onchange=e=>{
+      if(!targets.includes(e.target)||step.example)return;
+      if(step.value&&e.target.value!==step.value){
+        note.textContent='再试一次，'+step.text;return;
+      }
+      advance();
+    };
+    world.oninput=e=>{
+      if(step.example&&targets.includes(e.target))use.textContent=e.target.value.trim()?'填好了':'用示例';
+    };
+    use.onclick=()=>{
+      if(busy)return;
+      if(done)return finish(true);
+      if(!step.example)return;
+      const target=targets[0];
+      if(!target.value.trim()){
+        target.value=step.example==='tomorrow'?stamp(Date.now()+86400000).replace(' ','T'):step.example;
+        target.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+      if(target.name==='deliver'&&!(Date.parse(target.value.slice(0,16)+':00+08:00')>Date.now())){
+        note.textContent='请选未来的北京时间，清空后可用示例。';return;
+      }
+      advance();
+    };
+    start();
   });
 }

@@ -73,7 +73,7 @@
     state.moodLog[date] = {level:bucket, ...(bucket!==level?{feeling:level}:{}), note: text, createdAt: now};
     const keys = Object.keys(state.moodLog).filter(validDay).sort();
     if (keys.length > 400) for (const old of keys.slice(0, keys.length - 400)) delete state.moodLog[old];
-    if(date===day(now))state.dailyPlan = null;
+    if(date===beijingDay(now))state.dailyPlan = null;
     return state.moodLog[date];
   }
   function cleanText(value, max, label, empty = true) {
