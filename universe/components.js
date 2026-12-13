@@ -34,7 +34,7 @@ export const palette={garden:'山海',ice:'冰川',desert:'沙岩',basalt:'玄�
 export const top=`<canvas id="cosmos" tabindex="0" aria-label="三维宇宙。拖动环绕，滚轮缩放。打开图鉴也可以浏览全部内容。"></canvas>
   <div id="labels"></div><div id="veil"></div>
   <header class="hud"><div class="identity">${button('exit','返回小词窝','back','','round')}
-    <div><strong>小小宇宙</strong><small title="Lynn’s Little World — Our Little Universe">OUR LITTLE UNIVERSE</small></div></div>
+    <div><strong lang="en">Our Little Universe</strong><small>LYNN’S LITTLE WORLD</small></div></div>
     <div class="tools">${button('mode','探索模式','mode','','round')}${button('photo','摄影','camera','','round')}${button('settings','设置','tune','','round')}</div>
   </header>
   <nav class="dock hud" aria-label="宇宙导航">

@@ -1,7 +1,14 @@
-import {uid,escape as E,day,stamp,names,kinds,regions,categories,freshStyle,structures,initial} from './world.js';
+import {uid,escape as E,day,stamp,names,kinds,regions,categories,freshStyle,structures,initial,hash} from './world.js';
 import {button as b,field,area,select,range,toggle,row,note,group,palette,read} from './components.js';
 import {journal,safeModel} from './composer.js';
 import {directors} from './coordinates.js';
+const nameBank={
+  ship:['Wayfarer','Skylark','Kestrel'],planet:['Isola','Serein','Elara','Avon'],moon:['Opal','Luma','Ciel'],
+  ring:['Halo','Frostline','Silk'],belt:['Silver Strand','Aster Drift'],station:['Port Sol','Solarium','Arbour'],
+  building:['Lantern House','Highland','Little Harbor'],satellite:['Scout','Beacon','Courier'],nebula:['Afterglow','Wisteria','Celadon'],
+  creature:['Pip','Fenn','Milo','Clover'],constellation:['Lyra','The Compass','Wild Swan'],
+  landmark:['Willow','Cedar','Saffron','Bluebell'],star:['Vega','Aria','Northlight','Dusk','Lark','Alba','Solis']
+};
 const mailKinds=['signal','comet'];
 const titleMap={star:'Create a Star',constellation:'Constellation Studio',entry:'Your Perspective',
   wish:'Shooting Star',comet:'Comet Post',signal:'Starlight',personal:'My Planet'};
@@ -13,7 +20,10 @@ export function edit(ctx,kind,original=null,seed={}){
     entry=kind==='entry',mail=mailKinds.includes(kind),planet=['personal','planet','moon'].includes(kind),
     physical=planet||structures.includes(kind);
   const base=personal?initial.find(o=>o.id===me):null;
-  const doc={id,kind,name:base?.name||'',event:day(now()),audience:mail?other:'private',
+  const options=nameBank[kind]||[];
+  let serial=hash(id)%Math.max(1,options.length);
+  const candidate=()=>options[serial++%options.length];
+  const doc={id,kind,name:base?.name||(star||constel?'':candidate()||''),event:day(now()),audience:mail?other:'private',
     detail:{text:'',url:'',files:[]},version:0,...original,...seed};
   const style=structuredClone({...freshStyle(kind,id),...base?.style,...original?.style,...seed.style});
   doc.style=style;doc.detail=structuredClone(doc.detail);doc.detail.files||=[];
@@ -26,11 +36,15 @@ export function edit(ctx,kind,original=null,seed={}){
   const section=show(original?'编辑'+kinds[kind]:entry?'写下我的视角':mail?kind==='signal'?'送一束星光':'寄一封彗星信':kind==='personal'?'我的星球':'创建'+kinds[kind],
     titleMap[kind]||'Universe Builder',`<form class="stack" id="construct">
     ${visual.includes(kind)&&ctx.scene?'<div class="preview"><canvas aria-label="实时 3D 预览"></canvas><small>LIVE · 实时预览</small></div>':''}
+    ${planet?'<div class="row halos">'+b('rollRing','生成星环','sky')+b('clearRing','移除星环')+'</div>':''}
     ${constel?`<div class="stack lines-editor">${note('在星图中依次点两颗自建恒星即可连线，也可以在下方选择。')}
       <div class="row">${select('起点','from',starOptions())}${select('终点','to',starOptions())}</div>
       ${b('edge','添加连线','add')}<div id="edgeList"></div>${b('fold','收起面板，在星图上选点','sky')}</div>`:''}
-    ${note(names[me]+(mail?'  →  '+names[other]:' · 创建者'))}
-    ${field(entry?'视角标题':mail?'标题':'名称','name',doc.name,'text','required maxlength="72" placeholder="给这段记忆起个名字"')}
+    ${star?'':note(names[me]+(mail?'  →  '+names[other]:' · 创建者'))}
+    <div class="row name-design">
+      ${field(entry?'视角标题':mail?'标题':'名称','name',doc.name,'text','required maxlength="72" placeholder="给这段记忆起个名字"')}
+      ${options.length&&!original?b('suggest','英文灵感','star'):''}
+    </div>
     ${!mail?row(field('纪念日期','event',doc.event,'date','required'),select('可见范围','audience',audience,doc.audience)):''}
     ${kind==='comet'?select('投递方式 · 北京时间','mode',{now:'现在送达',date:'指定日期',holiday:'节日送达',agreement:'两人约定日期'})+
       '<div id="schedule" hidden>'+select('选择节日','festival',{'12-25':'圣诞节','01-01':'元旦','12-24':'平安夜','10-01':'国庆节','custom':'其他日期'})+
@@ -51,7 +65,7 @@ export function edit(ctx,kind,original=null,seed={}){
       (planet?range('海陆比例','water',style.water)+range('云量','cloud',style.cloud)+range('卫星数量','moons',style.moons,0,4,1)+
         row(toggle('星环','rings',style.rings),toggle('极光','polar',style.polar))+
         row(toggle('小屋','buildings',style.buildings),toggle('树林','forest',style.forest)):'')
-      ),true):''}
+      ),!star):''}
     ${physical||star?group('位置与公转',
       note(kind==='building'?'建筑附着在所选星球上。方位决定经度，高度决定纬度。':'按星域中心定位。速度为零时位置固定。')+
       range('方位','angle',style.angle,-360,360,1)+range('高度','height',style.height,-18,18,.1)+
@@ -68,6 +82,29 @@ export function edit(ctx,kind,original=null,seed={}){
     ${b('cancel','取消')}<button class="primary" type="submit">${original?'保存修改':mail?'确认寄出':entry?'保存视角':'确认创建'}</button></div></form>`,'editing');
   let preview=null,alive=true,working=false,op=uid(),dirty=false,pending=[],undo=[],redo=[],frame=0,source='';
   const form=section.querySelector('form'),el=k=>form.elements.namedItem(k);
+  if(star){
+    form.classList.add('memory-form');
+    const name=el('name'),story=el('text').closest('label'),files=form.querySelector('.media-edit');
+    const date=el('event').closest('.row');
+    // Reorder the same controls so editing and validation keep one source of truth.
+    date.after(story,files);
+    const group=document.createElement('details');
+    group.innerHTML='<summary>分类、标签与分享选项</summary><div class="stack"></div>';
+    files.after(group);
+    group.querySelector('div').append(el('region').closest('.row'),el('tags').closest('label'),el('url').closest('label'),el('join').closest('label'));
+    name.placeholder='给这颗星起个名字';
+    el('text').placeholder='这一刻，有什么想记住的？';
+    files.querySelector('label').firstChild.textContent='＋ 添加照片、录音或短片';
+    form.querySelector('button[type=submit]').textContent=original?'保存修改':'点亮恒星';
+  }
+  function ringControls(){
+    if(!planet)return;
+    const button=form.querySelector('[data-u=rollRing]'),caption=style.rings?'换款星环':'生成星环';
+    button.querySelector('span').textContent=caption;
+    button.title=caption;button.setAttribute('aria-label',caption);
+    form.querySelector('[data-u=clearRing]').hidden=!style.rings;
+  }
+  ringControls();
   const error=msg=>{section.querySelector('#formError').textContent=msg;};
   const draft=()=>({...doc,id:personal?me:id,author:me,style:{...style,tags:[...style.tags]}});
   const setPreview=()=>{
@@ -93,7 +130,7 @@ export function edit(ctx,kind,original=null,seed={}){
         if(input.type==='range')input.previousElementSibling.value=input.value;
       }
     }
-    extras.prune();if(constel)edges();media();touch();
+    extras.prune();if(constel)edges();ringControls();media();touch();
   }
   function restore(a,b){
     if(!a.length)return;
@@ -149,6 +186,7 @@ export function edit(ctx,kind,original=null,seed={}){
     else if(key==='mode'||key==='festival')schedule();
     else if(key==='link'){if(v)style.link=v;else delete style.link;}
     else if(['join','gift','rings','polar','buildings','forest'].includes(key)||Object.hasOwn(style,key))style[key]=v;
+    if(key==='rings')ringControls();
     touch();
   };
   form.onchange=async e=>{
@@ -176,6 +214,19 @@ export function edit(ctx,kind,original=null,seed={}){
     if(working)return;
     if(u==='edge')addEdge(el('from').value,el('to').value);
     else if(u==='removeEdge'){remember();style.edges.splice(+key,1);edges();touch();}
+    else if(u==='suggest'&&options.length){
+      remember();lastInput=null;
+      let next=candidate();if(next===doc.name)next=candidate();
+      el('name').value=doc.name=next;touch();
+    }
+    else if(u==='rollRing'||u==='clearRing'){
+      remember();lastInput=null;
+      if(u==='rollRing'){
+        const tilts=[-24,16,-9,32,-37,8];
+        style.tilt=tilts[(tilts.indexOf(style.tilt)+1)%tilts.length];
+      }
+      style.rings=u==='rollRing';values();
+    }
     else if(u==='undo')restore(undo,redo);
     else if(u==='redo')restore(redo,undo);
     else if(u==='unlink'){remember();doc.detail.files=doc.detail.files.filter(v=>v!==key);media();touch();}

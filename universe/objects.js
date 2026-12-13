@@ -84,16 +84,17 @@ function haze(parent,radius,tint,strength,spikes=false){
   });
   return mesh(parent,new T.PlaneGeometry(radius*2,radius*2),mat);
 }
-function annulus(parent,r,color){
+function annulus(parent,r,color,angle=0){
+  const phase=Math.abs(Math.round(angle*49))%113;
   const g=new T.RingGeometry(r*1.3,r*2.22,144,4);g.rotateX(-Math.PI/2);
   const p=g.attributes.position;
   for(let i=0;i<p.count;i++)g.attributes.uv.setXY(i,(Math.hypot(p.getX(i),p.getZ(i))/r-1.3)/.92,0);
-  const mat=new T.ShaderMaterial({uniforms:uni({tint:new C(color),intensity:.91}),
+  const mat=new T.ShaderMaterial({uniforms:uni({tint:new C(color),intensity:.98,phase}),
     transparent:true,depthWrite:false,side:T.DoubleSide,fragmentShader:S.rings,
     vertexShader:`varying vec2 u;varying vec3 w;void main(){u=uv;w=mat3(modelMatrix)*position;
       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`});
   const group=new T.Group();parent.add(group);mesh(group,g,mat);
-  const pts=[],cols=[],ds=[],rnd=random(72),c=new C(color);
+  const pts=[],cols=[],ds=[],rnd=random(72+phase),c=new C(color);
   for(let i=0;i<1300;i++){
     const a=TAU*rnd(),l=r*(1.32+(.2+.52*rnd()+.16*Math.sin(i*.5))*.91);
     pts.push(l*Math.cos(a),(rnd()-.5)*r*.024,l*Math.sin(a));cols.push(c.r,c.g,c.b);ds.push(r*(rnd()*12+2));
@@ -269,12 +270,12 @@ export function makeBody(data,grain,low=false){
     const craft=new T.Group();spin.add(craft);machinery(craft,k,a,r);
   }else if(k==='nebula'){galaxy(spin,r*2,a.color,1700,seed);}
   else if(k==='belt')debris(tilt,r,a.color);
-  else if(k==='ring')ring=annulus(tilt,r,a.color);
+  else if(k==='ring')ring=annulus(tilt,r,a.color,a.tilt);
   else{
     lod(spin,r,shader(u,S.surface));
     if(a.cloud>.01)clouds=lod(tilt,r*1.012,shader(u,S.clouds,{transparent:true,depthWrite:false}));
     lod(tilt,r*(1+.049*(a.atmosphere??1)),shader(u,S.rim,{side:T.BackSide,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));
-    if(a.rings)ring=annulus(tilt,r,a.air);
+    if(a.rings)ring=annulus(tilt,r,a.air,a.tilt);
     if(a.buildings||a.forest){
       const base=new T.Group();spin.add(base);
       const anchor=new V(-.34,.58,.74).normalize();

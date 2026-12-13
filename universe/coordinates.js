@@ -9,12 +9,14 @@ export const extended={vessel:'我的飞船',landmark:'地表装饰',story:'故�
 export const directors=['film','story','exhibit'];
 export const presets={ease:'平滑推进',cut:'直接切换',orbit:'环绕星球',sunrise:'行星日出',voyage:'飞越星云',
   lines:'星座点亮',birth:'恒星诞生',descent:'降落地表',lift:'返回星空',custom:'我的机位'};
-export const surfaces={home:'云杉海岸',mood:'雪峰镜湖',knowledge:'沙海天文台'};
+export const surfaces={home:'Iris Bay',mood:'Mirror Lake',knowledge:'Ember Vale'};
 export const props={pine:'云杉',flower:'星瓣花',lamp:'夜灯',bench:'长椅',house:'木屋',art:'雕塑',deck:'观景平台',plaque:'纪念牌',custom:'自定义装饰'};
 export const hulls={porcelain:'陶瓷涂层',titanium:'拉丝钛',carbon:'碳纤维'};
 export const defaultsShip={color:'#c1bbde',air:'#74e2ff',sea:'#553c82',finish:'porcelain',insignia:'✦',cabin:'arch',trim:'fin',decor:'fern'};
-export const docked=name=>({name:name==='lynn'?'月桂号':'远帆号',style:{...defaultsShip,color:name==='lynn'?'#dcb6d3':'#b3c8da'}});
-export const sectors={...surfaces,memory:'回忆星球',david:'David',lynn:'Lynn',dawn:'初光',haven:'栖光空间站'};
+export const docked=name=>({name:name==='lynn'?'Lumi':'Vesper',style:{...defaultsShip,color:name==='lynn'?'#dcb6d3':'#b3c8da'}});
+export const titles={home:'Aster',mood:'Selene',knowledge:'Atlas',memory:'Echo',david:'David',lynn:'Lynn',dawn:'Aurelia',haven:'Haven'};
+export const sectors={...titles,...surfaces};
+export const legacy={home:'小词窝 主星球',mood:'心情月球 月历',knowledge:'知识星球 学习',memory:'回忆星球',dawn:'初光',haven:'栖光空间站'};
 export const charted=['star','planet','moon','station','satellite','ship','belt','ring','nebula','building','personal','occasion','vessel','creature'];
 const codes={star:'S',planet:'P',constellation:'C',station:'H',vessel:'V',moon:'M',personal:'P'};
 export function catalogNo(o){

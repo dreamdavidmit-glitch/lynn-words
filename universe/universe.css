@@ -249,3 +249,43 @@ main.cinematic #replay{display:grid}
 @media (max-width:700px){
   .dock button[data-u=expedition]{min-width:0;border-radius:17px}
 }
+
+/* Place names and controls use distinct type, including on narrow screens. */
+.identity strong,#telemetry small,.bar h2,.sky-label,.landings span{
+  font-family:Georgia,"Times New Roman","PingFang SC","Microsoft YaHei",serif;font-weight:400;letter-spacing:.02em
+}
+.identity strong{font-size:23px;white-space:nowrap}
+.identity small{font-size:9px;letter-spacing:.23em}
+.sky-label{font-size:15px;letter-spacing:.055em;text-shadow:0 2px 5px #09051a}
+#telemetry small{font-size:24px;letter-spacing:.04em;text-shadow:0 2px 12px #1a1036}
+#telemetry strong{font:500 12px/1.7 system-ui}
+#telemetry{background:linear-gradient(90deg,transparent,#0c072d85);padding:6px 12px 6px 22px;border-radius:12px}
+#content .voyage{background:linear-gradient(90deg,#150f25f0 8%,#22133042),url('./halo.webp') center/cover;gap:8px;padding:14px}
+.voyage button:not(.primary){background:#160e29b8}
+.voyage .primary{justify-self:start;padding-inline:20px}
+.landings{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.landings button{display:flex;flex-direction:column;align-items:start;text-align:left;gap:5px;padding:23px 8px 11px;
+  background:linear-gradient(148deg,#38687060,#112d3959)}
+.landings button[data-id=mood]{background:linear-gradient(148deg,#876fb85c,#42377730)}
+.landings button[data-id=knowledge]{background:linear-gradient(148deg,#a3694b66,#74434722)}
+.landings span{font-size:16px;color:#fffbf1}.landings small{font-size:11px;color:#e4d9ee}
+.landings button:hover{border-color:#ffe3bc}
+.memory-form .media-edit>b,.memory-form #existing:empty{display:none}
+.memory-form textarea{min-height:76px;height:11vh}
+.memory-form .preview{height:clamp(100px,16dvh,160px);position:relative;top:0}
+.memory-form .media-edit{gap:6px}
+#taken:empty{display:none}
+.routes button{font-family:Georgia,serif;font-size:15px;padding-inline:12px}
+@media(max-width:700px){
+  .identity strong{font-size:17px}.identity small{font-size:7px}.sky-label{font-size:13px}
+  #telemetry small{font-size:19px}
+  .walking #telemetry,.onboard #telemetry{bottom:auto;top:calc(72px + env(safe-area-inset-top));right:12px;max-width:80vw}
+}
+@media(max-width:375px){.identity strong{font-size:14px}.identity small{letter-spacing:.12em}header .tools{gap:1px}.landings span{font-size:14px}}
+
+/* Keep the planet and its primary action within the same view on short displays. */
+.name-design{align-items:flex-end;flex-wrap:nowrap}
+.name-design>button{flex:0 0 auto;margin-bottom:1px;color:#eddbff}
+.halos>button:first-child{background:linear-gradient(112deg,#503971,#38275b);border-color:#c0a4e579}
+.halos>button[hidden]{display:none}
+@media(max-width:380px){.name-design>button svg{display:none}}

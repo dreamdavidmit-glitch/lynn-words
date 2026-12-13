@@ -16,7 +16,7 @@ export function detailExtras(c,o,root){
   const target=c.chart().some(v=>v.id===o.id);
   const controls=[];
   if(!c.timeline&&c.scene){
-    if(surfaces[o.id]||o.id==='haven')controls.push(b('visit',o.id==='haven'?'进入空间站':'探索'+surfaces[o.id],'flight',o.id,'primary'));
+    if(surfaces[o.id]||o.id==='haven')controls.push(b('visit',o.id==='haven'?'进入 Haven 空间站':'降落 · '+surfaces[o.id],'flight',o.id,'primary'));
     if(target&&isTarget(o))controls.push(b('sail','驾驶飞船前往','flight',o.id));
     if(o.kind==='vessel'&&o.author===c.me)controls.push(b('launch','开始驾驶','flight'));
     if(o.kind==='exhibit')controls.push(b('gallery','走进展览','eye',id,'primary'));
@@ -77,7 +77,7 @@ export function journeys(c,el,signal){
   function controls(flying){
     const local=c.scene?.local;
     el.classList.toggle('walking',!!local);el.classList.toggle('onboard',flying);
-    const text=local==='haven'?'栖光空间站':local==='gallery'?'星际展厅':surfaces[local]||myShip().name;
+    const text=local==='haven'?'Haven':local==='gallery'?'Gallery':surfaces[local]||myShip().name;
     hud.hidden=false;
     hud.innerHTML=`<div id="telemetry"><small>${E(text)}</small><strong></strong></div>
       <div class="pad" aria-label="虚拟摇杆" role="group"><i></i></div>
@@ -102,7 +102,7 @@ export function journeys(c,el,signal){
       btn.onlostpointercapture=()=>c.scene?.fly(k,false);
     }
     const line=hud.querySelector('strong');
-    if(!flying)line.textContent=local==='gallery'?c.scene.data.exhibit.name:'拖动环视 · 摇杆或 WASD 行走';
+    if(!flying)line.textContent=local==='gallery'?c.scene.data.exhibit.name:matchMedia('(pointer:coarse)').matches?'拖动环视 · 摇杆行走':'拖动环视 · WASD 行走';
     canvas.focus();
   }
   function flightStatus(stat){
@@ -166,14 +166,14 @@ export function journeys(c,el,signal){
     }
   }
   function catalogue(){
-    const root=c.show('启程','Lynn’s Little World　 /　 Our Little Universe',`<div class="stack">
-      <div class="voyage">${b('launch',myShip().name+' · 开始驾驶','flight','','primary')}
-        ${b('visit','栖光空间站','star','haven')+b('hangar','停泊舱','build')}</div>
-      <h3>行星漫游</h3><div class="row">${Object.entries(surfaces).map(([id,name])=>b('visit',name,'',id)).join('')}</div>
+    c.show('去哪里？','Explore',`<div class="stack">
+      <div class="voyage">${b('launch','驾驶 '+myShip().name,'flight','','primary')}
+        ${b('visit','Haven 空间站','star','haven')+b('hangar','改装飞船','build')}</div>
+      <h3>直接降落</h3><div class="landings">${Object.entries(surfaces).map(([id,name])=>
+        `<button type="button" data-u="visit" data-id="${id}"><span>${name}</span><small>${({home:'海岸 · 灯塔',mood:'雪湖 · 极光',knowledge:'峡谷 · 观测站'})[id]}</small></button>`).join('')}</div>
       <h3>留住一段时光</h3>${row(b('archive','故事与展览','atlas'),b('studio','电影工作室','camera'))}
       ${row(b('pet','星灵伙伴','star'),b('festivals','节日与纪念日','time'))}
-      ${note('F 驾驶 · V 切换机位 · H 回主星球 · M 收起工具 · Esc 返回。飞行中用 WASD、Q/E、Shift 和空格刹车。')}
-      ${row(b('screen','切换全屏','frame'),b('minimal','收起工具','eye'))}</div>`);
+      ${group('显示选项与快捷键',row(b('screen','切换全屏','frame'),b('minimal','收起工具','eye'))+note('F 驾驶 · V 切换机位 · H 回主星球 · M 收起工具 · Esc 返回。飞行中用 WASD、Q/E、Shift 和空格刹车。'))}</div>`);
   }
   function hangar(){
     c.show('飞船停泊舱','Hangar',`<div class="stack"><h3>${E(myShip().name)}</h3>
@@ -185,10 +185,11 @@ export function journeys(c,el,signal){
       ${b('mode',c.joined?'管理共享镜头':'邀请一起探索','mode')}</div>`);
   }
   function navigation(){
-    const helm=c.scene.helm;
+    const helm=c.scene.helm,destinations=targetOptions();
     const root=c.show('航行控制','Flight deck',`<div class="stack">
-      ${select('目的地','target',targetOptions(),'home')}
-      ${row(b('navigate','自动入轨','flight'),b('jump','跃迁','star'),b('manual','手动接管'))}
+      <h3>一键跃迁</h3><div class="row routes">${['home','mood','knowledge','haven'].map(id=>b('fastJump',destinations[id],'',id)).join('')}</div>
+      ${select('指定目的地','target',destinations,'home')}
+      ${row(b('navigate','自动入轨','flight'),b('jump','跃迁','star','', 'primary'),b('manual','手动接管'))}
       ${row(b('homeward','回主星球','home'),b('visit','停靠空间站','frame','haven'))}
       ${select('机位','pilotCamera',{chase:'第三人称跟随',cabin:'驾驶舱',camera:'自由摄影'},helm.view)}
       ${note('前后推力用 W / S，A / D 转向，Q / E 升降。按住空格刹车，Shift 加速。自由摄影中拖动可绕船构图。')}
@@ -244,7 +245,7 @@ export function journeys(c,el,signal){
     const frames=k==='year'?items.filter(o=>o.event.startsWith(year)).sort((x,y)=>x.event.localeCompare(y.event))
       .slice(0,36).map(o=>frameFor(o.id,o.kind==='constellation'?'lines':'orbit',o.event)):[frame];
     if(!frames.length)return c.notify('这一年还没有可回顾的天体。');
-    c.create('film',{name:cutTypes[k],style:{frames}});
+    c.create('film',{name:({sunrise:'First Light',voyage:'Star Passage',lines:'Threads of Light',birth:'Ignition',orbit:'Around Aster',descent:'Landfall',lift:'Ascension',year:'Year in Orbit '+year})[k],style:{frames}});
   }
   function festivals(){
     const today=day(c.now()),year=+today.slice(0,4),target=Date.parse((year+1)+'-01-01T00:00:00+08:00');
@@ -252,7 +253,7 @@ export function journeys(c,el,signal){
       ${select('星空主题 · 仅本次','season',{auto:'按北京时间',christmas:'圣诞星夜',newyear:'新年烟花',plain:'常规星空'},theme)}
       <div class="countdown"></div>
       ${row(b('gift','赠送纪念物','star'),b('xmasPhoto','圣诞摄影','camera'))}
-      ${row(b('preset','年度回顾','play','year'),b('resolution','新年愿望','add'),b('newYear','新年恒星','star'))}
+      ${row(b('preset','年度回顾','play','year'),b('resolution','New Year Wish','add'),b('newYear','新年恒星','star'))}
       ${row(b('birthday','我的生日星球','add'),b('new','自定义纪念日','add','occasion'))}
       ${note('日期由你设置。每年按月日庆祝，分享范围可以单独修改。')}
       ${list(c.items().filter(o=>o.kind==='occasion'))}</div>`);
@@ -265,7 +266,7 @@ export function journeys(c,el,signal){
   }
   function pets(){
     const visible=c.items().filter(o=>o.kind==='creature');
-    c.show('星尘伙伴','Aster rays',`<div class="stack">
+    c.show(c.pet()?.name||'Pip','Stardust Ray',`<div class="stack">
       ${note('鳐形的星尘精灵会在林间和行星环旁游动。它可以随船，也可以休息。')}
       ${b('new','为星灵取个名字','add','creature','primary')+b('rest',rest?'唤醒伙伴':'让伙伴休息','star')}
       ${visible.map(o=>row(b('open',o.name,'eye',o.id),b('adopt','让它跟随','flight',o.id))).join('')}</div>`);
@@ -289,6 +290,7 @@ export function journeys(c,el,signal){
       const views=['chase','cabin','camera'];ship.camera(views[(views.indexOf(ship.view)+1)%3]);
       c.notify({chase:'第三人称跟随',cabin:'驾驶舱',camera:'自由摄影'}[ship.view]);
     }else if(a==='destinations'&&ship)navigation();
+    else if(a==='fastJump'&&ship){ship.to(id,true);c.closePanel();canvas.focus();}
     else if(['navigate','jump','followTarget','homeward'].includes(a)){
       const dest=id||get('[name=target]')?.value||'home';
       if(a==='homeward'&&!ship){if(sc?.local)await go('orbit');c.closePanel();c.scene?.focus('home');}
@@ -339,11 +341,11 @@ export function journeys(c,el,signal){
       theme='christmas';sky();c.draw();
       if(sc?.local)await go('orbit');
       if(c.scene){c.scene.full();c.scene.photo.filterId=1;c.scene.photo.bloom=.48;photography(c);}
-    }else if(a==='birthday')c.create('occasion',{name:names[c.me]+' 的生日星球',style:{festival:'birthday',rings:true}});
-    else if(a==='gift')c.create('signal',{name:'圣诞星光',style:{gift:'金色松果',color:'#ffcc80'}});
-    else if(a==='resolution')c.create('wish',{name:'新年愿望'});
-    else if(a==='newYear')c.create('star',{name:day(c.now()).slice(0,4)+' 新年',style:{category:'节日'}});
-    else if(a==='greet')c.create('comet',{name:'一封祝福',style:{gift:'一粒星尘'}});
+    }else if(a==='birthday')c.create('occasion',{name:names[c.me]+`’s Birthday`,style:{festival:'birthday',rings:true}});
+    else if(a==='gift')c.create('signal',{name:'Noel',style:{gift:'Golden Pinecone',color:'#ffcc80'}});
+    else if(a==='resolution')c.create('wish',{name:'New Year Wish'});
+    else if(a==='newYear')c.create('star',{name:day(c.now()).slice(0,4)+' New Year',style:{category:'节日'}});
+    else if(a==='greet')c.create('comet',{name:'Wishing You Well',style:{gift:'Stardust'}});
     else if(a==='preset')preset(id);
     else if(a==='playFilm'||a==='recordFilm'){
       const [{playFilm},doc]=await Promise.all([import('./director.js'),c.api.item(id)]);

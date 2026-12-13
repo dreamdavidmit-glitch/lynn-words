@@ -10,13 +10,13 @@ import {extended} from './coordinates.js';
 const loadScene=()=>import('./scene.js');
 const payload=(o)=>o.key||o.id;
 const wait=n=>new Promise(resolve=>setTimeout(resolve,n));
-export async function openUniverse(fromRoom=false,deep=''){
+export async function openUniverse(fromRoom=false,deep='',trip=''){
   if(document.querySelector('dialog.little-universe'))return;
   const dialog=document.createElement('dialog');
   dialog.className='little-universe';dialog.setAttribute('aria-label','小小宇宙 · Our Little Universe');
   const shell=document.createElement('div'),root=shell.attachShadow({mode:'open'});
   dialog.append(shell);document.body.append(dialog);
-  const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./universe.css',import.meta.url);
+  const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./universe.css?v=orbit3',import.meta.url);
   const ready=new Promise(done=>{css.onload=done;css.onerror=done;});
   root.append(css);
   const el=document.createElement('main');el.innerHTML=top;root.append(el);
@@ -332,7 +332,7 @@ export async function openUniverse(fromRoom=false,deep=''){
       }
       closePanel();await refresh(true);notify(a==='delete'?'内容已移除。':'分享已撤回。');return;
     }
-    if(a==='perspective')return create('entry',{name:names[c.me]+' 的视角',parent:id,event:c.find(id).event});
+    if(a==='perspective')return create('entry',{name:names[c.me]+'’s Perspective',parent:id,event:c.find(id).event});
     if(a==='realize'){
       const wish=await api.item(id);
       return create('star',{name:wish.name,style:{color:wish.style.color,category:'成长'},
@@ -411,9 +411,18 @@ export async function openUniverse(fromRoom=false,deep=''){
       await refresh(true);if(!alive)return;
       available=true;
       try{
-        const {createScene}=await loadScene();if(!alive)return;
-        c.scene=createScene(canvas,get('#labels'),settings,pick,false,c);draw();
-        if(fromRoom){c.scene.skip();c.scene.enter(true,()=>{});}
+        // Going straight to the coast avoids allocating the full orbit scene first.
+        const direct=!deep&&!fromRoom&&settings.journeys;
+        if(direct&&trip==='beach'){
+          get('#skip').hidden=true;await c.goView('home');
+        }else{
+          const {createScene}=await loadScene();if(!alive)return;
+          c.scene=createScene(canvas,get('#labels'),settings,pick,false,c);draw();
+          if(fromRoom){c.scene.skip();c.scene.enter(true,()=>{});}
+          if(direct&&trip==='launch'){
+            c.scene.skip();get('#skip').hidden=true;await trips.action('launch');
+          }
+        }
         canvas.focus({preventScroll:true});
       }catch(err){
         console.warn('Universe renderer unavailable',err);

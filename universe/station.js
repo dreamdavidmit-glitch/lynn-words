@@ -127,7 +127,7 @@ export function createStation({scene,cam,low,settings,data,hot,spot,own,texture}
       artwork(mount,doc,i);spot(doc.name,mount,[0,1.65,3.13],[0,1.85,.01]);
     });
   }else{
-    const desk=group(scene);spot('星图大厅',desk,[0,1.81,5.52],[0,1.5,0]);
+    const desk=group(scene);spot('The Atrium',desk,[0,1.81,5.52],[0,1.5,0]);
     shade(desk,0,.026,0,5.9,5.9);
     cyl(desk,1.55,1.66,.13,ink,0,.08,0,72);
     torus(desk,1.57,.013,white,.144);
@@ -165,9 +165,9 @@ export function createStation({scene,cam,low,settings,data,hot,spot,own,texture}
       bodies.push([p,p.position.y]);hot(p,o.name,'locate',o.id,[0,.21,0],1.9);
     });
     hot(desk,'展开全息星图','map','',[0,2.34,0]);
-    const observatory=radial(0,11.7);spot('观景舱',observatory,[0,1.56,4.1],[-2,2.42,0]);control(observatory,2.67,.18,'宇宙摄影','photo');
+    const observatory=radial(0,11.7);spot('Skydeck',observatory,[0,1.56,4.1],[-2,2.42,0]);control(observatory,2.67,.18,'宇宙摄影','photo');
     plant(observatory,-3.35,.34);
-    const archive=zone('档案室',Math.PI*.5,'archive',3);
+    const archive=zone('The Archive',Math.PI*.5,'archive',3);
     for(const s of [-1,1]){
       const p=group(archive,2.72*s,0,.6);box(p,1.76,2.86,.32,timber,0,1.51,0);
       for(let j=0;j<4;j++){
@@ -176,20 +176,20 @@ export function createStation({scene,cam,low,settings,data,hot,spot,own,texture}
       }
     }
     for(const [i,o] of data.shows.slice(0,2).entries())artwork(radial(Math.PI*.5+(i?1:-1)*.61,11.99),o,i);
-    const comm=zone('通信室',-Math.PI*.51,'mail',4);
+    const comm=zone('Relay',-Math.PI*.51,'mail',4);
     for(const s of [-1,1]){
       const g=group(comm,2.66*s,1.92,.528);hoop(g,1.007,.067,bronze);hoop(g,.87,.015,mint);
       for(let i=0;i<9;i++)box(g,.047,.11+.48*Math.abs(Math.sin(i*.63)),.05,mint,(i-4)*.145,0,0);
     }
-    const hangar=zone('停泊舱',Math.PI,'hangar',5);
+    const hangar=zone('Hangar',Math.PI,'hangar',5);
     for(const [i,id] of ['lynn','david'].entries()){
       const ship=items.find(v=>v.kind==='vessel'&&v.author===id)||docked(id);
       const p=group(hangar,i?3.1:-3.1,0,2.01);cyl(p,1.83,2,.225,shell,0,.111,0,48);torus(p,1.82,.025,mint,.235);
       const craft=vessel(p,ship.style);craft.hull.position.y=1.08;craft.hull.rotation.y=2.44+i*.9;
       fleet.push(craft);hot(p,ship.name,'hangar','',[0,1.88,0]);
     }
-    const rest=zone('休息舱',-2.21,'lounge',6);seat(rest,-.081,.65);
-    spot('休息舱 · 沙发',rest,[-.24,1.21,.96],[-5.7,1.7,17],true);
+    const rest=zone('The Lounge',-2.21,'lounge',6);seat(rest,-.081,.65);
+    spot('Window Seat',rest,[-.24,1.21,.96],[-5.7,1.7,17],true);
     hot(rest,'坐下看星空','restSeat','',[0,1.3,.83],4.2);
     for(const j of [-1,1])plant(rest,j*2.36,.82);
     orb(rest,.13,.16,.13,mint,-.39,.949,1.28);

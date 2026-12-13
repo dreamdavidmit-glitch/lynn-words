@@ -1,4 +1,20 @@
 // Only load Three.js and the private client on intentional entry.
+// One accessible control for the whole panorama. Shortcuts are sibling buttons.
+class UniverseGate extends HTMLElement{
+  connectedCallback(){
+    if(this.childElementCount)return;
+    const source=this.getAttribute('destination')==='care'?'care':'home';
+    this.innerHTML=`<button type="button" class="sky-portal" data-universe="${source}" aria-label="进入小小宇宙星图">
+        <span class="portal-title"><small><i></i>小小宇宙</small><strong lang="en">Our Little <em>Universe</em></strong></span>
+        <span class="portal-go">进入星图 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></span>
+      </button>
+      <div class="quick-trips">
+        <button type="button" data-universe="${source}" data-trip="launch" aria-label="直接驾驶飞船"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 10 16-6-6 16-3-7zM11 13l9-9"/></svg>开飞船</button>
+        <button type="button" data-universe="${source}" data-trip="beach" aria-label="直接降落 Iris Bay 海岸"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15h20M6 15a6 6 0 0 1 12 0M5 19h14M12 3v2M4 6l1.6 1.6M20 6l-1.6 1.6"/></svg>去海岸</button>
+      </div>`;
+  }
+}
+customElements.define('universe-gate',UniverseGate);
 let opening=false;
 document.addEventListener('click',async e=>{
   const btn=e.target.closest('[data-universe]');
@@ -6,9 +22,9 @@ document.addEventListener('click',async e=>{
   opening=true;btn.setAttribute('aria-busy','true');
   try{
     if(document.fullscreenElement)await document.exitFullscreen();
-    const {openUniverse}=await import('./universe.js');
+    const {openUniverse}=await import('./universe.js?v=orbit3');
     const deep=location.hash.match(/^#u=([a-z0-9-]{1,48})$/)?.[1];
-    await openUniverse(btn.dataset.universe==='room',deep);
+    await openUniverse(btn.dataset.universe==='room',deep,btn.dataset.trip);
     if(deep)history.replaceState(null,'',location.pathname+location.search);
   }catch(err){
     console.error('Could not open universe',err);

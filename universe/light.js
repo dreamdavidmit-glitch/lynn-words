@@ -127,17 +127,22 @@ export const rings=`
 varying vec2 u;
 varying vec3 w;
 uniform vec3 tint;
-uniform float intensity;
+uniform float intensity,phase;
 void main(){
  float x=u.x;
- float band=.37+.18*sin(x*91.)+.095*sin(x*511.)+.14*cos(x*189.);
- float aa=clamp(fwidth(x)*59.,0.,1.);
- band=mix(band,.34+.09*sin(x*50.),aa);
- band+=.15*smoothstep(.16,.22,x)*(1.-smoothstep(.67,.72,x));
- band*=smoothstep(.0,.08,x)*(1.-smoothstep(.82,1.,x));
- band*=.13+.87*smoothstep(.012,.018,abs(x-.61));
- float shadow=1.-.78*smoothstep(.72,.98,dot(normalize(w),normalize(vec3(.8,-.48,-.4))));
- gl_FragColor=vec4(mix(tint,vec3(.94,.8,.73),.46)*shadow,band*intensity*.85);
+ float aa=min(.08,fwidth(x));
+ float split=.585+.119*sin(phase*.68);
+ float grain=.164*sin(x*(113.+phase*.3))+.081*sin(x*207.+phase);
+ grain+=.06*cos(531.*x+phase*.66)*(1.-smoothstep(.003,.01,aa));
+ float bed=.4+.18*sin(15.*x+.17*phase)+grain*(1.-smoothstep(.012,.06,aa));
+ float envelope=smoothstep(.06,.19,x)*(1.-smoothstep(.68,.97,x));
+ float band=(bed+.24*(1.-smoothstep(.34,.41,x)))*envelope;
+ band*=.054+.946*smoothstep(.01,.02+aa,abs(x-split));
+ band*=.35+.65*smoothstep(.002,.005+aa,abs(x-split-.127));
+ band+=.22*exp(-abs(x-.967)*85.);
+ float shadow=1.-.83*smoothstep(.79,.93,dot(normalize(w),normalize(vec3(.8,-.48,-.4))));
+ vec3 color=mix(tint,vec3(1.,.763,.508),.36+.206*cos(phase*.33+x*4.3));
+ gl_FragColor=vec4((color+.092)*shadow,band*intensity);
 }`;
 export const sky=noise+`
 uniform float density,festivalColor;

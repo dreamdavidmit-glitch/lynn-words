@@ -47,6 +47,7 @@ export function createWalk(canvas,labels,settings,c,data,build){
   const distance=()=>{const [a,b]=[...touch.values()];return Math.hypot(a.x-b.x,a.y-b.y);};
   const move=(dx,dz,dt)=>{
     if(seated&&Math.hypot(dx,dz)<.08)return;
+    if(!dx&&!dz&&velocity.lengthSq()<.00001){velocity.set(0,0,0);return;}
     seated=false;
     const f=new V(Math.cos(yaw)*dx+Math.sin(yaw)*dz,0,Math.sin(yaw)*dx-Math.cos(yaw)*dz);
     velocity.lerp(f.clampLength(0,1).multiplyScalar(keys.has('ShiftLeft')?6.3:3.94),1-Math.exp(-dt*11));

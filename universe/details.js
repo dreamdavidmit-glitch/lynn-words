@@ -33,13 +33,13 @@ export async function inspect(c,obj){
   const key=obj.key||obj.id,real=!obj.base||obj.key,owned=obj.author===c.me;
   const isMail=['signal','comet'].includes(obj.kind),isStar=obj.kind==='star'&&!obj.base;
   const updatable=!c.timeline;
-  const head=obj.base?({home:'Main Planet',mood:'Mood Moon',knowledge:'Knowledge Planet',memory:'Memory Planet',dawn:'First Light'}[obj.id]||'Personal Planet'):kinds[obj.kind];
+  const head=obj.base?({home:'Main Planet',mood:'Mood Moon',knowledge:'Knowledge Planet',memory:'Memory Planet',dawn:'First Light',haven:'Orbital Station'}[obj.id]||'Personal Planet'):kinds[obj.kind];
   const root=c.show(obj.name,head,
     `<div class="stack"><div id="intro"></div><div id="buttons"></div><div id="stories"></div><div id="related"></div></div>`,'detail');
   c.viewing=key;
   const intro=root.querySelector('#intro'),buttons=root.querySelector('#buttons'),stories=root.querySelector('#stories');
   if(obj.base)intro.innerHTML=note(explanations[obj.id]);
-  if(obj.id==='home')buttons.innerHTML=row(b('closer','近看地表','eye'),b('land','降落到小屋','home','','primary'));
+  if(obj.id==='home')buttons.innerHTML=row(b('land','回到 3D 小屋','home'),b('closer','近看','eye'));
   if(obj.id==='mood')buttons.innerHTML=b('mood','选择月面日期','time','','primary');
   if(obj.id==='knowledge')buttons.innerHTML=b('knowledge','查看学习足迹','atlas','','primary');
   if(obj.id==='memory')buttons.innerHTML=row(b('memories','查找回忆','atlas'),updatable?b('new','点亮一颗星','star','star','primary'):'');

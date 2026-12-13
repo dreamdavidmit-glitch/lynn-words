@@ -57,7 +57,7 @@ export function postOffice(c){
 const moods={exhausted:'想歇歇',tired:'有点累',low:'低落',okay:'平静',good:'开心',excited:'兴奋'};
 const moodColors={exhausted:'#cfbbf7',tired:'#aebff5',low:'#c4c4ff',okay:'#a3dad6',good:'#edbc96',excited:'#f795b9'};
 export async function moon(c,chosen=day(c.now())){
-  const root=c.show('心情月球','Mood Moon',`<div class="stack">
+  const root=c.show('Selene','心情月历',`<div class="stack">
     ${field('浏览月份','month',chosen.slice(0,7),'month','max="'+day(c.now()).slice(0,7)+'"')}
     <div class="dates"></div><div id="feeling"></div>
     ${note('只显示心情日历里已经分享的记录。选择一种色彩可以暂时改变月光。')}</div>`,'lunar');
@@ -76,7 +76,7 @@ export async function moon(c,chosen=day(c.now())){
       el.innerHTML=`<small>${names[author]} · ${E(moods[m.level]||m.level)}</small><p>${E(m.note)}</p>`+
         row(b('light','用这种月光','star'),b('moodStar','收藏为恒星','add'));
       el.querySelector('[data-u=light]').onclick=()=>c.scene?.color('mood',moodColors[m.level]||'#dfbad8');
-      el.querySelector('[data-u=moodStar]').onclick=()=>c.create('star',{name:date+' 的月光',event:date,
+      el.querySelector('[data-u=moodStar]').onclick=()=>c.create('star',{name:'Moonlight · '+date,event:date,
         style:{region:'mood',moodDay:date,color:moodColors[m.level]||'#dfbad8'},
         detail:{text:author===c.me?m.note||'':'',files:[]}});
       info.append(el);
@@ -115,20 +115,20 @@ export async function moon(c,chosen=day(c.now())){
   await month(chosen.slice(0,7));
 }
 export async function knowledge(c){
-  const root=c.show('知识星球','Knowledge Planet',note('正在整理你的学习记录…'));
+  const root=c.show('Atlas','学习足迹',note('正在整理你的学习记录…'));
   const r=await c.api.json('/learning');if(!root.isConnected)return;
-  const ideas=[{name:'今天新学了 '+r.reading+' 个词',show:r.reading>0},
-    {name:'完成 '+r.listening+' 组听力练习',show:r.listening>0},
-    ...(r.completed||[]).map(book=>({name:'完成词本 · '+book,show:true})),
+  const ideas=[{name:'今天新学了 '+r.reading+' 个词',title:'New Words · '+r.reading,show:r.reading>0},
+    {name:'完成 '+r.listening+' 组听力练习',title:'Soundwaves · '+r.listening,show:r.listening>0},
+    ...(r.completed||[]).map(book=>({name:'完成词本 · '+book,title:'Last Page · '+book,show:true})),
     ...r.milestones.map(m=>({name:m.title,show:true,date:day(Date.parse(m.achieved_at))})),
-    ...['一场考试','学会一个新概念','完成一个项目'].map(name=>({name,show:true}))].filter(i=>i.show);
+    ...[['一场考试','Milestone'],['学会一个新概念','Eureka'],['完成一个项目','Finish Line']].map(([name,title])=>({name,title,show:true}))].filter(i=>i.show);
   root.innerHTML=`<div class="stack">${note('我的累计单词记录 '+r.learned+' 词 · 今日新词 '+r.reading+
     (r.listening!=null?' · 听力进度 '+r.listening+' 组':''))}
     <h3>选一件事，放进星空</h3>${ideas.map((s,i)=>b('achievement',s.name,'add',i)).join('')}
     ${note('选择后可以改写内容。只有确认保存才会创建恒星。')}
     <h3>学习星域</h3>${list(c.items().filter(i=>i.kind==='star'&&i.style.category==='学习'))}</div>`;
   root.querySelectorAll('[data-u=achievement]').forEach(btn=>btn.onclick=()=>{
-    const idea=ideas[btn.dataset.id];c.create('star',{name:idea.name.slice(0,72),event:idea.date||day(c.now()),style:{category:'学习',region:'knowledge'}});
+    const idea=ideas[btn.dataset.id];c.create('star',{name:(idea.title||idea.name).slice(0,72),event:idea.date||day(c.now()),style:{category:'学习',region:'knowledge'}});
   });
 }
 export function modes(c){
@@ -221,17 +221,19 @@ export function photography(c){
   if(!c.scene)return c.notify('当前设备未打开 3D 场景。');
   const p=c.scene.photo;
   const root=c.show('宇宙摄影','Photo Mode',`<div class="stack">
-    ${c.settings.journeys?b('studio','电影工作室','play'):''}
+    ${b('shoot','拍摄照片','camera','','primary')}<div id="taken"></div>
     ${row(b('freePhoto','自由取景','flight'),b('observe','隐藏界面','eye'))}
     ${toggle('暂停天体运动','paused',p.paused)}
     ${range('视野 °','fov',Math.round(c.scene.fov()),16,88,1)}
+    <details><summary>调焦、曝光与滤镜</summary><div class="stack">
     ${range('对焦距离','focus',p.focus,.2,100,.1)+range('景深','aperture',p.aperture)}
     ${range('曝光','exposure',p.exposure,.35,2)+range('柔光','bloom',p.bloom)}
     ${select('滤镜','filterId',['原色','暮金','冷蓝','黑白'].reduce((o,x,i)=>({...o,[i]:x}),{}),p.filterId)}
+    </div></details>
     ${select('画幅','format',{'2560x1440':'横屏壁纸 · 16∶9','1440x2560':'手机壁纸 · 9∶16','2048x2048':'方形 · 1∶1',custom:'自定义尺寸'},innerWidth<innerHeight?'1440x2560':'2560x1440')}
     <div id="custom" hidden>${row(field('宽','width',1920,'number','min="320" max="4096"'),field('高','height',1080,'number','min="320" max="4096"'))}</div>
     ${note('照片只包含三维画面。超出设备显存预算时会等比缩小。')}
-    ${b('shoot','拍摄照片','camera','','primary')}<div id="taken"></div></div>`,'camera');
+    ${c.settings.journeys?b('studio','电影工作室','play'):''}</div>`,'camera');
   const input=k=>root.querySelector('[name='+k+']');
   root.oninput=e=>{
     const t=e.target;
