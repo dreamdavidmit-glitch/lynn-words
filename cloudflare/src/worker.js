@@ -1,3 +1,4 @@
+import {universeRoute} from './universe.js';
 import {kitchenMail} from './kitchen-sharing.js';
 import {lynnListeningState,lynnListeningCatalog,listeningCareTrack,cet4CareTrack,listeningPack} from './listening-progress.js';
 const encoder = new TextEncoder();
@@ -1779,6 +1780,27 @@ async function aiPrivateRead(request, env, url) {
   return reply({schemaVersion:1,section,entries,nextBefore:rows.length>limit?rows[limit-1].page_cursor:null});
 }
 
+// Only return the authenticated learner's aggregate counts and named milestones.
+async function universeLearning(env,who,today) {
+  if (who==='david') {
+    const row=await env.DB.prepare('SELECT payload FROM david_word_progress WHERE id=1').first();
+    const state=row?JSON.parse(row.payload).state:{};
+    const words=Object.values(state.words||{});
+    return {milestones:[],reading:words.filter(w=>(w.firstLearnedReportOn||w.firstLearnedOn)===today).length,
+      learned:words.filter(w=>w.correct>0).length,
+      listening:Object.entries(state.lists||{}).filter(([id])=>/^[AB]\d+$/.test(id)).reduce((n,[,v])=>n+(v.groups?.length||0),0)};
+  }
+  const [row,milestones,listening]=await Promise.all([
+    env.DB.prepare('SELECT payload,encoding FROM sync_state WHERE id=1').first(),
+    env.DB.prepare('SELECT title,achieved_at FROM milestones ORDER BY achieved_at DESC LIMIT 20').all(),
+    listeningCareTrack(env,today).catch(()=>null)
+  ]);
+  const state=row?await stateFromPayload(row.payload,row.encoding):{decks:[]};
+  return {milestones:milestones.results,reading:cet4CareTrack(state,today).done,listening:listening?.done??null,
+    learned:state.decks.reduce((n,d)=>n+Object.values(d.progress||{}).filter(w=>w.seen).length,0),
+    completed:state.decks.filter(d=>d.words?.length&&d.words.every(w=>d.progress?.[w.id]?.seen)).map(d=>d.title)};
+}
+
 export default {
   async fetch(request, env) {
     const aiURL = new URL(request.url);
@@ -1793,6 +1815,13 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, {status: 204, headers: headers(request, env)});
     const url = new URL(request.url);
     try {
+      if (url.pathname.startsWith('/universe/')) {
+        return await universeRoute(request,env,url,await roomPhotoOwner(request,env),{
+          reply:(data,status)=>json(request,env,data,status),
+          fileReply:blob=>new Response(blob,{headers:headers(request,env,{'Content-Type':blob.type,'Content-Length':String(blob.size)})}),
+          learning:(role,date)=>universeLearning(env,role,date)
+        });
+      }
       if (url.pathname==='/david/word-session' && request.method==='POST') return await careSession(request,env,true);
       if (url.pathname==='/care/david/words-link' && ['GET','POST'].includes(request.method)) {
         if(!await careAuthorized(request,env))return json(request,env,{error:'请先登录关心面板。'},401);

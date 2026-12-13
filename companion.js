@@ -136,7 +136,7 @@
       const frameOptions = Object.entries(roomFrames).map(([value,name]) => `<option value="${value}" ${value === frameStyle ? 'selected' : ''}>${name}</option>`).join('');
       return `<figure class="room-photo" data-photo-id="${photo.id}"><div class="room-photo-frame"><span data-photo-status>正在取照片…</span><button type="button" class="room-photo-open" data-companion-action="open-room-photo" data-id="${photo.id}" aria-label="在回忆册中查看${escape(photo.caption || '照片')}"><img data-room-photo="${photo.id}" alt=""></button><button type="button" class="photo-retry" data-companion-action="retry-photo" data-id="${photo.id}">重新加载</button></div><figcaption><span>${escape(photo.caption || '房间里的小照片')}</span><span class="room-photo-actions">${slot>=0?`<button type="button" data-companion-action="unhang-photo" data-id="${photo.id}">从墙上取下</button>`:'<small>未上墙</small>'}<button type="button" data-companion-action="delete-photo" data-id="${photo.id}">删除照片</button></span></figcaption>${photoCaptionEditor(photo)}<div class="room-photo-layout"><label>3D 位置<select data-room-photo-slot>${slotOptions}</select></label><label>画框<select data-room-photo-frame>${frameOptions}</select></label><label class="room-photo-date">拍摄日期<input type="date" data-room-photo-date value="${escape(photo.takenAt?.slice(0,10) || '')}" aria-label="拍摄日期"></label></div></figure>`;
     }).join('');
-    return `<section class="companion-card room-card"><div class="room-copy"><h2>Lynn 的 3D 房间</h2></div>
+    return `<section class="companion-card room-card"><div class="room-copy"><h2>Lynn 的 3D 房间</h2><button type="button" class="universe-room" data-universe="room">✧ 小小宇宙</button></div>
       <div class="monster-room" data-room-theme="${escape(theme)}">
         <div class="room-3d-stage" aria-hidden="true"></div>
         <div class="room-load-idle"><button type="button" data-companion-action="open-room">打开 3D 房间</button></div>
@@ -231,15 +231,20 @@
       pack.onerror = () => reject(new Error('请先生成本地房间素材包，或从本地预览网址打开'));
       document.head.appendChild(pack);
     }) : Promise.resolve();
-    room3DLoader = localAssets.then(() => new Promise((resolve, reject) => {
+    // The web room and the universe share one cached Three.js module. Keep the
+    // self-contained build for file previews and interrupted module downloads.
+    const bundled = () => localAssets.then(() => new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'room3d.bundle.js?v=terrace-1';
+      script.src = 'room3d.bundle.js?v=orbit1';
       script.async = true;
       script.dataset.room3dEngine = 'true';
       script.onload = () => root.LynnRoom3D ? resolve(root.LynnRoom3D) : reject(new Error('3D engine did not initialize'));
       script.onerror = () => reject(new Error('3D engine could not be loaded'));
       document.head.appendChild(script);
     }));
+    room3DLoader = /^https?:$/.test(root.location?.protocol)
+      ? import('./room3d.js?v=orbit1').then(engine => (root.LynnRoom3D = engine)).catch(bundled)
+      : bundled();
     room3DLoader = room3DLoader.catch(error => { room3DLoader = null; throw error; });
     return room3DLoader;
   }

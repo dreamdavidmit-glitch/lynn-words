@@ -33420,7 +33420,7 @@ var LynnRoom3D = (() => {
     }) : null;
     const canEnterKitchen = () => !rest && !seated && !seatMotion && !pendingSeat && !thresholds.drawing();
     const draw = (now) => {
-      if (destroyed || !visible || !valley.ready || document.hidden || document.body.classList.contains("message-open")) {
+      if (destroyed || !visible || !valley.ready || document.hidden || document.documentElement.classList.contains("in-universe") || document.body.classList.contains("message-open")) {
         frame = 0;
         return;
       }
@@ -33852,6 +33852,7 @@ var LynnRoom3D = (() => {
     for (const [type, handler] of stickEvents) moveStick.addEventListener(type, handler);
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("lynn-mailbox-visibility", onVisibility);
+    window.addEventListener("lynn-universe-closed", onVisibility);
     window.addEventListener("pagehide", persistRoom);
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(stage);
@@ -33906,6 +33907,7 @@ var LynnRoom3D = (() => {
         lightSceneButtons.forEach((button) => button.removeEventListener("click", chooseLightScene));
         document.removeEventListener("visibilitychange", onVisibility);
         window.removeEventListener("lynn-mailbox-visibility", onVisibility);
+        window.removeEventListener("lynn-universe-closed", onVisibility);
         window.removeEventListener("pagehide", persistRoom);
         resizeObserver.disconnect();
         intersection.disconnect();

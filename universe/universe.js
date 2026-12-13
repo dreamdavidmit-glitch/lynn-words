@@ -1,0 +1,407 @@
+import {names,kinds,defaults,sceneData,day,stamp,historical,uid,escape as E} from './world.js';
+import {top,button as b,note} from './components.js';
+import {connect} from './api.js';
+import {soundscape} from './audio.js';
+import {edit} from './editor.js';
+import {inspect} from './details.js';
+import * as panels from './panels.js';
+const loadScene=()=>import('./scene.js');
+const payload=(o)=>o.key||o.id;
+const wait=n=>new Promise(resolve=>setTimeout(resolve,n));
+export async function openUniverse(fromRoom=false){
+  if(document.querySelector('dialog.little-universe'))return;
+  const dialog=document.createElement('dialog');
+  dialog.className='little-universe';dialog.setAttribute('aria-label','小小宇宙 · Our Little Universe');
+  const shell=document.createElement('div'),root=shell.attachShadow({mode:'open'});
+  dialog.append(shell);document.body.append(dialog);
+  const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./universe.css',import.meta.url);
+  const ready=new Promise(done=>{css.onload=done;css.onerror=done;});
+  root.append(css);
+  const el=document.createElement('main');el.innerHTML=top;root.append(el);
+  const get=selector=>root.querySelector(selector);
+  const panel=get('#panel'),canvas=get('#cosmos'),notice=get('#notice'),bar=get('#status');
+  const settings={...defaults,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches};
+  const audio=soundscape(settings);
+  const abort=new AbortController(),opts={signal:abort.signal},urls=new Set();
+  let alive=true,available=false,closeTimer=0,clockOffset=0,revision='',entries=[],timer,coTimer,polling,
+    sessionBusy=false,photoURL,initialSettings=true,landed=false,wasOnline=false,coBusy=false;
+  const c={get,loadScene,settings,audio,editor:null,scene:null,filters:{},recent:[],timer:0,timeline:null,placing:false,
+    waiting:[],invitation:null,joined:null,following:false,viewing:null,panelUpdate:null,
+    show,closePanel,dismiss,fold,refresh,draw,notify,media,url,download,pick,create,callout,
+    now:()=>Date.now()+clockOffset,
+    items:()=>entries.filter(o=>o.kind!=='settings'&&(!c.timeline||historical(o,c.timeline.axis,c.timeline.end,c.timeline.scope))),
+    browse:()=>sceneData(c.items()).concat(c.items().filter(o=>o.kind==='constellation')),
+    find:id=>c.browse().find(o=>o.id===id||o.key===id)||c.items().find(o=>o.id===id),
+    error(err){
+      if(!alive)return;
+      if(err.status===401)return expire();
+      if(err.status===404){if(!c.editor)closePanel();refresh(true).catch(()=>{});}
+      notify(err.message||'连接暂不可用，请稍后再试。');
+    }
+  };
+  const api=c.api=connect(expire);
+  function notify(text){
+    if(!alive)return;
+    clearTimeout(closeTimer);notice.textContent=text;notice.hidden=false;
+    closeTimer=setTimeout(()=>notice.hidden=true,4200);
+  }
+  function expire(){if(!alive)return;exit(true);window.alert('登录状态已失效，请重新登录后进入小小宇宙。');}
+  function url(blob){const u=URL.createObjectURL(blob);urls.add(u);return u;}
+  function clearMedia(){for(const s of urls)URL.revokeObjectURL(s);urls.clear();}
+  function download(blob,name){
+    const a=document.createElement('a'),href=URL.createObjectURL(blob);
+    a.href=href;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(href),60000);
+  }
+  async function media(parent,promise){
+    const frame=document.createElement('div');parent.append(frame);
+    try{
+      const blob=await promise;if(!frame.isConnected||!alive)return;
+      const type=blob.type.split('/')[0];
+      if(!['image','audio','video'].includes(type))return;
+      const view=document.createElement(type==='image'?'img':type);
+      if(type!=='image'){view.controls=true;view.preload='metadata';view.playsInline=true;}
+      else view.alt='回忆照片';
+      view.src=url(blob);frame.append(view);
+    }catch{frame.textContent='附件已撤回或暂时无法加载。';}
+  }
+  function canLeave(){
+    if(c.editor?.working){notify('正在保存，请稍等。');return false;}
+    return !c.editor?.dirty||confirm('当前修改还没有保存。放弃这些修改？');
+  }
+  function closePanel(){
+    c.scene?.dates();clearMedia();c.viewing=null;c.panelUpdate=null;
+    get('#content').replaceChildren();panel.hidden=true;
+    el.classList.remove('open','folded');panel.className='';
+    canvas.focus({preventScroll:true});
+  }
+  function dismiss(force=false){
+    if(!force&&!canLeave())return false;
+    const editing=!!c.editor;c.editor?.dispose();c.editor=null;c.placing=false;
+    closePanel();if(editing)draw();
+    if(!c.scene&&available)panels.atlas(c);
+    return true;
+  }
+  function show(title,kicker,html,kind=''){
+    if(!alive)return document.createElement('div');
+    closePanel();panel.className=kind;
+    get('#heading').textContent=title;get('#kicker').textContent=kicker;
+    const content=document.createElement('div');content.innerHTML=html;get('#content').append(content);
+    panel.hidden=false;el.classList.add('open');get('#content').scrollTop=0;
+    get('#heading').focus({preventScroll:true});return content;
+  }
+  function fold(place){
+    c.placing=place;panel.hidden=true;el.classList.remove('open');el.classList.add('folded');
+    get('#callout').innerHTML=b('unfold','继续编辑','edit','','primary');
+    draw();if(place)c.scene?.focus(c.editor.draft().id);
+  }
+  function callout(){
+    if(c.editor&&panel.hidden)return;
+    const signal=c.items().find(i=>['signal','comet'].includes(i.kind)&&i.author!==c.me&&!i.opened);
+    const inv=c.invitation;
+    const box=get('#callout');
+    box.innerHTML=c.timeline?'':inv&&inv.host!==c.me&&!inv.accepted?b('mode','一起看星空','eye'):
+      c.joined?b('mode','共同探索','mode'):!settings.quiet&&signal?b('open',signal.kind==='comet'?'有一封彗星信':'一束星光','star',signal.id):
+      c.waiting.length&&!settings.quiet?b('mail','查看日期邀请','time'):'';
+  }
+  function draw(born){
+    if(!alive)return;
+    const visible=c.items();
+    const lines=visible.filter(i=>i.kind==='constellation'),bodies=sceneData(visible);
+    if(c.editor){
+      const obj=c.editor.draft();
+      const items=obj.kind==='constellation'?lines:c.placing?bodies:null;
+      if(items){
+        const i=items.findIndex(o=>o.id===obj.id);if(i>=0)items.splice(i,1);
+        items.push({...obj,draft:true});
+      }
+    }
+    if(settings.quiet)for(let i=bodies.length-1;i>=0;i--)if(['signal','comet'].includes(bodies[i].kind))bodies.splice(i,1);
+    c.scene?.set(bodies,lines,born);
+    el.classList.toggle('reduced',settings.reduce);callout();
+  }
+  async function refresh(force=false,born=null){
+    if(polling){await polling.catch(()=>{});if(!force||!alive)return;}
+    polling=(async()=>{
+      const result=await api.state(force?'':revision);if(!alive)return;
+      clockOffset=result.now-Date.now();bar.textContent='已同步 · 北京时间';
+      el.classList.remove('offline');wasOnline=true;
+      if(result.unchanged)return;
+      if(c.me&&c.me!==result.who)return expire();
+      c.me=result.who;c.other=c.me==='lynn'?'david':'lynn';
+      const old=new Map(entries.map(i=>[i.id,i.version]));
+      const current=new Map(result.items.map(i=>[i.id,i.version]));
+      const changed=entries.some(i=>current.get(i.id)!==i.version);
+      const signal=result.items.find(i=>!old.has(i.id)&&i.author!==c.me&&['signal','comet'].includes(i.kind)&&!i.opened);
+      revision=result.revision;entries=result.items;c.waiting=result.waiting;
+      c.invitation=result.invitation;
+      if(!c.invitation||c.invitation.nonce!==c.joined){c.joined=null;c.following=false;c.scene?.follow(null);}
+      const prefs=entries.find(i=>i.kind==='settings');
+      if(prefs&&(initialSettings||prefs.version!==old.get(prefs.id))){
+        const sound=settings.sound;
+        Object.assign(settings,prefs.style,{sound});
+        if(c.scene)Object.assign(c.scene.photo,{exposure:settings.exposure,bloom:settings.bloom});
+        audio.mix();
+      }
+      initialSettings=false;
+      if(!c.editor&&changed&&!panel.hidden&&!c.panelUpdate)closePanel();
+      if(c.editor&&!c.editor.working){
+        const target=c.editor.draft();
+        if(target.version&&!current.has(c.editor.id)){
+          dismiss(true);notify('这条内容已删除。');
+        }else c.editor.reconcile();
+      }
+      draw(born);c.panelUpdate?.();
+      if(c.viewing&&entries.some(i=>i.parent===c.viewing&&!old.has(i.id)))pick(c.viewing);
+      if(signal&&!settings.quiet&&!c.timeline){
+        audio.cue(signal.kind);el.classList.remove('arrival');requestAnimationFrame(()=>el.classList.add('arrival'));
+      }
+    })();
+    try{await polling;}finally{polling=null;}
+  }
+  function offline(){
+    if(!alive)return;
+    bar.textContent='连接中断 · 正在重试';el.classList.add('offline');
+    if(wasOnline){
+      wasOnline=false;revision='';
+      // A disconnected client cannot verify continued sharing. Hide received data until revalidation.
+      entries=entries.filter(o=>o.author===c.me);c.waiting=[];c.invitation=null;
+      if(!c.editor)closePanel();else c.editor.reconcile();
+      c.joined=null;c.following=false;c.scene?.follow(null);
+      draw();
+    }
+  }
+  function changeMode(m){
+    c.scene?.setMode(m);get('#flight').hidden=m!=='free';
+  }
+  function pick(id){
+    if(!alive)return;
+    if(el.classList.contains('observing')){action('restore');return;}
+    const obj=c.find(id);
+    if(c.editor)return c.editor.pick(obj);
+    if(!obj){if(panel.classList.contains('detail'))dismiss();return;}
+    if(c.timeline&&c.timer){clearInterval(c.timer);c.timer=0;get('[data-u=play]').textContent='播放';}
+    const target=obj.kind==='constellation'?obj.style.edges?.[0]?.[0]:obj.id;
+    if(target)c.scene?.focus(target);
+    c.recent=[id,...c.recent.filter(v=>v!==id)].slice(0,8);
+    get('#flight').hidden=true;
+    audio.cue(id);
+    inspect(c,obj).catch(c.error);
+  }
+  function create(kind,seed={}){
+    if(c.timeline)return notify('历史浏览为只读，请先回到现在。');
+    if(!kinds[kind]||c.editor)return;
+    if(kind==='constellation'&&entries.filter(i=>i.kind==='star').length<2)return notify('创建或共享两颗恒星后，就可以连成星座。');
+    edit(c,kind,null,seed);
+  }
+  async function savePref(){
+    const p=entries.find(i=>i.kind==='settings');
+    await api.save({id:p?.id||uid(),kind:'settings',event:day(c.now()),version:p?.version||0,op:uid(),name:'偏好',
+      audience:'private',style:{...settings,sound:false},detail:{}});
+    await refresh(true);notify('偏好已保存。声音每次进入都要由你开启。');
+  }
+  function present(){
+    clearInterval(c.timer);c.timer=0;c.timeline=null;el.classList.remove('time');
+    get('#timeline').hidden=true;get('#timeline').replaceChildren();draw();
+    if(!c.scene)panels.atlas(c);else if(!panel.hidden)closePanel();
+  }
+  function skip(){if(landed){c.scene?.skip();c.scene?.skip();}else c.scene?.skip();get('#skip').hidden=true;}
+  function room(){
+    if(!alive)return;
+    el.classList.add('fade-out');
+    setTimeout(()=>{
+      const david=c.me==='david';exit(true);
+      if(david){
+        if(location.pathname.endsWith('/david-room.html'))document.querySelector('.room-3d-stage')?.scrollIntoView({block:'center'});
+        else location.href='david-room.html';
+      }else{
+        document.querySelector('.view-picker [data-view="room"]')?.click();
+        const stage=document.querySelector('.room-3d-stage');
+        if(!stage?.querySelector('canvas'))document.querySelector('[data-companion-action="open-room"]')?.click();
+        stage?.scrollIntoView({block:'center',behavior:settings.reduce?'instant':'smooth'});
+      }
+    },settings.reduce?0:380);
+  }
+  async function join(action){
+    const nonce=action==='invite'?uid():c.invitation?.nonce;
+    if(!nonce)return;
+    await api.json('/camera',{action,nonce});
+    c.joined=action==='leave'?null:nonce;c.following=false;c.scene?.follow(null);
+    await refresh(true);c.panelUpdate?.();
+  }
+  async function co(){
+    if(!alive||document.hidden||!c.scene||coBusy||!c.joined||!c.invitation?.accepted)return;
+    coBusy=true;
+    try{
+      const result=await api.json('/camera',{action:'pose',nonce:c.joined,pose:c.scene.pose()});
+      if(c.following&&result.pose)c.scene?.follow(result.pose);
+    }catch{c.joined=null;c.following=false;c.scene?.follow(null);callout();}
+    finally{coBusy=false;}
+  }
+  async function action(a,id,btn){
+    if(a==='exit')return exit();
+    if(a==='skip')return skip();
+    if(a==='retry')return boot();
+    if(a==='dismiss')return dismiss();
+    if(a==='unfold'){
+      c.placing=false;draw();el.classList.remove('folded');el.classList.add('open');
+      panel.hidden=false;callout();return;
+    }
+    if(c.editor){
+      if(a==='full')c.scene?.full();
+      return;
+    }
+    if(!available)return;
+    if(c.timeline&&['new','build','edit','delete','revoke','pin','personal','perspective','realize','settings','mail','land','invite','accept'].includes(a))return notify('请先结束只读历史浏览。');
+    if(a==='restore'){
+      el.classList.remove('observing');get('#restore').hidden=true;return;
+    }
+    if(a==='observe'){
+      if(!c.scene)return panels.atlas(c);
+      closePanel();el.classList.add('observing');get('#restore').hidden=false;
+      canvas.focus();return;
+    }
+    if(a==='atlas'||a==='text'){if(a==='text')el.classList.add('readable');return panels.atlas(c);}
+    if(a==='memories'){c.filters={kind:'star'};return panels.atlas(c);}
+    if(a==='mail')return panels.postOffice(c);
+    if(a==='build')return panels.construction(c);
+    if(a==='settings')return panels.preferences(c);
+    if(a==='savePref')return savePref();
+    if(a==='export'||a==='mine')return panels.mine(c,a==='export');
+    if(a==='photo')return panels.photography(c);
+    if(a==='mode')return panels.modes(c);
+    if(a==='history'){
+      if(c.timeline){present();return;}
+      el.classList.add('time');return panels.timeline(c);
+    }
+    if(a==='present')return present();
+    if(a==='full'){
+      c.scene?.follow(null);closePanel();el.classList.remove('readable');get('#flight').hidden=true;c.following=false;
+      if(c.scene)c.scene.full();else panels.atlas(c);return;
+    }
+    if(a==='open')return pick(id);
+    if(a==='orbit'||a==='free'||a==='freePhoto'){
+      changeMode(a==='orbit'?'orbit':'free');if(a!=='freePhoto')closePanel();canvas.focus();return;
+    }
+    if(a==='closer'){closePanel();c.scene?.focus('home');c.scene?.fov(29);return;}
+    if(a==='tour'||a==='walk'){
+      const selected=a==='tour'?[...panel.querySelectorAll('.tour input:checked')].map(input=>c.find(input.name.slice(5))):[c.find(id)];
+      const route=selected.filter(Boolean).flatMap(o=>o.kind==='constellation'?o.style.edges.flat():[o.id]);
+      if(!route.length)return notify('请先选择导览目的地。');
+      closePanel();c.scene?.guide([...new Set(route)]);notify('自动导览中，拖动星空即可停止。');return;
+    }
+    if(a==='mood'){c.scene?.focus('mood');return panels.moon(c,c.timeline?.end||day(c.now()));}
+    if(a==='knowledge')return panels.knowledge(c);
+    if(a==='land'){
+      closePanel();landed=true;audio.cue('land');get('#skip').hidden=false;
+      if(c.scene)c.scene.enter(false,room);else room();return;
+    }
+    if(a==='new')return create(id);
+    if(a==='personal'){
+      const o=entries.find(i=>i.kind==='personal'&&i.author===c.me);
+      return o?edit(c,'personal',await api.item(o.id)):create('personal');
+    }
+    if(a==='edit'){
+      const doc=await api.item(id);if(doc.author===c.me)edit(c,doc.kind,doc);return;
+    }
+    if(a==='revoke'||a==='delete'){
+      const o=c.find(id);if(!o||o.author!==c.me)return;
+      if(!confirm(a==='delete'?'要移除这条内容和附件吗？删除后不能恢复。':'撤回分享后，对方将不能继续查看。确定吗？'))return;
+      if(a==='delete')await api.del({...o,id});
+      else{
+        const doc=await api.item(id);
+        if(doc.version!==o.version)return notify('内容已更新，请重新打开。');
+        await api.save({...doc,op:uid(),audience:'private'});
+      }
+      closePanel();await refresh(true);notify(a==='delete'?'内容已移除。':'分享已撤回。');return;
+    }
+    if(a==='perspective')return create('entry',{name:names[c.me]+' 的视角',parent:id,event:c.find(id).event});
+    if(a==='realize'){
+      const wish=await api.item(id);
+      return create('star',{name:wish.name,style:{color:wish.style.color,category:'成长'},
+        detail:{text:wish.detail.text+'\n\n实现的过程\n',files:[],url:wish.detail.url},wish:id,wishVersion:wish.version});
+    }
+    if(a==='pin'){
+      const o=c.find(id);
+      await api.mark(id,'pin',!o.pinned);await refresh(true);pick(id);return;
+    }
+    if(a==='agree'){
+      if(!confirm('同意在这个北京时间开启信件？'))return;
+      await api.mark(id,'agree');await refresh(true);notify('约定日期已确认。');return;
+    }
+    if(['accept','invite','leave'].includes(a))return join(a);
+    if(a==='follow'){
+      c.following=!c.following;if(!c.following)c.scene?.follow(null);
+      c.panelUpdate?.();return;
+    }
+  }
+  function exit(force=false){
+    if(!alive||(!force&&!canLeave()))return;
+    alive=false;
+    if(c.joined&&api.checked())api.json('/camera',{action:'leave',nonce:c.joined}).catch(()=>{});
+    abort.abort();clearTimeout(timer);clearTimeout(closeTimer);clearInterval(coTimer);clearInterval(c.timer);
+    c.editor?.dispose();c.scene?.destroy();audio.close();clearMedia();
+    entries=[];c.recent=[];dialog.close();dialog.remove();
+    document.documentElement.classList.remove('in-universe');
+    window.dispatchEvent(new Event('lynn-universe-closed'));
+    if(!c.joined)api.close();else setTimeout(()=>api.close(),2000);
+  }
+  el.addEventListener('click',event=>{
+    const btn=event.target.closest('[data-u]');if(!btn||btn.disabled)return;
+    const {u,id}=btn.dataset;
+    if(sessionBusy||landed&&u!=='skip'&&u!=='exit')return;
+    action(u,id,btn).catch(c.error);
+  },opts);
+  for(const btn of get('#flight').querySelectorAll('button')){
+    btn.onpointerdown=e=>{btn.setPointerCapture(e.pointerId);c.scene?.fly(btn.dataset.id,true);};
+    btn.onlostpointercapture=()=>c.scene?.fly(btn.dataset.id,false);
+  }
+  dialog.addEventListener('cancel',e=>{
+    e.preventDefault();
+    if(el.classList.contains('observing'))return action('restore');
+    if(el.classList.contains('folded'))return action('unfold');
+    if(!panel.hidden&&c.scene)dismiss();else if(c.timeline)present();else exit();
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden&&c.joined){join('leave').catch(()=>{});}
+    if(!document.hidden){if(!api.checked())expire();else refresh().catch(offline);}
+  },opts);
+  window.addEventListener('pagehide',()=>exit(true),opts);
+  window.addEventListener('online',()=>refresh(true).catch(offline),opts);
+  canvas.addEventListener('webglcontextlost',()=>{
+    if(!alive)return;
+    const lost=c.scene;c.scene=null;el.classList.add('text-only');
+    lost?.destroy();if(!c.editor)panels.atlas(c);
+    notify('三维画面已暂停，仍可从图鉴浏览。');
+  },opts);
+  let failures=0;
+  async function poll(){
+    if(!alive)return;
+    if(document.hidden){timer=setTimeout(poll,6000);return;}
+    try{await refresh();failures=0;}catch{failures++;offline();}
+    if(alive)timer=setTimeout(poll,Math.min(35000,4500*2**failures));
+  }
+  async function boot(){
+    if(sessionBusy||!alive)return;
+    sessionBusy=true;closePanel();bar.textContent='正在连接…';
+    try{
+      await refresh(true);if(!alive)return;
+      available=true;
+      try{
+        const {createScene}=await loadScene();if(!alive)return;
+        c.scene=createScene(canvas,get('#labels'),settings,pick);draw();
+        if(fromRoom){c.scene.skip();c.scene.enter(true,()=>{});}
+        canvas.focus({preventScroll:true});
+      }catch(err){
+        console.warn('Universe renderer unavailable',err);
+        el.classList.add('text-only');panels.atlas(c);
+      }
+      timer=setTimeout(poll,4800);coTimer=setInterval(co,1400);
+      setTimeout(()=>{if(!landed)get('#skip').hidden=true;},2700);
+    }catch(e){
+      if(!alive)return;
+      offline();get('#skip').hidden=true;
+      show('星图暂时未能连接','Our Little Universe',note(e.message)+b('retry','重新连接','star')+b('exit','返回'));
+    }finally{sessionBusy=false;}
+  }
+  await ready;document.documentElement.classList.add('in-universe');dialog.showModal();await boot();
+}

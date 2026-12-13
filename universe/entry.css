@@ -1,0 +1,23 @@
+html.in-universe,html.in-universe body {overflow:hidden!important;overscroll-behavior:none}
+dialog.little-universe[open] {position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#09091a;display:block;
+  box-shadow:none;padding:0;margin:0;border:none;border-radius:0;overflow:hidden;z-index:2147483647}
+dialog.little-universe::backdrop {background:#09091a}
+[data-universe][aria-busy]{opacity:.64;cursor:wait}
+.room-3d-stage>.universe-room{display:none}
+.room-3d-stage:fullscreen>.universe-room {display:block;position:absolute;top:65px;right:18px;z-index:25}
+button.universe-room,.header-actions .universe-room {display:inline-flex;align-items:center;justify-content:center;font-weight:600;
+  background:#39285f;color:#f9f3ff;padding:9px 15px;gap:7px;line-height:1.4;min-height:39px;border-radius:22px;
+  border:1px solid #ab90da69;font-size:13px;white-space:nowrap;cursor:pointer}
+button.universe-room:hover,.header-actions .universe-room:hover{background:#55367f}
+.david-room-page header .universe-room{margin-left:auto}
+.shell .room-card .room-copy{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.side-spaces [data-universe] span{font-size:21px;line-height:1;width:20px;text-align:center}
+.shell .mobile-universe{display:none}
+@media(max-width:900px){
+  .care-header:has([data-universe]){height:auto;min-height:84px;flex-wrap:wrap;gap:9px;padding:13px 0}
+  .care-header .header-actions:has([data-universe]){flex-wrap:wrap;gap:6px}
+  .shell .study-desk .mobile-universe{display:flex;align-items:center;justify-content:space-between;gap:7px;cursor:pointer;
+    width:100%;margin-top:12px;padding:13px 18px;border-radius:17px;background:linear-gradient(100deg,#342451,#4b3c76);color:white;border:0}
+  .mobile-universe small{color:#ddd0ff;font-size:10px;letter-spacing:.09em}
+  .david-room-page header:has([data-universe]){flex-wrap:wrap;height:auto;gap:7px}
+}
