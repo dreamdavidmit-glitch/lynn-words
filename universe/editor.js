@@ -1,10 +1,10 @@
-import {uid,escape as E,day,stamp,names,kinds,regions,categories,freshStyle,structures,initial,hash} from './world.js';
+import {uid,escape as E,day,stamp,names,kinds,regions,categories,freshStyle,structures,initial,hash} from './world.js?v=sky5';
 import {button as b,field,area,select,range,toggle,row,note,group,palette,read} from './components.js?v=quiet1';
 import {journal,safeModel} from './composer.js';
-import {directors} from './coordinates.js';
-import {quickForm} from './quick-form.js';
+import {directors} from './coordinates.js?v=sky5';
+import {quickForm} from './quick-form.js?v=sky5';
 const nameBank={
-  ship:['Wayfarer','Skylark','Kestrel'],planet:['Isola','Serein','Elara','Avon'],moon:['Opal','Luma','Ciel'],
+  ship:['Wayfarer','Skylark','Kestrel'],planet:['雾汐星','月白星','琉璃星','暮云星'],moon:['皎月','弦月','微澜'],
   ring:['Halo','Frostline','Silk'],belt:['Silver Strand','Aster Drift'],station:['Port Sol','Solarium','Arbour'],
   building:['Lantern House','Highland','Little Harbor'],satellite:['Scout','Beacon','Courier'],nebula:['Afterglow','Wisteria','Celadon'],
   creature:['Pip','Fenn','Milo','Clover'],constellation:['Lyra','The Compass','Wild Swan'],
@@ -44,7 +44,7 @@ export function edit(ctx,kind,original=null,seed={}){
     ${star?'':note(names[me]+(mail?'  →  '+names[other]:' · 创建者'))}
     <div class="row name-design">
       ${field(entry?'视角标题':mail?'标题':'名称','name',doc.name,'text','required maxlength="72" placeholder="给这段记忆起个名字"')}
-      ${options.length&&!original?b('suggest','英文灵感','star'):''}
+      ${options.length&&!original?b('suggest','取名灵感','star'):''}
     </div>
     ${!mail?row(field('纪念日期','event',doc.event,'date','required'),select('可见范围','audience',audience,doc.audience)):''}
     ${kind==='comet'?select('投递方式 · 北京时间','mode',{now:'现在送达',date:'指定日期',holiday:'节日送达',agreement:'两人约定日期'})+

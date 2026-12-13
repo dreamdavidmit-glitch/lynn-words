@@ -1,5 +1,5 @@
 import {button as b,note} from './components.js?v=quiet1';
-import {names} from './world.js';
+import {names} from './world.js?v=sky5';
 
 const themes=[
   ['紫色梦境','#bc91ed','#4b3688','#e1b3ff','garden',.48,.38,19],
@@ -80,7 +80,7 @@ export function quickForm(ctx,form,doc,style,original,apply){
   }
   advanced.insertAdjacentHTML('beforeend',note('附件可用照片、音频或短片。最多 8 份，影音每份不超过 6 MB。'));
   form.replaceChildren(...pieces,extra,error,save);
-  if(kind==='star')ctx.daily.hint('write','写下这件小事，保存后就能在「看看回忆」里找到。');
+  if(!original||planet)ctx.tour.attach(kind);
   function sync(){
     if(!planet)return;
     flags.firstChild.setAttribute('aria-pressed',!!style.rings);

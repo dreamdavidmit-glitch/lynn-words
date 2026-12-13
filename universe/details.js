@@ -1,7 +1,7 @@
-import {escape as E,kinds,stamp,names,day} from './world.js';
+import {escape as E,kinds,stamp,names,day} from './world.js?v=sky5';
 import {row,button as b,note} from './components.js?v=quiet1';
-import {detailExtras} from './journeys.js?v=quiet1';
-import {list} from './panels.js?v=quiet1';
+import {detailExtras} from './journeys.js?v=sky5';
+import {list} from './panels.js?v=sky5';
 const explanations={
   home:'云层下有一间紫色屋顶的小屋。靠近观测台，沿着山脊降落。',
   mood:'选择月面日期，回看双方已分享的心情。',

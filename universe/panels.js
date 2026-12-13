@@ -1,4 +1,4 @@
-import {day,stamp,escape as E,uid,names,kinds,matches,structures,initial,regions,defaults,categories} from './world.js';
+import {day,stamp,escape as E,uid,names,kinds,matches,structures,initial,regions,defaults,categories} from './world.js?v=sky5';
 import {button as b,select,range,row,note,toggle,group,field,read} from './components.js?v=quiet1';
 
 const caption=i=>i.base?'初始星域':(names[i.author]||'')+' · '+i.event;
@@ -57,7 +57,7 @@ export function postOffice(c){
 const moods={exhausted:'想歇歇',tired:'有点累',low:'低落',okay:'平静',good:'开心',excited:'兴奋'};
 const moodColors={exhausted:'#cfbbf7',tired:'#aebff5',low:'#c4c4ff',okay:'#a3dad6',good:'#edbc96',excited:'#f795b9'};
 export async function moon(c,chosen=day(c.now())){
-  const root=c.show('Selene','心情月历',`<div class="stack">
+  const root=c.show('心情月球','心情月历',`<div class="stack">
     ${field('浏览月份','month',chosen.slice(0,7),'month','max="'+day(c.now()).slice(0,7)+'"')}
     <div class="dates"></div><div id="feeling"></div>
     ${note('只显示心情日历里已经分享的记录。选择一种色彩可以暂时改变月光。')}</div>`,'lunar');
@@ -115,7 +115,7 @@ export async function moon(c,chosen=day(c.now())){
   await month(chosen.slice(0,7));
 }
 export async function knowledge(c){
-  const root=c.show('Atlas','学习足迹',note('正在整理你的学习记录…'));
+  const root=c.show('知识星球','学习足迹',note('正在整理你的学习记录…'));
   const r=await c.api.json('/learning');if(!root.isConnected)return;
   const ideas=[{name:'今天新学了 '+r.reading+' 个词',title:'New Words · '+r.reading,show:r.reading>0},
     {name:'完成 '+r.listening+' 组听力练习',title:'Soundwaves · '+r.listening,show:r.listening>0},

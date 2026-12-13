@@ -1,29 +1,36 @@
 /* An uncluttered first visit. Exploration retains its own HUD. */
-main:not(.simple) :is(.quiet-top,#welcome,#tip,.prev,#look),.simple :is(header,.dock,#bottom,.status,#flight,.sky-label,.explore-home,.bar [data-u=dismiss]),
-.open :is(.quiet-top,#welcome,#tip,#look,.explore-home), main:has(#look:not([hidden])) :is(.quiet-top,#welcome,#tip,#callout),
-main:is(.folded,.time,.observing,.cinematic) :is(#welcome,.quiet-top,#tip,.explore-home),
-main:not(.simple) .panel-home{display:none!important}
-.simple #veil{background:linear-gradient(90deg,#08091ec9,transparent 61%),linear-gradient(0deg,#08081d8c,transparent 47%)}
+main:not(.simple) :is(.quiet-top,#welcome,.prev,#look),.simple :is(header,.dock,#bottom,.status,#flight,.explore-home,.bar [data-u=dismiss]),
+.open :is(.quiet-top,#welcome,#look,.explore-home), main:has(#look:not([hidden])) :is(.quiet-top,#welcome,#callout),
+main:is(.folded,.time,.observing,.cinematic) :is(#welcome,.quiet-top,.explore-home),
+main:not(.simple) .panel-home,.simple.open .sky-label{display:none!important}
+.simple #veil{background:linear-gradient(0deg,#08091ee6,transparent 29%,transparent 82%,#09092078)}
 .quiet-top,#look{display:flex;align-items:center;justify-content:space-between;inset:max(20px,env(safe-area-inset-top)) max(4vw,env(safe-area-inset-right)) auto max(4vw,env(safe-area-inset-left));pointer-events:none}
 .quiet-top button,#look button,.explore-home button,.bar .prev,.bar .panel-home{pointer-events:auto;min-height:44px;background:#100e2359;padding:8px 14px;border-radius:23px;gap:7px}
 .quiet-top button:first-child,.bar .prev{border-color:transparent;background:none;padding-left:0}
-#welcome{left:10%;top:49%;transform:translateY(-50%);width:min(350px,34%);pointer-events:none}
-.title-page small{font:500 10px/1.5 system-ui;letter-spacing:.28em;color:#ecd6b1;display:flex;align-items:center;gap:12px}
-.title-page small:before{content:"";width:15px;height:15px;clip-path:polygon(50% 0,60% 37%,100% 50%,60% 63%,50% 100%,40% 63%,0 50%,40% 37%);background:#ffdfac}
-.title-page h1{font:500 clamp(42px,4.7vw,78px)/1.28 'Songti SC','STSong','SimSun',serif;letter-spacing:.11em;margin:17px 0 1px;color:#fff7ee}
-.title-page em{font:italic clamp(19px,2.1vw,31px)/1.46 Georgia,serif;color:#e1cdf7}
-#welcome nav{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:clamp(24px,6vh,59px);pointer-events:auto}
-#welcome button{border-radius:18px;min-height:56px;font-size:16px;background:#191630b3;border-color:#e4daff38;gap:10px;white-space:nowrap;padding:8px}
-#welcome button:first-child{background:#eee3ff;color:#2b1642;font-weight:650}
+.title-page{position:absolute;left:50%;transform:translateX(-50%);text-align:center;color:#fff3e3;white-space:nowrap}
+.title-page h1{font:500 31px/1.24 'Songti SC','STSong','SimSun',serif;letter-spacing:.18em;margin:0 0 0 .18em}
+.title-page em{color:#d5c9f0;font:italic 15px/1.34 Georgia,serif;letter-spacing:.045em}
+.simple:has(#callout button) .title-page{visibility:hidden}
+#welcome{width:min(660px,92%);inset:auto auto max(22px,env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);pointer-events:none}
+#welcome nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;pointer-events:auto}
+#welcome nav button{border-radius:18px;min-height:54px;font-size:16px;background:#191630da;border-color:#e4daff38;gap:9px;white-space:nowrap;padding:8px}
+#welcome nav button:first-child{background:#eee3ff;color:#2b1642;font-weight:650}
 #welcome button:hover,.quiet-top button:hover,#look button:hover{background:#463663;color:#fff}
-#welcome svg{width:21px;height:21px}
+#welcome nav svg{width:20px;height:20px}
+.map-help{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px}
+.map-help button{pointer-events:auto;color:#eadcc7;font-size:14px;min-height:44px;gap:8px;background:transparent;border-color:transparent;border-radius:22px}
+.map-help button svg{width:17px;height:17px;color:#f1ce96}
+.map-help .recenter{border-color:#decafa55;background:#1c1939c9}
+.simple #labels .sky-label{font:500 14px/1.3 system-ui,sans-serif;min-height:36px;max-width:118px;text-overflow:ellipsis;display:block;letter-spacing:.025em;border-radius:20px;padding:3px 8px;background:transparent;text-shadow:0 2px 5px #050217,0 0 6px #050217}
+.simple #labels .sky-label::before{display:none}
+.simple #labels .sky-label:hover,.simple #labels .sky-label:focus-visible{background:#211c40e0}
+.simple:is(.open,.folded):not(.time) #labels .sky-label,.simple #labels .sky-label[hidden]{display:none}
 .explore-home{top:max(24px,env(safe-area-inset-top));left:calc(var(--gap) + 321px)}
 .explore-home button{background:#100e23a8}
 #look{z-index:6}#look button{background:#100e2399}
-#tip,.inline-tip{display:flex;align-items:center;justify-content:space-between;gap:5px;color:#e0d8f7;font-size:13px}
-#tip{bottom:max(22px,env(safe-area-inset-bottom));right:5%;background:#10112a7d;border-radius:24px;padding-left:16px}
-:is(#tip,.inline-tip) button{background:transparent;border:0;min-height:44px;width:44px}
-:is(#tip,.inline-tip) svg{width:15px}
+.inline-tip{display:flex;align-items:center;justify-content:space-between;gap:5px;color:#e0d8f7;font-size:13px}
+.inline-tip button{background:transparent;border:0;min-height:44px;width:44px}
+.inline-tip svg{width:15px}
 .simple .bar{align-items:center;padding:14px 18px;gap:8px}
 .simple .bar>div{flex:1}
 .simple .bar .prev,.simple .bar .panel-home{gap:5px;font-size:14px;padding:5px 8px}
@@ -59,7 +66,7 @@ main.reduced *,main.reduced *:before,main.reduced *:after{transition:none!import
 main.reduced #cosmos{transition:opacity .15s ease!important}
 main.reduced.shifting #cosmos{opacity:.6}
 @media(max-width:1000px){
- #welcome{left:6%;width:38%}#welcome button{font-size:15px;gap:6px}
+ #welcome nav button{font-size:15px;gap:6px}
  .explore-home{left:calc(var(--gap) + 287px)}
 }
 @media(max-width:760px){
@@ -68,17 +75,14 @@ main.reduced.shifting #cosmos{opacity:.6}
  .explore-home button{font-size:13px;padding:6px 10px}
 }
 @media(max-width:700px) and (orientation:portrait){
- .simple #veil{background:linear-gradient(0deg,#09081ef7,transparent 53%,transparent 85%,#09091a8a)}
- #welcome{inset:auto 6% max(28px,calc(18px + env(safe-area-inset-bottom)));width:auto;transform:none}
- #welcome nav{margin-top:clamp(16px,3.7dvh,32px);gap:10px}
- #welcome button{font-size:16px;min-height:54px;gap:9px}
- .title-page{text-align:center}.title-page small{display:none}
- .title-page h1{font-size:clamp(33px,5.4dvh,49px);margin:0}
- .title-page em{font-size:20px}
- .quiet-top,#look{top:max(10px,env(safe-area-inset-top));left:6%;right:6%}
- .simple #callout{top:max(58px,calc(48px + env(safe-area-inset-top)))}
- #tip{inset:max(66px,calc(53px + env(safe-area-inset-top))) auto auto 50%;transform:translateX(-50%);white-space:nowrap}
- .simple:has(#callout button) #tip{display:none}
+ #welcome{bottom:max(14px,env(safe-area-inset-bottom));width:90%}
+ #welcome nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #welcome nav button{min-height:50px;border-radius:16px}
+ .quiet-top,#look{top:max(10px,env(safe-area-inset-top));left:5%;right:5%}
+ .title-page h1{font-size:23px}.title-page em{font-size:12px}
+ .simple #callout{top:max(10px,env(safe-area-inset-top))}
+ .simple #labels .sky-label{font-size:13px;max-width:100px;min-height:32px}
+ .map-help{gap:0;margin:0}.map-help button{font-size:13px;padding:5px 9px}
  .simple #ritual{bottom:auto;top:62px;max-width:90%}
 }
 @media(max-width:700px){
@@ -91,14 +95,19 @@ main.reduced.shifting #cosmos{opacity:.6}
  .simple #notice{top:max(72px,env(safe-area-inset-top));bottom:auto}
 }
 @media(max-height:610px) and (orientation:portrait){
- #welcome .title-page em,#tip{display:none}#welcome{bottom:max(12px,env(safe-area-inset-bottom))}
- #welcome button{min-height:46px;font-size:14px}#welcome nav{margin-top:10px}
+ #welcome nav button{min-height:44px;font-size:14px}
+ .simple #labels .sky-label{font-size:12px;min-height:27px}
 }
-@media(max-height:520px) and (orientation:landscape){
- #welcome{top:57%;width:max(275px,38%)}
- #welcome button{min-height:44px;font-size:14px}
- #welcome nav{margin-top:14px;gap:7px}
- .title-page small,#tip{display:none}.title-page h1{margin:0;font-size:32px}
+@media(max-height:510px) and (orientation:landscape){
+ .quiet-top,#look{top:max(2px,env(safe-area-inset-top))}
+ .title-page h1{font-size:22px}.title-page em{display:none}
+ #welcome{bottom:max(5px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;width:96%;max-width:920px}
+ #welcome nav{flex:1;gap:5px}
+ #welcome nav button{min-height:44px;font-size:14px;padding:4px}
+ #welcome nav svg,.map-help svg{display:none}
+ .map-help{margin:0;gap:1px}.map-help button{font-size:12px;padding:3px}
+ .simple #labels .sky-label{font-size:11px;min-height:23px}
+ .simple #callout{top:max(2px,env(safe-area-inset-top))}
  .simple #panel:not(.camera,.lunar){inset:0 0 0 auto;width:min(100%,410px);max-height:100%;height:100%;border-radius:0}
 }
 
@@ -136,10 +145,25 @@ main.reduced.shifting #cosmos{opacity:.6}
 }
 
 main.simple.text-only.open:not(.time):not(:has(#panel.editing)) #bottom,
-main:not(.manual-view) .quiet-top .recenter{display:none!important}
+main:not(.manual-view) .map-help .recenter{display:none!important}
 .simple .detail [data-u=seeStar]{margin:0 0 10px}
 .simple.text-only .detail [data-u=seeStar]{display:none}
 
-main[aria-busy=true] :is(#welcome nav,.quiet-top [data-u=more],#skip){display:none}
+main[aria-busy=true] :is(#welcome nav,.map-help,.quiet-top [data-u=more],#skip){display:none}
 main[aria-busy=true] #welcome::after{content:"正在打开小小宇宙…";display:block;text-align:center;color:#d8cde9;margin:24px 0}
 main[aria-busy=true] #veil{background:linear-gradient(90deg,#09061a91,transparent),url(halo.webp) 70% center/cover}
+
+.coach{flex:none;margin:0 14px;padding:10px 5px 0;border-bottom:1px solid #e2d1ff35;color:#f2e9ff}
+.coach small{font-size:12px;color:#f3d6a4;white-space:nowrap;letter-spacing:.05em}
+.coach>div{display:flex;gap:12px;align-items:baseline;font-size:14px;line-height:1.55}
+.coach .steps{align-items:center;gap:5px}
+.coach .steps button{background:none;color:#dcccf8;border:0;padding:4px 9px;font-size:14px}
+.coach .steps button:first-child{margin-right:auto;color:#c1bbd6;padding-left:0}
+.coach .steps button:last-child{color:#ffdfa7;font-weight:600}
+.guided{outline:2px solid #ebc68fd9;outline-offset:4px;border-radius:10px}
+.keyboard .coach{display:none}
+@media(max-height:530px){
+ .coach{display:flex;gap:6px;align-items:center;padding-top:0}
+ .coach>div{font-size:12px;gap:4px}.coach small{display:none}
+ .coach .steps{gap:0;flex:none}.coach .steps button{padding-inline:5px;font-size:12px}
+}

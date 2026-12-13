@@ -1,14 +1,14 @@
-import {names,kinds,defaults,sceneData,day,stamp,historical,uid,escape as E} from './world.js';
+import {names,kinds,defaults,sceneData,day,stamp,historical,uid,escape as E} from './world.js?v=sky5';
 import {top,button as b,note} from './components.js?v=quiet1';
 import {connect} from './api.js';
 import {soundscape} from './audio.js';
-import {edit} from './editor.js?v=quiet1';
-import {inspect} from './details.js?v=quiet1';
-import * as panels from './panels.js?v=quiet1';
-import {journeys} from './journeys.js?v=quiet1';
-import {extended} from './coordinates.js';
-import {everyday,welcome} from './everyday.js';
-const loadScene=()=>import('./scene.js?v=quiet1');
+import {edit} from './editor.js?v=sky5';
+import {inspect} from './details.js?v=sky5';
+import * as panels from './panels.js?v=sky5';
+import {journeys} from './journeys.js?v=sky5';
+import {extended} from './coordinates.js?v=sky5';
+import {everyday,welcome} from './everyday.js?v=sky5';
+const loadScene=()=>import('./scene.js?v=sky5');
 const payload=(o)=>o.key||o.id;
 const wait=n=>new Promise(resolve=>setTimeout(resolve,n));
 export async function openUniverse(fromRoom=false,deep='',trip=''){
@@ -19,7 +19,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
   dialog.append(shell);document.body.append(dialog);
   const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./universe.css?v=quiet1',import.meta.url);
   const ready=new Promise(done=>{css.onload=done;css.onerror=done;});
-  const basic=document.createElement('link');basic.rel='stylesheet';basic.href=new URL('./daily.css?v=quiet1',import.meta.url);
+  const basic=document.createElement('link');basic.rel='stylesheet';basic.href=new URL('./daily.css?v=sky5',import.meta.url);
   const basicReady=new Promise(done=>{basic.onload=done;basic.onerror=done;});
   root.append(css,basic);
   const el=document.createElement('main');el.innerHTML=top+welcome;el.className='simple';root.append(el);
@@ -78,7 +78,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
     return !c.editor?.dirty||confirm('当前修改还没有保存。放弃这些修改？');
   }
   function closePanel(){
-    trips.beforeClose();notice.hidden=true;
+    trips.beforeClose();c.tour.close();notice.hidden=true;
     c.scene?.dates();clearMedia();c.viewing=null;c.panelUpdate=null;
     get('#content').replaceChildren();panel.hidden=true;
     el.classList.remove('open','folded');panel.className='';
@@ -130,10 +130,9 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
     if(c.simple&&c.scene&&!c.timeline){
       c.daily.reconcile();
       const solo=c.solo&&bodies.find(o=>o.id===c.solo);
-      const frame=solo?[solo]:bodies.filter(o=>o.id==='home'||o.id==='mood').map(o=>o.id!=='home'?o:
+      const frame=solo?[solo]:bodies.map(o=>o.id!=='home'?o:
         {...o,style:{...o.style,rings:true,tilt:21,rotationX:6,air:'#c4b8ff',color:'#a38ed2',sea:'#253479',spin:.026,cloud:.39,buildings:false,forest:false}});
-      if(!solo)frame.push(...visible.filter(o=>o.kind==='star').sort((a,b)=>b.created-a.created).slice(0,2));
-      c.scene.set(frame,[],born);
+      c.scene.set(frame,solo?[]:lines,born);
     }else c.scene?.set(bodies,lines,born);
     el.classList.toggle('reduced',settings.reduce);callout();
   }
@@ -305,7 +304,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
     if(a==='memories'){c.filters={kind:'star'};return panels.atlas(c);}
     if(a==='mail')return panels.postOffice(c);
     if(a==='build')return panels.construction(c);
-    if(a==='settings')return panels.preferences(c);
+    if(a==='settings'){panels.preferences(c);c.tour.attach('settings');return;}
     if(a==='savePref')return savePref();
     if(a==='export'||a==='mine')return panels.mine(c,a==='export');
     if(a==='photo')return panels.photography(c);
@@ -451,7 +450,6 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
       }
       if(!deep&&trip==='memories')await c.daily.handle('memories');
       else if(!deep&&trip==='write'){c.daily.track('memories');c.daily.track('new','star');create('star');}
-      else if(!deep&&c.simple)c.daily.homeHint();
       if(deep){
         if(c.find(deep))pick(deep);else notify('此内容目前不可见或已撤回。');
       }

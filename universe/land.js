@@ -5,7 +5,7 @@ import {companion} from './craft.js';
 import {random} from './objects.js';
 import {buildings,batch,canyon,sailboat,village} from './landmarks.js';
 import {spruce} from './grove.js';
-import {surfaces} from './coordinates.js';
+import {surfaces} from './coordinates.js?v=sky5';
 
 export function createLand(env){
   const {scene,data,hot,spot,model}=env,biome=biosphere(env),floor=biome.height;
@@ -81,7 +81,7 @@ export function createLand(env){
       case 'deck':deck(p);break;
       case 'plaque':
         box(p,1.27,1.53,.42,stone,0,.741,0,.14);box(p,1.14,.62,.084,pigment,0,1.04,.223,.04);
-        sign(p,doc?.name||'Aster',1.02,.271,0,1.04,.274);break;
+        sign(p,doc?.name||'小词窝星球',1.02,.271,0,1.04,.274);break;
       default:
         cyl(p,.633,.789,.48,stone,0,.228,0);
         if(doc?.style.model)model(doc,group(p,0,1.64,0),1.96);

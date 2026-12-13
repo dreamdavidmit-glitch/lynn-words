@@ -1,7 +1,8 @@
+import {arrange,mapDistance,starField} from './overview.js';
 import * as T from '../vendor/three/three.module.min.js';
 import {environment,grainMap,makeBody,dispose} from './objects.js?v=quiet1';
 import {post} from './light.js?v=quiet1';
-import {position,clamp,hash} from './world.js';
+import {position,clamp,hash} from './world.js?v=sky5';
 const V=T.Vector3,deg=T.MathUtils.degToRad,up=new V(0,1,0);
 const zero=()=>new V();
 function stroke(group,color,alpha,n=1){
@@ -18,7 +19,7 @@ import {assets,photoBlob,retire} from './assets.js';
 import {pilot} from './flight.js';
 import {genesis,festival} from './phenomena.js';
 import {companion} from './craft.js?v=quiet1';
-import {coords,track} from './coordinates.js';
+import {coords,track} from './coordinates.js?v=sky5';
 export function lens(renderer){
   const target=new T.WebGLRenderTarget(1,1,{type:renderer.extensions.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType,
     depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType)});
@@ -95,16 +96,21 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
   }
   const quiet=()=>!!ctx?.simple;
   const cover=()=>quiet()&&!ctx.solo;
-  const narrow=()=>canvas.clientWidth<=700&&cam.aspect<1;
-  function coverDistance(){return Math.max(15.45,(narrow()?17.6:21.3)/cam.aspect);}
+  let field;
+  function arrangeMap(){
+    if(field){dispose(field);field=null;}
+    if(cover()){
+      arrange(canvas,catalog);
+      const stars=Array.from(catalog.values()).filter(o=>o.batched);
+      if(stars.length){field=starField(T,stars,canvas.height);scene.add(field);}
+    }
+    else for(const o of catalog.values()){o.mapPosition=null;o.group.scale.setScalar(1);}
+  }
   function composition(){
     if(preview)return;
     const panel=canvas.parentElement.querySelector('#panel');
     let x=0,y=0;
-    if(cover()){
-      if(narrow())y=canvas.clientHeight*.101;
-      else x=-canvas.clientWidth*.171;
-    }else if(!panel.hidden&&!panel.matches('.atlas,.camera,.editing')){
+    if(!cover()&&!panel.hidden&&!panel.matches('.atlas,.camera,.editing')){
       if(canvas.clientWidth>700)x=panel.offsetWidth*.53;
       else y=panel.offsetHeight*.48;
     }
@@ -125,9 +131,15 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
     const previous=wide();
     cam.aspect=canvas.clientWidth/canvas.clientHeight;cam.updateProjectionMatrix();
     if(previous!==wide())routeKey='';
-    if(cover()&&!manual&&!selected){cam.position.set(0,0,coverDistance());center.set(0,0,0);animation=null;}
+    if(cover())arrangeMap();
+    if(cover()&&!manual&&!selected){cam.position.set(0,0,mapDistance);center.set(0,0,0);animation=null;}
   }
-  const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
+  const observer=new ResizeObserver(resize);observer.observe(canvas);
+  if(ctx){
+    observer.observe(canvas.parentElement.querySelector('#welcome'));
+    observer.observe(canvas.parentElement.querySelector('.quiet-top'));
+  }
+  resize();
   const overview=()=>wide()?new V(-.3,2.5,Math.max(24,34/cam.aspect)):new V(0,2,Math.max(36,18.4/cam.aspect));
   function view(to,look,ms=1050,done){
     guide=null;otherPose=null;mode='orbit';
@@ -138,7 +150,7 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
     if(intro&&!settings.reduce&&!quiet())cam.position.set(14,11,72);
     cam.fov=43;cam.updateProjectionMatrix();
     selected=null;tracking=false;manual=false;
-    if(quiet()){view(new V(0,0,coverDistance()),zero(),0);finishCam();return;}
+    if(quiet()){view(new V(0,0,mapDistance),zero(),0);finishCam();return;}
     view(overview(),new V(-.7,0,0),intro?2300:930);
   }
   const cameraHome=id=>{
@@ -181,14 +193,7 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
   }
   function axis(obj,t,standard=false){
     const {data:d}=obj,a=d.style;
-    if(preview||quiet()&&(!cover()||obj.id==='home'))return zero();
-    if(cover()){
-      // A separate photographic composition, never written to the navigation frame.
-      const mobile=narrow();
-      if(obj.id==='mood')return new V(mobile?-4.25:-5.12,mobile?4.88:3.68,-5.2);
-      const first=Array.from(catalog.values()).find(o=>o.data.kind==='star')===obj;
-      return first?new V(mobile?4.64:5.62,mobile?-4.48:-2.57,-3):new V(mobile?-4.7:-5.6,mobile?-2:-2.82,-4);
-    }
+    if(preview||quiet()&&!standard)return cover()&&obj.mapPosition||zero();
     const originOf=standard?id=>position[id]:anchor;
     const base=originOf(obj.id),region=originOf(a.region)||originOf('home');
     const v=new V(...(base||region).slice(0,3));
@@ -253,15 +258,20 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
     }
     const keep=new Set(items.map(o=>o.id));
     for(const key of catalog.keys())if(!keep.has(key))remove(key);
+    const dense=cover()&&items.filter(d=>d.kind==='star'&&!d.base).length>24;
     for(const d of items){
-      const mark=JSON.stringify([d.kind,d.style,d.name]);
+      const batched=dense&&d.kind==='star'&&!d.base;
+      const mark=JSON.stringify([d.kind,d.style,d.name,batched]);
       if(catalog.get(d.id)?.mark===mark){
         const existing=catalog.get(d.id);existing.data=d;
         if(quiet())existing.group.position.copy(axis(existing,time));
         continue;
       }
       remove(d.id);
-      const o=makeBody(d,map,low);o.mark=mark;catalog.set(o.id,o);scene.add(o.group);
+      const o=batched?{id:d.id,data:d,r:1,group:new T.Group(),batched}:makeBody(d,map,low);
+      o.mark=mark;catalog.set(o.id,o);
+      if(batched)continue;
+      scene.add(o.group);
       if(ctx&&d.style.model){
         const model=new T.Group();o.spin.add(model);
         cache.model(d,model,2*o.r).then(()=>{
@@ -280,6 +290,7 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
       }
       o.group.position.copy(axis(o,time));
     }
+    arrangeMap();
     const signature=JSON.stringify([items.map(d=>[d.id,d.style.orbit,d.style.region,d.style.speed,d.style.height,d.style.inclination,d.style.xyz]),lines]);
     if(signature!==routeKey){rebuildPaths(items,lines);routeKey=signature;}
     if(preview&&items.length){focus(items[0].id);skip();}
@@ -288,12 +299,13 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
   function project(o,places){
     if(!o.label)return;
     const pos=o.group.position.clone(),p=pos.clone().project(cam),w=canvas.clientWidth,h=canvas.clientHeight;
-    const rad=o.r/Math.max(.01,cam.position.distanceTo(pos))*h*.5/Math.tan(deg(cam.fov/2));
-    const x=(p.x*.5+.5)*w,y=(.5-p.y*.5)*h+rad*(o.data.style.rings?1.26:1)+9;
+    const rad=o.r*o.group.scale.x/Math.max(.01,cam.position.distanceTo(pos))*h*.5/Math.tan(deg(cam.fov/2));
+    const map=cover(),x=(p.x*.5+.5)*w,y=(.5-p.y*.5)*h+rad*(o.data.style.rings&&!map?1.26:1)+(map?1:9);
     const tag=o.label;
     let show=p.z<1&&p.z>-1&&y>62&&y<h-88&&x>28&&x<w-28&&
       (o.data.base||o.id===selected||o.born!=null||['comet','signal'].includes(o.data.kind)||rad>9||catalog.size<22);
-    if(show&&o.id!==selected)show=!places.some(pt=>Math.abs(pt[0]-x)<100&&Math.abs(pt[1]-y)<31);
+    if(map)show=p.z<1&&p.z>-1&&y>35&&y<h-33&&x>14&&x<w-14&&(o.data.base||catalog.size<=18||rad>13);
+    if(show&&o.id!==selected&&(!map||manual||!o.data.base))show=!places.some(pt=>Math.abs(pt[0]-x)<100&&Math.abs(pt[1]-y)<31);
     if(show){
       places.push([x,y]);tag.style.transform=`translate3d(${Math.round(clamp(x,52,w-52))}px,${Math.round(y)}px,0) translateX(-50%)`;
       tag.classList.toggle('chosen',selected===o.id);
@@ -321,7 +333,7 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
     aim();
     if(mode==='free'){move(0,0,(1-factor)*5);return;}
     const diff=cam.position.clone().sub(center);
-    const bound=catalog.get(selected)?.r||(cover()?3.12:.1);
+    const bound=catalog.get(selected)?.r||(cover()?7:.1);
     cam.position.copy(center).add(diff.setLength(clamp(diff.length()*factor,bound*1.24,144)));
   }
   function pick(x,y){
@@ -329,9 +341,12 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
     const ray=new T.Raycaster();ray.setFromCamera(ndc,cam);
     const hits=[];
     for(const o of catalog.values()){
-      const dist=cam.position.distanceTo(o.group.position),radius=Math.max(o.r,dist*15/rect.height);
+      const dist=cam.position.distanceTo(o.group.position),radius=Math.max(o.r*o.group.scale.x,dist*(cover()?17:15)/rect.height);
       const point=ray.ray.intersectSphere(new T.Sphere(o.group.position,radius),zero());
-      if(point)hits.push([point.distanceTo(cam.position),o.id]);
+      if(point){
+        const gap=ray.ray.distanceToPoint(o.group.position)/dist;
+        hits.push([cover()?gap:point.distanceTo(cam.position),o.id]);
+      }
     }
     hits.sort((a,b)=>a[0]-b[0]);onPick(hits[0]?.[1]||null);
   }
@@ -383,6 +398,7 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
     if(!photo.paused&&!freeze&&!settings.reduce)time+=dt*(photo.speed??1);
     const elapsed=time;composition();
     for(const o of catalog.values()){
+      if(o.batched)continue;
       o.group.position.copy(axis(o,elapsed));
       const dist=cam.position.distanceTo(o.group.position);
       o.update(elapsed,dist);
@@ -429,7 +445,7 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
     if(!freeze&&!preview&&!helm){
       for(const body of catalog.values()){
         if(['ring','belt','nebula'].includes(body.data.kind))continue;
-        const gap=cam.position.clone().sub(body.group.position),bound=body.r*1.11;
+        const gap=cam.position.clone().sub(body.group.position),bound=body.r*body.group.scale.x*1.11;
         if(gap.lengthSq()<bound*bound)cam.position.copy(body.group.position).add(gap.lengthSq()?gap.setLength(bound):new V(0,0,bound));
       }
       if(cam.position.length()>220)cam.position.setLength(220);
@@ -446,11 +462,14 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
         segment(line,i,av,bv);dist+=cam.position.distanceTo(av);
       });
       line.visible=settings.lines||l.draft;
-      line.material.opacity=(l.draft?1:l.alpha*clamp(1.5-dist/l.pairs.length/98,.1,1))*(connections.userData.fade??1);
+      line.material.opacity=(cover()?.35:1)*(l.draft?1:l.alpha*clamp(1.5-dist/l.pairs.length/98,.1,1))*(connections.userData.fade??1);
     }
     if(!preview){
       positionDates();const places=[];
-      if(quiet()){for(const o of catalog.values())o.label.hidden=true;}
+      if(cover()){
+        for(const o of catalog.values())if(o.data.base)project(o,places);
+        for(const o of catalog.values())if(!o.data.base)project(o,places);
+      }else if(quiet()){for(const o of catalog.values())o.label.hidden=true;}
       else{
         if(target)project(target,places);
         for(const o of catalog.values())if(o!==target)project(o,places);

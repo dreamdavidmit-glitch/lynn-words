@@ -1,10 +1,10 @@
 // Shared vocabulary for the WebGL scene and its keyboard / text counterpart.
-import {extended,anchors,defaultsShip,catalogNo,coords,titles,legacy,surfaces} from './coordinates.js';
+import {extended,anchors,defaultsShip,catalogNo,coords,titles,legacy,surfaces} from './coordinates.js?v=sky5';
 export const kinds={...extended,star:'恒星',planet:'行星',moon:'卫星',ring:'行星环',belt:'小行星带',station:'空间站',
   satellite:'人造卫星',ship:'飞船',nebula:'星云',building:'地表建筑',constellation:'星座',wish:'许愿流星',
   signal:'星光',comet:'彗星信件',entry:'个人视角',personal:'个人星球',settings:'偏好'};
 export const structures=['planet','moon','ring','belt','station','satellite','ship','nebula','building'];
-export const regions={home:titles.home,mood:titles.mood,knowledge:titles.knowledge,memory:titles.memory,david:'David',lynn:'Lynn',rim:'Outer Rim'};
+export const regions={home:titles.home,mood:titles.mood,knowledge:titles.knowledge,memory:titles.memory,david:titles.david,lynn:titles.lynn,rim:'外围星域'};
 export const names={lynn:'Lynn',david:'David'};
 export const categories=['日常','学习','运动','旅行','节日','成长','共同经历','其他'];
 export const defaults={journeys:true,bookmarks:[],quality:'auto',lines:true,reduce:false,quiet:false,sound:false,volume:.45,music:.4,air:.32,fx:.5,density:.75,bloom:.36,exposure:1};

@@ -1,9 +1,9 @@
-import {day,names,escape as E,kinds,sceneData,stamp} from './world.js';
-import {directors,surfaces,docked,season,coords,catalogNo} from './coordinates.js';
+import {day,names,escape as E,kinds,sceneData,stamp} from './world.js?v=sky5';
+import {directors,surfaces,docked,season,coords,catalogNo} from './coordinates.js?v=sky5';
 import {frameFor} from './composer.js';
 import {button as b,select,group,note,row} from './components.js?v=quiet1';
-import {list,atlas,photography} from './panels.js?v=quiet1';
-import {edit} from './editor.js?v=quiet1';
+import {list,atlas,photography} from './panels.js?v=sky5';
+import {edit} from './editor.js?v=sky5';
 import {videoType} from './recording.js';
 const point=o=>coords(o).map(n=>n.toFixed(2)).join('   ');
 const isTarget=o=>!['signal','comet','wish'].includes(o.kind);
@@ -16,7 +16,7 @@ export function detailExtras(c,o,root){
   const target=c.chart().some(v=>v.id===o.id);
   const controls=[];
   if(!c.timeline&&c.scene){
-    if(surfaces[o.id]||o.id==='haven')controls.push(b('visit',o.id==='haven'?'进入 Haven 空间站':'降落 · '+surfaces[o.id],'flight',o.id,'primary'));
+    if(surfaces[o.id]||o.id==='haven')controls.push(b('visit',o.id==='haven'?'进入栖光空间站':'降落 · '+surfaces[o.id],'flight',o.id,'primary'));
     if(!c.simple&&target&&isTarget(o))controls.push(b('sail','驾驶飞船前往','flight',o.id));
     if(o.kind==='vessel'&&o.author===c.me)controls.push(b('launch','开始驾驶','flight'));
     if(o.kind==='exhibit')controls.push(b('gallery','走进展览','eye',id,'primary'));
@@ -77,7 +77,7 @@ export function journeys(c,el,signal){
   function controls(flying){
     const local=c.scene?.local;
     el.classList.toggle('walking',!!local);el.classList.toggle('onboard',flying);
-    const text=local==='haven'?'Haven':local==='gallery'?'Gallery':surfaces[local]||myShip().name;
+    const text=local==='haven'?'栖光空间站':local==='gallery'?'Gallery':surfaces[local]||myShip().name;
     hud.hidden=false;
     hud.innerHTML=`<div id="telemetry"><small>${E(text)}</small><strong></strong></div>
       <div class="pad" aria-label="虚拟摇杆" role="group"><i></i></div>
@@ -124,7 +124,7 @@ export function journeys(c,el,signal){
     if(!opts.background)c.closePanel();
     c.switching=true;el.classList.add('crossing');
     try{
-      const [lib,builder]=local?await Promise.all([import('./walk.js'),surfaces[place]?import('./land.js'):import('./station.js')]):[await c.loadScene()];
+      const [lib,builder]=local?await Promise.all([import('./walk.js'),surfaces[place]?import('./land.js?v=sky5'):import('./station.js')]):[await c.loadScene()];
       if(!alive||turn!==serial)return;
       releaseMode();old?.destroy(false);c.scene=null;
       if(local){
@@ -168,7 +168,7 @@ export function journeys(c,el,signal){
   function catalogue(){
     c.show('去哪里？','Explore',`<div class="stack">
       <div class="voyage">${b('launch','驾驶 '+myShip().name,'flight','','primary')}
-        ${b('visit','Haven 空间站','star','haven')+b('hangar','改装飞船','build')}</div>
+        ${b('visit','栖光空间站','star','haven')+b('hangar','改装飞船','build')}</div>
       <h3>直接降落</h3><div class="landings">${Object.entries(surfaces).map(([id,name])=>
         `<button type="button" data-u="visit" data-id="${id}"><span>${name}</span><small>${({home:'海岸 · 灯塔',mood:'雪湖 · 极光',knowledge:'峡谷 · 观测站'})[id]}</small></button>`).join('')}</div>
       <h3>留住一段时光</h3>${row(b('archive','故事与展览','atlas'),b('studio','电影工作室','camera'))}

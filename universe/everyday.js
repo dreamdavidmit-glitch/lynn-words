@@ -1,22 +1,23 @@
+import {tutorials} from './tutorial.js';
 import {button as b,field,select,note,group} from './components.js?v=quiet1';
-import {escape as E,names,categories} from './world.js';
+import {escape as E,names,categories} from './world.js?v=sky5';
 
 export const welcome=`
  <div class="quiet-top hud">
    ${b('exit','小词窝','back')}
-   ${b('homePage','主页','home','','recenter')}
+   <div class="title-page"><h1>小小宇宙</h1><em lang="en">Our Little Universe</em></div>
    ${b('more','更多','tune')}
  </div>
  <section id="welcome" class="hud" aria-label="小小宇宙首页">
-   <div class="title-page"><small>LYNN’S LITTLE WORLD</small>
-     <h1>小小宇宙</h1><em lang="en">Our Little Universe</em>
+   <div class="map-help">
+     ${b('homePage','恢复全景','home','','recenter')}
+     ${b('tutorial','新手教程 · 创建与设置','atlas')}
    </div>
    <nav aria-label="日常">
      ${b('memories','看看回忆','atlas')+b('personal','我的星球','sky')+
        b('new','送束星光','star','signal')+b('explore','自由探索','mode')}
    </nav>
  </section>
- <div id="tip" class="hud" hidden></div>
  <div id="look" class="hud" hidden>${b('back','返回','back')+b('homePage','主页','home')}</div>
  <div class="explore-home hud">${b('homePage','主页','home')}</div>`;
 
@@ -64,8 +65,9 @@ export function more(c){
 
 // Only a mode and dismissed hints are device-local. No memories or camera history.
 export function everyday(c,el,opts){
-  const get=c.get,tip=get('#tip'),panel=get('#panel');
-  let trail=[],here=null,replaying=false,tipTimer,skipTimer,viewId,ready=false;
+  const get=c.get;
+  c.tour=tutorials(c);
+  let trail=[],here=null,replaying=false,skipTimer,viewId,ready=false;
   const key=k=>'llu:'+c.me+':'+k;
   function read(k){try{return localStorage.getItem(key(k));}catch{return null;}}
   function write(k,v){try{localStorage.setItem(key(k),v);}catch{}}
@@ -73,20 +75,16 @@ export function everyday(c,el,opts){
     c.simple=simple;c.solo=null;
     el.classList.toggle('simple',simple);
     el.classList.remove('readable','minimal','observing','manual-view');
-    get('#restore').hidden=get('#look').hidden=tip.hidden=true;
+    get('#restore').hidden=get('#look').hidden=true;
     if(remember)write('mode',simple?'simple':'explore');
   }
   function hint(k,text){
-    clearTimeout(tipTimer);tip.hidden=true;
     if(!c.simple||read('hint-'+k))return;
-    const host=panel.hidden?el:get('#content')?.firstElementChild;
-    if(!host)return;
-    const h=panel.hidden?tip:document.createElement('div');
-    if(h!==tip){h.className='inline-tip';host.prepend(h);}
+    const h=document.createElement('div');h.className='inline-tip';
     h.innerHTML='<span>'+E(text)+'</span>'+b('hideTip','关闭提示','close','','round');
-    h.querySelector('button').onclick=e=>{e.stopPropagation();h.hidden=true;};
-    h.hidden=false;write('hint-'+k,'seen');
-    if(h===tip)tipTimer=setTimeout(()=>tip.hidden=true,6500);
+    h.querySelector('button').onclick=e=>{e.stopPropagation();h.remove();};
+    get('#content').firstElementChild.prepend(h);
+    write('hint-'+k,'seen');
   }
   function track(a,id=''){
     if(!c.simple||replaying)return;
@@ -102,7 +100,7 @@ export function everyday(c,el,opts){
   }
   function select(o){
     if(!c.simple||c.timeline)return;
-    track('open',o.id);tip.hidden=true;
+    track('open',o.id);
     if(!['signal','comet','entry'].includes(o.kind)&&c.chart().some(x=>x.id===o.id)){
       c.solo=o.id;c.draw();skipControl();
     }
@@ -147,8 +145,10 @@ export function everyday(c,el,opts){
       if(a==='constellations'){c.filters={kind:'constellation'};c.command('atlas');return true;}
       return false;
     }
+    if(a==='lesson'){await c.tour.start(id);return true;}
+    if(a==='tutorial'){track(a);c.tour.menu();return true;}
     if(['memories','personal','more','mail','settings','atlas','photo','mood','knowledge','new','edit','perspective','mine','realize'].includes(a)){
-      track(a,id);tip.hidden=true;
+      track(a,id);
     }
     if(a==='more'){more(c);return true;}
     if(a==='memories'){memories(c);hint('shelf','点开一段回忆，就能读到它的故事。');return true;}
@@ -162,10 +162,10 @@ export function everyday(c,el,opts){
     el.classList.toggle('keyboard',keyboard);
   };
   vv?.addEventListener('resize',viewport,opts);vv?.addEventListener('scroll',viewport,opts);
-  opts.signal.addEventListener('abort',()=>{clearTimeout(tipTimer);clearTimeout(skipTimer);});
-  return {handle,back,track,select,hint,mode,
+  opts.signal.addEventListener('abort',()=>{clearTimeout(skipTimer);});
+  return {handle,back,track,select,mode,
     init(){if(!ready){ready=true;mode(read('mode')!=='explore');}},
-    homeHint(){if(c.scene&&panel.hidden)hint('home','点一下星球，就能靠近看看。');},
+
     reconcile(){
       if(!get('#look').hidden&&!c.find(viewId)){get('#look').hidden=true;c.solo=null;}
       if(c.solo&&!c.find(c.solo))c.solo=null;

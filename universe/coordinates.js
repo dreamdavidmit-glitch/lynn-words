@@ -14,9 +14,9 @@ export const props={pine:'云杉',flower:'星瓣花',lamp:'夜灯',bench:'长椅
 export const hulls={porcelain:'陶瓷涂层',titanium:'拉丝钛',carbon:'碳纤维'};
 export const defaultsShip={color:'#c1bbde',air:'#74e2ff',sea:'#553c82',finish:'porcelain',insignia:'✦',cabin:'arch',trim:'fin',decor:'fern'};
 export const docked=name=>({name:name==='lynn'?'Lumi':'Vesper',style:{...defaultsShip,color:name==='lynn'?'#dcb6d3':'#b3c8da'}});
-export const titles={home:'Aster',mood:'Selene',knowledge:'Atlas',memory:'Echo',david:'David',lynn:'Lynn',dawn:'Aurelia',haven:'Haven'};
+export const titles={home:'小词窝星球',mood:'心情月球',knowledge:'知识星球',memory:'回忆星球',david:'David 的星球',lynn:'Lynn 的星球',dawn:'初光恒星',haven:'栖光空间站'};
 export const sectors={...titles,...surfaces};
-export const legacy={home:'小词窝 主星球',mood:'心情月球 月历',knowledge:'知识星球 学习',memory:'回忆星球',dawn:'初光',haven:'栖光空间站'};
+export const legacy={home:'Aster 小词窝 主星球',mood:'Selene 心情月球 月历',knowledge:'Atlas 知识星球 学习',memory:'Echo 回忆星球',dawn:'Aurelia 初光',haven:'Haven 栖光空间站'};
 export const charted=['star','planet','moon','station','satellite','ship','belt','ring','nebula','building','personal','occasion','vessel','creature'];
 const codes={star:'S',planet:'P',constellation:'C',station:'H',vessel:'V',moon:'M',personal:'P'};
 export function catalogNo(o){
