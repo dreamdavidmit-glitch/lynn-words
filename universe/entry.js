@@ -1,20 +1,38 @@
 // Only load Three.js and the private client on intentional entry.
 // One accessible control for the whole panorama. Shortcuts are sibling buttons.
-class UniverseGate extends HTMLElement{
+class WorldPortals extends HTMLElement{
   connectedCallback(){
     if(this.childElementCount)return;
     const source=this.getAttribute('destination')==='care'?'care':'home';
-    this.innerHTML=`<button type="button" class="sky-portal" data-universe="${source}" aria-label="进入小小宇宙">
-        <span class="portal-title"><small><i></i>小小宇宙</small><strong lang="en">Our Little <em>Universe</em></strong></span>
-        <span class="portal-go">进入宇宙 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></span>
+    const care=source==='care';
+    const arrow='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>';
+    const room=document.createElement(care?'a':'button');
+    room.className='room-poster';
+    if(care){
+      room.href='david-room.html';
+      room.classList.add('care-room-link');
+    }else{
+      room.type='button';
+      room.dataset.space='room';
+    }
+    const owner=care?'David':'Lynn';
+    room.setAttribute('aria-label',`进入 ${owner} 的 3D 房间`);
+    room.innerHTML=`<span class="portal-title"><small lang="en">${owner}’s Room</small><strong>3D 房间</strong></span>
+      <span class="portal-go">进入房间 ${arrow}</span>`;
+    this.innerHTML=`<div class="sky-poster">
+      <button type="button" class="sky-portal" data-universe="${source}" aria-label="进入小小宇宙">
+        <span class="portal-title"><small lang="en">Our Little Universe</small><strong>小小宇宙</strong></span>
+        <span class="portal-go">进入宇宙 ${arrow}</span>
       </button>
       <div class="quick-trips">
         <button type="button" data-universe="${source}" data-trip="memories" aria-label="看看回忆"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h6l3 2 3-2h6v14h-6l-3 2-3-2H3zM12 7v14"/></svg>看回忆</button>
         <button type="button" data-universe="${source}" data-trip="write" aria-label="写回忆"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4l4 4L8 20l-5 1zM14 6l4 4"/></svg>写回忆</button>
-      </div>`;
+      </div>
+    </div>`;
+    this.prepend(room);
   }
 }
-customElements.define('universe-gate',UniverseGate);
+customElements.define('world-portals',WorldPortals);
 let opening=false;
 document.addEventListener('click',async e=>{
   const btn=e.target.closest('[data-universe]');

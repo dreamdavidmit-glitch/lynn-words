@@ -1,0 +1,317 @@
+/* Lynn’s Little World · a reading desk at dusk */
+:root {
+  --nest-ink:#302041;--nest-accent:#653fa3;--nest-line:#e9e2f0;
+  --nest-shadow:0 3px 5px #35204403,0 12px 36px -19px #39245b25;
+}
+.shell .main .topline .study-signature {
+  color:#4b3368;font:500 22px/1.25 Georgia,serif;text-transform:none;letter-spacing:-.04em
+}
+.study-signature em {color:#8963b6}
+.study-signature::before {content:"✦";color:#cc8841;font:16px/1 system-ui;margin-right:9px}
+.shell .main .topline {margin-bottom:22px}
+@media(min-width:1120px) {
+  .shell[data-route=home] .daily-scenes .learning-focus {gap:23px;padding:30px 5.6%;background-size:115% 100%;background-position:80% center}
+  .daily-scenes .valley-art {background:linear-gradient(90deg,#36225d 0%,#37256384 45%,transparent 70%)}
+  .daily-scenes .valley-art img {right:2%;width:38%;bottom:9%}
+  .daily-scenes .valley-art::before {width:6%;right:10%}
+  .shell .study-desk .learning-focus #learning-title {font-size:clamp(28px,2.4vw,38px);margin-block:13px 10px;text-wrap:balance}
+  .daily-scenes .focus-copy {width:72%}
+  .study-desk .daily-scenes .learning-focus .focus-progress {width:55%}
+  .study-desk .daily-scenes .learning-focus .focus-actions {max-width:100%}
+}
+@media(min-width:1120px) and (max-width:1290px) {
+  .daily-scenes .focus-copy {width:66%}
+  .shell .main .study-desk .focus-actions .btn {padding-inline:14px;font-size:14px}
+  .daily-scenes .valley-art img {bottom:19%}
+}
+.shell .main .view-picker button[data-view=room] {display:flex;align-items:center;justify-content:center;gap:6px}
+.shell .main .view-picker button[data-view=room] svg {width:17px;height:17px;flex-shrink:0}
+.shell .room-copy h2 {margin:0 auto 0 0}
+.shell .room-copy button,.david-room-page header :is(a,button) {min-height:44px}
+.room-copy .room-back {background:#f1eaf8;color:#5c387e;border:none;border-radius:22px;font:600 13px/1.3 system-ui;padding:9px 15px;cursor:pointer}
+@media(max-width:800px){
+  .room-copy .room-back {display:none}
+  .shell .room-card .room-copy h2 {font-size:18px}
+  .shell .room-card .room-copy .universe-room {padding:9px 11px}
+}
+
+/* Use one bookplate on login, study, listening and Care. */
+body:not(.festival-active,.christmas-active) :is(.brand,.login-brand) .brand-mark,
+body .sync-required .sync-entry-brand > span {
+  background:linear-gradient(148deg,#9868d8,#623ca2 65%,#543477);border-radius:33% 33% 33% 10%;
+  box-shadow:inset 0 1px 1px #ffffff65,0 5px 12px -4px #55218f61;
+  font-size:0;display:grid;place-items:center;flex-shrink:0;
+}
+body :is(.brand,.login-brand) .brand-mark,body .sync-required .sync-entry-brand > span {position:relative}
+body:not(.festival-active,.christmas-active) :is(.brand,.login-brand) .brand-mark::before,
+body .sync-required .sync-entry-brand > span::before {
+  content:"";position:absolute;inset:6%;background:center/contain no-repeat url("assets/nest-mark.svg")
+}
+body:not(.festival-active,.christmas-active):has(.shell,.care-page,.david-room-page) {
+  background:radial-gradient(ellipse 85% 520px at 87% 0%,#ebe4fb,transparent 73%),#f8f7fb
+}
+.shell .sidebar,.shell .main,#care-app .care-page {color:var(--nest-ink)}
+.shell .main,.care-page {font-variant-numeric:tabular-nums}
+.shell .sidebar .brand strong,.care-header .brand strong {color:#43295f;letter-spacing:-.02em}
+.shell .sidebar .brand small,.care-page .brand small {letter-spacing:.14em;color:#816e97}
+.shell .main .topline {align-items:center;min-height:38px}
+.shell .main .edition {
+  background:transparent;border:0;box-shadow:none;letter-spacing:0;
+  font:500 13px/1.55 system-ui,sans-serif;color:#695080
+}
+.shell .footer {color:#766684}
+.shell .nav :is(button,summary):focus-visible,.room-copy .room-back:focus-visible,
+.david-room-page a:focus-visible {outline:3px solid #bc94ed;outline-offset:2px}
+.shell .nav .side-spaces button[data-space=room] svg {color:#8557b5}
+@media(min-width:801px) {
+  .shell .sidebar {
+    padding-inline:18px;background:linear-gradient(180deg,#fffefd 40%,#f8f5ff);
+    box-shadow:6px 0 32px -22px #4826712b
+  }
+  .shell .sidebar .nav {gap:5px}
+  .shell .sidebar .nav button {font-size:15px;font-weight:550;border-radius:14px;min-height:47px;color:#584b68}
+  .shell .sidebar .nav .side-spaces > span {margin:0 0 3px;color:#867199}
+  .shell .nav .side-spaces button[data-space=room]:not(.active) {background:#f3eefd;color:#583680;font-weight:650}
+  body:not(.festival-active,.christmas-active) .shell .sidebar .nav button[aria-current=page] {
+    color:#fff;background:linear-gradient(105deg,#58328f,#7952b8);box-shadow:0 6px 16px -7px #4f268876
+  }
+  .shell .sidebar .nav button[aria-current=page] :is(svg,.nav-label,.nav-icon) {color:inherit}
+  .shell .sidebar-note {color:#665377}
+  .shell .sidebar-note img {filter:drop-shadow(0 7px 8px #58377d17)}
+  .shell .main .topline {padding-right:288px;position:relative}
+  .shell .main .topline::before {content:"";height:1px;background:linear-gradient(90deg,#dcd0ea,transparent);order:1;flex:1}
+  .shell .main .topline .edition {order:2}
+  body:has(.shell) :is(.message-pill,.sync-pill) {
+    position:absolute;top:28px;bottom:auto;min-height:40px;border-radius:24px;background:#ffffffde;
+    border-color:#e1d6ec;box-shadow:0 3px 9px #4d31610a;font-size:13px;font-weight:600;white-space:nowrap
+  }
+  body:has(.shell) .sync-pill {right:max(28px,calc((100% - 1726px)/2 + 28px));max-width:156px}
+  body:has(.shell) .message-pill {right:max(195px,calc((100% - 1726px)/2 + 195px));color:#5b3b82}
+  body:has(.shell) .sync-pill span:nth-child(2) {overflow:hidden;text-overflow:ellipsis}
+}
+@media(min-width:801px) and (max-width:1080px) {
+  .shell .main .topline .edition {display:none}
+}
+@media(max-width:800px){
+  .shell .sidebar {background:#fffefa}
+  .shell .main[data-view] .view-picker {max-width:none}
+  .shell .nav button[aria-current=page] {color:#59278e;background:#ede4fd}
+  .shell .nav button[aria-current=page] .nav-label {font-weight:700}
+  .shell .sidebar .brand {padding:0;gap:9px;text-align:left}
+  .shell .sidebar .brand strong {font-size:clamp(15px,4.35vw,19px)}
+  .shell .sidebar .brand .brand-mark {width:40px!important;height:40px!important}
+  .shell .nav {box-shadow:0 -5px 18px #3c245509}
+  body:has(.shell) :is(.message-pill,.sync-pill) {background:#f7f4fb;border-color:#e4dced}
+}
+body:has(.shell) .message-pill .message-envelope,
+body:has(.shell) .sync-pill.is-synced span:first-child {font-size:0;display:grid;place-items:center;min-width:19px;min-height:19px}
+body:has(.shell) .message-envelope::before,body:has(.shell) .sync-pill.is-synced span:first-child::before {
+  content:"";display:block;width:20px;height:20px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23654298' stroke-width='1.7' fill='none' stroke-linejoin='round'%3E%3Crect x='2' y='4.5' width='20' height='15' rx='3'/%3E%3Cpath d='M3 6l9 7 9-7'/%3E%3C/svg%3E") center/contain no-repeat
+}
+body:has(.shell) .sync-pill.is-synced span:first-child::before {
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23567379' stroke-width='1.7' fill='none' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M6 19a5 5 0 0 1-1-9.8A7 7 0 0 1 18.7 9a5 5 0 0 1-.7 10H6ZM9 12.5l2 2 4-4'/%3E%3C/svg%3E")
+}
+.shell .main .view-picker,.care-page .view-picker {
+  background:#eae4f5;border:1px solid #e3dbf0;border-radius:18px;padding:4px;
+  box-shadow:inset 0 1px 3px #3e26640a
+}
+.shell .main .view-picker [aria-pressed=true],.care-page .view-picker [aria-pressed=true] {
+  color:#532d85;background:white;box-shadow:0 2px 6px #39255720
+}
+
+body:has(.shell) :is(.message-pill,.sync-pill) {transition-property:color,background-color,border-color,opacity}
+
+/* The reading desk and the weekly journal */
+.shell .main .study-desk :is(.daily-planner,.recent-study),.shell[data-route=home] .main .stats,
+.shell[data-route=home] .main .weekly-teaser,.shell .main .week-report .wk-panel {
+  border-color:var(--nest-line);box-shadow:var(--nest-shadow);background:#fff
+}
+.shell .main .study-desk .daily-planner {display:flex;flex-direction:column;justify-content:space-between}
+.shell .main .study-desk :is(.planner-head,.recent-title) h2,.shell .main .wk-label h2,
+.care-page .paper-panel h2,.shell .settings-grid h2 {display:flex;align-items:center;gap:10px;font-weight:700;color:#37234d}
+.shell .main .study-desk :is(.planner-head,.recent-title) h2::before,
+.shell .main .wk-label h2::before,.care-page .paper-panel h2::before,.shell .settings-grid h2::before {
+  content:"";display:block;width:5px;height:1em;background:#9266ce;border-radius:1em;flex:none
+}
+.shell .main .study-desk .plan-option {border-color:#e9e3ef;border-radius:15px;background:#faf9fd;color:#635573}
+.shell .main .study-desk .plan-option.active {
+  background:linear-gradient(125deg,#eee4ff,#f6f2ff);border-color:#8856c4;color:#552d89;
+  box-shadow:inset 0 0 0 1px #895abf
+}
+.shell .main .study-desk .plan-option i {color:#68409d;background:#e7dafb}
+.shell .main .study-desk .plan-option small {color:#756781}
+.shell .main .study-desk .plan-option strong {letter-spacing:-.03em}
+.shell .main .recent-detail button {min-height:44px;border-radius:14px}
+.shell[data-route=home] .main .stats .stat {position:relative}
+.shell[data-route=home] .main .stats .stat+.stat::before {content:"";position:absolute;left:0;top:24%;bottom:24%;width:1px;background:#ece6f4}
+.shell[data-route=home] .main .stats .stat p {color:#6e617e}
+.shell[data-route=home] .main .weekly-teaser {background:#faf8fe}
+.shell[data-route=home] .main .weekly-teaser .btn {min-height:42px}
+.shell[data-route=study] .main .study-path {gap:8px;margin-bottom:16px}
+.shell .main .study-path li {border:0;position:relative;padding:10px 0 14px;color:#746485}
+.shell .main .study-path li::after {content:"";height:4px;position:absolute;inset:auto 0 0;background:#e3ddef;border-radius:3px}
+.shell .main .study-path [aria-current] {color:#55288d}
+.shell .main .study-path [aria-current]::after {background:linear-gradient(90deg,#6d3cab,#a272dd)}
+.shell .main .study-path .passed::after {background:#ab8ad5}
+.shell[data-route=study] .main .session-progress .progress-track {height:7px}
+.shell[data-route=study] .main .word-card {box-shadow:0 12px 32px -12px #45236c28;border-radius:24px}
+.shell .main .study-layout .word-face .word {letter-spacing:-.026em;text-shadow:0 2px 12px #2819424f}
+.shell .main .week-report .wk-cover {box-shadow:0 9px 23px -14px #53308565}
+.shell .main .wk-metrics button[aria-pressed=true] {border-color:#ae8cd8;background:#f4efff}
+[data-listening-module] .main .home-top .hero {
+  background:linear-gradient(90deg,#382365 0%,#392266e6 40%,#321b6440 100%),url("assets/iris-valley.svg") right center/cover #402867;
+  border-radius:24px
+}
+[data-listening-module] .home-top .hero .hero-main {max-width:min(100%,640px)}
+[data-listening-module] .main :is(.card,.word-card) {box-shadow:var(--nest-shadow)}
+@media(max-width:600px) {
+  .shell[data-route=study] .main .study-path {margin:0 0 8px;gap:5px}
+  .shell .main .study-path li {font-size:12px;padding:6px 0 10px}
+  [data-listening-module] .main .home-top .hero {background-size:auto 100%;background-position:65% 50%}
+}
+
+/* Section openers and the bookshelf */
+.shell:is([data-route=review],[data-route=settings],[data-route=library],[data-route=import]) .main .page-heading {
+  position:relative;isolation:isolate;overflow:hidden;min-height:144px;
+  display:grid;align-content:center;justify-items:start;
+  padding:22px 36% 22px 28px;background:#f1eafc;border-radius:22px
+}
+.shell:is([data-route=review],[data-route=settings],[data-route=library],[data-route=import]) .page-heading::after {
+  content:"";position:absolute;inset:0 0 0 35%;z-index:-1;
+  background:linear-gradient(90deg,#f1eafc 0%,#f1eafc77 46%,transparent),url("assets/iris-valley.svg") right 61%/cover no-repeat;
+  opacity:.84;mask-image:linear-gradient(90deg,transparent,black 12%)
+}
+.shell .page-heading .eyebrow,.care-page .daily-eyebrow,.shell .daily-eyebrow {
+  font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.15em;color:#74539c
+}
+.shell .main .page-heading h1 {margin:6px 0 0}
+.shell .main .page-heading p {margin-bottom:0}
+.shell .main .deck-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,405px),1fr));gap:16px}
+.shell[data-route=library] .main .deck-card {padding:24px}
+.shell[data-route=library] .main .deck-card.active {background:linear-gradient(114deg,#fffeff,#f4efff);border-color:#c8b0e7}
+.shell .main .deck-card h3 {margin:18px 0 7px;line-height:1.32;font-size:clamp(20px,1.85vw,26px)}
+.shell .main .deck-card p {font-size:14px;line-height:1.6;color:#655779}
+.shell .main .deck-card .toolbar .btn {min-height:44px}
+.shell .main .deck-card .progress-track {margin-top:20px}
+.shell .main .deck-card .tag {padding:5px 10px;font-size:12px}
+@media(min-width:740px){
+  .shell .main .deck-card:only-child {padding:32px 29px 30px clamp(198px,20vw,246px)}
+  .shell .deck-grid .deck-card:only-child::before {
+    position:absolute;top:50%;left:clamp(28px,3vw,50px);width:clamp(128px,13vw,165px);height:76%;
+    box-shadow:inset 5px 0 6px #51216052,inset -2px 1px 0 #ffe8a68c,0 4px #fff9e6,0 6px #5c336f,0 14px 24px -8px #30184573;
+    transform:translateY(-51%) rotate(-4deg)
+  }
+}
+.shell .main .review-spread {display:grid;gap:16px;margin-bottom:18px;align-items:start}
+.shell .main .review-spread > .panel {margin:0;min-width:0}
+.shell .review-spread .panel > h2 {font-size:21px;margin-bottom:10px}
+.shell .main .review-spread .empty {background:#f9f6fe;padding:24px 14px}
+.shell .main .review-spread .empty p,.shell .main .review-spread .help {color:#736484;line-height:1.65}
+.shell .review-spread .mistakes-panel .empty::before {
+  content:"";display:block;width:64px;height:64px;margin:0 auto 14px;
+  background:url("assets/checkin/checkin-07.webp") center/cover;border-radius:50%;box-shadow:0 0 0 5px #ede4fa
+}
+@media(min-width:1081px){
+  .shell .main .review-spread {grid-template-columns:1.12fr 1fr}
+}
+.shell .settings-grid .field {color:#57456d}
+.shell .settings-grid .field :is(input,select),.shell .import-grid .field input {
+  background:#fbfaff;border:1px solid #ddd3ee;min-height:46px
+}
+.shell .main .settings-grid .panel h2 {font-size:20px;margin:0 0 18px}
+.shell .main .settings-grid .panel {padding:clamp(18px,2vw,26px)}
+@media(max-width:680px) {
+  .shell:is([data-route=review],[data-route=settings],[data-route=library],[data-route=import]) .main .page-heading {
+    min-height:0;padding:16px;border-radius:18px
+  }
+  .shell:is([data-route=review],[data-route=settings],[data-route=library],[data-route=import]) .page-heading::after {
+    inset:0 0 0 50%;opacity:.42;mask-image:linear-gradient(140deg,transparent 10%,black 90%)
+  }
+  .shell:not([data-route=study]) .main .page-heading p {color:#574669;line-height:1.6;font-size:14px;max-width:85%}
+  .shell[data-route=library] .main .deck-card {padding:18px}
+  .shell .deck-grid .deck-card::before {width:64px;height:88px}
+  .shell .main .deck-card .toolbar {gap:5px}
+  .shell .main .deck-card .toolbar .btn {font-size:13px;padding-inline:9px}
+  .shell .main .review-spread .empty {padding:15px 12px}
+  .shell .review-spread .mistakes-panel .empty::before {display:none}
+}
+
+/* Personal spaces, moods and messages */
+.care-page .care-header,.shell .main .room-copy {gap:12px}
+.care-page .care-header .care-room-link,.david-room-page header a {
+  display:inline-flex;align-items:center;justify-content:center;color:#543281;min-height:44px;
+  padding:9px 14px;text-decoration:none;border-radius:24px;background:#fff;border:1px solid #e1d5f0;
+  font:650 13px/1.3 system-ui,sans-serif
+}
+.care-page .care-header .universe-room {min-height:44px}
+.care-page .care-header .round-button {width:44px;height:44px}
+#care-app .care-page .care-portals .words-entry {
+  background:linear-gradient(132deg,#fff,#f1eafe);border:1px solid #dfd1f1;box-shadow:var(--nest-shadow)
+}
+#care-app .words-entry .words-entry-icon {background:#e9dcfc;color:#663fa4}
+#care-app .words-entry .words-entry-action {border-radius:14px;background:#633f9e}
+.care-page .presence-card .presence-copy p {line-height:1.7}
+#care-app .care-page :is(.today-strip,.port-ring,.paper-panel,.daily-card),
+.shell .main .david-home-overview .daily-card,.shell .main .companion-space .companion-card {
+  box-shadow:var(--nest-shadow);border:1px solid var(--nest-line);border-radius:22px;background:white
+}
+.shell .main .david-home-overview .david-presence-card {
+  background:linear-gradient(115deg,#eee7fc,#fff7f0);border-color:#e5d8f0
+}
+.shell .main .david-home-overview .david-mood-home {background:linear-gradient(105deg,#fff,#faf6fe)}
+.shell .main .david-mood-home button,.shell .main .together-actions .btn,
+.care-page .daily-card .daily-actions button {min-height:44px;border-radius:13px}
+.shell .main .david-study .david-study-goal {background:#f6f3fd;border:1px solid #efe8f6}
+.shell .main .david-home-overview .daily-card h2,.shell .main .companion-space .companion-card h2,
+.care-page .daily-card h2,.david-room-page header h1 {
+  font-family:system-ui,sans-serif;letter-spacing:-.025em;color:#402957;font-weight:700
+}
+.shell .main .mood-form textarea,.care-page .daily-card .care-soft-form textarea,.message-dialog textarea {
+  border-radius:14px;background:#fbfaff;border:1px solid #ded6ea;line-height:1.55;font-size:16px;color:#402957
+}
+#care-app .daily-card .care-soft-form > label {font-size:14px;color:#55416d;line-height:1.6}
+#care-app .daily-card .care-soft-form > label > textarea {font:400 16px/1.55 system-ui,sans-serif;padding:12px}
+.care-page .daily-card .david-mood-options label>span,.shell .main .mood-options label>span {
+  border-radius:14px;box-shadow:none
+}
+.care-page .daily-card .david-mood-options input:checked+span,.shell .mood-options input:checked+span {
+  border-color:#8759bf;background:#efe6ff;color:#522786;box-shadow:inset 0 0 0 1px #8759bf
+}
+.shell .main .room-copy h2:focus {outline:0}
+.shell .main .room-copy h2:focus-visible {text-decoration:underline;text-underline-offset:5px;text-decoration-color:#d8c1f1}
+.david-room-page .monster-room,.shell .main .room-card .monster-room {border-radius:21px;box-shadow:0 7px 24px -14px #42244c62}
+@media(max-width:800px) {
+  .shell .main .companion-space .room-card {padding:11px;gap:15px}
+  .shell .main .room-card .room-copy {padding-inline:4px;gap:6px}
+  .shell .main .room-card .room-copy h2 {font-size:clamp(16px,4.6vw,20px)}
+  .care-page .care-header:has([data-universe]) {min-height:72px;gap:8px}
+  .care-page .care-header .header-actions {gap:7px}
+  .care-page .presence-card .presence-copy p {max-width:100%}
+  .shell .main .david-home-overview .daily-card,.shell .main .companion-space .mood-card {padding:18px;border-radius:19px}
+  .shell .main .david-home-overview .daily-card h2,.shell .main .companion-space .mood-card h2 {font-size:20px}
+  .shell .main .together-actions .btn {padding-inline:10px}
+  .shell .main .together-actions {gap:7px}
+  .shell .main .mood-form :is(input,select,textarea),.care-page .daily-card :is(input,select,textarea) {min-width:0;max-width:100%}
+  .shell .main .mood-form textarea,.care-page .daily-card textarea {font-size:16px}
+}
+.david-room-page {padding-top:max(clamp(12px,3vw,34px),env(safe-area-inset-top))}
+.david-room-page header h1 {font-size:clamp(21px,2vw,30px)}
+@media(max-width:680px) {
+  .david-room-page header:has([data-universe]) {display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;margin-bottom:12px}
+  .david-room-page header h1 {font-size:clamp(15px,4.45vw,19px);text-align:center}
+  .david-room-page header a span {display:none}
+  .david-room-page header :is(a,button.universe-room) {padding-inline:10px;font-size:12px}
+}
+@media(max-width:680px) and (orientation:portrait) {
+  .shell .main .room-card .monster-room {height:clamp(320px,54vh,520px);height:clamp(320px,54svh,520px);aspect-ratio:auto}
+  .david-room-page .monster-room {height:calc(100svh - 113px - env(safe-area-inset-bottom) - env(safe-area-inset-top))}
+}
+@media(max-width:360px) {
+  .shell .main .view-picker button[data-view=room] svg {display:none}
+  .shell .main .room-card .room-copy .universe-room {padding-inline:8px;font-size:12px}
+  .shell .main .together-actions .btn {font-size:12px;padding-inline:7px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .shell .main .daily-scenes *, .shell .nav button {transition:none}
+}
