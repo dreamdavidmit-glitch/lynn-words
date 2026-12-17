@@ -43,19 +43,8 @@
       });
       return response.json();
     } : null;
-  const urls=new Map();
-  const forgetURL=id=>{
-    if(urls.has(id)) URL.revokeObjectURL(urls.get(id));
-    urls.delete(id);
-  };
-  const loadURL=async id=>{
-    if (urls.has(id)) return urls.get(id);
-    const blob=preview ? await LynnPreviewPhotos.roomPhoto(id)
-      : await (await api('/room/photos/'+id)).blob();
-    if(!blob.size) throw Error('这张照片暂时没取到。');
-    if (!urls.has(id)) urls.set(id,URL.createObjectURL(blob));
-    return urls.get(id);
-  };
+  const getPhoto=async id=>preview ? LynnPreviewPhotos.roomPhoto(id)
+    : (await api('/room/photos/'+id,{signal:AbortSignal.timeout(30000),cache:'no-store'})).blob();
   const readNotes=preview ? LynnPreviewPhotos.notes : async (id,before)=>{
     const response=await api(`/room/photos/${id}/notes`+(before ? '?before='+before : ''));
     return response.json();
@@ -72,22 +61,25 @@
       if (preview) {
         photos=await LynnPreviewPhotos.list();
       } else {
-        const result=await (await api('/room/photos')).json();
+        const result=await (await api('/room/photos',{signal:AbortSignal.timeout(20000),cache:'no-store'})).json();
         photos=result.photos || [];
         davidPhotos=result.davidPhotos || [];
         kitchenAuthorized=Array.isArray(result.davidPhotos);
       }
     } catch (_) {
-      document.querySelector('.david-photo-status').hidden=false;
+      const status=document.querySelector('.david-photo-status');
+      status.hidden=false;
+      status.querySelector('button').onclick=()=>location.reload();
     }
   }
+  const wall=LynnRoomAlbum.createWall(document.querySelector('.david-room-page header'),getPhoto);
   engine.mountRoom3D(stage,{
     exchange, liveSpeech:!preview, kitchenEnabled:!preview&&kitchenAuthorized,
     kitchenMail:!preview&&kitchenAuthorized ? async (path,options={})=>
       (await api(path,{...options,headers:options.body?{'Content-Type':'application/json'}:undefined})).json() : null, role:'david', outboxKey:'lynn:glass-outbox:'+(preview?'preview:':'')+'david',
-    photoCatalog:[...photos,...davidPhotos],loadPhotoURL:loadURL,
+    photoCatalog:[...photos,...davidPhotos],loadPhotoURL:wall.loadFrame,
     photos,davidPhotos,
-    onPhoto:photo=>LynnRoomAlbum.open(photo,{photos:photo.owner==='david' ? davidPhotos : photos,loadURL,retryPhoto:forgetURL,readNotes,postNote,draftScope:preview ? 'preview-david' : 'david'}),
+    onPhoto:photo=>LynnRoomAlbum.open(photo,{photos:photo.owner==='david' ? davidPhotos : photos,loadURL:wall.loadURL,retryPhoto:wall.forget,readNotes,postNote,draftScope:preview ? 'preview-david' : 'david'}),
     startAt:kitchenAuthorized&&params.get('room-look')==='kitchen-door' ? 'kitchen-door' : params.get('room-style')==='christmas' ? 'david-festival' : preview && ['david-festival','david-window','david-sofa','lynn-sofa','fog-window','david-fog-window','entry','entry-inside','hall-board','shared-dusk'].includes(params.get('room-look')) ? params.get('room-look') : 'david',
     owned:['bed','lamp','rug','plant','outfit'],
     theme:params.get('room-style')==='christmas' ? 'christmas' : preview && params.get('room-style')==='everyday' ? ''
@@ -95,7 +87,7 @@
   });
   stage.classList.remove('is-loading');
   window.addEventListener('pagehide',event=>{
-    if(!event.persisted) for(const id of urls.keys()) forgetURL(id);
+    if(!event.persisted) wall.destroy();
   });
 })().catch(error=>{
   document.querySelector('.room-3d-stage')?.classList.remove('is-loading');

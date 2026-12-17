@@ -14,8 +14,7 @@
   let room3DLoader = null;
   let roomObserver = null;
   let roomPhotosKey = '';
-  const photoURLs = new Map();
-  const photoLoads = new Map();
+  let wall = null;
   const captionEdits = new Map();
   const moodChoices={exhausted:['😴','超级累','轻松一点'],tired:['🌙','有点累','今天变轻'],low:['🌧️','心情低落','慢慢来'],okay:['☁️','还可以','舒服就好'],good:['✨','状态很好','多走一点'],excited:['🌈','超开心','跟着好心情走']};
   const roomSlots = ['正墙中下','正墙左下','正墙右下','正墙左上','正墙中左上','正墙中右上','正墙右上','左墙前','左墙后','右墙前','右墙中','右墙后'];
@@ -176,6 +175,7 @@
       roomObserver?.disconnect();
       roomObserver = null;
       room3D?.destroy?.(); room3D = null;
+      wall?.destroy(); wall = null;
     }
     document.querySelector('.companion-presence')?.remove();
     if (!hero) { previous?.remove(); return; }
@@ -197,6 +197,7 @@
       else root.LynnLetters?.mount(space.querySelector('.room-wish form'), 'room-wish');
       if (oldComposer) space.querySelector('[data-room-photo-composer]').replaceWith(oldComposer);
       roomPhotosKey = photosKey;
+      wall=root.LynnRoomAlbum.createWall(space.querySelector('.room-copy'),id=>root.LynnSync.roomPhoto(id));
       observeRoom(space.querySelector('.room-card'), reopenRoom);
     }
     previous?.remove();
@@ -268,7 +269,7 @@
       const photos=cloud.photos || [], davidPhotos=cloud.davidPhotos || [];
       const localPreview=root.location?.pathname?.endsWith('/room-preview.html');
       const exchange=localPreview ? room3DModule.createPreviewRoomExchange('lynn') : (connected() ? root.LynnSync?.roomLive : null);
-      room3D = room3DModule.mountRoom3D(stage, {owned:roomFurniture, photos, davidPhotos, photoCatalog:[...photos,...davidPhotos], loadPhotoURL:ensurePhotoURL, theme:room.dataset.roomTheme, onPhoto:show3DPhoto, exchange, liveSpeech:!localPreview, kitchenEnabled:!localPreview&&connected(), kitchenMail:!localPreview&&connected()?root.LynnSync?.kitchenMail:null, outboxKey:'lynn:glass-outbox:'+(localPreview?'preview:':'')+'lynn'});
+      room3D = room3DModule.mountRoom3D(stage, {owned:roomFurniture, photos, davidPhotos, photoCatalog:[...photos,...davidPhotos], loadPhotoURL:wall.loadFrame, theme:room.dataset.roomTheme, onPhoto:show3DPhoto, exchange, liveSpeech:!localPreview, kitchenEnabled:!localPreview&&connected(), kitchenMail:!localPreview&&connected()?root.LynnSync?.kitchenMail:null, outboxKey:'lynn:glass-outbox:'+(localPreview?'preview:':'')+'lynn'});
       stage.classList.remove('is-loading');
     } catch (reason) {
       if (!stage.isConnected) return;
@@ -292,32 +293,12 @@
     frame?.classList.add('loaded');
   }
 
-  async function ensurePhotoURL(id) {
-    const cached = photoURLs.get(id);
-    if (cached) return cached;
-    if (photoLoads.has(id)) return photoLoads.get(id);
-    const task = (async () => {
-      const blob = await root.LynnSync.roomPhoto(id);
-      if (!blob?.size) throw new Error('云端返回的照片是空的');
-      const url = URL.createObjectURL(blob);
-      photoURLs.set(id, url);
-      return url;
-    })();
-    photoLoads.set(id, task);
-    try { return await task; }
-    finally { photoLoads.delete(id); }
-  }
-
   async function hydratePhoto(image, force = false) {
     const id = Number(image.dataset.roomPhoto), frame = image.closest('.room-photo-frame');
     const status = frame?.querySelector('[data-photo-status]');
     try {
-      if (force) {
-        const previous = photoURLs.get(id);
-        if (previous) URL.revokeObjectURL(previous);
-        photoURLs.delete(id);
-      }
-      const url = await ensurePhotoURL(id);
+      if (force) wall.forget(id);
+      const url = await wall.thumbnail(id);
       await showPhoto(image, url);
     } catch (_) {
       frame?.classList.remove('loaded');
@@ -400,14 +381,10 @@
 
   function show3DPhoto(photo) {
     root.LynnRoomAlbum.open(photo,{
-      photos:(photo.owner==='david' ? cloud.davidPhotos : cloud.photos) || [],loadURL:ensurePhotoURL,isAvailable:connected,
+      photos:(photo.owner==='david' ? cloud.davidPhotos : cloud.photos) || [],loadURL:wall.loadURL,isAvailable:connected,
       draftScope:location.pathname.endsWith('/room-preview.html') ? 'preview-lynn' : 'lynn',
       readNotes:root.LynnSync?.roomPhotoNotes,postNote:root.LynnSync?.postRoomPhotoNote,
-      retryPhoto(id) {
-        const url=photoURLs.get(id);
-        if (url) URL.revokeObjectURL(url);
-        photoURLs.delete(id);
-      }
+      retryPhoto:wall.forget
     });
   }
 
@@ -564,7 +541,7 @@
     if (action === 'delete-photo') {
       if (!confirm('永久删除这张照片及背面的留言？如果只想腾出画框，请选「从墙上取下」。')) return;
       button.disabled = true;
-      try { const id = Number(button.dataset.id); await root.LynnSync.removeRoomPhoto(id); const url = photoURLs.get(id); if (url) URL.revokeObjectURL(url); photoURLs.delete(id); await load({afterWrite:true}); }
+      try { const id = Number(button.dataset.id); await root.LynnSync.removeRoomPhoto(id); wall?.forget(id); await load({afterWrite:true}); }
       catch (reason) { error = reason.message; inject(); }
     }
   });
@@ -582,9 +559,9 @@
   }
   document.addEventListener('visibilitychange', refreshHome);
   setInterval(refreshHome, 60_000);
-  root.addEventListener('pagehide', () => {
-    for (const url of photoURLs.values()) URL.revokeObjectURL(url);
-    photoURLs.clear();photoLoads.clear();
+  root.addEventListener('pagehide', event => {
+    if (event.persisted) return;
+    wall?.destroy();
     if(photoPreviewURL)URL.revokeObjectURL(photoPreviewURL);
     photoPreviewURL='';photoPreviewBlob=null;
   });

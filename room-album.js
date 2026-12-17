@@ -162,9 +162,10 @@
         if (render !== generation || !album.open) return;
         status.textContent = '';
         image.hidden = false;
-      } catch (_) {
+      } catch (error) {
         if (render !== generation || !album.open) return;
-        status.textContent = '这张照片暂时没取到。';
+        status.textContent = [401,403].includes(error.status) ? '请返回登录并确认查看权限。'
+          : error.status===404 ? '照片已移除或不再共享。' : '这张照片暂时没取到，请重试。';
         retry.hidden = false;
       }
     }
@@ -216,5 +217,131 @@
     drawPhoto();
   }
 
-  window.LynnRoomAlbum={open,close:()=>roomAlbum?.close()};
+  // Shared by the wall and the album. A failed frame keeps its original
+  // texture subscription until an album open, retry, or room teardown.
+  function createWall(host, fetchBlob) {
+    const urls = new Map(), jobs = new Map(), frames = new Map(), queue = [];
+    let active = 0, closed = false;
+    const bar = document.createElement('div');
+    bar.className = 'wall-load';
+    bar.hidden = true;
+    const label = document.createElement('span');
+    label.setAttribute('role', 'status');
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.textContent = '重新载入照片';
+    bar.append(label, retry);
+    host.after(bar);
+
+    function update() {
+      const failed = [...frames.values()].filter(f => f.error);
+      const denied = failed.some(f => [401,403].includes(f.error.status));
+      const missing = failed.some(f => f.error.status === 404);
+      bar.hidden = !frames.size;
+      retry.hidden = !failed.length;
+      label.textContent = denied ? '登录已过期或没有查看权限，请返回登录。'
+        : missing ? '部分照片已移除或不再共享，请刷新房间。'
+        : failed.length ? failed.length+' 张照片未载入，可重新尝试。'
+        : frames.size ? '正在载入照片 · 剩余 '+frames.size+' 张' : '';
+    }
+    function forget(id) {
+      if (urls.has(id)) URL.revokeObjectURL(urls.get(id));
+      urls.delete(id);
+    }
+    async function read(id) {
+      const blob = await fetchBlob(id);
+      if (closed || !blob?.size || !/^image\/(jpeg|png|webp)$/i.test(blob.type)) throw Error('未取得有效图片');
+      const url = URL.createObjectURL(blob);
+      try {
+        // Decode before handing the URL to the one-shot Three.js texture loader.
+        const image = new Image();
+        await new Promise((resolve,reject) => {
+          image.onload = resolve;
+          image.onerror = () => reject(Error('照片解码失败'));
+          image.src = url;
+        });
+        if (closed) throw Error('房间已关闭');
+        urls.set(id,url);
+        return url;
+      } catch (error) { URL.revokeObjectURL(url); throw error; }
+    }
+    function pump() {
+      while (!closed && active < 3 && queue.length) {
+        const job = queue.shift();
+        active++;
+        read(job.id).then(url => {
+          const f = frames.get(job.id);
+          frames.delete(job.id);
+          f?.resolve(url);
+          job.resolve(url);
+        }, error => {
+          const f = frames.get(job.id);
+          if (f) {
+            const permanent = [400,401,403,404,410,422].includes(error.status);
+            if (!closed && !permanent && f.attempts < 2) {
+              const delay = ++f.attempts * 900;
+              f.timer = setTimeout(() => request(job.id).catch(()=>{}), delay);
+            } else f.error = error;
+          }
+          job.reject(error);
+        }).finally(() => {
+          jobs.delete(job.id);
+          active--;
+          update();
+          pump();
+        });
+      }
+    }
+    function request(id, priority=false) {
+      if (closed) return Promise.reject(Error('房间已关闭'));
+      if (urls.has(id)) return Promise.resolve(urls.get(id));
+      const old = jobs.get(id);
+      if (old) {
+        const i = queue.indexOf(old);
+        if (priority && i>0) queue.unshift(...queue.splice(i,1));
+        return old.promise;
+      }
+      const frame = frames.get(id);
+      if (frame) {clearTimeout(frame.timer);frame.error=null;}
+      const job = {id};
+      job.promise = new Promise((resolve,reject) => Object.assign(job,{resolve,reject}));
+      jobs.set(id,job);
+      if (priority) queue.unshift(job); else queue.push(job);
+      pump();
+      update();
+      return job.promise;
+    }
+    function loadFrame(id) {
+      if (closed || urls.has(id)) return Promise.resolve(urls.get(id));
+      if (!frames.has(id)) {
+        const f = {attempts:0};
+        f.promise = new Promise(resolve => {f.resolve=resolve;});
+        frames.set(id,f);
+        request(id).catch(()=>{});
+      }
+      return frames.get(id).promise;
+    }
+    function resume() {
+      for (const [id,f] of frames) if (f.error) {
+        f.attempts=0;
+        request(id).catch(()=>{});
+      }
+    }
+    retry.onclick = resume;
+    window.addEventListener('online',resume);
+    return {
+      loadFrame, loadURL:id=>request(id,true), thumbnail:id=>request(id), forget,
+      destroy() {
+        closed=true;
+        window.removeEventListener('online',resume);
+        for (const f of frames.values()) {clearTimeout(f.timer);f.resolve(null);}
+        frames.clear();
+        for (const job of queue.splice(0)) job.reject(Error('房间已关闭'));
+        for (const id of urls.keys()) forget(id);
+        bar.remove();
+      }
+    };
+  }
+
+  window.LynnRoomAlbum={createWall,open,close:()=>roomAlbum?.close()};
 })();

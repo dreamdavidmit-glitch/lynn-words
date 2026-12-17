@@ -200,8 +200,8 @@
   }
 
   async function roomPhoto(id) {
-    const response = await api(`/room/photos/${Number(id)}`);
-    if (!response.ok) throw new Error(await errorMessage(response));
+    const response = await api(`/room/photos/${Number(id)}`, {signal:AbortSignal.timeout(30000),cache:'no-store'});
+    if (!response.ok) throw Object.assign(new Error(await errorMessage(response)),{status:response.status});
     const blob = await response.blob();
     if (!blob.size) throw new Error('云端照片是空的，请重新上传。');
     if (!/^image\/(jpeg|png|webp)$/.test(blob.type || '')) throw new Error('云端照片格式不正确。');
