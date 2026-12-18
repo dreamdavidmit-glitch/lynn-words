@@ -1,3 +1,4 @@
+import {moonlight} from './universe/moonlight.js';
 import { terraceMetal, railSnow } from './room-terrace-metal.js';
 import { furnitureFinishes, satinFinish } from './room-finishes.js';
 import { frameValley } from './room-valley-forest.js';
@@ -281,7 +282,11 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
   const duskPhase = {value:skyLight.phase || 0};
   const valleyMask = valleyTerrain(canvasTexture);
   const initialSun = duskSun(duskPhase.value);
-  const showMoon=skyLight===exterior.lake || skyLight===exterior.sunset;
+  const showMoon=skyLight===exterior.sunset || (skyLight.phase||0)>=.8;
+  const lunar=moonlight();
+  const moonAngles=new THREE.Vector3(-.155,.347,skyLight===exterior.lake ? .033 : .026);
+  const moonTint=new THREE.Color(0xdfcef9);
+  const moonDirection=new THREE.Vector2(lunar.x,lunar.z);
   const moonMap=showMoon ? textureLoader.load('assets/room/photo-valley/moon.webp') : null;
   if (moonMap) moonMap.colorSpace=THREE.SRGBColorSpace;
   const valleySun = {value:new THREE.Vector2(initialSun.azimuth,initialSun.elevation)};
@@ -294,7 +299,7 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
       skyTime:duskPhase, valleyMask:{value:valleyMask}, valleySun,
       movingSun:{value:skyLight===exterior.sunset ? 1 : 0},
       moonMap:{value:moonMap}, moonFixed:{value:skyLight===exterior.lake ? 1 : 0},
-      moonAngles:{value:new THREE.Vector3(-.155,.293,skyLight===exterior.lake ? .0185 : .012)},
+      moonAngles:{value:moonAngles},moonTint:{value:moonTint},moonDirection:{value:moonDirection},
       nightStars:{value:skyLight===exterior.stars ? .7 : skyLight===exterior.snow ? .34 : 0}
     }, defines:{...(skyLight===exterior.snow || skyLight.snowCover ? {WINTER_LIGHT:1} : {}),...(harborFlashes ? {VALLEY_FLASH:1} : {}),...(valley.enabled ? {VALLEY_UHD:1} : {}),...(showMoon ? {VALLEY_MOON:1} : {})},
     side:THREE.BackSide, depthWrite:true,
@@ -309,7 +314,8 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
       uniform float skyTime, movingSun, nightStars;
       uniform vec2 valleySun;
       #ifdef VALLEY_MOON
-      uniform vec3 moonAngles;
+      uniform vec3 moonAngles,moonTint;
+      uniform vec2 moonDirection;
       uniform sampler2D moonMap;
       uniform float moonFixed;
       #endif
@@ -360,13 +366,16 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
         #ifdef VALLEY_MOON
         vec2 m=(angles-moonAngles.xy)*vec2(cos(moonAngles.y),1.0)/moonAngles.z;
         float radius=length(m);
-        float moonLight=max(moonFixed,smoothstep(.74,1.0,skyTime))*(1.0-land);
+        float moonLight=max(moonFixed,smoothstep(.69,.95,skyTime))*(1.0-land);
         float airy=exp(-radius*1.15)*moonLight;
-        sky += mix(vec3(.52,.66,.87),vec3(.94,.70,.46),moonFixed*.55)*airy*.15;
+        sky += moonTint*airy*(.13+.07*moonDirection.y);
         if (radius<1.0) {
           vec3 face=texture2D(moonMap,clamp(.5+m*.42,0.0,1.0)).rgb;
           vec3 glow=mix(vec3(.81,.89,1.0),vec3(1.0,.91,.75),moonFixed);
-          sky=mix(sky,glow*mix(.52,1.0,face.r),(1.0-smoothstep(.91,1.0,radius))*moonLight);
+          float surfaceZ=sqrt(max(0.,1.-dot(m,m)));
+          float lit=smoothstep(-.09,.09,dot(vec2(-m.x,surfaceZ),moonDirection));
+          vec3 rock=mix(glow,moonTint,.53)*mix(.48,1.,face.r);
+          sky=mix(sky,rock*mix(.16,1.,lit),(1.0-smoothstep(.91,1.0,radius))*moonLight);
         }
         #endif
         if (nightStars>0.0) {
@@ -395,7 +404,7 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
   const {glass:windowGlass}=lynnWindow;
   const davidWindow=buildWindowWall(davidRoom,skyLight,metal,windowGlass);
   const balconyDoors={lynn:lynnWindow.door,david:davidWindow.door};
-  return {room,davidRoom,metal,valley,harborFlashes,valleyMask,duskPhase,valleySun,moonMap,windowGlass,balconyDoors};
+  return {room,davidRoom,metal,valley,harborFlashes,valleyMask,duskPhase,valleySun,moonMap,moonAngles,moonTint,moonDirection,lunar,sky,windowGlass,balconyDoors};
 }
 
 function buildWindowWall(room,skyLight,metal,sharedGlass) {
@@ -1333,6 +1342,8 @@ export function mountRoom3D(stage, options = {}) {
     [windowFill.color, windowFill.color.clone(), new THREE.Color(0x9ab3e1)],
     [floorBounce.color, floorBounce.color.clone(), new THREE.Color(0x8a94b4)]
   ] : [];
+  let borrowedLight=null;
+  const baseWindowColor=windowFill.color.clone();
   const updateNaturalLight = amount => {
     const fade = sunset ? smoothstep(transition,.12,1) : 0;
     const nightLevel = night ? 1 : fade;
@@ -1345,10 +1356,12 @@ export function mountRoom3D(stage, options = {}) {
     davidWindowFill.intensity=windowFill.intensity;
     davidBounce.intensity=floorBounce.intensity;
     key.intensity = skyLight.direct * direct * (1-amount*lerp(.045,.19,nightLevel));
-    if (!sunset) return;
+    if(!sunset)windowFill.color.copy(baseWindowColor);
     for (const [color,day,nightColor] of changes) color.copy(day).lerp(nightColor,fade);
+    if(borrowedLight)windowFill.color.lerp(borrowedLight,.37*nightLevel);
     davidWindowFill.color.copy(windowFill.color);
     davidBounce.color.copy(floorBounce.color);
+    if(!sunset)return;
     key.color.copy(clearSunColor).lerp(settingSunColor,1-direct);
     valleySun.value.set(azimuth,elevation);
     const distance = 38, sunBearing=azimuth;
@@ -1383,7 +1396,7 @@ export function mountRoom3D(stage, options = {}) {
     hd:!dataSaving && textureLimit >= 3548,
     anisotropy:THREE.MathUtils.clamp(renderer.capabilities.getMaxAnisotropy(),1,16)
   };
-  const {room,davidRoom,metal,valley,harborFlashes,valleyMask,duskPhase,valleySun,moonMap,windowGlass,balconyDoors} =
+  const {room,davidRoom,metal,valley,harborFlashes,valleyMask,duskPhase,valleySun,moonMap,moonAngles,moonTint,moonDirection,lunar,sky,windowGlass,balconyDoors} =
     buildRoom(scene,skyLight,windowQuality,options.theme || 'everyday');
   const tintForest=frameValley(scene,{snow:snowNight || skyLight.snowCover,night,mobile});
   backdropRetry.onclick=valley.retry;
@@ -1687,6 +1700,43 @@ export function mountRoom3D(stage, options = {}) {
     preferences.dusk = state;
     storeRoomPreferences(options.theme,preferences,'dusk');
   }) : null;
+  // Keep the existing universe entry responsible for authentication and fullscreen.
+  const moonEntry=document.createElement('button');
+  moonEntry.type='button';
+  moonEntry.dataset.universe='room';
+  moonEntry.dataset.trip='moon';
+  moonEntry.textContent=lunar.label+' · 心情月球';
+  const moonPanel=sceneTools.querySelector('.room-dusk-panel')||lightPanel;
+  const moonLinks=document.createElement('div');
+  moonLinks.className='room-moon-links';
+  const memories=moonEntry.cloneNode();
+  memories.dataset.trip='memories';
+  memories.textContent='去看回忆';
+  moonLinks.append(moonEntry,memories);
+  moonPanel.append(moonLinks);
+  function onMoonlight(event){
+    const value=event.detail;
+    if(value!==null&&!/^#[0-9a-f]{6}$/i.test(value))return;
+    borrowedLight=value?new THREE.Color(value):null;
+    moonTint.set(value||0xdfcef9);
+    updateNaturalLight(darkLevel);
+  }
+  window.addEventListener('lynn-room-moonlight',onMoonlight);
+  function aimAtMoon(){
+    if(!moonMap||duskPhase.value<.8)return false;
+    const ray=raycaster.ray.direction;
+    const angle=Math.atan2(ray.x,ray.z)-moonAngles.x;
+    if(Math.hypot(angle*Math.cos(moonAngles.y),Math.asin(ray.y)-moonAngles.y)>moonAngles.z*(mobile?2.2:1.45))return false;
+    // Occlusion check only on a tap close to the disc, never during a drag.
+    for(const {object} of raycaster.intersectObjects(scene.children,true)){
+      if(object===sky||!object.isMesh||object.material===windowGlass)continue;
+      if(object.material?.transparent&&object.material.opacity<.5)continue;
+      let node=object;
+      while(node&&node.visible)node=node.parent;
+      if(!node)return false;
+    }
+    moonEntry.click();return true;
+  }
   const ambience = mountRoomAmbience(stage,sceneTools,options.theme,preferences.ambience,enabled=>{
     preferences.ambience = enabled;
     storeRoomPreferences(options.theme,preferences,'ambience');
@@ -2248,6 +2298,11 @@ export function mountRoom3D(stage, options = {}) {
       : zone==='lynn' && camera.position.x < -3.7 && camera.position.z < -.95 ? '走廊通往 David 的房间'
       : '点击照片查看 · 走近也可按 E';
     if (hint.textContent !== prompt) hint.textContent = prompt;
+    if(Math.floor((Date.now()+28800000)/86400000)!==lunar.date){
+      Object.assign(lunar,moonlight());
+      moonDirection.set(lunar.x,lunar.z);
+      moonEntry.textContent=lunar.label+' · 心情月球';
+    }
     valley.update(camera,duskPhase.value,now);
     renderer.render(scene, camera);
     if(speech){
@@ -2325,6 +2380,7 @@ export function mountRoom3D(stage, options = {}) {
       else if(hit?.object.userData.lightKey && hit.distance<=9) {
         const key=hit.object.userData.lightKey; lightState[key]=!lightState[key];applyLightState(true);
       } else if(hit?.object.userData.photo) options.onPhoto?.(hit.object.userData.photo);
+      else aimAtMoon();
     }
     dragging = pointers.size > 0;
     if (dragging) {
@@ -2491,6 +2547,7 @@ export function mountRoom3D(stage, options = {}) {
       lightSceneButtons.forEach(button=>button.removeEventListener('click',chooseLightScene));
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('lynn-mailbox-visibility',onVisibility);
+      window.removeEventListener('lynn-room-moonlight',onMoonlight);
       window.removeEventListener('lynn-universe-opened',parkForOrbit);
       window.removeEventListener('lynn-universe-closed',onVisibility);
       window.removeEventListener('pagehide',persistRoom);

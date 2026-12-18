@@ -17,12 +17,18 @@ export async function publish(state,text,day,action){
   try{
     let prior;
     try{prior=await api.item(id);}catch(e){if(e.status!==404)throw e;}
+    // First automatic share is create-only. An existing item may belong to
+    // another device, have been edited, or have been explicitly withdrawn.
+    if(action==='first'&&prior){
+      state.autoOff=true;
+      return;
+    }
     if(prior&&!valid(prior))throw Error('手记已修改，已停止自动更新。');
     if(action==='auto'&&(!prior||prior.audience!=='lynn'||prior.version!==state.shared)){
-      state.shared=0;
+      state.shared=0;state.autoOff=true;
       throw Error('分享状态有变化，请重新开启。');
     }
-    if(action==='off'&&!prior){state.shared=0;return;}
+    if(action==='off'&&!prior){state.shared=0;state.autoOff=true;return;}
     if(action==='on'&&prior&&prior.version!==state.shared&&
       !confirm('将用本机统计替换原来的数学进度摘要，继续吗？'))return;
     if(action==='auto'&&prior.detail.text===text)return;
@@ -32,5 +38,6 @@ export async function publish(state,text,day,action){
       detail:{text:action==='off'?prior.detail.text:text}};
     const result=await api.save(doc);
     state.shared=action==='off'?0:result.version;
+    state.autoOff=action==='off';
   }finally{api.close();}
 }

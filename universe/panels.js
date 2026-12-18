@@ -1,3 +1,4 @@
+import {moonlight} from './moonlight.js';
 import {day,stamp,escape as E,uid,names,kinds,matches,structures,initial,regions,defaults,categories} from './world.js?v=sky5';
 import {button as b,select,range,row,note,toggle,group,field,read} from './components.js?v=quiet1';
 
@@ -57,10 +58,22 @@ export function postOffice(c){
 const moods={exhausted:'想歇歇',tired:'有点累',low:'低落',okay:'平静',good:'开心',excited:'兴奋'};
 const moodColors={exhausted:'#cfbbf7',tired:'#aebff5',low:'#c4c4ff',okay:'#a3dad6',good:'#edbc96',excited:'#f795b9'};
 export async function moon(c,chosen=day(c.now())){
-  const root=c.show('心情月球','心情月历',`<div class="stack">
+  const root=c.show('心情月球','今晚 · '+moonlight(c.now()).label,`<div class="stack">
     ${field('浏览月份','month',chosen.slice(0,7),'month','max="'+day(c.now()).slice(0,7)+'"')}
     <div class="dates"></div><div id="feeling"></div>
-    ${note('只显示心情日历里已经分享的记录。选择一种色彩可以暂时改变月光。')}</div>`,'lunar');
+    ${note('只显示心情日历里已经分享的记录。从房间进入时，选中的月光也会照进窗户。')}</div>`,'lunar');
+  const inRoom=!!document.querySelector('.room-3d-stage [data-trip="moon"]');
+  const moonStatus=document.createElement('p');
+  moonStatus.role='status';
+  function tint(value){
+    c.scene?.color('mood',value||'#dfbad8');
+    window.dispatchEvent(new CustomEvent('lynn-room-moonlight',{detail:value}));
+    moonStatus.textContent=!value?'已恢复月色。':inRoom?'月光已带回房间，夜色下看得最清楚。':'月色已更新。';
+  }
+  const reset=document.createElement('button');
+  reset.textContent='恢复原月色';reset.onclick=()=>tint(null);
+  root.append(moonStatus,reset);
+  if(inRoom)root.insertAdjacentHTML('beforeend',b('exit','返回 3D 房间','back'));
   const dates=root.querySelector('.dates'),info=root.querySelector('#feeling');
   let request=0;
   async function selectDay(date){
@@ -75,7 +88,7 @@ export async function moon(c,chosen=day(c.now())){
       const el=document.createElement('article');el.className='story';
       el.innerHTML=`<small>${names[author]} · ${E(moods[m.level]||m.level)}</small><p>${E(m.note)}</p>`+
         row(b('light','用这种月光','star'),b('moodStar','收藏为恒星','add'));
-      el.querySelector('[data-u=light]').onclick=()=>c.scene?.color('mood',moodColors[m.level]||'#dfbad8');
+      el.querySelector('[data-u=light]').onclick=()=>tint(moodColors[m.level]||'#dfbad8');
       el.querySelector('[data-u=moodStar]').onclick=()=>c.create('star',{name:'Moonlight · '+date,event:date,
         style:{region:'mood',moodDay:date,color:moodColors[m.level]||'#dfbad8'},
         detail:{text:author===c.me?m.note||'':'',files:[]}});

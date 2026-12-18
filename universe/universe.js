@@ -4,7 +4,7 @@ import {connect} from './api.js';
 import {soundscape} from './audio.js';
 import {edit} from './editor.js?v=hands7';
 import {inspect} from './details.js?v=hands7';
-import * as panels from './panels.js?v=sky5';
+import * as panels from './panels.js?v=moon12';
 import {journeys} from './journeys.js?v=hands7';
 import {extended} from './coordinates.js?v=sky5';
 import {completed,introduction} from './first-visit.js?v=hands7';
@@ -447,17 +447,18 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
         await refresh(true);if(!alive)return false;
       }
       available=true;
-      if(trip)c.daily.mode(true);get('#skip').hidden=c.simple;
+      if(trip&&trip!=='moon')c.daily.mode(true);get('#skip').hidden=c.simple;
       try{
         const {createScene}=await loadScene();if(!alive)return;
         c.scene=createScene(canvas,get('#labels'),settings,pick,false,c);draw();
-        if(fromRoom){c.scene.skip();c.scene.enter(true,()=>{});}
+        if(fromRoom){c.scene.skip();if(trip!=='moon')c.scene.enter(true,()=>{});}
         canvas.focus({preventScroll:true});
       }catch(err){
         console.warn('Universe renderer unavailable',err);
         el.classList.add('text-only');if(!c.simple)panels.atlas(c);
       }
-      if(!deep&&trip==='memories')await c.daily.handle('memories');
+      if(!deep&&trip==='moon')await action('mood');
+      else if(!deep&&trip==='memories')await c.daily.handle('memories');
       else if(!deep&&trip==='write'){c.daily.track('memories');c.daily.track('new','star');create('star');}
       if(deep){
         if(c.find(deep))pick(deep);else notify('此内容目前不可见或已撤回。');

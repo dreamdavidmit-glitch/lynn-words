@@ -32,13 +32,17 @@ test('David shares only a summary with Lynn, stale clients cannot undo revocatio
     try{return await readProgress();}finally{location.pathname='/care.html';}
   };
   assert.equal(await read(),'');
-  await publish(state,text,date,'on');
+  await publish(state,text,date,'first');
   assert.equal(await read(),text);
   assert.equal((await call(null,path)).status,401);
   await publish(state,text+' · 答对 2 次',date,'auto');
   assert.equal(await read(),text+' · 答对 2 次');
   const stale={...state};
   await publish(state,text,date,'off');
+  assert.equal(await read(),'');
+  const another={shared:0};
+  await publish(another,text,date,'first');
+  assert.equal(another.autoOff,true);
   assert.equal(await read(),'');
   await assert.rejects(publish(stale,text,date,'auto'));
   assert.equal(await read(),'');

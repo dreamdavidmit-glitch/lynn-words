@@ -512,11 +512,12 @@
         math.type='button';
         math.onclick=async()=>{
           try{
-            const {openMath}=await import('./math/practice.js?v=11');
+            const {openMath}=await import('./math/practice.js?v=12');
             openMath(()=>token()===auth);
           }catch{math.textContent='重试背数学';}
         };
         if(location.hash==='#math')math.click();
+        else import('./math/practice.js?v=12').then(m=>m.prepareMath(()=>token()===auth)).catch(()=>{});
         api('/care/david/words-link').then(({url})=>{
           if(!url||token()!==auth||!wordsEntry.contains(link))return;
           const target=new URL(url);

@@ -40,7 +40,7 @@ document.addEventListener('click',async e=>{
   opening=true;btn.setAttribute('aria-busy','true');
   try{
     if(document.fullscreenElement)await document.exitFullscreen();
-    const {openUniverse}=await import('./universe.js?v=hands7');
+    const {openUniverse}=await import('./universe.js?v=moon12');
     const deep=btn.dataset.star||location.hash.match(/^#u=([a-z0-9-]{1,48})$/)?.[1];
     const opened=await openUniverse(btn.dataset.universe==='room',deep,btn.dataset.trip);
     if(deep&&!btn.dataset.star&&opened!==false)history.replaceState(null,'',location.pathname+location.search);
@@ -51,7 +51,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('fullscreenchange',()=>{
   const stage=document.fullscreenElement;
-  if(!stage?.classList.contains('room-3d-stage')||stage.querySelector('[data-universe]'))return;
+  if(!stage?.classList.contains('room-3d-stage')||stage.querySelector('.universe-room'))return;
   const button=document.createElement('button');
   button.type='button';button.dataset.universe='room';button.textContent='✧ 小小宇宙';
   button.className='universe-room';

@@ -25,6 +25,16 @@ var LynnRoom3D = (() => {
     supportsRoom3D: () => supportsRoom3D
   });
 
+  // universe/moonlight.js
+  function moonlight(now = Date.now()) {
+    const date = Math.floor((now + 288e5) / 864e5);
+    const cycles = (date - 10962) / 29.53059;
+    const fraction = cycles - Math.floor(cycles);
+    const angle = 2 * Math.PI * fraction;
+    const label2 = ["\u65B0\u6708", "\u5A25\u7709\u6708", "\u4E0A\u5F26\u6708", "\u76C8\u51F8\u6708", "\u6EE1\u6708", "\u4E8F\u51F8\u6708", "\u4E0B\u5F26\u6708", "\u6B8B\u6708"][Math.round(fraction * 8) % 8];
+    return { date, label: label2, x: Math.sin(angle), z: -Math.cos(angle) };
+  }
+
   // vendor/three/three.module.min.js
   var three_module_min_exports = {};
   __export(three_module_min_exports, {
@@ -31412,7 +31422,11 @@ var LynnRoom3D = (() => {
     const duskPhase = { value: skyLight.phase || 0 };
     const valleyMask = valleyTerrain(canvasTexture);
     const initialSun = duskSun(duskPhase.value);
-    const showMoon = skyLight === exterior.lake || skyLight === exterior.sunset;
+    const showMoon = skyLight === exterior.sunset || (skyLight.phase || 0) >= 0.8;
+    const lunar = moonlight();
+    const moonAngles = new Vector3(-0.155, 0.347, skyLight === exterior.lake ? 0.033 : 0.026);
+    const moonTint = new Color(14667513);
+    const moonDirection = new Vector2(lunar.x, lunar.z);
     const moonMap = showMoon ? textureLoader.load("assets/room/photo-valley/moon.webp") : null;
     if (moonMap) moonMap.colorSpace = SRGBColorSpace;
     const valleySun = { value: new Vector2(initialSun.azimuth, initialSun.elevation) };
@@ -31427,7 +31441,9 @@ var LynnRoom3D = (() => {
         movingSun: { value: skyLight === exterior.sunset ? 1 : 0 },
         moonMap: { value: moonMap },
         moonFixed: { value: skyLight === exterior.lake ? 1 : 0 },
-        moonAngles: { value: new Vector3(-0.155, 0.293, skyLight === exterior.lake ? 0.0185 : 0.012) },
+        moonAngles: { value: moonAngles },
+        moonTint: { value: moonTint },
+        moonDirection: { value: moonDirection },
         nightStars: { value: skyLight === exterior.stars ? 0.7 : skyLight === exterior.snow ? 0.34 : 0 }
       },
       defines: { ...skyLight === exterior.snow || skyLight.snowCover ? { WINTER_LIGHT: 1 } : {}, ...harborFlashes ? { VALLEY_FLASH: 1 } : {}, ...valley.enabled ? { VALLEY_UHD: 1 } : {}, ...showMoon ? { VALLEY_MOON: 1 } : {} },
@@ -31444,7 +31460,8 @@ var LynnRoom3D = (() => {
       uniform float skyTime, movingSun, nightStars;
       uniform vec2 valleySun;
       #ifdef VALLEY_MOON
-      uniform vec3 moonAngles;
+      uniform vec3 moonAngles,moonTint;
+      uniform vec2 moonDirection;
       uniform sampler2D moonMap;
       uniform float moonFixed;
       #endif
@@ -31495,13 +31512,16 @@ var LynnRoom3D = (() => {
         #ifdef VALLEY_MOON
         vec2 m=(angles-moonAngles.xy)*vec2(cos(moonAngles.y),1.0)/moonAngles.z;
         float radius=length(m);
-        float moonLight=max(moonFixed,smoothstep(.74,1.0,skyTime))*(1.0-land);
+        float moonLight=max(moonFixed,smoothstep(.69,.95,skyTime))*(1.0-land);
         float airy=exp(-radius*1.15)*moonLight;
-        sky += mix(vec3(.52,.66,.87),vec3(.94,.70,.46),moonFixed*.55)*airy*.15;
+        sky += moonTint*airy*(.13+.07*moonDirection.y);
         if (radius<1.0) {
           vec3 face=texture2D(moonMap,clamp(.5+m*.42,0.0,1.0)).rgb;
           vec3 glow=mix(vec3(.81,.89,1.0),vec3(1.0,.91,.75),moonFixed);
-          sky=mix(sky,glow*mix(.52,1.0,face.r),(1.0-smoothstep(.91,1.0,radius))*moonLight);
+          float surfaceZ=sqrt(max(0.,1.-dot(m,m)));
+          float lit=smoothstep(-.09,.09,dot(vec2(-m.x,surfaceZ),moonDirection));
+          vec3 rock=mix(glow,moonTint,.53)*mix(.48,1.,face.r);
+          sky=mix(sky,rock*mix(.16,1.,lit),(1.0-smoothstep(.91,1.0,radius))*moonLight);
         }
         #endif
         if (nightStars>0.0) {
@@ -31530,7 +31550,7 @@ var LynnRoom3D = (() => {
     const { glass: windowGlass } = lynnWindow;
     const davidWindow = buildWindowWall(davidRoom, skyLight, metal, windowGlass);
     const balconyDoors = { lynn: lynnWindow.door, david: davidWindow.door };
-    return { room, davidRoom, metal, valley, harborFlashes, valleyMask, duskPhase, valleySun, moonMap, windowGlass, balconyDoors };
+    return { room, davidRoom, metal, valley, harborFlashes, valleyMask, duskPhase, valleySun, moonMap, moonAngles, moonTint, moonDirection, lunar, sky, windowGlass, balconyDoors };
   }
   function buildWindowWall(room, skyLight, metal, sharedGlass) {
     const balcony = new Group();
@@ -32403,13 +32423,13 @@ var LynnRoom3D = (() => {
     const scene = new Scene();
     scene.background = new Color(11384e3);
     const environment = canvasTexture(1024, 512, (ctx, width2, height2) => {
-      const sky = ctx.createLinearGradient(0, 0, 0, height2);
+      const sky2 = ctx.createLinearGradient(0, 0, 0, height2);
       const color2 = (hex) => new Color(hex).getStyle();
-      sky.addColorStop(0, sunset ? "#9daec4" : color2(skyLight.sky));
-      sky.addColorStop(0.42, sunset ? "#c8c7c4" : color2(skyLight.fill));
-      sky.addColorStop(0.54, sunset ? "#aaa49b" : color2(skyLight.bounce));
-      sky.addColorStop(1, sunset ? "#554e45" : color2(skyLight.ground));
-      ctx.fillStyle = sky;
+      sky2.addColorStop(0, sunset ? "#9daec4" : color2(skyLight.sky));
+      sky2.addColorStop(0.42, sunset ? "#c8c7c4" : color2(skyLight.fill));
+      sky2.addColorStop(0.54, sunset ? "#aaa49b" : color2(skyLight.bounce));
+      sky2.addColorStop(1, sunset ? "#554e45" : color2(skyLight.ground));
+      ctx.fillStyle = sky2;
       ctx.fillRect(0, 0, width2, height2);
       const windowGlow = ctx.createRadialGradient(width2 * 0.18, height2 * 0.46, 0, width2 * 0.18, height2 * 0.46, width2 * 0.28);
       if (sunset) {
@@ -32566,6 +32586,8 @@ var LynnRoom3D = (() => {
       [windowFill.color, windowFill.color.clone(), new Color(10138593)],
       [floorBounce.color, floorBounce.color.clone(), new Color(9082036)]
     ] : [];
+    let borrowedLight = null;
+    const baseWindowColor = windowFill.color.clone();
     const updateNaturalLight = (amount) => {
       const fade = sunset ? smoothstep2(transition, 0.12, 1) : 0;
       const nightLevel = night ? 1 : fade;
@@ -32578,10 +32600,12 @@ var LynnRoom3D = (() => {
       davidWindowFill.intensity = windowFill.intensity;
       davidBounce.intensity = floorBounce.intensity;
       key.intensity = skyLight.direct * direct * (1 - amount * lerp2(0.045, 0.19, nightLevel));
-      if (!sunset) return;
+      if (!sunset) windowFill.color.copy(baseWindowColor);
       for (const [color2, day, nightColor] of changes) color2.copy(day).lerp(nightColor, fade);
+      if (borrowedLight) windowFill.color.lerp(borrowedLight, 0.37 * nightLevel);
       davidWindowFill.color.copy(windowFill.color);
       davidBounce.color.copy(floorBounce.color);
+      if (!sunset) return;
       key.color.copy(clearSunColor).lerp(settingSunColor, 1 - direct);
       valleySun.value.set(azimuth, elevation);
       const distance = 38, sunBearing = azimuth;
@@ -32617,7 +32641,7 @@ var LynnRoom3D = (() => {
       hd: !dataSaving && textureLimit >= 3548,
       anisotropy: MathUtils.clamp(renderer.capabilities.getMaxAnisotropy(), 1, 16)
     };
-    const { room, davidRoom, metal, valley, harborFlashes, valleyMask, duskPhase, valleySun, moonMap, windowGlass, balconyDoors } = buildRoom(scene, skyLight, windowQuality, options.theme || "everyday");
+    const { room, davidRoom, metal, valley, harborFlashes, valleyMask, duskPhase, valleySun, moonMap, moonAngles, moonTint, moonDirection, lunar, sky, windowGlass, balconyDoors } = buildRoom(scene, skyLight, windowQuality, options.theme || "everyday");
     const tintForest = frameValley(scene, { snow: snowNight || skyLight.snowCover, night, mobile });
     backdropRetry.onclick = valley.retry;
     const fireworks = harborFlashes ? buildHarborFireworks(room, scene, harborFlashes, mobile) : null;
@@ -32968,6 +32992,42 @@ var LynnRoom3D = (() => {
       preferences.dusk = state;
       storeRoomPreferences(options.theme, preferences, "dusk");
     }) : null;
+    const moonEntry = document.createElement("button");
+    moonEntry.type = "button";
+    moonEntry.dataset.universe = "room";
+    moonEntry.dataset.trip = "moon";
+    moonEntry.textContent = lunar.label + " \xB7 \u5FC3\u60C5\u6708\u7403";
+    const moonPanel = sceneTools.querySelector(".room-dusk-panel") || lightPanel;
+    const moonLinks = document.createElement("div");
+    moonLinks.className = "room-moon-links";
+    const memories = moonEntry.cloneNode();
+    memories.dataset.trip = "memories";
+    memories.textContent = "\u53BB\u770B\u56DE\u5FC6";
+    moonLinks.append(moonEntry, memories);
+    moonPanel.append(moonLinks);
+    function onMoonlight(event) {
+      const value = event.detail;
+      if (value !== null && !/^#[0-9a-f]{6}$/i.test(value)) return;
+      borrowedLight = value ? new Color(value) : null;
+      moonTint.set(value || 14667513);
+      updateNaturalLight(darkLevel);
+    }
+    window.addEventListener("lynn-room-moonlight", onMoonlight);
+    function aimAtMoon() {
+      if (!moonMap || duskPhase.value < 0.8) return false;
+      const ray = raycaster.ray.direction;
+      const angle = Math.atan2(ray.x, ray.z) - moonAngles.x;
+      if (Math.hypot(angle * Math.cos(moonAngles.y), Math.asin(ray.y) - moonAngles.y) > moonAngles.z * (mobile ? 2.2 : 1.45)) return false;
+      for (const { object } of raycaster.intersectObjects(scene.children, true)) {
+        if (object === sky || !object.isMesh || object.material === windowGlass) continue;
+        if (object.material?.transparent && object.material.opacity < 0.5) continue;
+        let node = object;
+        while (node && node.visible) node = node.parent;
+        if (!node) return false;
+      }
+      moonEntry.click();
+      return true;
+    }
     const ambience = mountRoomAmbience(stage, sceneTools, options.theme, preferences.ambience, (enabled) => {
       preferences.ambience = enabled;
       storeRoomPreferences(options.theme, preferences, "ambience");
@@ -33599,6 +33659,11 @@ var LynnRoom3D = (() => {
       hud.classList.toggle("can-open", !!nearPhoto || nearSofa || !!nearBed);
       const prompt = rest ? "\u62D6\u52A8\u73AF\u987E \xB7 \u6309 E \u8D77\u8EAB" : nearBed ? "\u6309 E \u6216\u70B9\u51FB\u6309\u94AE\u8EBA\u4E0B" : nearPhoto ? "\u6309 E \u6216\u70B9\u51FB\uFF0C\u67E5\u770B\u8FD9\u5F20\u7167\u7247" : seated ? mobile ? "\u62D6\u52A8\u73AF\u987E" : "\u62D6\u52A8\u73AF\u987E \xB7 \u6309 E \u8D77\u8EAB" : nearSofa ? camera.position.z > 4.93 ? "\u6309 E \u6216\u70B9\u51FB\u6309\u94AE\u5750\u4E0A\u9633\u53F0\u957F\u6905" : "\u6309 E \u6216\u70B9\u51FB\u6C99\u53D1\u5750\u4E0B" : nearBalcony ? balconyButton.disabled ? "\u7B49\u95E8\u53E3\u7684\u4EBA\u8D70\u5F00\uFF0C\u5C31\u53EF\u4EE5\u5173\u95E8" : "\u6309 E \u6216\u70B9\u51FB\u6309\u94AE\u64CD\u4F5C\u9633\u53F0\u95E8" : zone === "hall" ? "\u6CBF\u8D70\u5ECA\u53EF\u5728\u4E24\u95F4\u623F\u4E4B\u95F4\u901A\u884C" : zone === "lynn" && camera.position.x < -3.7 && camera.position.z < -0.95 ? "\u8D70\u5ECA\u901A\u5F80 David \u7684\u623F\u95F4" : "\u70B9\u51FB\u7167\u7247\u67E5\u770B \xB7 \u8D70\u8FD1\u4E5F\u53EF\u6309 E";
       if (hint.textContent !== prompt) hint.textContent = prompt;
+      if (Math.floor((Date.now() + 288e5) / 864e5) !== lunar.date) {
+        Object.assign(lunar, moonlight());
+        moonDirection.set(lunar.x, lunar.z);
+        moonEntry.textContent = lunar.label + " \xB7 \u5FC3\u60C5\u6708\u7403";
+      }
       valley.update(camera, duskPhase.value, now);
       renderer.render(scene, camera);
       if (speech) {
@@ -33712,6 +33777,7 @@ var LynnRoom3D = (() => {
           lightState[key2] = !lightState[key2];
           applyLightState(true);
         } else if (hit?.object.userData.photo) options.onPhoto?.(hit.object.userData.photo);
+        else aimAtMoon();
       }
       dragging = pointers.size > 0;
       if (dragging) {
@@ -33928,6 +33994,7 @@ var LynnRoom3D = (() => {
         lightSceneButtons.forEach((button) => button.removeEventListener("click", chooseLightScene));
         document.removeEventListener("visibilitychange", onVisibility);
         window.removeEventListener("lynn-mailbox-visibility", onVisibility);
+        window.removeEventListener("lynn-room-moonlight", onMoonlight);
         window.removeEventListener("lynn-universe-opened", parkForOrbit);
         window.removeEventListener("lynn-universe-closed", onVisibility);
         window.removeEventListener("pagehide", persistRoom);

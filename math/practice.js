@@ -2,7 +2,7 @@ import {gradeItem,plan,due,when} from './schedule.js';
 import {hint,speak,stopAudio} from './coach.js';
 import {cards} from './cards.js';
 import {matches} from './check.js';
-import {publish} from './share.js';
+import {publish} from './share.js?v=12';
 const storage='lynn:david:math:v1';
 const day=()=>new Date(Date.now()+28800000).toISOString().slice(0,10);
 const groups=[...new Set(cards.map(c=>c.group))];
@@ -25,7 +25,7 @@ status.role='status';
 function persist(){
   try{localStorage.setItem(storage,JSON.stringify(state));}
   catch{notice='本机存储不可用，关闭页面后进度可能丢失。';}
-  status.textContent=notice||(busy?'正在更新…':state.shared?'本机进度已分享给 Lynn':'仅保存在本机');
+  status.textContent=notice||(busy?'正在更新…':state.shared?'本机进度已分享给 Lynn':state.autoOff?'仅保存在本机':'首次练习后自动向 Lynn 分享统计');
 }
 const stat=c=>state.items[c.id]||{};
 const mastered=c=>stat(c).streak>=2;
@@ -34,13 +34,22 @@ function summary(){
   const t=today();
   return 'AP Calculus BC · '+t.date+'\n当日默写 '+t.tries+' 次 · 答对 '+t.right+' 次\n累计练过 '+cards.filter(c=>stat(c).tries).length+' 题 · 已掌握 '+cards.filter(mastered).length+' / '+cards.length+' 题';
 }
-const toggle=button('',()=>sync(state.shared?'off':'on'));
+const toggle=button('',()=>{
+  if(state.shared)return sync('off');
+  state.autoOff=!state.autoOff;
+  sharing();persist();
+  if(!state.autoOff&&cards.some(c=>stat(c).tries))sync('on');
+});
 function sharing(){
   toggle.disabled=busy;
-  toggle.textContent=state?.shared?'停止分享':'向 Lynn 分享进度';
+  toggle.textContent=state?.shared?'停止分享':state?.autoOff?'开启自动分享':'关闭自动分享';
 }
 async function sync(action='auto'){
-  if(!auth()||(!state.shared&&action==='auto'))return;
+  if(!auth())return;
+  if(action==='auto'&&!state.shared){
+    if(state.autoOff||!cards.some(c=>stat(c).tries))return;
+    action='first';
+  }
   if(busy){pending=true;return;}
   busy=true;notice='';sharing();persist();
   try{await publish(state,summary(),day(),action);}
@@ -99,8 +108,8 @@ function home(){
   const shortcuts=el('div',null,'fm-actions');
   if(misses.length)shortcuts.append(button('错题重练 · '+misses.length,()=>start(misses,false)));
   shortcuts.append(button('直接听写',()=>start([...ready,...fresh,...upcoming].slice(0,5),false)));
-  root.append(hero,counts,schedule,shortcuts,lessons,grid,el('p','开启后，Lynn 可在关心面板和「David 的数学手记」看到本机统计。作答内容不会上传。'),toggle,status);
-  if(state.shared)root.append(button('重新同步',()=>sync()));
+  root.append(hero,counts,schedule,shortcuts,lessons,grid,el('p','自动分享开启时，Lynn 可在关心面板和「David 的数学手记」看到本机统计。作答内容不会上传。'),toggle,status);
+  if(!state.autoOff)root.append(button('重新同步',()=>sync()));
   // A due time may pass while the home screen is open.
   if(upcoming.length){
     const refresh=setInterval(()=>{
@@ -269,15 +278,25 @@ function finish(r){
   }
   root.append(status);
 }
-export function openMath(checked){
+export function prepareMath(checked){
   if(!checked()||dialog.open)return;
   auth=checked;
-  if(!state){
+  if(!busy){
     try{state=JSON.parse(localStorage.getItem(storage));}catch{}
     state||={keys:[...defaults],items:{},today:{},shared:0};
   }
+  sync();
+}
+window.addEventListener('online',()=>{
+  if(!busy&&auth?.()&&!state.autoOff){
+    if(dialog.open)sync();
+    else prepareMath(auth);
+  }
+});
+export function openMath(checked){
+  if(!checked()||dialog.open)return;
+  prepareMath(checked);
   document.body.append(dialog);home();dialog.showModal();
   const timer=setInterval(()=>{if(!auth())dialog.close();},500);
   dialog.onclose=()=>{stopAudio();clearInterval(timer);dialog.remove();dialog.replaceChildren();};
-  sync();
 }
