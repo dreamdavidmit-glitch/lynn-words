@@ -240,7 +240,7 @@
     // self-contained build for file previews and interrupted module downloads.
     const bundled = () => localAssets.then(() => new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'room3d.bundle.js?v=lens14';
+      script.src = 'room3d.bundle.js?v=sky15';
       script.async = true;
       script.dataset.room3dEngine = 'true';
       script.onload = () => root.LynnRoom3D ? resolve(root.LynnRoom3D) : reject(new Error('3D engine did not initialize'));

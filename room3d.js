@@ -1,3 +1,4 @@
+import {lunarDisc} from './room-eyepiece.js';
 import {buildTelescope} from './room-telescope.js';
 import {observatory,starLayer} from './room-observatory.js';
 import {moonlight} from './universe/moonlight.js';
@@ -289,7 +290,7 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
   const moonAngles=new THREE.Vector3(-.155,.347,skyLight===exterior.lake ? .033 : .026);
   const moonTint=new THREE.Color(0xdfcef9);
   const moonDirection=new THREE.Vector2(lunar.x,lunar.z);
-  const moonMap=showMoon ? textureLoader.load('assets/room/photo-valley/moon.webp') : null;
+  const moonMap=showMoon ? new THREE.CanvasTexture(lunarDisc(lunar,192)) : null;
   if (moonMap) moonMap.colorSpace=THREE.SRGBColorSpace;
   const valleySun = {value:new THREE.Vector2(initialSun.azimuth,initialSun.elevation)};
   // The sphere only supplies view directions. Sample both photographic
@@ -313,13 +314,12 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
       }`,
     fragmentShader:`varying vec3 direction;
       uniform sampler2D valleyMask;
-      uniform float skyTime, movingSun, nightStars;
+      uniform float skyTime, movingSun, nightStars, moonFixed;
       uniform vec2 valleySun;
       #ifdef VALLEY_MOON
       uniform vec3 moonAngles,moonTint;
       uniform vec2 moonDirection;
       uniform sampler2D moonMap;
-      uniform float moonFixed;
       #endif
       ${valleyTilesShader}
       ${valleyProjection}
@@ -368,26 +368,34 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
         float mist=exp(-abs(ray.y-.055)*10.)*land*exp(-abs(angles.x-valleySun.x)*2.);
         sky+=vec3(1.,.52,.22)*mist*movingSun*(1.-phase)*.081;
         sky=mix(sky,vec3(1.0,.83,.58),(1.0-smoothstep(.011,.013,dist))*solar);
+        // Bright cloud banks and low atmospheric haze soften the whole sky together.
+        float luminance=dot(sky,vec3(.21,.72,.07));
+        float clarity=1.-smoothstep(.045,.31,luminance);
+        float night=max(moonFixed,smoothstep(.52,.96,skyTime));
+        float altitude=smoothstep(.16,.59,angles.y);
+        float visibility=night*(1.-land)*mix(.24,1.,clarity)*mix(.32,1.,altitude);
+        sky*=mix(vec3(1.),vec3(.58,.64,.79),visibility);
         #ifdef VALLEY_MOON
         vec2 m=(angles-moonAngles.xy)*vec2(cos(moonAngles.y),1.0)/moonAngles.z;
         float radius=length(m);
         float moonLight=max(moonFixed,smoothstep(.69,.95,skyTime))*(1.0-land);
-        float airy=exp(-radius*1.15)*moonLight;
-        sky += moonTint*airy*(.13+.07*moonDirection.y);
-        if (radius<1.0) {
-          vec3 face=texture2D(moonMap,clamp(.5+m*.42,0.0,1.0)).rgb;
-          vec3 glow=mix(vec3(.81,.89,1.0),vec3(1.0,.91,.75),moonFixed);
-          float surfaceZ=sqrt(max(0.,1.-dot(m,m)));
-          float lit=smoothstep(-.09,.09,dot(vec2(-m.x,surfaceZ),moonDirection));
-          vec3 rock=mix(glow,moonTint,.53)*mix(.48,1.,face.r);
-          sky=mix(sky,rock*mix(.16,1.,lit),(1.0-smoothstep(.91,1.0,radius))*moonLight);
+        float d=length(m+vec2(.42*moonDirection.x,0.));
+        vec3 tint=mix(vec3(1.,.97,.92),moonTint,.28);
+        float halo=(.108*exp(-1.43*d)+.025*exp(-.37*d))*(.54+.46*moonDirection.y);
+        sky+=tint*halo*moonLight;
+        if(radius<1.){
+          vec3 face=texture2D(moonMap,.5+vec2(-m.x,m.y)*.5).rgb;
+          float limb=1.-smoothstep(.91,1.,radius);
+          vec3 disc=sky*.86+face*tint*mix(.65,1.34,clarity);
+          sky=mix(sky,disc,limb*moonLight);
         }
+        visibility*=smoothstep(1.,2.4,radius);
         #endif
         // Project the same angular catalogue as the finder, behind the terrain.
         vec2 viewSky=vec2(-angles.x,angles.y);
         vec2 uvSky=(viewSky-vec2(0.,.45))/vec2(1.6,.6)+.5;
         vec4 memory=texture2D(memorySky,uvSky);
-        sky+=memory.rgb*memory.a*mix(.48,1.9,smoothstep(.22,.86,skyTime))*(1.-land);
+        sky+=memory.rgb*memory.a*visibility*1.22;
         if(streak>=0.){
           vec2 velocity=vec2(.88,-.235);
           vec2 rel=viewSky-vec2(-.44,.537)-streak*velocity;
@@ -398,12 +406,12 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
           float flash=exp(-length(rel)*96.);
           sky+=(streakColor*(trail+flash*.62)+vec3(.9)*flash)*opacity*(1.-land);
         }
-        if (nightStars>0.0) {
+        if (visibility>.01) {
           vec2 grid=p*vec2(345.,198.);
           float hash=houseTiming(floor(grid)/43.0);
           vec2 spot=vec2(fract(hash*31.73),fract(hash*71.96))*.72+.14;
-          float sparkle=(1.0-smoothstep(.024,.090,length(fract(grid)-spot)))*step(.991,hash);
-          sky+=sparkle*vec3(.55,.64,.81)*nightStars*(1.0-land)*smoothstep(.54,.70,uv.y);
+          float sparkle=(1.0-smoothstep(.024,.090,length(fract(grid)-spot)))*step(.976,hash);
+          sky+=sparkle*vec3(.55,.64,.81)*(.14+nightStars*.53)*visibility;
         }
         #ifdef VALLEY_FLASH
         for(int i=0;i<3;i++){
@@ -2332,6 +2340,7 @@ export function mountRoom3D(stage, options = {}) {
     if(Math.floor((Date.now()+28800000)/86400000)!==lunar.date){
       Object.assign(lunar,moonlight());
       moonDirection.set(lunar.x,lunar.z);
+      if(moonMap){moonMap.image=lunarDisc(lunar,192);moonMap.needsUpdate=true;}
       moonEntry.textContent=lunar.label+' · 心情月球';
     }
     finder.tick(now,camera);

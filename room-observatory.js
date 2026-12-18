@@ -4,12 +4,18 @@ import {connect} from './universe/api.js';
 import {visibleSky,nearest} from './universe/window-sky.js';
 const tau=2*Math.PI;
 const color=s=>/^#[0-9a-f]{6}$/i.test(s)?s:'#ffe7b7';
+function magnitude(id){
+  let h=17;
+  for(const c of id)h=Math.imul(h^c.charCodeAt(0),16777619);
+  return .62+.61*((h>>>0)%997)/997;
+}
 function point(g,x,y,tint,r){
   const glow=g.createRadialGradient(x,y,0,x,y,6*r);
-  glow.addColorStop(0,tint);glow.addColorStop(.19,tint+'70');glow.addColorStop(.46,tint+'15');glow.addColorStop(1,tint+'00');
+  glow.addColorStop(0,tint);glow.addColorStop(.19,tint+'52');glow.addColorStop(.46,tint+'15');glow.addColorStop(1,tint+'00');
   g.fillStyle=glow;g.fillRect(x-6*r,y-6*r,12*r,12*r);
   g.fillStyle='#fffbea';g.beginPath();g.arc(x,y,r,0,tau);g.fill();
-  g.strokeStyle=tint;g.lineWidth=.75;g.beginPath();
+  if(r<2.25)return;
+  g.strokeStyle=tint+'94';g.lineWidth=.75;g.beginPath();
   g.moveTo(x-r*3,y);g.lineTo(x+r*3,y);g.moveTo(x,y-r*4);g.lineTo(x,y+r*4);g.stroke();
 }
 export function starLayer(){
@@ -65,7 +71,7 @@ export function observatory(stage,links,layer,role,reduced){
       if(a<-30||a>w+30||b<-30||b>h+30)continue;
       const dist=Math.hypot(a-cx,b-cy);
       if(dist<best){best=dist;activeStar=star;}
-      point(g,a,b,color(star.color),2.7+zoom*.35);
+      point(g,a,b,color(star.color),magnitude(star.id)*(1.95+zoom*.28));
     }
     target.hidden=!activeStar&&(Math.hypot(x,y)*k>r*.42||cy+r+78>h-(h<541?90:158));
     target.style.top=(cy+(activeStar?25:r+14))+'px';
@@ -108,7 +114,7 @@ export function observatory(stage,links,layer,role,reduced){
   function refreshView(){
     ctx.clearRect(0,0,1536,576);buttons.clear();list.replaceChildren();
     for(const s of sky.stars){
-      point(ctx,768+s.x*960,288+(.45-s.y)*960,color(s.color),2.1);
+      point(ctx,768+s.x*960,288+(.45-s.y)*960,color(s.color),1.91*magnitude(s.id));
       const row=document.createElement('div'),focus=document.createElement('button');
       focus.type='button';focus.textContent='定位';
       focus.onclick=()=>{const {u,v}=project(s);x=u;y=v;drawer.hidden=true;render();};
@@ -145,7 +151,7 @@ export function observatory(stage,links,layer,role,reduced){
   function open(){
     if(!dialog.open){
       if(paused())clear();
-      dialog.showModal();glass=optics();observer.observe(canvas);x=y=0;zoom=1;render();poll();
+      dialog.showModal();glass=optics(layer);observer.observe(canvas);x=y=0;zoom=1;render();poll();
     }
   }
   trigger.onclick=open;find('header button').onclick=()=>dialog.close();
