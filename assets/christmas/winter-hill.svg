@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 480" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="night" x2=".28" y2="1"><stop stop-color="#251943"/><stop offset=".44" stop-color="#553e8c"/><stop offset=".8" stop-color="#ab7da4"/><stop offset="1" stop-color="#f5bc93"/></linearGradient>
+ <radialGradient id="shine"><stop stop-color="#ffdc99" stop-opacity=".58"/><stop offset="1" stop-color="#ffc282" stop-opacity="0"/></radialGradient>
+ <linearGradient id="drift" x2="0" y2="1"><stop stop-color="#f4ebff"/><stop offset="1" stop-color="#947bc0"/></linearGradient>
+ <linearGradient id="shade"><stop stop-color="#291a4c" stop-opacity=".94"/><stop offset=".4" stop-color="#301f58" stop-opacity=".75"/><stop offset=".76" stop-color="#332153" stop-opacity="0"/></linearGradient>
+ <pattern id="snow" width="173" height="137" patternUnits="userSpaceOnUse" fill="#fff3e7"><circle cx="14" cy="36" r="2"/><circle cx="92" cy="92" r="1.1"/><circle cx="40" cy="88" r="1.6"/><circle cx="118" cy="55" r="2.1"/><circle cx="155" cy="119" r="1.5"/><circle cx="67" cy="15" r="1"/></pattern>
+ <g id="fir">
+  <path d="M0 0L-25 57L-14 53L-36 96L-22 91L-46 136Q0 151 46 136L22 91L36 96L14 53L25 57Z" fill="#302954"/>
+  <path d="M0 0L-25 57L-5 43L6 49L16 45L25 57ZM-14 53L-36 96L-19 84L-8 88L0 77L9 85L19 80L36 96L14 53L5 60L-4 52Z" fill="#b7b2e1"/>
+  <path d="M-22 91L-46 136L-26 121L-13 126L-4 111L8 120L24 115L46 136L22 91L14 97L-4 90L-12 101Z" fill="#8886bd"/>
+ </g>
+ <path id="star" d="M0-12Q1-1 9 0Q1 1 0 12Q-1 1-9 0Q-1-1 0-12" fill="#ffe3a5"/>
+ <g id="lamp"><circle r="24" fill="url(#shine)"/><rect x="-3" y="-7" width="6" height="6" rx="1" fill="#3a233b"/><ellipse rx="4" ry="6" cy="3" fill="#ffe1a1"/></g>
+</defs>
+<path fill="url(#night)" d="M0 0H800V480H0z"/>
+<path d="M0 252L208 166L318 279L450 175L582 271L728 144L800 211V480H0" fill="#8774b0"/>
+<path fill="#d7c5e6" d="M369 239L450 175L502 213L443 193L426 216L420 209ZM591 263L728 144L800 211L727 169L697 204L688 194Z"/>
+<path fill="#544982" d="M0 325Q250 145 485 308Q632 239 800 294V480H0"/>
+<path fill="#f7bda9" opacity=".56" d="M208 315Q530 245 800 321V392H200"/>
+<use xlink:href="#fir" transform="translate(465 247) scale(.85)"/><use xlink:href="#fir" transform="translate(408 287) scale(.65)"/>
+<use xlink:href="#fir" transform="translate(763 166) scale(1.64)"/><use xlink:href="#fir" transform="translate(698 270) scale(.9)"/>
+<path d="M0 334Q217 281 445 351T800 333V480H0Z" fill="url(#drift)"/>
+<path d="M0 358Q223 497 800 375V480H0" fill="#b898c6"/>
+<path d="M0 403Q453 498 800 392V480H0" fill="#64518b"/>
+<path fill="url(#snow)" opacity=".68" d="M0 0H800V480H0z"/>
+<path fill="url(#shade)" d="M0 0H800V480H0z"/>
+<use xlink:href="#star" x="425" y="129"/><use xlink:href="#star" x="712" y="100"/><use xlink:href="#star" x="513" y="188"/>
+<path d="M295-8Q453 103 607 8Q703 82 820-7" fill="none" stroke="#2d203d" stroke-width="3"/>
+<use xlink:href="#lamp" x="343" y="27"/><use xlink:href="#lamp" x="404" y="48"/><use xlink:href="#lamp" x="463" y="57"/><use xlink:href="#lamp" x="523" y="50"/><use xlink:href="#lamp" x="578" y="30"/><use xlink:href="#lamp" x="644" y="37"/><use xlink:href="#lamp" x="702" y="49"/><use xlink:href="#lamp" x="763" y="36"/>
+</svg>

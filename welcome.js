@@ -224,14 +224,14 @@
       <div class="daily-welcome__paper" role="dialog" aria-modal="true" aria-labelledby="daily-welcome-title" aria-describedby="daily-welcome-message">
         <section class="daily-welcome__copy">
           <div class="daily-welcome__meta">
-            <span>LYNN’S DAILY NOTE</span>
+            <span>${content.christmas?'A CHRISTMAS NOTE':'LYNN’S DAILY NOTE'}</span>
             <time datetime="${content.dateKey}">${content.dateLabel}</time>
           </div>
           <h1 id="daily-welcome-title"><span>${content.salutation}，</span>${content.name}。</h1>
           <p id="daily-welcome-message" class="daily-welcome__message">${content.message}</p>
           <div class="daily-welcome__promise">
             <span>今天的小约定</span>
-            <p>${content.plan}</p>
+            <p>${content.plan.replace(/^今天的小约定：/,'')}</p>
           </div>
           <button type="button" class="daily-welcome__start" data-welcome-close>
             <span>开始今天的学习</span><span aria-hidden="true">→</span>

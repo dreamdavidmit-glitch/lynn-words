@@ -1,0 +1,127 @@
+/* Christmas stationery and winter study desk. Keep all other dates untouched. */
+body.christmas-active {
+  --paper:#faf8fc;--ink:#372648;--primary:#613d85;--line:#e7dfee;--berry:#923351;
+  --hill:url("assets/christmas/winter-hill.svg");
+  background:linear-gradient(150deg,#fffaf2,#f4f0fa 55%,#fffafa) fixed;
+}
+.christmas-active .shell .sidebar {background:#fffcfa;border-color:#eae1eb}
+.christmas-active .brand .brand-mark {
+  color:#fff1cb;background:#40285e;border:1px solid #ffe4ac;box-shadow:0 0 0 2px #473066;
+  position:relative;font:italic 24px Georgia,serif
+}
+.christmas-active .brand-mark::after {content:"✦";position:absolute;right:2px;top:0;font:12px Georgia;color:#f7ce8b}
+.christmas-active .shell .sidebar .nav button[aria-current=page] {
+  background:#493067;color:#fff7e6;box-shadow:0 4px 10px #2c183418
+}
+.christmas-active .shell .sidebar .nav [aria-current=page] svg {color:#ffdda2}
+.christmas-active .sidebar-note strong,.christmas-active .topline .edition {color:var(--berry)}
+.christmas-active .shell .main .view-picker {background:#eae4f2}
+.christmas-active .shell .main .view-picker [aria-pressed=true] {color:#49295e;background:#fffdf9}
+.christmas-active .shell .main .study-desk .learning-focus {
+  background:#342058 var(--hill) center/100% 100% no-repeat;box-shadow:0 10px 26px #33224620
+}
+.christmas-active .valley-art::before {display:none}
+.christmas-active .shell .learning-focus .valley-art img {
+  width:34%;height:66%;right:8%;bottom:15%;object-fit:contain;object-position:bottom
+}
+.christmas-active .study-desk .learning-focus .focus-label {color:#ffe4ad}
+.christmas-active .shell .main .study-desk .focus-actions .focus-cta {
+  background:#ffe2ab;color:#362044;border-color:#ffedc8;box-shadow:0 5px 16px #13093233
+}
+.christmas-active .study-desk .focus-progress progress {background:#2315428a}
+.christmas-active .shell .main .study-desk .focus-actions .focus-cta:hover {background:#fff1d3}
+.main[data-view]:not([data-view=today])>.christmas-card {display:none}
+.christmas-card {
+  position:relative;isolation:isolate;padding:10px 26px 18px;border:1px solid #e9d9c2;
+  border-radius:22px;background:#fffaf0;color:#3c264a;box-shadow:0 5px 18px #643c4410;overflow:hidden
+}
+.christmas-card::before {
+  content:'';position:absolute;inset:0 0 auto;height:4px;opacity:.8;
+  background:repeating-linear-gradient(-50deg,#9e3c59 0 10px,transparent 10px 17px,#675184 17px 27px,transparent 27px 34px)
+}
+.noel-meta,.fir-invite,.christmas-apple {display:flex;align-items:center;gap:12px}
+.noel-meta {justify-content:space-between;color:var(--berry);font-size:12px;letter-spacing:.09em;font-weight:650}
+.christmas-card button {cursor:pointer;min-height:44px;border:none;background:none;color:#624868;font:inherit;font-size:14px;line-height:1.25;padding:0 10px;white-space:nowrap}
+.christmas-card button:focus-visible {outline:3px solid #865ab6;outline-offset:1px}
+.christmas-card .christmas-music {font-size:12px;padding:0 2px;color:#624664}
+.christmas-music span {display:inline-block;width:22px;color:var(--berry);font:700 15px Georgia}
+.fir-invite>div {flex:1}
+.fir-invite h2 {font-size:clamp(19px,2vw,25px);margin:0;color:#402746;line-height:1.4;font-weight:650}
+.fir-invite p {font-size:14px;line-height:1.5;color:#705867;margin:5px 0 0}
+.fir-invite [data-space],.christmas-apple button {
+  border-radius:24px;padding:0 18px;background:#493067;color:#fff8e8;font-size:14px;font-weight:600
+}
+.fir-invite button:hover,.christmas-apple button:hover {filter:brightness(1.15)}
+.christmas-apple {border-top:1px dashed #dfcdbb;margin-top:14px;padding-top:10px;color:var(--berry);font-size:14px}
+.christmas-apple button {background:var(--berry);margin-left:auto}
+.noel-fruit {position:relative;width:24px;height:21px;margin:5px 3px 0;background:radial-gradient(circle at 32% 25%,#ffb990 0 4%,#db5260 17%,#aa2949 70%);border-radius:50% 50% 44% 46% / 45% 45% 63% 63%;flex:none}
+.noel-fruit::before {content:'';position:absolute;left:46%;top:-7px;width:12px;height:7px;background:#31674f;border-radius:90% 0;transform:rotate(-8deg)}
+.is-christmas.daily-welcome {background:#211633a6}
+.is-christmas .daily-welcome__paper {background:#fffbf4;border:1px solid #ffebc5;color:#392549}
+.is-christmas .daily-welcome__meta {color:#843951;border-color:#e6d3bd}
+.is-christmas .daily-welcome__copy h1 {color:#402456}
+.is-christmas .daily-welcome__copy h1 span {color:#913955}
+.is-christmas .daily-welcome__message {color:#58435a}
+.is-christmas .daily-welcome__promise {background:#f4ebef;border-color:#a24a67}
+.is-christmas .daily-welcome__promise span {color:#853249}
+.is-christmas .daily-welcome__start {background:#51306f;color:white;box-shadow:0 6px 16px #3a274724}
+.is-christmas .daily-welcome__side {
+  background:linear-gradient(0deg,#251736 0%,transparent 42%),var(--hill) 88% center/auto 100% no-repeat,#352051;
+  color:white
+}
+.is-christmas .daily-welcome__side::before {display:none}
+.is-christmas .daily-welcome__side small,.is-christmas .daily-welcome__number {color:#ffe0a9}
+.is-christmas .daily-welcome__side img {object-fit:contain;max-height:224px;animation:none}
+@media(max-width:850px) {
+  .christmas-card {padding:7px 18px 14px;border-radius:19px}
+  .fir-invite {flex-wrap:wrap;gap:8px}
+  .fir-invite>div {flex:1 0 100%}
+  .fir-invite p {font-size:13px;margin-top:3px}
+  .christmas-apple {margin-top:10px;padding-top:9px;gap:6px;font-size:13px}
+  .christmas-apple button {padding:0 12px;font-size:13px}
+  .christmas-active .shell .learning-focus .valley-art img {width:38%;height:58%;right:6%;bottom:23%}
+  .christmas-active .shell .main .study-desk .focus-actions .btn:not(.focus-cta) {background:#372452ed}
+  .christmas-active .shell .sidebar .nav button[aria-current=page] {background:#ede5f6;color:#49265e;box-shadow:none}
+  .christmas-active .shell .sidebar .nav [aria-current=page] svg {color:#793a63}
+}
+@media(max-width:700px) {
+  .is-christmas .daily-welcome__side {background-size:100% 100%,cover,auto;background-position:center 50%}
+  .is-christmas .daily-welcome__side p {color:#fff9ed;text-shadow:0 1px 5px #261344}
+  .is-christmas .daily-welcome__side img {max-height:90px}
+}
+@media(max-width:360px) {
+  .noel-meta {letter-spacing:0;gap:4px;font-size:11px}
+  .christmas-card {padding-inline:12px}
+  .noel-fruit {display:none}
+}
+.christmas-active .main>.christmas-card {margin:0 0 16px}
+.christmas-active .shell:is([data-route=review],[data-route=settings],[data-route=library],[data-route=import]) .main .page-heading {
+  background:#fff8ed;border:1px solid #ecddcb
+}
+.christmas-active .shell:is([data-route=review],[data-route=settings],[data-route=library],[data-route=import]) .page-heading::after {
+  background:linear-gradient(90deg,#fff8ed 0%,#fff8edb8 34%,transparent 79%),var(--hill) right center/100% 100% no-repeat;
+  opacity:1
+}
+.christmas-active .shell .page-heading .eyebrow {color:var(--berry)}
+.christmas-active .shell[data-route=study] .main .word-card {
+  background-color:#fffefa;border:1px solid #e8dcce;box-shadow:0 12px 28px -16px #47296038
+}
+.christmas-active .shell[data-route=study] .main .progress-fill {background:linear-gradient(90deg,#664587,#a45068)}
+@media(max-height:740px) and (max-width:520px) {
+  .christmas-active .main>.christmas-card {margin-bottom:10px;padding-block:3px 8px}
+  .christmas-apple {margin-top:5px;padding-top:4px}
+  .christmas-active .shell .main .study-desk .learning-focus {padding-block:15px;gap:8px}
+}
+.christmas-active .shell .study-layout .word-face {
+  background:linear-gradient(180deg,#28144233,#301e59b8 62%,#321d58a6),var(--hill) center/cover no-repeat,#382158
+}
+.christmas-active .shell .main .week-report .wk-cover {
+  background:linear-gradient(90deg,#352056b3,#381c5352),var(--hill) center/cover no-repeat,#382158
+}
+@media(max-height:740px) and (max-width:520px) {
+  .christmas-active .fir-invite:has([role=status]) h2 {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .christmas-active .fir-invite p {margin:0}
+  .christmas-active .study-desk .learning-focus :is(.focus-label,.focus-context) {display:none}
+  .christmas-active .study-desk .learning-focus #learning-title {margin:0 0 5px}
+  .christmas-active .shell .learning-focus .valley-art img {height:53%;bottom:30%}
+}

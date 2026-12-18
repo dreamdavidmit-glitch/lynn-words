@@ -171,7 +171,7 @@ function home(){
   const secondary=!d?B('导入 PDF','nav','data-page="import"','secondary'):session?review:t.due&&nextCount?B('先学新词','learn','','secondary'):'';
   const copy=!d?'打开内置四级词本，或导入自己的词表。':session?position:goal?'今天的新词目标已完成，可以安心休息。':t.due?(nextCount?'可以先巩固到期词，也可以先学新词。':'今天还有到期词需要复习。'):nextCount?`先认识 ${nextCount} 个新词，慢慢来。`:'这本词本暂时没有可学的新词。';
   const focus=`<section class="panel learning-focus" aria-labelledby="learning-title">
-    <div class="valley-art" aria-hidden="true"><img src="mascot-room-3d-v1.webp" width="760" height="760" alt=""></div>
+    <div class="valley-art" aria-hidden="true"><img src="${christmas()?.mascot||'mascot-room-3d-v1.webp'}" width="760" height="760" alt=""></div>
     <div class="focus-copy">
       <div class="focus-label">${new Date().toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai",month:"long",day:"numeric",weekday:"long"})}</div>
       <h1 id="learning-title">${d?E(d.title).replace(" · ",'<span class="title-divider"> · </span>'):'今天，从一小组开始'}</h1>

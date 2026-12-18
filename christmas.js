@@ -94,7 +94,7 @@
     root.document.querySelectorAll('[data-action="christmas-music"]').forEach(button => {
       button.classList.toggle('is-playing', playing);
       button.setAttribute('aria-pressed', String(playing));
-      button.innerHTML = `<span aria-hidden="true">${playing?'⏸':'♫'}</span>${playing?'暂停圣诞音乐':'播放圣诞音乐'}`;
+      button.innerHTML = `<span aria-hidden="true">${playing?'Ⅱ':'♫'}</span>${playing?'暂停圣诞音乐':'播放圣诞音乐'}`;
     });
   }
   async function startMusic(force = false) {
@@ -139,16 +139,26 @@
     if (!season) return '';
     const received = hasApple(season.date);
     const playing = isMusicPlaying();
-    const apple=season.day>=24?`<div class="christmas-apple ${received?'is-received':''}"><span class="christmas-apple__fruit" aria-hidden="true">🍎</span><div><strong>${received?'平安果已送达':'有人给你留了一颗平安果'}</strong><p>${received?'愿你新的一年也平平安安、顺顺利利。':'从平安夜开始都可以收下，只送一次，但祝福一直有效。'}</p></div>${received?'<span class="christmas-apple__check" aria-label="已收下">✓</span>':'<button type="button" class="btn christmas-apple__button" data-action="christmas-apple">收下平安果</button>'}</div>`:'';
+    const apple=season.day>=24?`<div class="christmas-apple">
+      <span class="noel-fruit" aria-hidden="true"></span>
+      <strong>${received?'平安果已收下，愿你岁岁平安。':'有一颗平安果留给你'}</strong>
+      ${received?'':'<button type="button" data-action="christmas-apple">收下平安果</button>'}
+    </div>`:'';
     const key='lynn:room-invite:'+(previewDay()?'preview:':'')+season.year;
     let remind=true;
     try{remind=!root.localStorage?.getItem(key);}catch(_){}
-    const invitation=`<div class="fir-invite" data-invite="${key}">
-      ${remind?'<p role="status">Lynn，圣诞房间换好装啦！记得进去看看圣诞树和阳台的灯串。</p>':''}
-      <button type="button" data-space="room">进入圣诞房间　→</button>
-      ${remind?'<button type="button" data-dismiss-invite>知道啦</button>':''}
-    </div>`;
-    return `<section class="christmas-card christmas-card--${season.stage} ${apple?"has-fruit":""}" aria-labelledby="christmas-title"><img class="christmas-card__garland" src="assets/christmas/pieces/garland-lights.png" alt="" aria-hidden="true"><div class="christmas-card__copy"><div class="christmas-card__tools"><span class="christmas-card__tag">${season.label}</span><button type="button" class="christmas-music ${playing?'is-playing':''}" data-action="christmas-music" aria-pressed="${playing}"><span aria-hidden="true">${playing?'⏸':'♫'}</span>${playing?'暂停圣诞音乐':'播放圣诞音乐'}</button></div><h2 id="christmas-title">${season.title}</h2><p class="christmas-card__blessing">${season.blessing}</p>${invitation}</div><div class="christmas-card__aside"><div class="christmas-card__scene" aria-hidden="true"><span class="christmas-card__star">✦</span><img class="christmas-card__tree" src="assets/christmas/christmas-tree.png" alt=""><span class="christmas-card__snow snow-a">❄</span><span class="christmas-card__snow snow-b">❅</span></div>${apple}</div></section>`;
+    return `<section class="christmas-card" aria-labelledby="christmas-title">
+      <div class="noel-meta"><span>✧　${season.label}</span>
+        <button type="button" class="christmas-music ${playing?'is-playing':''}" data-action="christmas-music" aria-pressed="${playing}"><span aria-hidden="true">${playing?'Ⅱ':'♫'}</span>${playing?'暂停圣诞音乐':'播放圣诞音乐'}</button>
+      </div>
+      <div class="fir-invite" data-invite="${key}">
+        <div><h2 id="christmas-title">${season.title}</h2>
+        ${remind?'<p role="status">Lynn，记得去看看圣诞树和阳台的灯串。</p>':''}</div>
+        <button type="button" data-space="room">进入圣诞房间　→</button>
+        ${remind?'<button type="button" data-dismiss-invite>知道啦</button>':''}
+      </div>${apple}
+    </section>`;
+
   }
   root.document?.addEventListener('click',event=>{
     const button=event.target.closest?.('[data-invite] button');
