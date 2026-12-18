@@ -499,13 +499,26 @@
       if(!area||!auth)return;
       if(!wordsEntry||wordsEntryAuth!==auth){
         wordsEntryAuth=auth;
-        const link=node('a');wordsEntry=link;link.className='words-entry';link.dataset.myWords='';
+        const link=node('a');wordsEntry=node('div');wordsEntry.className='words-entry';link.dataset.myWords='';
         const defaultTarget='https://david-cixu.pages.dev/?from=care';
         link.setAttribute('aria-label','我的背词，打开词序');
         link.href=defaultTarget;
-        link.innerHTML='<span class="words-entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C9 4 5 4 3 4.8v13.4c2-.8 6-.8 9 1.5 3-2.3 7-2.3 9-1.5V4.8C19 4 15 4 12 6.5Zm0 0v13.2M6 8.7c1.4-.2 2.7.1 3.6.6m4.8 0c.9-.5 2.2-.8 3.6-.6M6 12.4c1.4-.2 2.7.1 3.6.6"/></svg></span><span class="words-entry-copy"><small>词序 · 雅思词汇</small><strong>我的背词</strong><span>阅读、听力和上次进度都在这里</span></span><span class="words-entry-action">打开词序 <span aria-hidden="true">↗</span></span>';
+        wordsEntry.innerHTML='<span class="words-entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C9 4 5 4 3 4.8v13.4c2-.8 6-.8 9 1.5 3-2.3 7-2.3 9-1.5V4.8C19 4 15 4 12 6.5Zm0 0v13.2M6 8.7c1.4-.2 2.7.1 3.6.6m4.8 0c.9-.5 2.2-.8 3.6-.6M6 12.4c1.4-.2 2.7.1 3.6.6"/></svg></span><span class="words-entry-copy"><small>IELTS · AP CALCULUS BC</small><strong>我的学习</strong><span>阅读、听力与公式默写</span></span><span class="words-entry-action">打开词序 <span aria-hidden="true">↗</span></span>';
+        const actions=node('div'),math=node('button','背数学');
+        actions.className='learn-actions';
+        const old=wordsEntry.lastElementChild;
+        link.className=math.className='words-entry-action';
+        link.append(...old.childNodes);old.replaceWith(actions);actions.append(link,math);
+        math.type='button';
+        math.onclick=async()=>{
+          try{
+            const {openMath}=await import('./math/practice.js');
+            openMath(()=>token()===auth);
+          }catch{math.textContent='重试背数学';}
+        };
+        if(location.hash==='#math')math.click();
         api('/care/david/words-link').then(({url})=>{
-          if(!url||token()!==auth||link!==wordsEntry)return;
+          if(!url||token()!==auth||!wordsEntry.contains(link))return;
           const target=new URL(url);
           if(target.protocol!=='https:'||target.username||target.password)return;
           const entry=new URL(target);entry.searchParams.set('from','care');
@@ -682,7 +695,18 @@
     const target=node('div');
     target.className='david-study-goal';
     target.innerHTML='<div class="david-goal-dial"><svg viewBox="0 0 128 128" aria-hidden="true"><defs><linearGradient id="david-target-gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#76549d"/><stop offset=".55" stop-color="#a77aca"/><stop offset="1" stop-color="#e78bab"/></linearGradient></defs><circle class="david-goal-track" cx="64" cy="64" r="56"/><circle class="david-goal-fill" cx="64" cy="64" r="56" pathLength="100" stroke="url(#david-target-gradient)"/></svg><div class="david-goal-count"><strong>—</strong><span></span></div></div><div class="david-goal-copy"><strong>今日阅读目标</strong><p>等 David 同步后，这里会显示今天的进度。</p><small>按北京时间 · 每天更新</small></div>';
-    stats.before(target);
+    const math=node('p');
+    math.className='math-progress';math.hidden=true;
+    stats.before(target,math);
+    async function refreshMath(){
+      try{
+        const {readProgress}=await import('./math/share.js');
+        const text=await readProgress();
+        if(!study.isConnected||!connected())return;
+        math.hidden=!text;
+        math.textContent=text?'背数学 · '+text:'';
+      }catch{math.hidden=true;math.textContent='';}
+    }
     const dial=target.querySelector('.david-goal-dial'),fill=target.querySelector('.david-goal-fill');
     const goalNumber=target.querySelector('.david-goal-count strong'),goalTotal=target.querySelector('.david-goal-count span'),goalNote=target.querySelector('p');
     function showGoal(count,goal,note){
@@ -706,6 +730,7 @@
     box.updateWords=async(force=false)=>{
       if(loading||(!force&&performance.now()-lastRead<35000))return;
       loading=true;lastRead=performance.now();
+      refreshMath();
       try{
         const info=await api('/daily/david/words');
         if(!study.isConnected||!connected())return;
