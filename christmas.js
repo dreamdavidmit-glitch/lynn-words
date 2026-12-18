@@ -64,8 +64,8 @@
   function receiveApple(date) {
     const season = info(date);
     if (!season || season.day<24 || hasApple(season.date)) return false;
-    try { root.localStorage?.setItem(appleKey(season.year), 'received'); } catch (_) {}
-    return true;
+    try { root.localStorage?.setItem(appleKey(season.year), 'received'); } catch (_) {return false;}
+    return hasApple(season.date);
   }
   function musicEnabled() {
     try { return root.localStorage?.getItem(MUSIC_KEY) !== 'off'; }
@@ -139,11 +139,7 @@
     if (!season) return '';
     const received = hasApple(season.date);
     const playing = isMusicPlaying();
-    const apple=season.day>=24?`<div class="christmas-apple">
-      <span class="noel-fruit" aria-hidden="true"></span>
-      <strong>${received?'平安果已收下，愿你岁岁平安。':'有一颗平安果留给你'}</strong>
-      ${received?'':'<button type="button" data-action="christmas-apple">收下平安果</button>'}
-    </div>`:'';
+    const apple=season.day>=24?`<div class="christmas-apple">${appleRow(received)}</div>`:'';
     const key='lynn:room-invite:'+(previewDay()?'preview:':'')+season.year;
     let remind=true;
     try{remind=!root.localStorage?.getItem(key);}catch(_){}
@@ -178,12 +174,53 @@
     } else pauseMusic();
     return season;
   }
-  function appleBurst() {
-    if (!root.document || root.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const box = root.document.createElement('div'); box.className = 'apple-burst'; box.setAttribute('aria-hidden','true');
-    for (let i=0;i<12;i++) { const apple=root.document.createElement('i'); apple.textContent=i%4===0?'✨':'🍎'; apple.style.setProperty('--x',`${(Math.random()-.5)*260}px`); apple.style.setProperty('--y',`${-80-Math.random()*180}px`); apple.style.setProperty('--r',`${(Math.random()-.5)*180}deg`); apple.style.animationDelay=`${Math.random()*.15}s`; box.appendChild(apple); }
-    root.document.body.appendChild(box); root.setTimeout(()=>box.remove(),1800);
+  function fruit(){
+    return '<button type="button" class="noel-fruit" aria-label="轻轻摇一摇平安果"><img src="assets/christmas/peace-apple.svg" alt="" width="48" height="48"></button>';
   }
-  root.LynnChristmas = {TIME_ZONE,DAYS,parts,effectiveDate,info,topGreeting,hasApple,receiveApple,musicEnabled,isMusicPlaying,startMusic,pauseMusic,toggleMusic,banner,apply,appleBurst};
+  function appleRow(received){
+    return `${fruit()}<strong>${received?'平安果已收下':'有一颗平安果留给你'}</strong>
+      <button type="button" aria-haspopup="dialog" data-action="${received?'apple-replay':'christmas-apple'}">${received?'重看祝福':'收下平安果'}</button>`;
+  }
+  function openApple(button){
+    const row=button.closest('.christmas-apple');
+    if(!row || !info() || info().day<24)return;
+    if(!hasApple() && !receiveApple()){
+      row.querySelector('strong').textContent='未能保存，请允许网站存储后重试';
+      return;
+    }
+    row.innerHTML=appleRow(true);
+    const dialog=root.document.createElement('dialog');
+    dialog.className='apple-note';
+    dialog.setAttribute('aria-labelledby','apple-greeting');
+    dialog.innerHTML=`<div class="apple-night">
+      <span>FOR LYNN　 ·　 CHRISTMAS ${info().year}</span>
+      ${fruit()}
+      <div class="apple-stars" aria-hidden="true">${Array.from({length:12},(_,i)=>`<i style="--a:${i*30}deg;--d:${i%2?88:110}px"></i>`).join('')}</div>
+    </div>
+    <div class="apple-wish">
+      <h2 id="apple-greeting">平安果已收下</h2>
+      <p>Lynn，愿你今晚睡个好觉，<br>明天醒来，也有件小事值得开心。</p>
+      <form method="dialog"><button autofocus>收好祝福</button></form>
+    </div>`;
+    root.document.body.append(dialog);
+    dialog.addEventListener('close',()=>{
+      dialog.remove();
+      row.querySelector('[data-action="apple-replay"]')?.focus({preventScroll:true});
+    },{once:true});
+    dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+    dialog.showModal();
+  }
+  root.document?.addEventListener('click',e=>{
+    const fruitButton=e.target.closest?.('.noel-fruit');
+    if(fruitButton){
+      const host=fruitButton.closest('.apple-night,.christmas-apple');
+      host.classList.remove('is-shaking');
+      void host.offsetWidth;
+      host.classList.add('is-shaking');
+    }
+    const button=e.target.closest?.('.christmas-apple [data-action]');
+    if(button)openApple(button);
+  });
+  root.LynnChristmas = {TIME_ZONE,DAYS,parts,effectiveDate,info,topGreeting,hasApple,receiveApple,musicEnabled,isMusicPlaying,startMusic,pauseMusic,toggleMusic,banner,apply};
   if (typeof module !== 'undefined' && module.exports) module.exports = root.LynnChristmas;
 })(typeof window !== 'undefined' ? window : globalThis);

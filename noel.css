@@ -54,8 +54,6 @@ body.christmas-active {
 .fir-invite button:hover,.christmas-apple button:hover {filter:brightness(1.15)}
 .christmas-apple {border-top:1px dashed #dfcdbb;margin-top:14px;padding-top:10px;color:var(--berry);font-size:14px}
 .christmas-apple button {background:var(--berry);margin-left:auto}
-.noel-fruit {position:relative;width:24px;height:21px;margin:5px 3px 0;background:radial-gradient(circle at 32% 25%,#ffb990 0 4%,#db5260 17%,#aa2949 70%);border-radius:50% 50% 44% 46% / 45% 45% 63% 63%;flex:none}
-.noel-fruit::before {content:'';position:absolute;left:46%;top:-7px;width:12px;height:7px;background:#31674f;border-radius:90% 0;transform:rotate(-8deg)}
 .is-christmas.daily-welcome {background:#211633a6}
 .is-christmas .daily-welcome__paper {background:#fffbf4;border:1px solid #ffebc5;color:#392549}
 .is-christmas .daily-welcome__meta {color:#843951;border-color:#e6d3bd}
@@ -92,7 +90,6 @@ body.christmas-active {
 @media(max-width:360px) {
   .noel-meta {letter-spacing:0;gap:4px;font-size:11px}
   .christmas-card {padding-inline:12px}
-  .noel-fruit {display:none}
 }
 .christmas-active .main>.christmas-card {margin:0 0 16px}
 .christmas-active .shell:is([data-route=review],[data-route=settings],[data-route=library],[data-route=import]) .main .page-heading {
@@ -124,4 +121,74 @@ body.christmas-active {
   .christmas-active .study-desk .learning-focus :is(.focus-label,.focus-context) {display:none}
   .christmas-active .study-desk .learning-focus #learning-title {margin:0 0 5px}
   .christmas-active .shell .learning-focus .valley-art img {height:53%;bottom:30%}
+}
+
+/* The fruit can be played with independently of accepting the gift. */
+.christmas-apple .noel-fruit,.apple-note .noel-fruit {
+  position:relative;display:grid;place-items:center;border:none;padding:0;margin:0;
+  background:transparent;cursor:pointer;flex:none;border-radius:50%
+}
+.noel-fruit img {width:100%;height:auto;display:block;filter:drop-shadow(0 4px 3px #7e2f472b);transform-origin:50% 82%}
+.christmas-apple .noel-fruit {width:48px}
+.christmas-apple .noel-fruit img {animation:apple-bob 3.4s ease-in-out 3}
+.noel-fruit::after {
+  content:'✦';position:absolute;top:4%;right:0;color:#d99839;font-size:13px;
+  animation:apple-glint 2.1s ease-in-out 4
+}
+.apple-note {
+  padding:0;position:fixed;inset:0;margin:auto;border:1px solid #ffebc7;border-radius:26px;
+  width:min(374px,92vw);max-height:90dvh;overflow:auto;text-align:center;color:#422843;
+  background:#fff9ee;box-shadow:0 26px 80px #19092b66;overscroll-behavior:contain
+}
+.apple-note::backdrop {background:#1c1033a6;backdrop-filter:blur(5px)}
+.apple-night {
+  position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;
+  height:clamp(174px,34dvh,260px);
+  background:radial-gradient(circle at 50% 55%,#ffcb807a,transparent 52%),linear-gradient(#271341ad,transparent 55%),var(--hill) center/cover
+}
+.apple-night>span {position:absolute;top:8%;font:600 10px system-ui;letter-spacing:.2em;color:#ffe3a7}
+.apple-night .noel-fruit {width:clamp(112px,25dvh,180px);margin-top:7%;z-index:1}
+.apple-night .noel-fruit img {filter:drop-shadow(0 14px 9px #2e14356b);animation:apple-arrive .85s both}
+.apple-night .noel-fruit::after {font-size:28px;color:#ffedaa;right:6%;top:16%}
+.apple-wish {padding:26px 14px 24px;animation:apple-reveal .5s .22s both}
+.apple-wish h2 {font:650 25px/1.45 system-ui;margin:0;color:#812743}
+.apple-wish p {font-size:15px;line-height:1.85;margin:10px 0 21px;color:#63485d}
+.apple-wish button {border:none;border-radius:25px;padding:0 42px;min-height:46px;cursor:pointer;background:#493067;font-size:15px;color:#fff3d9}
+.apple-note button:focus-visible {outline:3px solid #d8a056;outline-offset:3px}
+.apple-stars {position:absolute;top:55%;left:50%;pointer-events:none}
+.apple-stars i {position:absolute;background:#ffe8a2;width:8px;height:12px;opacity:0;clip-path:polygon(50% 0,65% 40%,100% 50%,65% 60%,50% 100%,35% 60%,0 50%,35% 40%);animation:apple-sparks 1.4s .22s both}
+.is-shaking .noel-fruit img {animation:apple-wiggle .74s both}
+.is-shaking .apple-stars i {animation-name:apple-replay;animation-delay:0s}
+@keyframes apple-bob {50%{transform:translateY(-3px) rotate(6deg)}}
+@keyframes apple-glint {50%{transform:scale(.45) rotate(70deg);opacity:.35}}
+@keyframes apple-wiggle {
+  20%{transform:rotate(-14deg) translateY(-5%)}
+  44%{transform:rotate(12deg) translateY(-9%)}
+  66%{transform:rotate(-7deg)}
+  86%{transform:rotate(3deg)}
+}
+@keyframes apple-arrive {
+  from{transform:scale(.4) translateY(22%) rotate(-18deg);opacity:0}
+  60%{transform:scale(1.08) rotate(7deg)}
+  82%{transform:scale(.98) rotate(-3deg)}
+}
+@keyframes apple-reveal {from{transform:translateY(10px);opacity:0}}
+@keyframes apple-sparks {
+  0%{transform:rotate(var(--a)) translateY(42px);opacity:0}
+  42%{opacity:1}
+  100%{transform:rotate(var(--a)) translateY(var(--d)) scale(.5);opacity:0}
+}
+@keyframes apple-replay {
+  from{transform:rotate(var(--a)) translateY(55px);opacity:0}
+  50%{opacity:1}
+  to{transform:rotate(var(--a)) translateY(var(--d)) rotate(90deg);opacity:0}
+}
+@media(max-width:360px){
+  .christmas-apple .noel-fruit {width:44px}
+  .christmas-apple strong {font-size:12px}
+  .christmas-apple button[data-action] {padding:0 8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .christmas-apple .noel-fruit img,.noel-fruit::after,.apple-night .noel-fruit img,.apple-stars i,.apple-wish {animation:none}
+  .noel-fruit:active {background:#ffdd8159}
 }

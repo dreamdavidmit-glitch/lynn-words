@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+<defs>
+ <radialGradient id="skin" cx=".34" cy=".28" r=".74"><stop stop-color="#ff9369"/><stop offset=".28" stop-color="#ee484d"/><stop offset=".64" stop-color="#c61c40"/><stop offset=".92" stop-color="#850f39"/><stop offset="1" stop-color="#b73655"/></radialGradient>
+ <linearGradient id="leaf" x2=".8" y2="1"><stop stop-color="#95c47c"/><stop offset=".5" stop-color="#348565"/><stop offset="1" stop-color="#153d41"/></linearGradient>
+ <linearGradient id="silk"><stop stop-color="#b56a29"/><stop offset=".24" stop-color="#ffe595"/><stop offset=".46" stop-color="#fff4c3"/><stop offset=".75" stop-color="#dc993e"/><stop offset="1" stop-color="#ffda81"/></linearGradient>
+ <radialGradient id="blush"><stop stop-color="#ffc28b" stop-opacity=".75"/><stop offset="1" stop-color="#ff896e" stop-opacity="0"/></radialGradient>
+ <pattern id="flecks" width="27" height="24" patternUnits="userSpaceOnUse" fill="#ffe8b4"><circle cx="4" cy="5" r=".65"/><circle cx="18" cy="17" r=".86"/><circle cx="12" cy="7" r=".5"/></pattern>
+ <path id="fruit" d="M90 51C52 29 14 51 17 98C20 136 42 174 72 166Q90 160 106 166C139 173 161 131 163 95C165 50 130 30 90 51Z"/>
+</defs>
+<use href="#fruit" fill="url(#skin)"/><use href="#fruit" fill="url(#flecks)" opacity=".37"/>
+<ellipse cx="119" cy="141" rx="34" ry="19" fill="url(#blush)" transform="rotate(-30 119 141)"/>
+<path d="M28 94Q33 54 65 57Q37 69 28 94" fill="#ffead6" opacity=".68"/>
+<path d="M72 53Q90 63 111 51Q91 71 72 53" fill="#9a1a36"/>
+<path d="M89 58Q88 37 73 21L82 17Q94 34 93 58Z" fill="#603037"/>
+<path d="M93 47Q96 9 150 12Q134 50 93 47" fill="url(#leaf)"/>
+<path d="M92 47Q116 25 140 17" fill="none" stroke="#c9db88" stroke-width="1.5"/>
+<g stroke="#a75126" stroke-width=".9" fill="url(#silk)">
+ <path d="M87 51Q57 58 54 103L66 92L74 98Q69 67 94 54Z"/>
+ <path d="M91 50Q117 49 136 81L120 77L117 87Q108 61 89 55Z"/>
+ <path fill-rule="evenodd" d="M89 52C30 56 38 9 63 22Q82 31 89 52ZM79 46Q54 20 52 35Q53 46 79 46Z"/>
+ <path fill-rule="evenodd" d="M92 52C103 23 134 16 131 39Q128 57 92 52ZM101 46Q128 47 124 35Q119 30 101 46Z"/>
+ <rect x="82" y="43" width="17" height="14" rx="5" transform="rotate(-8 90 50)"/>
+</g>
+<path d="M125 95Q126 109 136 110Q126 111 125 125Q124 111 114 110Q124 109 125 95M140 86Q141 93 146 94Q141 95 140 102Q139 95 134 94Q139 93 140 86" fill="#fff3c8"/>
+</svg>

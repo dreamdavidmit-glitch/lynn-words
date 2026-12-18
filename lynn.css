@@ -336,9 +336,6 @@ body.christmas-active .hero::after{content:'✧';color:#b34b5b}
 body.christmas-active .mascot-btn img{width:min(100%,255px);max-height:315px;object-fit:contain}
 body.christmas-active .sidebar-note img{max-height:138px;object-fit:contain}
 body.christmas-active .photo-frame{display:none}
-.apple-burst{position:fixed;left:50%;top:58%;z-index:900;pointer-events:none}
-.apple-burst i{position:absolute;font-style:normal;font-size:27px;animation:appleFly 1.55s cubic-bezier(.2,.78,.24,1) forwards}
-@keyframes appleFly{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1)}}
 
 /* 错词急救、趋势日历、桌面安装与云端预览 */
 .rescue-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px;margin:20px 0;background:linear-gradient(135deg,#fff,#f7f0fd);border-left:4px solid var(--primary);padding:20px 24px}
