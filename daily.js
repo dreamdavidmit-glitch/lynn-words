@@ -512,7 +512,7 @@
         math.type='button';
         math.onclick=async()=>{
           try{
-            const {openMath}=await import('./math/practice.js');
+            const {openMath}=await import('./math/practice.js?v=11');
             openMath(()=>token()===auth);
           }catch{math.textContent='重试背数学';}
         };

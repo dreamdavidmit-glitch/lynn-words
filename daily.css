@@ -192,41 +192,86 @@
 #care-app .care-page .words-entry .learn-actions button{background:#e6dbfc;color:#4d2d84;border:1px solid #d6c4f5}
 .david-study .math-progress{white-space:pre-line;padding:14px 16px;border-left:3px solid #a38bdb;background:#a58adc16;line-height:1.85;font-size:14px}
 body:has(dialog.formula[open]){overflow:hidden}
-dialog.formula{position:fixed;inset:0;margin:auto;width:min(590px,96vw);max-width:100vw;max-height:92dvh;border:none;border-radius:26px;background:#fbfaff;color:#2c2045;padding:0;box-shadow:0 20px 90px #1c11344d;overscroll-behavior:contain;color-scheme:light;font:16px/1.5 system-ui,sans-serif}
-.formula::backdrop{background:#1b123f80}
+dialog.formula{position:fixed;inset:0;margin:auto;width:min(760px,96vw);max-width:100vw;height:min(880px,94dvh);max-height:100dvh;border:none;border-radius:28px;background:#faf9ff;color:#292043;padding:0;box-shadow:0 20px 90px #1c11344d;overscroll-behavior:contain;color-scheme:light;font:16px/1.5 system-ui,sans-serif;scrollbar-width:thin}
+.formula::backdrop{background:#191330a1;backdrop-filter:blur(5px)}
 .formula *{box-sizing:border-box}
-.formula header{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;padding:10px 18px;background:#fbfaff;z-index:1;border-bottom:1px solid #eae5f6}
-.formula .fm-body{padding:22px clamp(16px,5vw,32px) 30px}
-.formula button,.formula summary{cursor:pointer;border:0;padding:10px 14px;min-height:44px;background:#ede7fa;border-radius:13px;color:#513789;font:600 15px/1.45 system-ui}
+.formula [hidden]{display:none!important}
+.formula header,.formula .fm-heading,.formula .fm-stats,.formula .fm-due{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.formula header{position:sticky;top:0;padding:10px 24px;background:#faf9fff7;z-index:1;border-bottom:1px solid #ebe6f6}
+.formula header strong{font-size:19px}
+.formula header small,.formula .fm-hero small{font-size:12px;font-weight:650;letter-spacing:.12em}
+.formula .fm-body{padding:20px clamp(16px,4vw,32px) 32px}
+.formula button,.formula summary{cursor:pointer;border:none;padding:11px 16px;min-height:44px;background:#eee9fa;border-radius:14px;color:#58418d;font:600 15px/1.45 system-ui}
 .formula button:hover{box-shadow:inset 0 0 0 2px #b9a2ed}
 .formula button:active{transform:translateY(1px)}
-.formula h2{font:500 clamp(24px,5vw,34px)/1.4 Georgia,serif;margin:20px 0;overflow-wrap:anywhere;color:#322254}
-.formula small,.formula p,.formula summary{display:block;font:14px/1.65 system-ui;color:#716189}
-.formula small{font-size:13px;margin:6px 0}
-.formula summary{background:transparent;padding-left:0;color:#5f418e;text-decoration:underline}
-.formula .fm-hero{padding:18px 20px;background:radial-gradient(circle at top right,#ded5ff,transparent 60%),#f0ecfc;border-radius:22px}
-.formula .fm-hero h2{margin:6px 0}
-.formula button.fm-main{background:#613fa3;color:white;padding-inline:22px;margin-right:6px}
+.formula h2,.formula h3,.formula p,.formula small{overflow-wrap:anywhere;margin:0}
+.formula h2{font:500 clamp(24px,4vw,34px)/1.35 Georgia,serif;margin:18px 0;color:#322254}
+.formula h3{margin:18px 0 10px;color:#38285b;font-size:18px}
+.formula small,.formula p{display:block;font:14px/1.65 system-ui;color:#6c6283}
+.formula small{font-size:13px}
+.formula p,.formula [role=status]:not(:empty){margin:12px 0}
+.formula button.fm-main{background:#633eaa;color:white;padding-inline:22px;margin-right:6px;box-shadow:0 4px 12px #43266b14}
+.formula .fm-hero{background:linear-gradient(95deg,#342962 4%,#443579 50%,transparent 75%),url('math/lake.svg') right center/auto 106% no-repeat,#433777;border-radius:22px;padding:24px 28px;color:white;margin-bottom:14px}
+.formula .fm-hero h2{font:650 clamp(22px,4vw,32px)/1.3 system-ui;color:white;margin:12px 0 4px;letter-spacing:-.03em}
+.formula .fm-hero p,.formula .fm-hero small{color:#efe8ff;margin:0;max-width:65%}
+.formula .fm-hero button{background:#fff8ef;color:#43286a;margin-top:19px;border-radius:24px;min-width:130px}
+.formula .fm-stats{padding:5px 0 16px;text-align:center}
+.formula .fm-stats>div{flex:1;font-size:20px;font-variant-numeric:tabular-nums}
+.formula .fm-stats>div+div{border-left:1px solid #e5def1}
+.formula .fm-heading{margin:20px 0 12px}
+.formula .fm-heading h3{margin:0}
+.formula .fm-heading button,.formula header button{background:transparent;font-size:14px;padding:8px}
 .formula .fm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.formula .fm-grid button{text-align:left;background:white;border:1px solid #e7e0f5;padding:13px;min-width:0}
-.formula .fm-grid small{margin:5px 0 0;font-weight:400}
-.formula input{display:block;width:100%;height:54px;background:#fff;border:1px solid #b9a7dd;border-radius:14px;color:#30204e;padding:8px 12px;font:22px Georgia,serif;margin:8px 0 14px}
+.formula .fm-grid button{display:flex;align-items:center;gap:14px;text-align:left;background:white;border:1px solid #e9e4f6;padding:15px;min-width:0;color:#352953}
+.formula .fm-grid i{font:italic 21px Georgia,serif;width:44px;height:44px;background:#efe9ff;color:#6643a7;border-radius:14px;display:grid;place-items:center}
+.formula .fm-grid button:nth-child(4n+2) i,.formula .fm-grid button:nth-child(4n+3) i{background:#ffefe6;color:#9c5438}
+.formula .fm-grid span:last-child{margin-left:auto;color:#9685b8;font-size:20px}
+.formula .fm-grid small{margin-top:3px;font-weight:400}
+.formula input{display:block;width:100%;height:54px;background:#fff;border:1px solid #b9a7dd;border-radius:14px;color:#30204e;padding:8px 12px;font:22px Georgia,serif;margin:12px 0 14px}
 .formula :focus-visible{outline:3px solid #8d68d7;outline-offset:2px}
-.formula .fm-pad{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:6px}
-.formula .fm-pad button{padding:4px;font:19px Georgia,serif;overflow-wrap:anywhere}
-.formula .fm-actions{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.formula .fm-pad{display:grid;grid-template-columns:repeat(8,1fr);gap:7px}
+.formula .fm-pad button{padding:4px;font:19px Georgia,serif;overflow-wrap:anywhere;min-width:0}
+.formula .fm-actions,.formula .fm-audio{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .formula .fm-actions .fm-main{flex:1}
-.formula .fm-result:not(:empty){background:#eee8fa;padding:15px;border-radius:15px;overflow-wrap:anywhere}
-.formula h3{margin:18px 0 10px;color:#493073}
+.formula .fm-audio button:first-child{background:#e7ddfb;color:#502292}
+.formula .fm-audio button:last-child{margin-left:auto;background:transparent}
+.formula .fm-result:not(:empty){background:#eee8fa;padding:18px;border-radius:15px;overflow-wrap:anywhere}
+.formula .fm-result h3,.formula .fm-notes strong{font:24px Georgia,serif}
+.formula summary{background:transparent;padding-left:0;color:#5f418e;font-size:14px}
+.formula .fm-notes{padding:4px 14px;background:white;border:1px solid #e7e0f5;border-radius:16px;margin:5px 0}
+.formula .fm-notes summary{padding-right:0}
+.formula .fm-notes div,.formula .fm-due{border-top:1px solid #efeaf9;padding:12px 0;overflow-wrap:anywhere}
+.formula .fm-due{width:100%;text-align:left;background:transparent;border-radius:0;margin-top:8px}
+.formula .fm-due small{flex-shrink:0}
+.formula .fm-session{max-width:620px;margin:auto}
+.formula progress{display:block;width:100%;height:6px;border:none;accent-color:#7957bd;border-radius:6px;overflow:hidden;margin:6px 0 20px}
+.formula progress::-webkit-progress-bar{background:#e8dff6}
+.formula progress::-webkit-progress-value{background:#7957bd;border-radius:8px}
+.formula .fm-paper{margin:16px 0 22px;padding:clamp(20px,5vw,42px);border-radius:24px;background:linear-gradient(#f6f1ff,white 65%);border:1px solid #e9dff6;text-align:center}
+.formula .fm-paper h3{font:22px/1.5 Georgia,serif;margin:8px 0}
+.formula .fm-paper h2{font-size:clamp(28px,5vw,42px);color:#6340a1;margin:12px 0 28px}
+.formula .fm-paper strong{display:block;border-top:1px solid #ece4f6;padding-top:24px;color:#635086;font-size:14px}
+.formula .fm-paper p{font-size:16px;color:#312647}
+.formula .fm-paper button{margin-top:14px}
 @media(max-width:600px){
   dialog.formula{margin:0;max-height:100dvh;width:100%;height:100dvh;border-radius:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-  .formula header{padding:8px 12px}
+  .formula header{padding:6px 14px}
+  .formula .fm-body{padding-top:12px}
+  .formula .fm-hero{padding:20px 16px;background-image:linear-gradient(95deg,#342962 5%,#443579 34%,transparent 70%),url('math/lake.svg');background-position:center,right center;background-size:cover,max(70%,300px) auto}
+  .formula .fm-hero small{font-size:10px}
+  .formula .fm-hero p{font-size:13px}
+  .formula .fm-grid button{display:grid;gap:6px;padding:12px;grid-template-columns:1fr auto}
+  .formula .fm-grid i{width:32px;height:32px;font-size:17px;border-radius:10px}
+  .formula .fm-grid span:nth-child(2){grid-column:1/-1}
+  .formula .fm-grid span:last-child{grid-area:1/2}
+  .formula .fm-pad{grid-template-columns:repeat(6,1fr)}
+  .formula .fm-audio button{padding:9px 11px;font-size:14px}
+  .formula .fm-heading{margin:10px 0 6px}
 }
-.formula .fm-heading{display:flex;align-items:center;justify-content:space-between;margin:14px 0}
-.formula .fm-heading h3{margin:0}
-.formula .fm-heading button{background:transparent;font-size:14px}
-.formula .fm-notes{padding:8px 16px;background:white;border:1px solid #e7e0f5;border-radius:16px;margin:10px 0}
-.formula .fm-notes summary{display:list-item;text-decoration:none;font-weight:650}
-.formula .fm-notes div{border-top:1px solid #efeaf9;padding:7px 0 14px;overflow-wrap:anywhere}
-.formula .fm-notes strong{font:22px Georgia,serif}
-.formula .fm-grid+p{margin:18px 0 10px}
+@media(max-width:350px){.formula .fm-pad{grid-template-columns:repeat(5,1fr)}}
+
+.formula .fm-session>.fm-main{min-height:50px;min-width:57%}
+.formula .fm-session>.fm-main:only-of-type{width:100%}
+.formula .fm-actions .fm-main{min-height:48px}
+.formula .fm-paper:has(h2[hidden]){min-height:280px}
+.formula .fm-paper:has(h2[hidden]) h3{margin:36px 0}

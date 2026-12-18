@@ -43,3 +43,32 @@ test('David shares only a summary with Lynn, stale clients cannot undo revocatio
   await assert.rejects(publish(stale,text,date,'auto'));
   assert.equal(await read(),'');
 });
+
+import {gradeItem,due,plan,when} from '../math/schedule.js';
+import {question,hint} from '../math/coach.js';
+test('every formula has a spoken prompt and coaching cue',()=>{
+  for(const card of cards){
+    assert.ok(question(card).length>10&&hint(card).length>6);
+  }
+  assert.equal(question(cards[0]),'What is the derivative of cosine of x?');
+});
+test('spaced recall, early practice, lapse and legacy progress',()=>{
+  const now=Date.UTC(2026,11,18,15,55),ten=600000,day=86400000;
+  const old={tries:4,streak:3,last:now-day};
+  assert.equal(due(old),now);
+  const first=gradeItem({},true,now);
+  assert.equal(first.due,now+ten);
+  assert.equal(gradeItem(first,true,now+1000).due,first.due);
+  assert.equal(plan(cards,{cos:first},now+ten-1).ready.length,0);
+  assert.equal(plan(cards,{cos:first},now+ten).ready[0].id,'cos');
+  let s=first;
+  for(const d of [1,3,7,14,30,30]){
+    const at=s.due;
+    s=gradeItem(s,true,at);
+    assert.equal(s.due,at+d*day);
+  }
+  const missed=gradeItem(s,false,s.last+1);
+  assert.equal(missed.due,s.last+1+ten);
+  assert.equal(missed.streak,0);
+  assert.equal(when(now+day,now),'12 月 19 日 23:55');
+});
