@@ -10,7 +10,7 @@
     window.LynnRoom3D=await import('./room3d.js?v=orbit2').catch(()=>null);
   }
   if(!window.LynnRoom3D)await new Promise((resolve,reject)=>{
-    const script=document.createElement('script');script.src='room3d.bundle.js?v=sky13';
+    const script=document.createElement('script');script.src='room3d.bundle.js?v=lens14';
     script.onload=resolve;script.onerror=()=>reject(Error('房间的 3D 资源暂时没读到。'));document.head.append(script);
   });
   const engine=window.LynnRoom3D;

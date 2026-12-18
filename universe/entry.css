@@ -128,17 +128,57 @@ world-portals :is(button,a):focus-visible {outline:3px solid #ffe896;outline-off
 .room-3d-stage .room-moon-links{display:grid;gap:5px;padding-top:7px;border-top:1px solid #ffffff30}
 .room-3d-stage .room-moon-links button{width:100%;min-height:40px;padding:6px;border-radius:12px;border:1px solid #eee0ff55;color:#fff;background:#c7b0ff22;font:600 13px system-ui;cursor:pointer}
 .room-3d-stage .room-moon-links button:hover{background:#bea0ff50}
-dialog.sky-finder{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(560px,96vw);height:auto;max-height:90dvh;padding:16px;background:#18152e;color:#fff5ec;border:1px solid #696187;border-radius:22px;box-shadow:0 20px 80px #0b072880;pointer-events:auto;overflow:auto;overscroll-behavior:contain}
-dialog.sky-finder::backdrop{background:#07051cc9}
-dialog.sky-finder :is(header,label,.lens-links,.lens-stars>div){display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
-dialog.sky-finder header{font-size:19px}
-dialog.sky-finder canvas{width:100%;height:auto;position:static;display:block;border-radius:16px;touch-action:none;cursor:crosshair;margin:12px 0}
-dialog.sky-finder label{padding:6px;color:#d0c0f6}
-dialog.sky-finder input{flex:1;min-width:70px;accent-color:#c8acfa}
-dialog.sky-finder button{font:600 14px system-ui;overflow-wrap:anywhere;min-height:42px;cursor:pointer;background:#393055;border:1px solid #ffffff19;color:#f5edff;border-radius:12px;padding:8px 12px}
-dialog.sky-finder button:hover{background:#554778}
-dialog.sky-finder .lens-links{margin-top:10px}
-dialog.sky-finder .lens-links button{flex:auto;background:#d8c4fc;color:#372357}
-dialog.sky-finder p{font:14px/1.6 system-ui;color:#cbbfe3}
-dialog.sky-finder .lens-stars>div{margin:6px 0}
-dialog.sky-finder .lens-stars button:first-child{flex:1;min-width:0;text-align:left}
+
+/* Full-bleed eyepiece. Keep the observation field free of modal cards. */
+dialog.sky-finder{
+  position:fixed;inset:0;margin:0;padding:0;border:0;border-radius:0;width:100vw;height:100dvh;max-width:none;max-height:none;
+  overflow:hidden;background:#090b20;color:#fffaf2;font:15px/1.5 system-ui,sans-serif;pointer-events:auto;
+  --gutter:max(20px,4vw);--base:max(16px,env(safe-area-inset-bottom))
+}
+dialog.sky-finder::backdrop{background:#08081b}
+dialog.sky-finder [hidden]{display:none!important}
+dialog.sky-finder canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+dialog.sky-finder canvas:active{cursor:grabbing}
+dialog.sky-finder button{min-height:44px;color:inherit;cursor:pointer;font:500 15px/1.4 system-ui,sans-serif;background:none;border:0;padding:6px 12px;border-radius:20px}
+dialog.sky-finder button:hover{background:#c9c4fc1a}
+dialog.sky-finder :focus-visible{outline:2px solid #ffdcaa;outline-offset:2px}
+dialog.sky-finder header,dialog.sky-finder section>div:first-child,dialog.sky-finder .lens-stars>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+dialog.sky-finder header{position:absolute;inset:0 0 auto;padding:max(24px,env(safe-area-inset-top)) var(--gutter);background:linear-gradient(#04061eaa,transparent);pointer-events:none}
+dialog.sky-finder header button{pointer-events:auto;border:1px solid #e3daff40;padding:7px 17px;border-radius:28px;background:#0a0b2638}
+dialog.sky-finder header button:before{content:'←';margin-right:9px}
+dialog.sky-finder small{display:block;color:#f1dabc;letter-spacing:.22em;font-size:10px;font-weight:550}
+dialog.sky-finder header strong{display:block;font:500 clamp(19px,2.4vw,26px)/1.7 Georgia,serif;letter-spacing:.12em}
+dialog.sky-finder .lens-target{position:absolute;left:50%;transform:translateX(-50%);text-align:center;max-width:70%;text-shadow:0 2px 8px #060618}
+dialog.sky-finder .lens-target button{font-size:18px;letter-spacing:.08em;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;text-shadow:inherit}
+dialog.sky-finder .lens-base{position:absolute;inset:auto 0 0;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px;background:linear-gradient(transparent,#050718ef 87%);padding:20px 0 var(--base);pointer-events:none}
+dialog.sky-finder .lens-base>div{pointer-events:auto;display:flex;align-items:center}
+dialog.sky-finder .lens-zoom{color:#e4e0ff;font-variant-numeric:tabular-nums}
+dialog.sky-finder .lens-zoom button{min-width:44px;font-size:19px;padding:2px}
+dialog.sky-finder .lens-zoom button:last-child{font-size:14px;color:#f6dbad}
+dialog.sky-finder output{min-width:52px;text-align:center;font-size:14px}
+dialog.sky-finder input[type=range]{appearance:none;-webkit-appearance:none;width:clamp(86px,26vw,225px);height:44px;margin:0;padding:0;border:0;cursor:pointer;background:linear-gradient(to right,#efcc99 var(--level),#ffffff4a var(--level)) center/100% 2px no-repeat}
+dialog.sky-finder input::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#fff1d8;box-shadow:0 0 0 4px #f4dab41c}
+dialog.sky-finder .lens-links{border-top:1px solid #d3c9ff30;padding-top:9px;max-width:94%;width:540px}
+dialog.sky-finder .lens-links button{flex:1;color:#edeafd;font-size:14px;letter-spacing:.04em;padding:5px 0}
+dialog.sky-finder .lens-links button:before{display:block;margin:auto auto 5px;content:'';width:23px;height:23px;background:#f8dcb4;mask:var(--symbol) center/contain no-repeat}
+dialog.sky-finder section{position:absolute;right:var(--gutter);bottom:calc(var(--base) + 95px);width:min(355px,90vw);padding:14px 18px;max-height:60dvh;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;border-radius:18px;background:#101328f7;border:1px solid #eddaff2b;box-shadow:0 12px 60px #04031890}
+dialog.sky-finder section p{color:#cbc6dc;font-size:14px}
+dialog.sky-finder .lens-stars>div{border-top:1px solid #ffffff1a}
+dialog.sky-finder .lens-stars button:first-child{text-align:left;min-width:0;overflow-wrap:anywhere}
+dialog.sky-finder .lens-stars button:last-child{flex:none;color:#f6dbad}
+@media(max-width:520px){
+  dialog.sky-finder .lens-links button{font-size:13px}
+  dialog.sky-finder header{padding-top:max(15px,env(safe-area-inset-top))}
+  dialog.sky-finder small{font-size:9px}
+}
+@media(max-height:540px){
+  dialog.sky-finder header{padding:8px var(--gutter)}
+  dialog.sky-finder header small,dialog.sky-finder .lens-links button:before{display:none}
+  dialog.sky-finder .lens-base{gap:0;padding-bottom:env(safe-area-inset-bottom)}
+  dialog.sky-finder .lens-links{padding:0}
+  dialog.sky-finder .lens-target button{font-size:15px}
+}
+dialog.sky-finder .lens-links button:nth-child(1){--symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22white%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M5%208l6%209%208-12M3%208h4m-2-2v4m12-5h4m-2-2v4m-10%2010h4m-2-2v4%22/%3E%3C/svg%3E")}
+dialog.sky-finder .lens-links button:nth-child(2){--symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22white%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M12%206Q7%203%202%205v14q5-2%2010%201%205-3%2010-1V5q-5-2-10%201v14%22/%3E%3C/svg%3E")}
+dialog.sky-finder .lens-links button:nth-child(3){--symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22white%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M3%206h16M9%206l-3%2014M16%206l-2%2011q0%204%205%201%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%225%22%20r%3D%222%22/%3E%3C/svg%3E")}
+dialog.sky-finder .lens-links button:nth-child(4){--symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22white%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%3E%3Crect%20x%3D%222%22%20y%3D%225%22%20width%3D%2220%22%20height%3D%2214%22%20rx%3D%223%22/%3E%3Cpath%20d%3D%22M3%207l9%207%209-7%22/%3E%3C/svg%3E")}

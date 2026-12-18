@@ -1,3 +1,4 @@
+import {optics,reticle} from './room-eyepiece.js';
 import * as T from './vendor/three/three.module.min.js';
 import {connect} from './universe/api.js';
 import {visibleSky,nearest} from './universe/window-sky.js';
@@ -20,13 +21,14 @@ export function starLayer(){
 export function observatory(stage,links,layer,role,reduced){
   const dialog=document.createElement('dialog');dialog.className='sky-finder';
   dialog.setAttribute('aria-label','阳台望远镜');
-  dialog.innerHTML='<header><strong>阳台望远镜</strong><button type="button">回房间</button></header>'+
-    '<canvas width="960" height="510" aria-label="拖动星空调整方向，点击星星打开回忆"></canvas>'+
-    '<label>倍率 <input type="range" min="1" max="5" value="1" step=".25"><output>1×</output></label>'+
-    '<div class="lens-links"></div><p role="status">正在寻找回忆…</p><div class="lens-stars"></div>';
+  dialog.innerHTML=`<canvas aria-label="拖动观测，双指缩放，点月亮或亮星打开内容"></canvas>
+    <header><div><small>THE OBSERVATORY</small><strong>阳台望远镜</strong></div><button type="button">回房间</button></header>
+    <div class="lens-target"></div>
+    <div class="lens-base"><div class="lens-zoom"><button aria-label="缩小">−</button><input aria-label="观测倍率" type="range" min="1" max="5" value="1" step=".25"><button aria-label="放大">＋</button><output>1×</output><button>归位</button></div>
+    <div class="lens-links"></div></div>
+    <section hidden><div><strong>回忆星图</strong><button>收起</button></div><p role="status">正在寻找回忆…</p><div class="lens-stars"></div></section>`;
   stage.append(dialog);
-  const find=s=>dialog.querySelector(s),canvas=find('canvas'),slider=find('input'),list=find('.lens-stars');
-  dialog.addEventListener('close',()=>{drag=null;});
+  const find=s=>dialog.querySelector(s),canvas=find('canvas'),slider=find('input'),list=find('.lens-stars'),drawer=find('section');
   const g=canvas.getContext('2d'),tex=layer.memorySky.value,plate=tex.image,ctx=plate.getContext('2d');
   const api=connect(()=>clear());
   const trigger=document.createElement('button');trigger.type='button';trigger.textContent='阳台望远镜';links.prepend(trigger);
@@ -36,40 +38,80 @@ export function observatory(stage,links,layer,role,reduced){
     if(trip)b.dataset.trip=trip;
     b.onclick=()=>dialog.close();return b;
   };
-  const inbox=portal('查看来信',null,'mail');
-  find('.lens-links').append(portal('心情月球',null,'moon'),portal('回忆图鉴',null,'memories'),portal('数学星座',null,'math'),inbox);
+  const inbox=portal('星光信箱',null,'mail'),moon=portal('心情月球 ↗',null,'moon');
+  const chart=document.createElement('button');chart.textContent='回忆星图';
+  chart.onclick=()=>{drawer.hidden=!drawer.hidden;if(!drawer.hidden)find('section button').focus();};
+  find('section button').onclick=()=>{drawer.hidden=true;chart.focus();};
+  dialog.oncancel=e=>{if(!drawer.hidden){e.preventDefault();find('section button').click();}};
+  find('.lens-links').append(chart,portal('回忆图鉴',null,'memories'),portal('数学星座',null,'math'),inbox);
+  const target=find('.lens-target'),caption=document.createElement('small');
+  target.append(caption,moon);
   let sky=visibleSky([],role),revision='',ended=false,busy=false,epoch=0,elapsed=0,active='',last=0,previous=0;
-  const seen=new Set(),buttons=new Map();
-  let x=0,y=.45,zoom=1,drag=null;
+  const seen=new Set(),buttons=new Map(),pointers=new Map();
+  let x=0,y=0,zoom=1,drag=null,glass,frame=0,w,h,k,cx,cy,r,activeStar;
+  const project=s=>{
+    const a=s.x-.155,b=s.y-.347,d=Math.hypot(a,b);
+    const scale=1+.195*Math.max(0,1-d/.95)/d;
+    return {u:a*scale,v:b*scale};
+  };
   function draw(){
-    const w=canvas.width,h=canvas.height,k=600*zoom;
-    const bg=g.createRadialGradient(w*.5,h*.42,20,w*.5,h*.5,w*.65);
-    bg.addColorStop(0,'#372c61');bg.addColorStop(.65,'#171635');bg.addColorStop(1,'#060619');
-    g.fillStyle=bg;g.fillRect(0,0,w,h);
-    for(let i=1;i<480;i++){
-      const u=(Math.sin(i*13.89)*.8-x)*k+w/2,v=(y-.45+Math.cos(i*48.32)*.48)*k+h/2;
-      g.fillStyle=i%4?'#d6c9ff60':'#fff0da9a';g.fillRect(u,v,i%3+1,1.5);
-    }
-    g.strokeStyle='#e3d5ff45';g.lineWidth=1.4;
-    g.beginPath();g.arc(w/2,h/2,203,0,tau);g.stroke();
-    g.beginPath();g.moveTo(454,255);g.lineTo(506,255);g.moveTo(480,229);g.lineTo(480,281);g.stroke();
-    const mx=480+(.155-x)*k,my=255+(y-.347)*k;
-    g.fillStyle='#f1e6cd';g.beginPath();g.arc(mx,my,15*zoom,0,tau);g.fill();
+    if(!dialog.open||!glass)return;
+    const mx=cx-x*k,my=cy+y*k;
+    glass.paint(g,w,h,mx,my,r,x,y,zoom);
+    reticle(g,cx,cy,Math.min(w*.41,h*.305));
+    let best=32;activeStar=null;
     for(const star of sky.stars){
-      const a=480+(star.x-x)*k,b=255+(y-star.y)*k;
-      if(a<-30||a>990||b<-30||b>540)continue;
-      point(g,a,b,color(star.color),2.8+zoom*.7);
+      const {u,v}=project(star),a=cx+(u-x)*k,b=cy+(y-v)*k;
+      if(a<-30||a>w+30||b<-30||b>h+30)continue;
+      const dist=Math.hypot(a-cx,b-cy);
+      if(dist<best){best=dist;activeStar=star;}
+      point(g,a,b,color(star.color),2.7+zoom*.35);
     }
-    const closest=nearest(sky.stars,x,y,.038/zoom);
-    if(closest){g.fillStyle='white';g.font='24px system-ui';g.textAlign='center';g.fillText(closest.name,480,322,760);}
+    target.hidden=!activeStar&&(Math.hypot(x,y)*k>r*.42||cy+r+78>h-(h<541?90:158));
+    target.style.top=(cy+(activeStar?25:r+14))+'px';
+    if(!target.hidden){
+      caption.textContent=activeStar?'MEMORY STAR':glass.phase.label+'   /   MOOD MOON';
+      moon.textContent=(activeStar?.name||'心情月球')+' ↗';
+      if(activeStar)moon.dataset.star=activeStar.id;else delete moon.dataset.star;
+    }
   }
+  function render(){
+    if(!dialog.open)return;
+    w=canvas.clientWidth;h=canvas.clientHeight;
+    const dpr=Math.min(2,devicePixelRatio,2200/Math.max(w,h));
+    if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+      canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+    }
+    g.setTransform(dpr,0,0,dpr,0,0);
+    cx=w/2;cy=h*.423;
+    k=Math.min(w*.84,h*.85)*zoom;
+    r=k*.177;
+    slider.value=zoom;find('output').textContent=zoom+'×';
+    slider.style.setProperty('--level',(zoom-1)*25+'%');
+    draw();
+  }
+  const observer=new ResizeObserver(render);
+  function update(){
+    if(!frame)frame=requestAnimationFrame(()=>{frame=0;render();});
+  }
+  function magnify(z){
+    zoom=Math.min(5,Math.max(1,Math.round(z*4)/4));render();
+  }
+  const [less,more,reset]=dialog.querySelectorAll('.lens-zoom button');
+  less.onclick=()=>magnify(zoom-.5);more.onclick=()=>magnify(zoom+.5);
+  reset.onclick=()=>{x=y=0;drawer.hidden=true;magnify(1);};
+  canvas.onwheel=e=>{e.preventDefault();magnify(zoom-Math.sign(e.deltaY)*.25);};
+  dialog.addEventListener('close',()=>{
+    pointers.clear();drag=null;observer.disconnect();drawer.hidden=true;
+    glass=null;canvas.width=canvas.height=1;
+  });
   function refreshView(){
     ctx.clearRect(0,0,1536,576);buttons.clear();list.replaceChildren();
     for(const s of sky.stars){
       point(ctx,768+s.x*960,288+(.45-s.y)*960,color(s.color),2.1);
       const row=document.createElement('div'),focus=document.createElement('button');
       focus.type='button';focus.textContent='定位';
-      focus.onclick=()=>{x=s.x;y=s.y;zoom=+slider.value||1;draw();canvas.scrollIntoView({block:'nearest'});};
+      focus.onclick=()=>{const {u,v}=project(s);x=u;y=v;drawer.hidden=true;render();};
       const open=portal(s.name,s.id);buttons.set(s.id,open);
       row.append(open,focus);list.append(row);
     }
@@ -77,7 +119,7 @@ export function observatory(stage,links,layer,role,reduced){
     inbox.textContent=sky.mail.length&&!sky.quiet?'打开来信':'星光信箱';
     inbox.dataset.trip='mail';delete inbox.dataset.star;
     if(sky.mail.length&&!sky.quiet)inbox.dataset.star=sky.mail[0].id;
-    find('p').textContent=sky.stars.length?'拖动观测，点亮星或下方名字读回忆。':'还没有回忆恒星。去回忆图鉴写下第一件小事吧。';
+    find('p').textContent=sky.stars.length?'拖动星空，点选亮星或下方的名字查看回忆。':'还没有回忆恒星。去回忆图鉴写下第一件小事吧。';
     if(dialog.open)draw();
   }
   function clear(){
@@ -103,30 +145,44 @@ export function observatory(stage,links,layer,role,reduced){
   function open(){
     if(!dialog.open){
       if(paused())clear();
-      dialog.showModal();draw();poll();
+      dialog.showModal();glass=optics();observer.observe(canvas);x=y=0;zoom=1;render();poll();
     }
   }
   trigger.onclick=open;find('header button').onclick=()=>dialog.close();
   dialog.onkeydown=e=>e.stopPropagation();
-  slider.oninput=()=>{zoom=+slider.value;find('output').textContent=zoom+'×';draw();};
+  slider.oninput=()=>magnify(+slider.value);
+  function span(){
+    const [a,b]=pointers.values();
+    return Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));
+  }
   canvas.onpointerdown=e=>{
-    canvas.setPointerCapture(e.pointerId);drag={a:e.clientX,b:e.clientY,x,y,moved:false};
+    if(!drawer.hidden){drawer.hidden=true;return;}
+    canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e);
+    if(pointers.size===1)drag={a:e.clientX,b:e.clientY,x,y,moved:false};
+    else drag={pinch:span(),zoom,moved:true};
   };
   canvas.onpointermove=e=>{
-    if(!drag)return;
-    const k=canvas.clientWidth*zoom/1.6,dx=e.clientX-drag.a,dy=e.clientY-drag.b;
+    if(!drag||!pointers.has(e.pointerId))return;
+    pointers.set(e.pointerId,e);
+    if(drag.pinch){if(pointers.size===2)magnify(drag.zoom*span()/drag.pinch);return;}
+    const dx=e.clientX-drag.a,dy=e.clientY-drag.b;
     if(Math.hypot(dx,dy)>4)drag.moved=true;
     if(!drag.moved)return;
-    x=T.MathUtils.clamp(drag.x-dx/k,-.74,.74);y=T.MathUtils.clamp(drag.y+dy/k,.16,.74);draw();
+    x=T.MathUtils.clamp(drag.x-dx/k,-.98,.85);y=T.MathUtils.clamp(drag.y+dy/k,-.5,.58);update();
   };
-  canvas.onpointercancel=()=>{drag=null;};
+  canvas.onpointercancel=()=>{pointers.clear();drag=null;};
   canvas.onpointerup=e=>{
-    const moved=drag?.moved;drag=null;if(moved||paused())return;
-    const r=canvas.getBoundingClientRect(),u=x+((e.clientX-r.left)/r.width-.5)*1.6/zoom;
-    const v=y-((e.clientY-r.top)/r.height-.5)*.85/zoom;
-    const star=nearest(sky.stars,u,v,.053/zoom);
-    if(star)buttons.get(star.id)?.click();
-    else if(Math.hypot(u-.155,v-.347)<.04+.025/zoom)find('.lens-links button').click();
+    pointers.delete(e.pointerId);
+    const tap=drag&&!drag.moved;if(!pointers.size)drag=null;
+    if(!tap||paused())return;
+    const rect=canvas.getBoundingClientRect(),a=e.clientX-rect.left-cx,b=e.clientY-rect.top-cy;
+    if(Math.hypot(a+x*k,b-y*k)<r+4){delete moon.dataset.star;moon.click();return;}
+    let best=23,hit;
+    for(const s of sky.stars){
+      const {u,v}=project(s),d=Math.hypot(a-(u-x)*k,b-(y-v)*k);
+      if(d<best){best=d;hit=s;}
+    }
+    if(hit)buttons.get(hit.id)?.click();
   };
   const suspend=()=>{dialog.close();clear();};
   document.addEventListener('visibilitychange',poll);
@@ -162,7 +218,7 @@ export function observatory(stage,links,layer,role,reduced){
       }
     },
     destroy(){
-      ended=true;clearInterval(timer);api.close();dialog.close();dialog.remove();tex.dispose();
+      ended=true;observer.disconnect();cancelAnimationFrame(frame);clearInterval(timer);api.close();dialog.close();dialog.remove();tex.dispose();
       document.removeEventListener('visibilitychange',poll);
       window.removeEventListener('lynn-universe-opened',suspend);
       window.removeEventListener('lynn-universe-closed',poll);

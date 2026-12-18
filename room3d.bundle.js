@@ -15089,6 +15089,164 @@ var LynnRoom3D = (() => {
     return frame;
   }
 
+  // universe/moonlight.js
+  function moonlight(now = Date.now()) {
+    const date = Math.floor((now + 288e5) / 864e5);
+    const cycles = (date - 10962) / 29.53059;
+    const fraction = cycles - Math.floor(cycles);
+    const angle = 2 * Math.PI * fraction;
+    const label2 = ["\u65B0\u6708", "\u5A25\u7709\u6708", "\u4E0A\u5F26\u6708", "\u76C8\u51F8\u6708", "\u6EE1\u6708", "\u4E8F\u51F8\u6708", "\u4E0B\u5F26\u6708", "\u6B8B\u6708"][Math.round(fraction * 8) % 8];
+    return { date, label: label2, x: Math.sin(angle), z: -Math.cos(angle) };
+  }
+
+  // room-eyepiece.js
+  var tau = Math.PI * 2;
+  function random(seed) {
+    return () => {
+      seed = Math.imul(1664525, seed) + 1013904223 | 0;
+      return (seed >>> 0) / 4294967296;
+    };
+  }
+  var clamp2 = (n) => Math.min(1, Math.max(0, n));
+  function field(seed) {
+    const rand = random(seed), data2 = Float32Array.from({ length: 65536 }, rand);
+    return (x, y) => {
+      const i = Math.floor(x), j = Math.floor(y), a = i & 255, b = i + 1 & 255, c = (j & 255) << 8, d = (j + 1 & 255) << 8;
+      x -= i;
+      y -= j;
+      x *= x * (3 - 2 * x);
+      y *= y * (3 - 2 * y);
+      return (data2[c + a] * (1 - x) + data2[c + b] * x) * (1 - y) + (data2[d + a] * (1 - x) + data2[d + b] * x) * y;
+    };
+  }
+  function tile(size2) {
+    const surface = document.createElement("canvas");
+    surface.width = surface.height = size2;
+    return surface.getContext("2d");
+  }
+  function galaxy() {
+    const n = field(112), w = 640, g = tile(w), img = g.createImageData(w, w);
+    for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) {
+      const x = i / w, y = j / w, u = x * 6, v = y * 6;
+      const bend = 0.16 * (n(u, v) - 0.5) + 0.061 * (n(21 * x, 21 * y) - 0.5);
+      const d = y - 0.73 + x * 0.48 + bend;
+      let cloud = 0;
+      for (let f = 1, a = 0.49; f <= 64; f *= 2, a *= 0.6) cloud += a * (n((u + bend) * f, v * f) - 0.5);
+      const dust = Math.exp(-d * d * 94) * (0.55 + cloud);
+      const knots = Math.pow(clamp2(0.27 + cloud), 2.1) * Math.exp(-d * d * 165);
+      const shade = 1 - 0.76 * Math.exp(-Math.pow((d + cloud * 0.13) * 35, 2));
+      const blue = n(4 * x, 3 * y), p = (j * w + i) * 4;
+      const t = shade * dust;
+      img.data[p] = 7 + t * (72 - 35 * blue) + knots * 235;
+      img.data[p + 1] = 9 + t * 49 + knots * 145;
+      img.data[p + 2] = 26 + t * (95 + blue * 45) + knots * 165 + cloud * 12;
+      img.data[p + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    const rand = random(971);
+    for (let i = 0; i < 19e3; i++) {
+      const x = rand(), y = 0.73 - 0.48 * x + (rand() + rand() - 1) * 0.18;
+      g.fillStyle = "rgba(227,213,255," + rand() * 0.35 + ")";
+      g.fillRect(w * x, w * y, 0.7, 0.7);
+    }
+    return g.canvas;
+  }
+  function lunarDisc(phase) {
+    const w = 640, r = w / 2, n = field(201), rand = random(78), g = tile(w), img = g.createImageData(w, w);
+    const height = new Float32Array(w * w);
+    for (let k = 0; k < 2900; k++) {
+      const cx = rand() * w, cy = rand() * w, size2 = 1.1 + Math.pow(rand(), 7) * (k < 95 ? 27 : 7);
+      const depth = size2 * (0.12 + 0.15 * rand()), s = size2 * 1.37;
+      for (let j = Math.max(0, Math.floor(cy - s)); j < Math.min(w, cy + s); j++)
+        for (let i = Math.max(0, Math.floor(cx - s)); i < Math.min(w, cx + s); i++) {
+          const d = Math.sqrt((i - cx) ** 2 + (j - cy) ** 2) / size2;
+          if (d < 1.36) height[j * w + i] += depth * (0.48 * Math.exp(-((d - 0.94) ** 2) * 68) - clamp2((0.91 - d) * 2.5));
+        }
+    }
+    for (let j = 1; j < w - 1; j++) for (let i = 1; i < w - 1; i++) {
+      const x = (i - r) / r, y = (j - r) / r, s = 1 - x * x - y * y;
+      if (s < 0) continue;
+      const z = Math.sqrt(s), u = x / (0.72 + z), v = y / (0.72 + z), a = j * w + i, p = a * 4;
+      let noise = 0;
+      for (let f = 5, b = 0.52; f < 400; f *= 2, b *= 0.68) noise += (n(18 + u * f, 42 + v * f) - 0.5) * b;
+      const mare = clamp2((n(8 + u * 4 + noise * 0.72, v * 4 + noise * 0.6) + noise * 0.54 - 0.48) * 5);
+      const grit = (n(u * 215, v * 215) - 0.5) * 0.12 + (rand() - 0.5) * 0.065;
+      const terrain = (height[a - 1] - height[a + 1]) * 0.76;
+      const slope = x * phase.x + z * phase.z - y * 0.105;
+      const lit = clamp2((slope + terrain * phase.x * 0.13 + grit * 0.26) * 8 + 0.4);
+      const albedo = 0.93 - 0.31 * mare + noise * 0.37 + grit + 0.22 * terrain * phase.x;
+      const light = lit * (0.78 + 0.27 * clamp2(slope)) * (0.95 + 0.05 * z);
+      const rim2 = Math.pow(1 - z, 3);
+      img.data[p] = (39 + 211 * light) * albedo + rim2 * 42;
+      img.data[p + 1] = (40 + 198 * light) * albedo + rim2 * 48;
+      img.data[p + 2] = (70 + 156 * light) * albedo + rim2 * 80;
+      img.data[p + 3] = 255 * clamp2(s * r * 0.5);
+    }
+    g.putImageData(img, 0, 0);
+    return g.canvas;
+  }
+  function optics() {
+    const phase = moonlight(), moon = lunarDisc(phase), sky = galaxy(), rand = random(582);
+    const stars = Array.from({ length: 7100 }, () => [rand(), rand(), rand() ** 6, rand()]);
+    return { phase, paint(g, w, h, mx, my, r, dx, dy, zoom) {
+      const extent = Math.max(w, h) * 1.54;
+      const x0 = (w - extent) / 2 - dx * extent * 0.09, y0 = (h - extent) / 2 + dy * extent * 0.12;
+      g.drawImage(sky, x0, y0, extent, extent);
+      const span = extent * (0.94 + 0.06 * zoom);
+      for (const [a, b, size2, c] of stars) {
+        const x = (a - 0.5) * span + w / 2 - dx * extent * 0.21, y = (b - 0.5) * span + h / 2 + dy * extent * 0.22;
+        if (x < 0 || x > w || y < 0 || y > h) continue;
+        const d = 0.45 + size2 * 1.38;
+        g.globalAlpha = 0.25 + c * 0.69;
+        g.fillStyle = c > 0.94 ? "#ffe0bd" : c > 0.6 ? "#f8faff" : "#c8c6ff";
+        if (size2 > 0.975) {
+          g.fillRect(x - 4, y - 0.4, 8, 0.8);
+          g.fillRect(x - 0.4, y - 4, 0.8, 8);
+        }
+        g.beginPath();
+        g.arc(x, y, d * 0.59, 0, tau);
+        g.fill();
+      }
+      g.globalAlpha = 1;
+      const edge = g.createRadialGradient(w / 2, h * 0.45, 0, w / 2, h * 0.45, Math.hypot(w, h) * 0.52);
+      edge.addColorStop(0, "#04051a00");
+      edge.addColorStop(0.62, "#05081d36");
+      edge.addColorStop(1, "#030313ef");
+      g.fillStyle = edge;
+      g.fillRect(0, 0, w, h);
+      const halo = g.createRadialGradient(mx, my, r * 0.91, mx, my, r * 2.38);
+      halo.addColorStop(0, "#d5c6ffa6");
+      halo.addColorStop(0.12, "#aa9afa3e");
+      halo.addColorStop(0.53, "#8b7cff13");
+      halo.addColorStop(1, "#968dff00");
+      g.fillStyle = halo;
+      g.fillRect(mx - r * 2.4, my - r * 2.4, r * 4.8, r * 4.8);
+      g.drawImage(moon, mx - r, my - r, r * 2, r * 2);
+    } };
+  }
+  function reticle(g, cx, cy, radius) {
+    g.save();
+    g.translate(cx, cy);
+    g.lineWidth = 0.85;
+    for (const start of [-0.43, 0.57, 1.57, 2.57, 3.57, 4.57]) {
+      g.beginPath();
+      g.arc(0, 0, radius, start, start + 0.56);
+      g.strokeStyle = "#dac9fb42";
+      g.stroke();
+    }
+    for (let i = 0; i < 120; i++) {
+      if (i % 30 <= 8 || i % 30 >= 22) {
+        g.beginPath();
+        g.moveTo(radius + 4, 0);
+        g.lineTo(radius + (i % 5 ? 7 : 13), 0);
+        g.strokeStyle = i % 5 ? "#e2d7ff59" : "#ffe5bedb";
+        g.stroke();
+      }
+      g.rotate(tau / 120);
+    }
+    g.restore();
+  }
+
   // universe/coordinates.js?v=sky5
   var extended = { vessel: "\u6211\u7684\u98DE\u8239", landmark: "\u5730\u8868\u88C5\u9970", story: "\u6545\u4E8B\u7EBF", exhibit: "\u5C55\u89C8", film: "\u5F71\u7247", creature: "\u661F\u7075", occasion: "\u7EAA\u5FF5\u65E5" };
   var surfaces = { home: "Iris Bay", mood: "Mirror Lake", knowledge: "Ember Vale" };
@@ -15275,7 +15433,7 @@ var LynnRoom3D = (() => {
   }
 
   // room-observatory.js
-  var tau = 2 * Math.PI;
+  var tau2 = 2 * Math.PI;
   var color = (s) => /^#[0-9a-f]{6}$/i.test(s) ? s : "#ffe7b7";
   function point(g, x, y, tint, r) {
     const glow = g.createRadialGradient(x, y, 0, x, y, 6 * r);
@@ -15287,7 +15445,7 @@ var LynnRoom3D = (() => {
     g.fillRect(x - 6 * r, y - 6 * r, 12 * r, 12 * r);
     g.fillStyle = "#fffbea";
     g.beginPath();
-    g.arc(x, y, r, 0, tau);
+    g.arc(x, y, r, 0, tau2);
     g.fill();
     g.strokeStyle = tint;
     g.lineWidth = 0.75;
@@ -15310,12 +15468,14 @@ var LynnRoom3D = (() => {
     const dialog = document.createElement("dialog");
     dialog.className = "sky-finder";
     dialog.setAttribute("aria-label", "\u9633\u53F0\u671B\u8FDC\u955C");
-    dialog.innerHTML = '<header><strong>\u9633\u53F0\u671B\u8FDC\u955C</strong><button type="button">\u56DE\u623F\u95F4</button></header><canvas width="960" height="510" aria-label="\u62D6\u52A8\u661F\u7A7A\u8C03\u6574\u65B9\u5411\uFF0C\u70B9\u51FB\u661F\u661F\u6253\u5F00\u56DE\u5FC6"></canvas><label>\u500D\u7387 <input type="range" min="1" max="5" value="1" step=".25"><output>1\xD7</output></label><div class="lens-links"></div><p role="status">\u6B63\u5728\u5BFB\u627E\u56DE\u5FC6\u2026</p><div class="lens-stars"></div>';
+    dialog.innerHTML = `<canvas aria-label="\u62D6\u52A8\u89C2\u6D4B\uFF0C\u53CC\u6307\u7F29\u653E\uFF0C\u70B9\u6708\u4EAE\u6216\u4EAE\u661F\u6253\u5F00\u5185\u5BB9"></canvas>
+    <header><div><small>THE OBSERVATORY</small><strong>\u9633\u53F0\u671B\u8FDC\u955C</strong></div><button type="button">\u56DE\u623F\u95F4</button></header>
+    <div class="lens-target"></div>
+    <div class="lens-base"><div class="lens-zoom"><button aria-label="\u7F29\u5C0F">\u2212</button><input aria-label="\u89C2\u6D4B\u500D\u7387" type="range" min="1" max="5" value="1" step=".25"><button aria-label="\u653E\u5927">\uFF0B</button><output>1\xD7</output><button>\u5F52\u4F4D</button></div>
+    <div class="lens-links"></div></div>
+    <section hidden><div><strong>\u56DE\u5FC6\u661F\u56FE</strong><button>\u6536\u8D77</button></div><p role="status">\u6B63\u5728\u5BFB\u627E\u56DE\u5FC6\u2026</p><div class="lens-stars"></div></section>`;
     stage.append(dialog);
-    const find = (s) => dialog.querySelector(s), canvas = find("canvas"), slider = find("input"), list = find(".lens-stars");
-    dialog.addEventListener("close", () => {
-      drag = null;
-    });
+    const find = (s) => dialog.querySelector(s), canvas = find("canvas"), slider = find("input"), list = find(".lens-stars"), drawer = find("section");
     const g = canvas.getContext("2d"), tex = layer.memorySky.value, plate = tex.image, ctx = plate.getContext("2d");
     const api2 = connect(() => clear());
     const trigger = document.createElement("button");
@@ -15332,53 +15492,110 @@ var LynnRoom3D = (() => {
       b.onclick = () => dialog.close();
       return b;
     };
-    const inbox = portal("\u67E5\u770B\u6765\u4FE1", null, "mail");
-    find(".lens-links").append(portal("\u5FC3\u60C5\u6708\u7403", null, "moon"), portal("\u56DE\u5FC6\u56FE\u9274", null, "memories"), portal("\u6570\u5B66\u661F\u5EA7", null, "math"), inbox);
+    const inbox = portal("\u661F\u5149\u4FE1\u7BB1", null, "mail"), moon = portal("\u5FC3\u60C5\u6708\u7403 \u2197", null, "moon");
+    const chart = document.createElement("button");
+    chart.textContent = "\u56DE\u5FC6\u661F\u56FE";
+    chart.onclick = () => {
+      drawer.hidden = !drawer.hidden;
+      if (!drawer.hidden) find("section button").focus();
+    };
+    find("section button").onclick = () => {
+      drawer.hidden = true;
+      chart.focus();
+    };
+    dialog.oncancel = (e) => {
+      if (!drawer.hidden) {
+        e.preventDefault();
+        find("section button").click();
+      }
+    };
+    find(".lens-links").append(chart, portal("\u56DE\u5FC6\u56FE\u9274", null, "memories"), portal("\u6570\u5B66\u661F\u5EA7", null, "math"), inbox);
+    const target = find(".lens-target"), caption = document.createElement("small");
+    target.append(caption, moon);
     let sky = visibleSky([], role), revision = "", ended = false, busy = false, epoch = 0, elapsed = 0, active = "", last = 0, previous = 0;
-    const seen = /* @__PURE__ */ new Set(), buttons = /* @__PURE__ */ new Map();
-    let x = 0, y = 0.45, zoom = 1, drag = null;
+    const seen = /* @__PURE__ */ new Set(), buttons = /* @__PURE__ */ new Map(), pointers = /* @__PURE__ */ new Map();
+    let x = 0, y = 0, zoom = 1, drag = null, glass, frame = 0, w, h, k, cx, cy, r, activeStar;
+    const project = (s) => {
+      const a = s.x - 0.155, b = s.y - 0.347, d = Math.hypot(a, b);
+      const scale = 1 + 0.195 * Math.max(0, 1 - d / 0.95) / d;
+      return { u: a * scale, v: b * scale };
+    };
     function draw() {
-      const w = canvas.width, h = canvas.height, k = 600 * zoom;
-      const bg = g.createRadialGradient(w * 0.5, h * 0.42, 20, w * 0.5, h * 0.5, w * 0.65);
-      bg.addColorStop(0, "#372c61");
-      bg.addColorStop(0.65, "#171635");
-      bg.addColorStop(1, "#060619");
-      g.fillStyle = bg;
-      g.fillRect(0, 0, w, h);
-      for (let i = 1; i < 480; i++) {
-        const u = (Math.sin(i * 13.89) * 0.8 - x) * k + w / 2, v = (y - 0.45 + Math.cos(i * 48.32) * 0.48) * k + h / 2;
-        g.fillStyle = i % 4 ? "#d6c9ff60" : "#fff0da9a";
-        g.fillRect(u, v, i % 3 + 1, 1.5);
-      }
-      g.strokeStyle = "#e3d5ff45";
-      g.lineWidth = 1.4;
-      g.beginPath();
-      g.arc(w / 2, h / 2, 203, 0, tau);
-      g.stroke();
-      g.beginPath();
-      g.moveTo(454, 255);
-      g.lineTo(506, 255);
-      g.moveTo(480, 229);
-      g.lineTo(480, 281);
-      g.stroke();
-      const mx = 480 + (0.155 - x) * k, my = 255 + (y - 0.347) * k;
-      g.fillStyle = "#f1e6cd";
-      g.beginPath();
-      g.arc(mx, my, 15 * zoom, 0, tau);
-      g.fill();
+      if (!dialog.open || !glass) return;
+      const mx = cx - x * k, my = cy + y * k;
+      glass.paint(g, w, h, mx, my, r, x, y, zoom);
+      reticle(g, cx, cy, Math.min(w * 0.41, h * 0.305));
+      let best = 32;
+      activeStar = null;
       for (const star of sky.stars) {
-        const a = 480 + (star.x - x) * k, b = 255 + (y - star.y) * k;
-        if (a < -30 || a > 990 || b < -30 || b > 540) continue;
-        point(g, a, b, color(star.color), 2.8 + zoom * 0.7);
+        const { u, v } = project(star), a = cx + (u - x) * k, b = cy + (y - v) * k;
+        if (a < -30 || a > w + 30 || b < -30 || b > h + 30) continue;
+        const dist2 = Math.hypot(a - cx, b - cy);
+        if (dist2 < best) {
+          best = dist2;
+          activeStar = star;
+        }
+        point(g, a, b, color(star.color), 2.7 + zoom * 0.35);
       }
-      const closest = nearest(sky.stars, x, y, 0.038 / zoom);
-      if (closest) {
-        g.fillStyle = "white";
-        g.font = "24px system-ui";
-        g.textAlign = "center";
-        g.fillText(closest.name, 480, 322, 760);
+      target.hidden = !activeStar && (Math.hypot(x, y) * k > r * 0.42 || cy + r + 78 > h - (h < 541 ? 90 : 158));
+      target.style.top = cy + (activeStar ? 25 : r + 14) + "px";
+      if (!target.hidden) {
+        caption.textContent = activeStar ? "MEMORY STAR" : glass.phase.label + "   /   MOOD MOON";
+        moon.textContent = (activeStar?.name || "\u5FC3\u60C5\u6708\u7403") + " \u2197";
+        if (activeStar) moon.dataset.star = activeStar.id;
+        else delete moon.dataset.star;
       }
     }
+    function render() {
+      if (!dialog.open) return;
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      const dpr = Math.min(2, devicePixelRatio, 2200 / Math.max(w, h));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cx = w / 2;
+      cy = h * 0.423;
+      k = Math.min(w * 0.84, h * 0.85) * zoom;
+      r = k * 0.177;
+      slider.value = zoom;
+      find("output").textContent = zoom + "\xD7";
+      slider.style.setProperty("--level", (zoom - 1) * 25 + "%");
+      draw();
+    }
+    const observer = new ResizeObserver(render);
+    function update() {
+      if (!frame) frame = requestAnimationFrame(() => {
+        frame = 0;
+        render();
+      });
+    }
+    function magnify(z) {
+      zoom = Math.min(5, Math.max(1, Math.round(z * 4) / 4));
+      render();
+    }
+    const [less, more, reset] = dialog.querySelectorAll(".lens-zoom button");
+    less.onclick = () => magnify(zoom - 0.5);
+    more.onclick = () => magnify(zoom + 0.5);
+    reset.onclick = () => {
+      x = y = 0;
+      drawer.hidden = true;
+      magnify(1);
+    };
+    canvas.onwheel = (e) => {
+      e.preventDefault();
+      magnify(zoom - Math.sign(e.deltaY) * 0.25);
+    };
+    dialog.addEventListener("close", () => {
+      pointers.clear();
+      drag = null;
+      observer.disconnect();
+      drawer.hidden = true;
+      glass = null;
+      canvas.width = canvas.height = 1;
+    });
     function refreshView() {
       ctx.clearRect(0, 0, 1536, 576);
       buttons.clear();
@@ -15389,11 +15606,11 @@ var LynnRoom3D = (() => {
         focus.type = "button";
         focus.textContent = "\u5B9A\u4F4D";
         focus.onclick = () => {
-          x = s.x;
-          y = s.y;
-          zoom = +slider.value || 1;
-          draw();
-          canvas.scrollIntoView({ block: "nearest" });
+          const { u, v } = project(s);
+          x = u;
+          y = v;
+          drawer.hidden = true;
+          render();
         };
         const open2 = portal(s.name, s.id);
         buttons.set(s.id, open2);
@@ -15405,7 +15622,7 @@ var LynnRoom3D = (() => {
       inbox.dataset.trip = "mail";
       delete inbox.dataset.star;
       if (sky.mail.length && !sky.quiet) inbox.dataset.star = sky.mail[0].id;
-      find("p").textContent = sky.stars.length ? "\u62D6\u52A8\u89C2\u6D4B\uFF0C\u70B9\u4EAE\u661F\u6216\u4E0B\u65B9\u540D\u5B57\u8BFB\u56DE\u5FC6\u3002" : "\u8FD8\u6CA1\u6709\u56DE\u5FC6\u6052\u661F\u3002\u53BB\u56DE\u5FC6\u56FE\u9274\u5199\u4E0B\u7B2C\u4E00\u4EF6\u5C0F\u4E8B\u5427\u3002";
+      find("p").textContent = sky.stars.length ? "\u62D6\u52A8\u661F\u7A7A\uFF0C\u70B9\u9009\u4EAE\u661F\u6216\u4E0B\u65B9\u7684\u540D\u5B57\u67E5\u770B\u56DE\u5FC6\u3002" : "\u8FD8\u6CA1\u6709\u56DE\u5FC6\u6052\u661F\u3002\u53BB\u56DE\u5FC6\u56FE\u9274\u5199\u4E0B\u7B2C\u4E00\u4EF6\u5C0F\u4E8B\u5427\u3002";
       if (dialog.open) draw();
     }
     function clear() {
@@ -15454,43 +15671,70 @@ var LynnRoom3D = (() => {
       if (!dialog.open) {
         if (paused()) clear();
         dialog.showModal();
-        draw();
+        glass = optics();
+        observer.observe(canvas);
+        x = y = 0;
+        zoom = 1;
+        render();
         poll();
       }
     }
     trigger.onclick = open;
     find("header button").onclick = () => dialog.close();
     dialog.onkeydown = (e) => e.stopPropagation();
-    slider.oninput = () => {
-      zoom = +slider.value;
-      find("output").textContent = zoom + "\xD7";
-      draw();
-    };
+    slider.oninput = () => magnify(+slider.value);
+    function span() {
+      const [a, b] = pointers.values();
+      return Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY));
+    }
     canvas.onpointerdown = (e) => {
+      if (!drawer.hidden) {
+        drawer.hidden = true;
+        return;
+      }
       canvas.setPointerCapture(e.pointerId);
-      drag = { a: e.clientX, b: e.clientY, x, y, moved: false };
+      pointers.set(e.pointerId, e);
+      if (pointers.size === 1) drag = { a: e.clientX, b: e.clientY, x, y, moved: false };
+      else drag = { pinch: span(), zoom, moved: true };
     };
     canvas.onpointermove = (e) => {
-      if (!drag) return;
-      const k = canvas.clientWidth * zoom / 1.6, dx = e.clientX - drag.a, dy = e.clientY - drag.b;
+      if (!drag || !pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, e);
+      if (drag.pinch) {
+        if (pointers.size === 2) magnify(drag.zoom * span() / drag.pinch);
+        return;
+      }
+      const dx = e.clientX - drag.a, dy = e.clientY - drag.b;
       if (Math.hypot(dx, dy) > 4) drag.moved = true;
       if (!drag.moved) return;
-      x = MathUtils.clamp(drag.x - dx / k, -0.74, 0.74);
-      y = MathUtils.clamp(drag.y + dy / k, 0.16, 0.74);
-      draw();
+      x = MathUtils.clamp(drag.x - dx / k, -0.98, 0.85);
+      y = MathUtils.clamp(drag.y + dy / k, -0.5, 0.58);
+      update();
     };
     canvas.onpointercancel = () => {
+      pointers.clear();
       drag = null;
     };
     canvas.onpointerup = (e) => {
-      const moved = drag?.moved;
-      drag = null;
-      if (moved || paused()) return;
-      const r = canvas.getBoundingClientRect(), u = x + ((e.clientX - r.left) / r.width - 0.5) * 1.6 / zoom;
-      const v = y - ((e.clientY - r.top) / r.height - 0.5) * 0.85 / zoom;
-      const star = nearest(sky.stars, u, v, 0.053 / zoom);
-      if (star) buttons.get(star.id)?.click();
-      else if (Math.hypot(u - 0.155, v - 0.347) < 0.04 + 0.025 / zoom) find(".lens-links button").click();
+      pointers.delete(e.pointerId);
+      const tap = drag && !drag.moved;
+      if (!pointers.size) drag = null;
+      if (!tap || paused()) return;
+      const rect = canvas.getBoundingClientRect(), a = e.clientX - rect.left - cx, b = e.clientY - rect.top - cy;
+      if (Math.hypot(a + x * k, b - y * k) < r + 4) {
+        delete moon.dataset.star;
+        moon.click();
+        return;
+      }
+      let best = 23, hit;
+      for (const s of sky.stars) {
+        const { u, v } = project(s), d = Math.hypot(a - (u - x) * k, b - (y - v) * k);
+        if (d < best) {
+          best = d;
+          hit = s;
+        }
+      }
+      if (hit) buttons.get(hit.id)?.click();
     };
     const suspend = () => {
       dialog.close();
@@ -15543,6 +15787,8 @@ var LynnRoom3D = (() => {
       },
       destroy() {
         ended = true;
+        observer.disconnect();
+        cancelAnimationFrame(frame);
         clearInterval(timer);
         api2.close();
         dialog.close();
@@ -15553,16 +15799,6 @@ var LynnRoom3D = (() => {
         window.removeEventListener("lynn-universe-closed", poll);
       }
     };
-  }
-
-  // universe/moonlight.js
-  function moonlight(now = Date.now()) {
-    const date = Math.floor((now + 288e5) / 864e5);
-    const cycles = (date - 10962) / 29.53059;
-    const fraction = cycles - Math.floor(cycles);
-    const angle = 2 * Math.PI * fraction;
-    const label2 = ["\u65B0\u6708", "\u5A25\u7709\u6708", "\u4E0A\u5F26\u6708", "\u76C8\u51F8\u6708", "\u6EE1\u6708", "\u4E8F\u51F8\u6708", "\u4E0B\u5F26\u6708", "\u6B8B\u6708"][Math.round(fraction * 8) % 8];
-    return { date, label: label2, x: Math.sin(angle), z: -Math.cos(angle) };
   }
 
   // room-terrace-metal.js
@@ -15732,7 +15968,7 @@ var LynnRoom3D = (() => {
   }
 
   // room-valley-forest.js
-  function bough(snow, random) {
+  function bough(snow, random2) {
     const canvas = document.createElement("canvas");
     canvas.width = 768;
     canvas.height = 384;
@@ -15748,23 +15984,23 @@ var LynnRoom3D = (() => {
       c.lineTo(length, 0);
       c.stroke();
       for (let i = 0; i < 46; i++) {
-        const u = i / 46, h = size2 * (1 - 0.64 * u) * (0.7 + random() * 0.7);
+        const u = i / 46, h = size2 * (1 - 0.64 * u) * (0.7 + random2() * 0.7);
         c.strokeStyle = snow ? ["#263849", "#172939", "#43596a"][i % 3] : ["#384e37", "#183028", "#899157"][i % 3];
-        c.lineWidth = 2 + random() * 3;
+        c.lineWidth = 2 + random2() * 3;
         c.beginPath();
         c.moveTo(length * u, 0);
         c.lineTo(length * u + h * 0.85, (i % 2 ? 1 : -1) * h);
         c.stroke();
       }
-      if (snow && random() > 0.29) {
-        const drifts = 3 + Math.floor(random() * 5);
+      if (snow && random2() > 0.29) {
+        const drifts = 3 + Math.floor(random2() * 5);
         for (let k = 0; k < drifts; k++) {
-          const t = k / drifts, r = size2 * (1 - 0.5 * t) * (0.38 + random() * 0.67);
+          const t = k / drifts, r = size2 * (1 - 0.5 * t) * (0.38 + random2() * 0.67);
           c.fillStyle = "#69819c";
           c.beginPath();
           c.ellipse(t * length, -r * 0.52, r * 1.54, r * 0.88, 0, 0, Math.PI * 2);
           c.fill();
-          c.fillStyle = random() > 0.4 ? "#b1c6de" : "#c3d6e9";
+          c.fillStyle = random2() > 0.4 ? "#b1c6de" : "#c3d6e9";
           c.beginPath();
           c.ellipse(t * length, -r * 0.93, r * 1.46, r * 0.66, -0.08, 0, Math.PI * 2);
           c.fill();
@@ -15774,8 +16010,8 @@ var LynnRoom3D = (() => {
     }
     for (let i = 0; i < 61; i++) {
       const u = i / 61, x = 30 + 635 * u, y = 128 + 113 * Math.sin(u * 2.17);
-      const length = (1 - u * 0.56) * (113 + random() * 86);
-      shoot(x, y, length, i % 3 === 0 ? -0.52 - random() * 0.6 : 0.2 + random() * 0.63, 16 + random() * 10);
+      const length = (1 - u * 0.56) * (113 + random2() * 86);
+      shoot(x, y, length, i % 3 === 0 ? -0.52 - random2() * 0.6 : 0.2 + random2() * 0.63, 16 + random2() * 10);
     }
     shoot(642, 225, 94, -0.43, 18);
     c.fillStyle = "#685449";
@@ -15786,8 +16022,8 @@ var LynnRoom3D = (() => {
   }
   function frameValley(scene, { snow, night, mobile }) {
     let seed = 19643;
-    const random = () => (seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296;
-    const map = bough(snow, random);
+    const random2 = () => (seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296;
+    const map = bough(snow, random2);
     const forest = new Group();
     forest.name = "Alpine terrace";
     scene.add(forest);
@@ -15808,7 +16044,7 @@ var LynnRoom3D = (() => {
       [12, 15, 4.3]
     ];
     for (const [x, z, top2] of trees) {
-      const radius = 1.47 + random() * 0.58;
+      const radius = 1.47 + random2() * 0.58;
       const height = top2 + 6.4;
       const trunk = pos.length / 3;
       for (let i = 0; i <= 6; i++) {
@@ -15827,13 +16063,13 @@ var LynnRoom3D = (() => {
         const drop = row * height / count;
         const span = 0.09 + radius * (1 - Math.exp(-drop * 0.267));
         for (let j = 0; j < n; j++) {
-          const a = (j + 0.21 * random()) * Math.PI * 2 / n + row * 2.4;
+          const a = (j + 0.21 * random2()) * Math.PI * 2 / n + row * 2.4;
           const dx = Math.cos(a), dz = Math.sin(a);
-          const len = span * (0.68 + 0.53 * random());
-          const y = top2 - drop - random() * 0.24;
-          const tilt = 0.3 / (drop + 0.56) - 0.09 - 0.31 * random();
-          const shade = (0.51 + 0.6 * random()) * (0.85 + 0.22 * dx);
-          const roll = (j % 2 ? 1 : -1) * (0.24 + random() * 0.32);
+          const len = span * (0.68 + 0.53 * random2());
+          const y = top2 - drop - random2() * 0.24;
+          const tilt = 0.3 / (drop + 0.56) - 0.09 - 0.31 * random2();
+          const shade = (0.51 + 0.6 * random2()) * (0.85 + 0.22 * dx);
+          const roll = (j % 2 ? 1 : -1) * (0.24 + random2() * 0.32);
           const start = pos.length / 3;
           for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
             const d = len * (u - 0.035);
@@ -18699,7 +18935,7 @@ var LynnRoom3D = (() => {
   };
 
   // room-christmas.js
-  var tau2 = Math.PI * 2;
+  var tau3 = Math.PI * 2;
   var V = (...xyz) => new Vector3(...xyz);
   var polar = (r, a, y) => [r * Math.sin(a), y, r * Math.cos(a)];
   function workshop(host, mat) {
@@ -18734,7 +18970,7 @@ var LynnRoom3D = (() => {
     const p = [], idx = [];
     for (let i = 0; i <= 20; i++) {
       const t = i / 20, q = path.getPoint(t), w = 0.08 + 0.12 * Math.sin(t * Math.PI);
-      for (const side of [-1, 1]) p.push(q.x, q.y + side * w * 0.36 * Math.cos(t * tau2), q.z + side * w);
+      for (const side of [-1, 1]) p.push(q.x, q.y + side * w * 0.36 * Math.cos(t * tau3), q.z + side * w);
       const k = i * 2;
       if (i) idx.push(k - 2, k - 1, k, k, k - 1, k + 1);
     }
@@ -18773,7 +19009,7 @@ var LynnRoom3D = (() => {
     const lightPositions = [], wire = [];
     const lights = workshop(group2, bulb);
     const point2 = (t) => {
-      const a = t * tau2 * 5.15 + 0.42;
+      const a = t * tau3 * 5.15 + 0.42;
       return polar(0.958 * (1 - t) ** 0.82 + 0.047, a, 0.58 + t * 1.82 + 0.046 * Math.sin(a * 3));
     };
     for (let i = 0; i <= 300; i++) {
@@ -18786,7 +19022,7 @@ var LynnRoom3D = (() => {
     }
     addMesh2(group2, new TubeGeometry(new CatmullRomCurve3(wire), 255, 4e-3, 5, false), material2(6770985));
     for (let i = 0; i < 38; i++) {
-      const t = (i + 0.5) / 38, a = t * tau2 * 5.15 + 0.42, [x, y, z] = point2(t);
+      const t = (i + 0.5) / 38, a = t * tau3 * 5.15 + 0.42, [x, y, z] = point2(t);
       const r = (0.059 + 0.025 * (i % 3 === 0)) * (1 - 0.27 * t);
       const drop = 0.032 + 0.028 * (i % 2), cy = y - drop - r;
       ornaments.part(pin, gold, [x, y - drop * 0.5, z], [2e-3, drop, 2e-3]);
@@ -18797,7 +19033,7 @@ var LynnRoom3D = (() => {
         for (const dy of [-0.18, 0.18]) ornaments.part(ring2, gold, [x, cy + r * dy, z], [r, r, r], [Math.PI / 2, 0, 0]);
       }
       if (i % 4 === 1 && t + 0.034 < 1) {
-        const [px2, py2, pz2] = point2(t + 0.034), angle2 = a + 0.034 * tau2 * 5.15;
+        const [px2, py2, pz2] = point2(t + 0.034), angle2 = a + 0.034 * tau3 * 5.15;
         for (const loop of loops) cloth.part(loop, red, [px2, py2, pz2], [0.111, 0.111, 0.111], [0, angle2, 0]);
         for (const side of [-1, 1]) {
           cloth.part(cube, red, [px2 + side * 0.04 * Math.cos(angle2), py2 - 0.048, pz2 - side * 0.04 * Math.sin(angle2)], [0.042, 0.13, 0.011], [0, angle2, side * 0.43]);
@@ -18806,7 +19042,7 @@ var LynnRoom3D = (() => {
       }
     }
     for (let i = 0; i < 36; i++) {
-      const a = i * tau2 / 36;
+      const a = i * tau3 / 36;
       cloth.part(cube, i % 2 ? 7485476 : 8667692, polar(0.289, a, 0.184), [0.048, 0.34, 0.019], [0.193, a, 0]);
     }
     for (const y of [0.065, 0.306, 0.349]) {
@@ -18825,7 +19061,7 @@ var LynnRoom3D = (() => {
       lightPositions.push(...p);
     }
     for (let i = 0; i < 8; i++) {
-      const a = i * tau2 / 8, r = i % 2 ? 0.163 : 0.239;
+      const a = i * tau3 / 8, r = i % 2 ? 0.163 : 0.239;
       const p = [r * Math.cos(a) * Math.cos(angle), 2.56 + r * Math.sin(a), -r * Math.cos(a) * Math.sin(angle)];
       lights.part(ball, 16777215, p, [0.012, 0.012, 0.012]);
       lightPositions.push(...p);
@@ -18886,7 +19122,7 @@ var LynnRoom3D = (() => {
     underlay.castShadow = false;
     const track = workshop(group2, paint2);
     for (let i = 0; i < 72; i++) {
-      const angle = i * tau2 / 72;
+      const angle = i * tau3 / 72;
       track.part(cube, 5321256, polar(radius, angle, 0.017), [0.045, 0.026, 0.214], [0, angle, 0]);
     }
     track.finish();
@@ -18991,7 +19227,7 @@ var LynnRoom3D = (() => {
       if (!bulb.emissiveIntensity) return;
       clock = (clock + dt) % 34;
       const t = Math.max(0, clock - 8) / 26;
-      const angle = tau2 * t - Math.sin(t * tau2);
+      const angle = tau3 * t - Math.sin(t * tau3);
       train.rotation.y = start + angle;
       const crank = angle * Math.round(radius / wheel);
       rods.position.set(0.017 * Math.cos(crank), -0.017 * Math.sin(crank), 0);
@@ -20077,7 +20313,7 @@ var LynnRoom3D = (() => {
 
   // room-dusk.js
   var duration = 100;
-  var clamp2 = (value) => Math.max(0, Math.min(1, value));
+  var clamp3 = (value) => Math.max(0, Math.min(1, value));
   var standingEye = 1.63;
   var bottom = 5e-4;
   var top = 1710 / 2160 - 5e-4;
@@ -20113,12 +20349,12 @@ var LynnRoom3D = (() => {
   var upperForest = [288, 277, 279, 284, 291, 289, 276, 261, 241, 248, 230, 216, 215];
   var lowerForest = [383, 380, 382, 383, 380, 365, 345, 347, 355, 357, 366, 370, 361];
   function terrainWeight(uv) {
-    const col = clamp2((uv[0] - left) / (right - left)) * (upperForest.length - 1);
+    const col = clamp3((uv[0] - left) / (right - left)) * (upperForest.length - 1);
     const i = Math.min(Math.floor(col), upperForest.length - 2), t = col - i;
     const top2 = upperForest[i] + (upperForest[i + 1] - upperForest[i]) * t;
     const bottom2 = lowerForest[i] + (lowerForest[i + 1] - lowerForest[i]) * t;
     const row = (1 - uv[1] / (1710 / 2160)) * 720;
-    const blend = clamp2((row - top2) / (bottom2 - top2));
+    const blend = clamp3((row - top2) / (bottom2 - top2));
     return blend * blend * (3 - 2 * blend);
   }
   function valleyLayers(ray, eye) {
@@ -20213,7 +20449,7 @@ var LynnRoom3D = (() => {
     const [x1, y1] = ridge[Math.max(0, right2 - 1)], [x2, y2] = ridge[right2];
     const y = y1 + (y2 - y1) * (x - x1) / Math.max(1, x2 - x1);
     const clearance = valleyLatitude(elevation) - ridgeV(y);
-    const t = clamp2((clearance + 9e-3) / 0.02);
+    const t = clamp3((clearance + 9e-3) / 0.02);
     return t * t * (3 - 2 * t);
   }
   function valleyTerrain(canvasTexture2) {
@@ -20234,7 +20470,7 @@ var LynnRoom3D = (() => {
   }
   function mountDuskControl(tools2, saved, update, save) {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let phase = clamp2(Number(saved?.phase) || 0);
+    let phase = clamp3(Number(saved?.phase) || 0);
     let playing = !reduced && saved?.playing !== false && phase < 1;
     const control = document.createElement("div");
     control.className = "room-dusk-control";
@@ -20277,7 +20513,7 @@ var LynnRoom3D = (() => {
     }
     function seek() {
       playing = false;
-      phase = clamp2(Number(range.value) / 100);
+      phase = clamp3(Number(range.value) / 100);
       displayed = -1;
       paint2();
       persist();
@@ -20308,7 +20544,7 @@ var LynnRoom3D = (() => {
           range.disabled = play.disabled = true;
           displayed = -1;
         }
-        following = clamp2(value);
+        following = clamp3(value);
         paint2();
       },
       release() {
@@ -20321,7 +20557,7 @@ var LynnRoom3D = (() => {
       step(seconds2) {
         if (following !== null) return;
         if (!playing || !seconds2) return;
-        phase = clamp2(phase + seconds2 / duration);
+        phase = clamp3(phase + seconds2 / duration);
         if (phase === 1) {
           playing = false;
           displayed = -1;
@@ -22398,9 +22634,9 @@ var LynnRoom3D = (() => {
       }
       if (mode === "exhibit" && dialog) renderExhibits();
       if (mode === "private" && dialog) {
-        const field = dialog.querySelector("textarea");
-        if (field && field.dataset.dirty !== "true") field.value = ownNote();
-        if (field) field.disabled = !shared;
+        const field2 = dialog.querySelector("textarea");
+        if (field2 && field2.dataset.dirty !== "true") field2.value = ownNote();
+        if (field2) field2.disabled = !shared;
         const button = dialog.querySelector("[data-private-save]");
         if (button) {
           button.disabled = !shared;
@@ -22502,24 +22738,24 @@ var LynnRoom3D = (() => {
         const label2 = document.createElement("label");
         label2.textContent = "\u53EA\u6709\u81EA\u5DF1\u767B\u5F55\u540E\u53EF\u89C1\uFF08\u4E0D\u4F1A\u5370\u5728\u8D70\u5ECA\u4E0A\uFF09";
         label2.htmlFor = "room-private-note";
-        const field = document.createElement("textarea");
-        field.id = "room-private-note";
-        field.maxLength = 2400;
-        field.value = ownNote();
-        field.oninput = () => {
-          field.dataset.dirty = "true";
+        const field2 = document.createElement("textarea");
+        field2.id = "room-private-note";
+        field2.maxLength = 2400;
+        field2.value = ownNote();
+        field2.oninput = () => {
+          field2.dataset.dirty = "true";
         };
-        field.disabled = !shared || !corner;
+        field2.disabled = !shared || !corner;
         const save = document.createElement("button");
         save.textContent = "\u4FDD\u5B58\u6211\u7684\u4FBF\u7B7E";
         save.dataset.privateSave = "1";
         save.disabled = !shared || !corner;
         save.onclick = () => {
-          write({ kind: "note", text: field.value });
-          field.dataset.dirty = "false";
+          write({ kind: "note", text: field2.value });
+          field2.dataset.dirty = "false";
           save.textContent = "\u7B49\u5F85\u540C\u6B65";
         };
-        el.append(label2, field, save);
+        el.append(label2, field2, save);
       } else {
         const wall = document.createElement("div");
         wall.className = "room-corner-exhibits";
@@ -22850,17 +23086,17 @@ var LynnRoom3D = (() => {
       notes = dialog.querySelector(".room-board-notes");
       form = dialog.querySelector("form");
       stat = dialog.querySelector("[data-board-status]");
-      const field = form.querySelector("textarea");
-      field.value = draftText;
-      field.oninput = () => {
-        draftText = field.value;
+      const field2 = form.querySelector("textarea");
+      field2.value = draftText;
+      field2.oninput = () => {
+        draftText = field2.value;
       };
       form.onsubmit = (e) => {
         e.preventDefault();
-        const value = field.value.trim();
+        const value = field2.value.trim();
         if (!value) return;
         commit("note", value);
-        field.value = "";
+        field2.value = "";
         draftText = "";
       };
       const tools2 = dialog.querySelector(".room-board-tools");
@@ -24008,7 +24244,7 @@ var LynnRoom3D = (() => {
     dialog.setAttribute("aria-label", "\u9910\u540E\u5C0F\u7B3A");
     dialog.innerHTML = '<form method="dialog"><button aria-label="\u5173\u95ED\u9910\u540E\u5C0F\u7B3A">\u5173\u95ED</button></form><small>LYNN & DAVID \xB7 \u53A8\u623F\u624B\u8BB0</small><h3>\u9910\u540E\u5C0F\u7B3A</h3><p data-caption></p><section hidden><fieldset><legend>\u8FD9\u9053\u83DC\u4F60\u7ED9\u51E0\u661F\uFF1F</legend></fieldset><label>\u7559\u53E5\u8BDD\uFF08\u9009\u586B\uFF09<textarea rows="3" placeholder="\u6BD4\u5982\uFF1A\u559C\u6B22\u8C46\u8150\u714E\u8106\u7684\u90A3\u4E00\u9762\u3002"></textarea></label><button type="button" data-save>\u4FDD\u5B58\uFF0C\u7ED9\u5BF9\u65B9\u770B</button></section><p role="status"></p><div data-log></div>';
     stage.append(dialog);
-    const q = (s) => dialog.querySelector(s), status = q("[role=status]"), field = q("fieldset"), note = q("textarea"), log2 = q("[data-log]"), save = q("[data-save]");
+    const q = (s) => dialog.querySelector(s), status = q("[role=status]"), field2 = q("fieldset"), note = q("textarea"), log2 = q("[data-log]"), save = q("[data-save]");
     const key = "lynn:kitchen:journal:" + role + ":", read = (k) => {
       try {
         return JSON.parse(localStorage.getItem(key + k));
@@ -24026,7 +24262,7 @@ var LynnRoom3D = (() => {
     const request = (method, body) => api2(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const idKey = (r) => r.cook + ":" + r.id;
     const title = (r) => r.title || dishName2(r.dish);
-    const score = () => Number(field.querySelector(":checked")?.value) || 0;
+    const score = () => Number(field2.querySelector(":checked")?.value) || 0;
     function draft() {
       if (chosen) put("draft:" + idKey(chosen), { stars: score(), comment: note.value });
     }
@@ -24036,15 +24272,15 @@ var LynnRoom3D = (() => {
       r.name = "kitchen-tasting-stars";
       r.value = n;
       l.append(r, n + " \u661F");
-      field.append(l);
+      field2.append(l);
     }
-    field.onchange = note.oninput = draft;
+    field2.onchange = note.oninput = draft;
     function select(r) {
       chosen = r;
       const d = read("draft:" + idKey(r)) || r;
       q("section").hidden = false;
       q("[data-caption]").textContent = "\u7ED9\u300A" + title(r) + "\u300B\u7559\u4E00\u5F20\u9910\u540E\u5C0F\u7B3A\u3002";
-      for (const input of field.querySelectorAll("input")) input.checked = Number(input.value) === d.stars;
+      for (const input of field2.querySelectorAll("input")) input.checked = Number(input.value) === d.stars;
       note.value = d.comment || "";
       status.textContent = "";
       save.disabled = false;
@@ -24178,7 +24414,7 @@ var LynnRoom3D = (() => {
   }
 
   // kitchen-food.js
-  var clamp3 = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  var clamp4 = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   var foods = ["tomato", "egg", "noodles", "chili", "mushroom", "scallion", "shrimp", "tofu", "corn", "peas", "salmon"];
   var pieceKey = /^piece-(?:(chili|mushroom|scallion|tofu|salmon)-)?(?:origin(?:-[0-9]+)?|[0-9]+-[0-9]+-[0-9]+)$/;
   var glazeFoods = Object.freeze(["salmon", "tofu", "mushroom"]);
@@ -24200,10 +24436,10 @@ var LynnRoom3D = (() => {
     return out;
   }
   function coatSurface(previous, contact, soyShare, dt, kind) {
-    const grip = 1 - Math.exp(-clamp3(dt, 0, 0.06) * (kind === "mushroom" ? 6.2 : 4.5) * clamp3(contact, 0, 1));
+    const grip = 1 - Math.exp(-clamp4(dt, 0, 0.06) * (kind === "mushroom" ? 6.2 : 4.5) * clamp4(contact, 0, 1));
     const old = previous?.[0] || 0, stain = previous?.[1] || 0;
     const next = old + (1 - old) * grip;
-    return [next, stain + (clamp3(soyShare, 0, 1) - stain) * grip];
+    return [next, stain + (clamp4(soyShare, 0, 1) - stain) * grip];
   }
   function cleanCook(v) {
     const out = {};
@@ -24214,16 +24450,16 @@ var LynnRoom3D = (() => {
   }
   var seconds = { salmon: 8.9, shrimp: 5.7, egg: 4.4, tofu: 10, mushroom: 7.4, tomato: 7, corn: 6.2, peas: 5.7, noodles: 9, chili: 4.8, scallion: 3.8 };
   function warmPortion(pair, kind, temp, wet, dt, thickness = 1) {
-    const t = Math.min(0.12, Math.max(0, dt)), flux = clamp3((temp - 43) / 54, 0, 1.85);
-    pair[0] = clamp3(pair[0] + t * flux / (seconds[kind] || 8) / clamp3(thickness, 0.46, 1.35));
-    if (!wet && pair[0] > 0.57 && temp > 121) pair[1] = clamp3(pair[1] + t * clamp3((temp - 121) / 75, 0, 1.4) / 13);
+    const t = Math.min(0.12, Math.max(0, dt)), flux = clamp4((temp - 43) / 54, 0, 1.85);
+    pair[0] = clamp4(pair[0] + t * flux / (seconds[kind] || 8) / clamp4(thickness, 0.46, 1.35));
+    if (!wet && pair[0] > 0.57 && temp > 121) pair[1] = clamp4(pair[1] + t * clamp4((temp - 121) / 75, 0, 1.4) / 13);
     return pair;
   }
   function moveMorsel(b, flow, wet, dt) {
-    const t = clamp3(dt, 0, 0.08), d = Math.hypot(b.x - flow.x, b.z - flow.z);
+    const t = clamp4(dt, 0, 0.08), d = Math.hypot(b.x - flow.x, b.z - flow.z);
     const k = flow.brush ? Math.max(0, 1 - d / (wet ? 0.14 : 0.087)) : 0;
     const grain = b.kind === "peas" || b.kind === "corn", block = b.kind === "tofu";
-    const size2 = clamp3((b.radius || 0.02) / 0.023, 0.4, 1.8);
+    const size2 = clamp4((b.radius || 0.02) / 0.023, 0.4, 1.8);
     const mobility = (block ? 0.63 : grain ? 1.35 : b.kind === "noodles" ? 0.74 : 1) / Math.sqrt(size2);
     const damping = (wet ? 3.6 : grain ? 5 : 8) / mobility, drag = Math.exp(-t * damping);
     const impulse = (1 - drag) / damping, dx = ((flow.dx || 0) * k * 2.6 - (wet ? flow.speed * b.z * 0.9 : 0)) * mobility, dz = ((flow.dz || 0) * k * 2.6 + (wet ? flow.speed * b.x * 0.9 : 0)) * mobility;
@@ -24431,7 +24667,7 @@ var LynnRoom3D = (() => {
   }
 
   // room-kitchen-sizzle.js
-  var clamp4 = MathUtils.clamp;
+  var clamp5 = MathUtils.clamp;
   var fract = (x) => x - Math.floor(x);
   var rim = 0.156;
   var ringCount = 26;
@@ -24482,7 +24718,7 @@ var LynnRoom3D = (() => {
         return;
       }
       const heat = MathUtils.smoothstep(temperature, 113, 177);
-      const desired = heat * (0.24 + 0.76 * clamp4(sources.length / 5, 0, 1));
+      const desired = heat * (0.24 + 0.76 * clamp5(sources.length / 5, 0, 1));
       amount += (desired - amount) * (1 - Math.exp(-dt * (desired > amount ? 8 : 4)));
       if (amount < 0.018) {
         hide();
@@ -24507,7 +24743,7 @@ var LynnRoom3D = (() => {
         rings.setMatrixAt(i, o.matrix);
       }
       rings.instanceMatrix.needsUpdate = true;
-      drops.count = reducedMotion ? 0 : Math.round(beadCount * amount * clamp4((agitation - 0.13) * 1.7, 0, 0.85));
+      drops.count = reducedMotion ? 0 : Math.round(beadCount * amount * clamp5((agitation - 0.13) * 1.7, 0, 0.85));
       drops.material.opacity = 0.32 + 0.19 * amount;
       for (let i = 0; i < drops.count; i++) {
         const seed = fract(0.21 + i * 0.75487), src = sources[i % sources.length], life = fract(seconds2 * (2.2 + seed * 0.7) + i * 0.381);
@@ -24526,7 +24762,7 @@ var LynnRoom3D = (() => {
   }
 
   // room-kitchen-sauce.js
-  var clamp5 = MathUtils.clamp;
+  var clamp6 = MathUtils.clamp;
   function bloomTexture() {
     const c = document.createElement("canvas");
     c.width = c.height = 128;
@@ -24577,8 +24813,8 @@ var LynnRoom3D = (() => {
         reset();
         return { center: dryCenter, freshSoy: 0, freshVinegar: 0 };
       }
-      const speed = flow.brush ? clamp5(Math.hypot(flow.dx, flow.dz) * 1.1, 0, 1) : 0;
-      const drift = clamp5((0.14 + Math.abs(flow.speed || 0) * 0.08 + speed * 0.2) * dt, 0, 1);
+      const speed = flow.brush ? clamp6(Math.hypot(flow.dx, flow.dz) * 1.1, 0, 1) : 0;
+      const drift = clamp6((0.14 + Math.abs(flow.speed || 0) * 0.08 + speed * 0.2) * dt, 0, 1);
       dryCenter.multiplyScalar(Math.exp(-dt * (0.025 + speed * 1.05)));
       for (const [index, b] of layers.entries()) {
         const amount = amounts[b.kind];
@@ -24595,17 +24831,17 @@ var LynnRoom3D = (() => {
         }
         b.mass = Math.min(amount, b.mass) * Math.exp(-dt * (0.46 + speed * 1.35));
         b.spread = Math.min(0.12, b.spread + dt * (0.019 + speed * 0.038));
-        b.point.multiplyScalar(1 - drift).rotateAround({ x: 0, y: 0 }, clamp5((flow.speed || 0) * dt * 0.21, -0.11, 0.11));
+        b.point.multiplyScalar(1 - drift).rotateAround({ x: 0, y: 0 }, clamp6((flow.speed || 0) * dt * 0.21, -0.11, 0.11));
         const node = b.node;
         node.visible = water && b.mass > 0.026;
         if (!node.visible) continue;
-        const radius = clamp5(0.023 + 0.023 * Math.sqrt(b.mass) + b.spread, 0.025, 0.175);
+        const radius = clamp6(0.023 + 0.023 * Math.sqrt(b.mass) + b.spread, 0.025, 0.175);
         const maxDist = Math.max(0.013, 0.149 - radius * 0.58);
         if (b.point.lengthSq() > maxDist ** 2) b.point.setLength(maxDist);
         node.position.set(b.point.x, level + 18e-4 + index * 35e-5, b.point.y);
         node.scale.set(radius, radius * (0.68 + speed * 0.16), 1);
         node.rotation.z = b.spread * 5.4;
-        node.material.opacity = clamp5(b.mass / (1.1 + b.mass) * (0.68 - b.spread * 2.7), 0, 0.41);
+        node.material.opacity = clamp6(b.mass / (1.1 + b.mass) * (0.68 - b.spread * 2.7), 0, 0.41);
       }
       return { center: dryCenter, freshSoy: layers[0].mass, freshVinegar: layers[1].mass };
     }
@@ -25582,7 +25818,7 @@ var LynnRoom3D = (() => {
   var kerf = 85e-5;
   var cross = (a, b) => a[0] * b[1] - a[1] * b[0];
   var diff = (a, b) => [a[0] - b[0], a[1] - b[1]];
-  var clamp6 = (v, min, max) => Math.max(min, Math.min(max, v));
+  var clamp7 = (v, min, max) => Math.max(min, Math.min(max, v));
   var dist = (a, b) => Math.hypot(...diff(a, b));
   var ringArea = (ring2) => Math.abs(ring2.reduce((a, p, i) => a + cross(p, ring2[(i + 1) % ring2.length]), 0)) * 0.5;
   function polygonArea(poly) {
@@ -25687,7 +25923,7 @@ var LynnRoom3D = (() => {
   function fishFlakeParts(entry) {
     const [xr, zr] = [0, 1].map((i) => entry.poly[0].map((p) => p[i]));
     const x = (Math.min(...xr) + Math.max(...xr)) * 0.5, z = (Math.min(...zr) + Math.max(...zr)) * 0.5;
-    const a = 0.61, xx = 0.23 * Math.cos(a), zz = 0.23 * Math.sin(a), bound = (n) => clamp6(n, -0.47, 0.47);
+    const a = 0.61, xx = 0.23 * Math.cos(a), zz = 0.23 * Math.sin(a), bound = (n) => clamp7(n, -0.47, 0.47);
     const split = cutPieces([entry.poly], [bound(x - xx), bound(z - zz), x, z, bound(x + xx), bound(z + zz)]);
     if (split.length !== 2 || split.some((p) => polygonArea(p) < 36e-5)) return [entry];
     return split.map((poly, i) => ({ ...entry, poly, id: entry.id + "~" + i, cookFrom: entry.id }));
@@ -25705,19 +25941,19 @@ var LynnRoom3D = (() => {
     const d = diff(point2, prev), dist2 = Math.hypot(...d);
     if (dist2 < 15e-4 || dist2 > 0.15) return 0;
     const signed = cross(prev, point2) / (simmer.r * simmer.r);
-    flow.speed = clamp6(flow.speed * 0.92 + signed * 6.4, -9, 9);
-    flow.dx = clamp6(flow.dx * 0.72 + d[0] * 13, -1, 1);
-    flow.dz = clamp6(flow.dz * 0.72 + d[1] * 13, -1, 1);
-    flow.ripple = clamp6(flow.ripple * 0.8 + dist2 * 5.6, 0, 1);
+    flow.speed = clamp7(flow.speed * 0.92 + signed * 6.4, -9, 9);
+    flow.dx = clamp7(flow.dx * 0.72 + d[0] * 13, -1, 1);
+    flow.dz = clamp7(flow.dz * 0.72 + d[1] * 13, -1, 1);
+    flow.ripple = clamp7(flow.ripple * 0.8 + dist2 * 5.6, 0, 1);
     flow.rippleAge = 0;
-    flow.strength = clamp6(flow.strength + dist2, 0, 100);
+    flow.strength = clamp7(flow.strength + dist2, 0, 100);
     return dist2;
   }
   function releaseSpoon(flow) {
     flow.brush = null;
   }
   function stepWater(flow, dt) {
-    dt = clamp6(dt, 0, 0.06);
+    dt = clamp7(dt, 0, 0.06);
     flow.angle += flow.speed * dt;
     flow.speed *= Math.exp(-1.72 * dt);
     flow.dx *= Math.exp(-4.3 * dt);
@@ -25733,7 +25969,7 @@ var LynnRoom3D = (() => {
   }
   function panWave(flow, x, z, level = simmer.water) {
     const amplitude = level < simmer.water ? 0.54 : 0.87;
-    return clamp6(
+    return clamp7(
       waterHeight(flow, x, z) * amplitude,
       simmer.bottom + 3e-3 - level,
       simmer.rim - 0.012 - level
@@ -25742,8 +25978,8 @@ var LynnRoom3D = (() => {
   function floorLanding(point2) {
     if (!Array.isArray(point2) || point2.length !== 2 || !point2.every(Number.isFinite)) return null;
     let [x, z] = point2;
-    x = clamp6(x, -2.73, 2.73);
-    z = clamp6(z, -1.49, 2.98);
+    x = clamp7(x, -2.73, 2.73);
+    z = clamp7(z, -1.49, 2.98);
     if (x > -0.15 && x < 2.15 && z > -0.39 && z < 1.16) {
       const exits = [[-0.16, z], [2.16, z], [x, -0.4], [x, 1.17]];
       [x, z] = exits.reduce((a, b) => dist([x, z], a) <= dist([x, z], b) ? a : b);
@@ -25751,7 +25987,7 @@ var LynnRoom3D = (() => {
     return [x, z].map((n) => Number(n.toFixed(3)) || 0);
   }
   function makeDrop(height, restitution) {
-    const gravity = 9.81, bounce = clamp6(restitution, 0, 0.45);
+    const gravity = 9.81, bounce = clamp7(restitution, 0, 0.45);
     const impact = Math.sqrt(2 * Math.max(0, height) / gravity);
     let launch = gravity * impact * bounce;
     const rebounds = [];
@@ -25777,14 +26013,14 @@ var LynnRoom3D = (() => {
     return { temperature: 22, steam: 0, boil: 0, wasWet: false };
   }
   function stepThermal(sim, { heat = 0, water = false, oil = false, food = false }, delta) {
-    const dt = clamp6(delta, 0, 0.08), level = clamp6(Math.round(heat) || 0, 0, 3);
+    const dt = clamp7(delta, 0, 0.08), level = clamp7(Math.round(heat) || 0, 0, 3);
     if (water && !sim.wasWet) sim.temperature = 22 + Math.max(0, sim.temperature - 22) * 0.22;
     sim.wasWet = water;
     const target = water ? [22, 92, 100, 102][level] : [22, 103, 168, 215][level];
     const rate = level === 0 ? water ? 0.12 : 0.18 : water ? 0.128 + level * 0.067 : 0.19 + level * 0.055;
     sim.temperature += (target - sim.temperature) * (1 - Math.exp(-rate * dt));
-    sim.boil = water ? clamp6((sim.temperature - 84) / 16, 0, 1) : 0;
-    const mist = water ? clamp6((sim.temperature - 65) / 34, 0, 0.95) : oil && food ? clamp6((sim.temperature - 92) / 120, 0, 0.63) : 0;
+    sim.boil = water ? clamp7((sim.temperature - 84) / 16, 0, 1) : 0;
+    const mist = water ? clamp7((sim.temperature - 65) / 34, 0, 0.95) : oil && food ? clamp7((sim.temperature - 92) / 120, 0, 0.63) : 0;
     sim.steam += (mist - sim.steam) * (1 - Math.exp(-2.7 * dt));
     return sim;
   }
@@ -28371,8 +28607,8 @@ var LynnRoom3D = (() => {
     nameplate(bg, "\u8D70\u5ECA", -0.63, 2.04, 3.43, 0.27, 0.093).rotation.y = Math.PI;
     box(bg, 6.49, 0.12, 6.96, color2(14866140), 0, 3.12, 0.22, false);
     for (const x of [-3.09, 3.09]) box(bg, 0.065, 0.14, 6.7, shadow, x, 0.07, 0.23, false);
-    const tile = mesh(bg, new PlaneGeometry(4.5, 1.02), color2(16776440, { map: backsplash(), roughness: 0.52 }), 0.56, 1.46, -2.976, false);
-    tile.castShadow = false;
+    const tile2 = mesh(bg, new PlaneGeometry(4.5, 1.02), color2(16776440, { map: backsplash(), roughness: 0.52 }), 0.56, 1.46, -2.976, false);
+    tile2.castShadow = false;
     const cabinets = group(scene, 0, 0, 0);
     soft(cabinets, 4.58, 0.7, 1.12, 0.017, shadow, 0.55, 0.391, -2.43);
     box(cabinets, 1.78, 0.17, 1.1, shadow, -0.84, 0.805, -2.43);
@@ -30427,7 +30663,7 @@ var LynnRoom3D = (() => {
     ui.insertAdjacentHTML("beforeend", '<button type="button" data-guide-open>\u6599\u7406\u6307\u5F15</button><section class="kitchen-guide" aria-label="\u756A\u8304\u7092\u86CB\u4E0A\u624B\u6307\u5F15" hidden><strong></strong><p></p><div class="kitchen-guide-actions"><button type="button" data-guide-action></button><button type="button" data-guide-skip>\u8DF3\u8FC7</button></div></section><i class="kitchen-guide-mark" aria-hidden="true" hidden></i><div class="kitchen-near" aria-label="\u9644\u8FD1\u53EF\u64CD\u4F5C\u7269\u4EF6" hidden><button type="button" data-near-action></button></div><p data-status role="status" hidden></p>');
     stage.append(ui);
     const find = (s) => ui.querySelector(s);
-    const table = find("aside.kitchen-table"), field = table.querySelector("textarea"), netStatus = find("[data-kitchen-net]"), hint = find(".kitchen-hint"), setdown = find("[data-setdown]");
+    const table = find("aside.kitchen-table"), field2 = table.querySelector("textarea"), netStatus = find("[data-kitchen-net]"), hint = find(".kitchen-hint"), setdown = find("[data-setdown]");
     const naming = find("form"), dishInput = find("[data-dish-title]"), nameButton = find("[data-name-dish]");
     const guide = find(".kitchen-guide"), guideOpen = find("[data-guide-open]"), guideAction = find("[data-guide-action]"), guideSkip = find("[data-guide-skip]"), mark = find(".kitchen-guide-mark"), closeAction = find("[data-near-action]"), cookingStatus = find("[data-status]");
     const sceneFrame = stage.closest(".monster-room");
@@ -30641,7 +30877,7 @@ var LynnRoom3D = (() => {
       deskNote = "";
       deskRoom = role;
       servedAt = 0;
-      field.value = "";
+      field2.value = "";
       save();
     }
     function renderDelivery() {
@@ -30794,9 +31030,9 @@ var LynnRoom3D = (() => {
       closeName();
       show("\u9910\u7897\u6536\u597D\u4E86\uFF0C\u53EF\u4EE5\u5F00\u65B0\u4E00\u9505\u3002");
     };
-    field.value = note;
-    field.oninput = () => {
-      note = field.value;
+    field2.value = note;
+    field2.oninput = () => {
+      note = field2.value;
       save();
     };
     const label2 = (id2) => isPiece(id2) ? labels[pieceKind(id2)] + "\u5757" : labels[id2] || "\u9910\u684C";
@@ -32902,11 +33138,11 @@ var LynnRoom3D = (() => {
     roomPreferences.set(id2, preferences);
     return preferences;
   }
-  function storeRoomPreferences(theme, preferences, field) {
+  function storeRoomPreferences(theme, preferences, field2) {
     const key = "lynn.room.settings.v1:" + (theme || "everyday");
     try {
       const saved = JSON.parse(localStorage.getItem(key) || "null");
-      localStorage.setItem(key, JSON.stringify({ ...preferences, ...saved, [field]: preferences[field] }));
+      localStorage.setItem(key, JSON.stringify({ ...preferences, ...saved, [field2]: preferences[field2] }));
     } catch (_) {
     }
   }
