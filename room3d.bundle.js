@@ -19138,15 +19138,7 @@ var LynnRoom3D = (() => {
     cloth.finish();
     const bulbs = lights.finish();
     bulbs[0].castShadow = false;
-    const map = canvasTexture2(64, 64, (ctx, w, h) => {
-      const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-      g.addColorStop(0, "#fffce1");
-      g.addColorStop(0.17, "rgba(255,208,106,.8)");
-      g.addColorStop(0.48, "rgba(255,156,54,.26)");
-      g.addColorStop(1, "rgba(255,143,50,0)");
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, w, h);
-    });
+    const map = lightMap(canvasTexture2);
     const points = new BufferGeometry();
     points.setAttribute("position", new Float32BufferAttribute(lightPositions, 3));
     const halo = new Points(points, new PointsMaterial({ size: 0.24, map, color: 16768916, transparent: true, opacity: 0.7, depthWrite: false, blending: AdditiveBlending }));
@@ -19319,6 +19311,57 @@ var LynnRoom3D = (() => {
     bronze.finish();
     bows.finish();
     return lit.finish();
+  }
+  function balconyLights(room, right2, z, canvasTexture2) {
+    const wire = [], centres = [], socket = new Matrix4();
+    const caps = new InstancedMesh(
+      new CylinderGeometry(0.013, 0.016, 0.033, 8),
+      new MeshStandardMaterial({ color: 7623225, roughness: 0.52, metalness: 0.32 }),
+      60
+    );
+    const glass = new InstancedMesh(
+      new SphereGeometry(0.021, 12, 8),
+      new MeshBasicMaterial({ color: 16769704 }),
+      60
+    );
+    for (let i = 0; i <= 120; i++) {
+      const x = right2 * (i / 60 - 1), t = i % 12 / 12;
+      const y = 0.925 - 0.69 * t * (1 - t);
+      wire.push(V(x, y, z - 0.06));
+      if (i % 2 === 0) continue;
+      const n = (i - 1) / 2;
+      caps.setMatrixAt(n, socket.makeTranslation(x, y - 0.015, z - 0.06));
+      glass.setMatrixAt(n, socket.makeScale(1, 1.44, 1).setPosition(x, y - 0.054, z - 0.06));
+      glass.setColorAt(n, new Color(n % 3 === 0 ? 16763795 : 16775661));
+      centres.push(x, y - 0.054, z - 0.06);
+    }
+    const cord = new Mesh(
+      new TubeGeometry(new CatmullRomCurve3(wire), 180, 6e-3, 5, false),
+      new MeshStandardMaterial({ color: 2766901, roughness: 0.91 })
+    );
+    const dots = new BufferGeometry();
+    dots.setAttribute("position", new Float32BufferAttribute(centres, 3));
+    const glow = new Points(dots, new PointsMaterial({
+      size: 0.32,
+      map: lightMap(canvasTexture2),
+      color: 16763777,
+      opacity: 0.58,
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending
+    }));
+    room.add(cord, caps, glass, glow);
+  }
+  function lightMap(canvasTexture2) {
+    return canvasTexture2(64, 64, (ctx, w, h) => {
+      const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, "#fffce1");
+      g.addColorStop(0.17, "rgba(255,208,106,.8)");
+      g.addColorStop(0.48, "rgba(255,156,54,.26)");
+      g.addColorStop(1, "rgba(255,143,50,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+    });
   }
 
   // room-reading-corner.js
@@ -32399,7 +32442,7 @@ var LynnRoom3D = (() => {
     const balcony = new Group();
     balcony.position.y = 0.105;
     room.add(balcony);
-    buildBalcony(balcony, metal, skyLight === exterior.snow || skyLight.snowCover);
+    buildBalcony(balcony, metal, skyLight === exterior.snow || skyLight.snowCover, skyLight === exterior.snow);
     const glass = sharedGlass || new MeshPhysicalMaterial({
       color: 16054266,
       transparent: true,
@@ -32451,7 +32494,7 @@ var LynnRoom3D = (() => {
     for (const z of [4.48, 4.56]) box2(room, [width, 0.014, 0.014], hardware, [center2, 0.033, z]).castShadow = false;
     return { glass, door };
   }
-  function buildBalcony(room, metal, snowy) {
+  function buildBalcony(room, metal, snowy, christmas) {
     const width = 14.8, back = 4.64, front = 7.22;
     const depth = front - back, middle = (front + back) / 2;
     const stone2 = material(10128256, { roughness: 0.91 });
@@ -32474,6 +32517,7 @@ var LynnRoom3D = (() => {
     }
     run(0.98, 0.055, 0.077, rail, 0.011);
     for (const y of [0.59, 0.25]) run(y, 0.03, 0.033, rail, 4e-3);
+    if (christmas) balconyLights(room, right2, railZ, canvasTexture);
     if (snowy) {
       const snow = material(14608110, { roughness: 0.98 });
       box2(room, [width - 0.034, 0.034, depth - 0.028], snow, [0, -0.057, middle]);

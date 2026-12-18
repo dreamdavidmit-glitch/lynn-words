@@ -8,6 +8,9 @@
   let music = null;
   let musicArmed = false;
   const DAYS = {
+    21: {stage:'week',label:'12 / 21 · 初雪',salutation:'圣诞周到了',name:'Lynn',title:'第一盏灯，留给你点亮',blessing:'窗外的小镇落了雪，树下的小火车也准备出发了。',signOff:'忙完了，来听听雪落下的声音。'},
+    22: {stage:'week',label:'12 / 22 · 冬至',salutation:'冬至快乐',name:'Lynn',title:'最长的夜，亮着暖暖的灯',blessing:'冬至记得吃点热乎的。过了今晚，白天就一点点变长了。',signOff:'愿你今天手心暖暖，心里也暖暖。'},
+    23: {stage:'week',label:'12 / 23 · 圣诞前奏',salutation:'冬日快乐',name:'Lynn',title:'明晚，有一颗平安果',blessing:'平安果已经包好了。今晚先去阳台看看，山谷里的灯亮了几盏？',signOff:'明天再来拆礼物吧。'},
     24: {stage:'eve',label:'12 / 24 · 平安夜',salutation:'平安夜快乐',name:'童雯凌',title:'今晚，先把平安送给你',blessing:'愿你今晚有热饮、有好梦，也有人把你的平安认真放在心上。',signOff:'平安果已经准备好，只等你收下。'},
     25: {stage:'day',label:'12 / 25 · CHRISTMAS DAY',salutation:'圣诞快乐',name:'Lynn',title:'圣诞节，愿快乐准时抵达',blessing:'愿你的冬天被喜欢的事、想见的人和越来越熟的单词填满。',signOff:'今天可以认真背词，也可以认真开心。'},
     26: {stage:'week',label:'12 / 26 · 圣诞周',salutation:'冬日快乐',name:'童雯凌',title:'把昨天的快乐，再留久一点',blessing:'愿圣诞节过去以后，温暖没有立刻散场，好心情继续陪你向前。',signOff:'节日会过去，认真生活的光不会。'},
@@ -29,7 +32,7 @@
     if (value === 'day') return 25;
     if (value === 'week') return 27;
     const n = Number(value);
-    return Number.isInteger(n) && n >= 24 && n <= 30 ? n : null;
+    return Number.isInteger(n) && Object.hasOwn(DAYS,n) ? n : null;
   }
   function effectiveDate(date) {
     if (date instanceof Date) return date;
@@ -40,8 +43,11 @@
   function info(date) {
     const actual = effectiveDate(date), value = parts(actual), content = value.month === 12 ? DAYS[value.day] : null;
     if (!content) return null;
+    const special=value.year===2026;
+    if(special ? value.day>28 : value.day<24)return null;
+    const last=special&&value.day===28 ? {label:'12 / 28 · 圣诞周最后一天',signOff:'明天收起彩灯，祝福留给你。'} : {};
     const key = `${value.year}-12-${String(value.day).padStart(2,'0')}`;
-    return {active:true,...content,year:value.year,day:value.day,key,welcomeKey:previewDay()?`preview-${key}`:key,date:actual,dateLabel:new Intl.DateTimeFormat('zh-CN',{timeZone:TIME_ZONE,month:'long',day:'numeric',weekday:'long'}).format(actual),mascot:'assets/christmas/lynn-mascot-christmas.png'};
+    return {active:true,...content,...last,year:value.year,day:value.day,key,welcomeKey:previewDay()?`preview-${key}`:key,date:actual,dateLabel:new Intl.DateTimeFormat('zh-CN',{timeZone:TIME_ZONE,month:'long',day:'numeric',weekday:'long'}).format(actual),mascot:'assets/christmas/lynn-mascot-christmas.png'};
   }
   function topGreeting(date) {
     const season = info(date);
@@ -57,7 +63,7 @@
   }
   function receiveApple(date) {
     const season = info(date);
-    if (!season || hasApple(season.date)) return false;
+    if (!season || season.day<24 || hasApple(season.date)) return false;
     try { root.localStorage?.setItem(appleKey(season.year), 'received'); } catch (_) {}
     return true;
   }
@@ -128,20 +134,30 @@
     root.document.addEventListener('pointerdown', resume, {once:true,capture:true});
     root.document.addEventListener('keydown', resume, {once:true,capture:true});
   }
-  function focusLine(stats, settings = {}) {
-    if (!stats) return '先挑一本词本，和小紫怪一起拆开今天的第一份学习礼物。';
-    if (stats.due > 0) return `先复习 ${stats.due} 个到期词，再放心拆开今天的新词礼物。`;
-    const target = Math.max(1, Number(settings.dailyTarget) || 20);
-    if (stats.newToday >= target) return `今天的 ${target} 个新词已经完成，这份圣诞周进度可以安心打勾。`;
-    return `今天已经认识 ${stats.newToday} 个新词，再完成一小组就离目标更近了。`;
-  }
-  function banner(stats, settings) {
+  function banner() {
     const season = info();
     if (!season) return '';
     const received = hasApple(season.date);
     const playing = isMusicPlaying();
-    return `<section class="christmas-card christmas-card--${season.stage}" aria-labelledby="christmas-title"><img class="christmas-card__garland" src="assets/christmas/pieces/garland-lights.png" alt="" aria-hidden="true"><div class="christmas-card__copy"><div class="christmas-card__tools"><span class="christmas-card__tag">${season.label}</span><button type="button" class="christmas-music ${playing?'is-playing':''}" data-action="christmas-music" aria-pressed="${playing}"><span aria-hidden="true">${playing?'⏸':'♫'}</span>${playing?'暂停圣诞音乐':'播放圣诞音乐'}</button></div><h2 id="christmas-title">${season.title}</h2><p class="christmas-card__blessing">${season.blessing}</p><p class="christmas-card__focus">${focusLine(stats,settings)}</p></div><div class="christmas-card__aside"><div class="christmas-card__scene" aria-hidden="true"><span class="christmas-card__star">✦</span><img class="christmas-card__tree" src="assets/christmas/christmas-tree.png" alt=""><span class="christmas-card__snow snow-a">❄</span><span class="christmas-card__snow snow-b">❅</span></div><div class="christmas-apple ${received?'is-received':''}"><span class="christmas-apple__fruit" aria-hidden="true">🍎</span><div><strong>${received?'平安果已送达':'有人给你留了一颗平安果'}</strong><p>${received?'愿你新的一年也平平安安、顺顺利利。':'从平安夜开始都可以收下，只送一次，但祝福一直有效。'}</p></div>${received?'<span class="christmas-apple__check" aria-label="已收下">✓</span>':'<button type="button" class="btn christmas-apple__button" data-action="christmas-apple">收下平安果</button>'}</div></div></section>`;
+    const apple=season.day>=24?`<div class="christmas-apple ${received?'is-received':''}"><span class="christmas-apple__fruit" aria-hidden="true">🍎</span><div><strong>${received?'平安果已送达':'有人给你留了一颗平安果'}</strong><p>${received?'愿你新的一年也平平安安、顺顺利利。':'从平安夜开始都可以收下，只送一次，但祝福一直有效。'}</p></div>${received?'<span class="christmas-apple__check" aria-label="已收下">✓</span>':'<button type="button" class="btn christmas-apple__button" data-action="christmas-apple">收下平安果</button>'}</div>`:'';
+    const key='lynn:room-invite:'+(previewDay()?'preview:':'')+season.year;
+    let remind=true;
+    try{remind=!root.localStorage?.getItem(key);}catch(_){}
+    const invitation=`<div class="fir-invite" data-invite="${key}">
+      ${remind?'<p role="status">Lynn，圣诞房间换好装啦！记得进去看看圣诞树和阳台的灯串。</p>':''}
+      <button type="button" data-space="room">进入圣诞房间　→</button>
+      ${remind?'<button type="button" data-dismiss-invite>知道啦</button>':''}
+    </div>`;
+    return `<section class="christmas-card christmas-card--${season.stage} ${apple?"has-fruit":""}" aria-labelledby="christmas-title"><img class="christmas-card__garland" src="assets/christmas/pieces/garland-lights.png" alt="" aria-hidden="true"><div class="christmas-card__copy"><div class="christmas-card__tools"><span class="christmas-card__tag">${season.label}</span><button type="button" class="christmas-music ${playing?'is-playing':''}" data-action="christmas-music" aria-pressed="${playing}"><span aria-hidden="true">${playing?'⏸':'♫'}</span>${playing?'暂停圣诞音乐':'播放圣诞音乐'}</button></div><h2 id="christmas-title">${season.title}</h2><p class="christmas-card__blessing">${season.blessing}</p>${invitation}</div><div class="christmas-card__aside"><div class="christmas-card__scene" aria-hidden="true"><span class="christmas-card__star">✦</span><img class="christmas-card__tree" src="assets/christmas/christmas-tree.png" alt=""><span class="christmas-card__snow snow-a">❄</span><span class="christmas-card__snow snow-b">❅</span></div>${apple}</div></section>`;
   }
+  root.document?.addEventListener('click',event=>{
+    const button=event.target.closest?.('[data-invite] button');
+    if(!button)return;
+    const invite=button.closest('[data-invite]');
+    try{root.localStorage?.setItem(invite.dataset.invite,'seen');}catch(_){}
+    invite.querySelector('p')?.remove();
+    invite.querySelector('[data-dismiss-invite]')?.remove();
+  });
   function apply(date) {
     const season = info(date);
     if (!root.document) return season;

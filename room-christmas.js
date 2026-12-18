@@ -142,11 +142,7 @@ export function dressFir(group,{material,addMesh,canvasTexture},bulb,david){
   }
   ornaments.finish();cloth.finish();
   const bulbs=lights.finish();bulbs[0].castShadow=false;
-  const map=canvasTexture(64,64,(ctx,w,h)=>{
-    const g=ctx.createRadialGradient(32,32,0,32,32,32);
-    g.addColorStop(0,'#fffce1');g.addColorStop(.17,'rgba(255,208,106,.8)');g.addColorStop(.48,'rgba(255,156,54,.26)');g.addColorStop(1,'rgba(255,143,50,0)');
-    ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-  });
+  const map=lightMap(canvasTexture);
   const points=new THREE.BufferGeometry();
   points.setAttribute('position',new THREE.Float32BufferAttribute(lightPositions,3));
   const halo=new THREE.Points(points,new THREE.PointsMaterial({size:.24,map,color:0xffdf94,transparent:true,opacity:.7,depthWrite:false,blending:THREE.AdditiveBlending}));
@@ -296,4 +292,39 @@ export function ringBells(garland,{material},bulb,david){
   }
   bronze.finish();bows.finish();
   return lit.finish();
+}
+
+// Ten scallops follow the existing post spacing, tucked under the snowy rail.
+export function balconyLights(room,right,z,canvasTexture){
+  const wire=[],centres=[],socket=new THREE.Matrix4();
+  const caps=new THREE.InstancedMesh(new THREE.CylinderGeometry(.013,.016,.033,8),
+    new THREE.MeshStandardMaterial({color:0x745239,roughness:.52,metalness:.32}),60);
+  const glass=new THREE.InstancedMesh(new THREE.SphereGeometry(.021,12,8),
+    new THREE.MeshBasicMaterial({color:0xffe2a8}),60);
+  for(let i=0;i<=120;i++){
+    const x=right*(i/60-1),t=i%12/12;
+    const y=.925-.69*t*(1-t);
+    wire.push(V(x,y,z-.06));
+    if(i%2===0)continue;
+    const n=(i-1)/2;
+    caps.setMatrixAt(n,socket.makeTranslation(x,y-.015,z-.06));
+    glass.setMatrixAt(n,socket.makeScale(1,1.44,1).setPosition(x,y-.054,z-.06));
+    glass.setColorAt(n,new THREE.Color(n%3===0?0xffcb93:0xfff9ed));
+    centres.push(x,y-.054,z-.06);
+  }
+  const cord=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(wire),180,.006,5,false),
+    new THREE.MeshStandardMaterial({color:0x2a3835,roughness:.91}));
+  const dots=new THREE.BufferGeometry();
+  dots.setAttribute('position',new THREE.Float32BufferAttribute(centres,3));
+  const glow=new THREE.Points(dots,new THREE.PointsMaterial({size:.32,map:lightMap(canvasTexture),
+    color:0xffcb81,opacity:.58,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+  room.add(cord,caps,glass,glow);
+}
+
+function lightMap(canvasTexture){
+  return canvasTexture(64,64,(ctx,w,h)=>{
+    const g=ctx.createRadialGradient(32,32,0,32,32,32);
+    g.addColorStop(0,'#fffce1');g.addColorStop(.17,'rgba(255,208,106,.8)');g.addColorStop(.48,'rgba(255,156,54,.26)');g.addColorStop(1,'rgba(255,143,50,0)');
+    ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  });
 }

@@ -12,6 +12,7 @@ import { RectAreaLightUniformsLib } from './vendor/three/addons/lights/RectAreaL
 
 import { buildSeason } from './room-season-models.js';
 import { sunlightAboveRidge, duskSun, mountDuskControl, standingEye, captureX, valleyTerrain, valleyProjection } from './room-dusk.js';
+import {balconyLights} from './room-christmas.js';
 import { makeValleyTiles, valleyTilesShader } from './room-valley-tiles.js';
 import { mountRoomAmbience } from './room-ambient.js';
 import { buildWindowBench, handGlaze, roomFinishes, windowBenchBounds } from './room-occasion-details.js';
@@ -439,7 +440,7 @@ function buildWindowWall(room,skyLight,metal,sharedGlass) {
   const balcony=new THREE.Group();
   balcony.position.y=.105;
   room.add(balcony);
-  buildBalcony(balcony, metal, skyLight===exterior.snow || skyLight.snowCover);
+  buildBalcony(balcony, metal, skyLight===exterior.snow || skyLight.snowCover, skyLight===exterior.snow);
   const glass = sharedGlass || new THREE.MeshPhysicalMaterial({
     color:0xf4f7fa,transparent:true,opacity:.026,roughness:.095,ior:1.46,
     envMapIntensity:.29,specularIntensity:.62,depthWrite:false,side:THREE.DoubleSide
@@ -485,7 +486,7 @@ function buildWindowWall(room,skyLight,metal,sharedGlass) {
   return {glass,door};
 }
 
-function buildBalcony(room, metal, snowy) {
+function buildBalcony(room, metal, snowy, christmas) {
   const width=14.8, back=4.64, front=7.22;
   const depth=front-back, middle=(front+back)/2;
   const stone = material(0x9a8b80,{roughness:.91});
@@ -510,6 +511,7 @@ function buildBalcony(room, metal, snowy) {
   }
   run(.98,.055,.077,rail,.011);
   for(const y of [.59,.25]) run(y,.03,.033,rail,.004);
+  if(christmas)balconyLights(room,right,railZ,canvasTexture);
   if (snowy) {
     const snow=material(0xdee6ee,{roughness:.98});
     box(room,[width-.034,.034,depth-.028],snow,[0,-.057,middle]);

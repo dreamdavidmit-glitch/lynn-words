@@ -36,8 +36,8 @@ export function coords(o){
 }
 export function season(now,choice='auto'){
   if(choice&&choice!=='auto')return choice;
-  const md=new Date(now+28800000).toISOString().slice(5,10);
-  if(md>='12-24'&&md<='12-29')return 'christmas';
+  const date=new Date(now+28800000).toISOString(),md=date.slice(5,10);
+  if(date.startsWith('2026-') ? md>='12-21'&&md<='12-28' : md>='12-24'&&md<='12-29')return 'christmas';
   if(md==='12-31'||md==='01-01')return 'newyear';
   return 'plain';
 }

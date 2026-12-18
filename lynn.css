@@ -714,3 +714,37 @@ body.sync-open :is(.sync-pill,.message-pill){visibility:hidden}
 .release-welcome__ending [data-release-egg][hidden]{display:none}
 .release-welcome__ending strong{font-size:.92rem}
 .release-welcome__ending p{font-size:.87rem;line-height:1.6;margin:.35em 0 0}
+
+/* Snow valley postcard, shared with the Christmas room. */
+.main[data-view]:not([data-view=today]) > .christmas-card{display:none}
+.main .christmas-card{
+  background:linear-gradient(98deg,#191631fa,#292449e8 41%,#261b3921 86%),url("assets/room/photo-valley/snow-preview.webp") center 52%/cover;
+  border:1px solid #b3a6cf70;border-radius:26px;grid-template-columns:minmax(0,1.6fr) minmax(245px,1fr);
+  padding:28px 34px;gap:12px;align-items:center;color:#fff7e9
+}
+.main .christmas-card__aside{min-height:232px}
+.main .christmas-card__scene{inset:-14px 0 0}
+.main .has-fruit .christmas-card__aside{min-height:314px}
+.main .has-fruit .christmas-card__scene{bottom:112px}
+.main .christmas-card__tree{height:100%;max-height:228px;width:auto;max-width:100%;object-fit:contain}
+.main .christmas-card__garland{opacity:.76;top:-36px}
+.main .christmas-card h2{font-size:clamp(24px,2.4vw,36px);font-weight:600;text-wrap:balance}
+.main .christmas-card__tools{margin-bottom:15px}
+.main .christmas-card__blessing{line-height:1.65;color:#efeaff}
+.fir-invite{margin-top:15px;color:#ffe2ac;font-size:14px;line-height:1.65}
+.fir-invite p{margin-bottom:12px}
+.fir-invite button{min-height:44px;background:#ffe6b9;border:none;border-radius:24px;color:#34213e;padding:0 18px;font-weight:700;cursor:pointer}
+.fir-invite [data-dismiss-invite]{background:transparent;color:#fff4e0;font-weight:500}
+@media(max-width:800px){
+  .main .christmas-card{grid-template-columns:1fr;padding:20px;gap:0;background-position:65% center}
+  .main .christmas-card__aside{min-height:0;position:static}
+  .main .christmas-card__scene,.main .has-fruit .christmas-card__scene{inset:auto 2px 8px auto;width:23%;height:124px}
+  .main .christmas-card__copy{padding-right:16%}
+  .main .has-fruit .christmas-card__aside{min-height:0;margin-top:14px}
+  .main .has-fruit .christmas-card__scene{bottom:166px}
+  .main .christmas-card__tools{gap:6px}
+  .main .christmas-card__blessing,.fir-invite{font-size:13px}
+  .main .christmas-card__garland{width:44%;top:-8px}
+  .main .christmas-apple{width:100%;padding:12px}
+  .fir-invite button{padding:0 11px}
+}
