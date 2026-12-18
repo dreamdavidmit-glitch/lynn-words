@@ -42,6 +42,32 @@ export function lens(renderer){
 export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null) {
   const low=settings.quality==='low'||(settings.quality!=='high'&&matchMedia('(pointer:coarse)').matches);
   const renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:low?'low-power':'high-performance'});
+  let arc,key='';
+  function mathStars(points){
+    const next=JSON.stringify(points.map(p=>p.xyz));
+    if(next===key)return;
+    key=next;if(arc){dispose(arc);arc=null;}
+    if(!points.length)return;
+    arc=new T.Group();scene.add(arc);
+    const verts=[],edges=[],shades=[];
+    const colors=[0xf8d898,0xe2c4ff,0xade4ff,0xffc3af];
+    points.forEach(({xyz,group},i)=>{
+      verts.push(...xyz);shades.push(...new T.Color(colors[group%4]).multiplyScalar(2.1).toArray());
+      if(i&&points[i-1].group===group)edges.push(...points[i-1].xyz,...xyz);
+    });
+    const geometry=coords=>new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(coords,3));
+    const dots=geometry(verts).setAttribute('color',new T.Float32BufferAttribute(shades,3));
+    const lines=new T.LineSegments(geometry(edges),new T.LineBasicMaterial({color:0xf4d6ff,transparent:true,opacity:.57,depthWrite:false}));
+    const glow=new T.ShaderMaterial({transparent:true,vertexColors:true,depthWrite:false,blending:T.AdditiveBlending,
+      vertexShader:`varying vec3 shade;void main(){
+        shade=color;vec4 p=modelViewMatrix*vec4(position,1.);
+        gl_Position=projectionMatrix*p;gl_PointSize=clamp(142./max(1.,-p.z),11.,29.);}`,
+      fragmentShader:`varying vec3 shade;void main(){
+        vec2 d=abs(gl_PointCoord-.5)*2.;float r=length(d);
+        float rays=exp(-min(d.x,d.y)*41.)*max(0.,1.-r);
+        gl_FragColor=vec4(shade,exp(-6.*r)+.48*rays);}`});
+    arc.add(lines,new T.Points(dots,glow));
+  }
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(43,1,.04,900);
   const map=grainMap(),sky=environment(scene,map,low),pass=lens(renderer);
   const sun=new T.DirectionalLight(0xffeed7,2.84);sun.position.set(-9,6,4);
@@ -452,6 +478,14 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
     }
     cam.lookAt(center);
     ctx?.director?.frame?.(cam,photo,now,dt,{catalog,center,birth,endBirth,lines:connections,sun,scene,keys,sky},'orbit');
+    if(arc){
+      const planet=catalog.get('knowledge');
+      arc.visible=!!planet&&selected==='knowledge'&&!helm;
+      if(arc.visible){
+        arc.position.copy(planet.group.position);arc.quaternion.copy(cam.quaternion);
+        arc.scale.setScalar(planet.r);arc.children[0].visible=settings.lines;
+      }
+    }
     cam.updateMatrixWorld();
     sky(cam,elapsed,settings,quiet()||preview);
     routes.visible=!quiet()&&settings.lines;
@@ -483,7 +517,7 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
     return photoBlob(renderer,low,cam,()=>pass.draw(scene,cam,photo),()=>{offsetStamp='';resize();},w,h);
   }
   full(!preview);frame=requestAnimationFrame(step);
-  return {set,focus,full,skip,photo,capture,enter,dates,flyShip,stopFlight,
+  return {set,mathStars,focus,full,skip,photo,capture,enter,dates,flyShip,stopFlight,
     get helm(){return helm;},
     stick(x,y){helm?.stick(x,y);},
     direct(flag){travel=flag;tracking=false;aim();routeKey='';},

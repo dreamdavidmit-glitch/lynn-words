@@ -1,5 +1,6 @@
 import {connect} from '../universe/api.js';
-const id='2ef5f904-318d-46db-8cc5-9d812345d220';
+export const progressId='2ef5f904-318d-46db-8cc5-9d812345d220';
+const id=progressId;
 const name='David 的数学手记';
 const valid=d=>d.author==='david'&&d.kind==='star'&&d.name===name&&
   d.detail?.text?.startsWith('AP Calculus BC · ')&&!d.detail.url&&!d.detail.files.length;

@@ -25,16 +25,6 @@ var LynnRoom3D = (() => {
     supportsRoom3D: () => supportsRoom3D
   });
 
-  // universe/moonlight.js
-  function moonlight(now = Date.now()) {
-    const date = Math.floor((now + 288e5) / 864e5);
-    const cycles = (date - 10962) / 29.53059;
-    const fraction = cycles - Math.floor(cycles);
-    const angle = 2 * Math.PI * fraction;
-    const label2 = ["\u65B0\u6708", "\u5A25\u7709\u6708", "\u4E0A\u5F26\u6708", "\u76C8\u51F8\u6708", "\u6EE1\u6708", "\u4E8F\u51F8\u6708", "\u4E0B\u5F26\u6708", "\u6B8B\u6708"][Math.round(fraction * 8) % 8];
-    return { date, label: label2, x: Math.sin(angle), z: -Math.cos(angle) };
-  }
-
   // vendor/three/three.module.min.js
   var three_module_min_exports = {};
   __export(three_module_min_exports, {
@@ -15034,6 +15024,547 @@ var LynnRoom3D = (() => {
     }
   };
 
+  // room-telescope.js
+  function buildTelescope(parent) {
+    const frame = new Group();
+    frame.position.set(0.84, 0, 6.17);
+    parent.add(frame);
+    const finish = (color3, roughness, metalness) => new MeshStandardMaterial({ color: color3, roughness, metalness });
+    const brass = finish(12162659, 0.48, 0.64), iron = finish(3420737, 0.63, 0.46);
+    const ivory = finish(15656147, 0.48, 0.12), ash = finish(9658696, 0.71, 0.02);
+    ivory.emissive.set(2696248);
+    brass.emissive.set(2693903);
+    const lens = finish(3491685, 0.23, 0.24);
+    const V3 = Vector3, up = new V3(0, 1, 0);
+    function rod(g, from, to, r, mat, tip = r) {
+      const a = new V3(...from), b = new V3(...to), axis = b.clone().sub(a);
+      const m = new Mesh(new CylinderGeometry(tip, r, axis.length(), r > 0.05 ? 32 : 12), mat);
+      m.position.lerpVectors(a, b, 0.5);
+      m.quaternion.setFromUnitVectors(up, axis.normalize());
+      m.castShadow = m.receiveShadow = true;
+      g.add(m);
+    }
+    for (let i = 0; i < 3; i++) {
+      const leg = new Group();
+      leg.rotation.y = i * 2 * Math.PI / 3 + 0.23;
+      frame.add(leg);
+      const at = (y) => [0, y, 0.535 - y * 0.435];
+      rod(leg, at(0.035), at(1.03), 0.024, ash, 0.041);
+      rod(leg, at(6e-3), at(0.095), 0.027, iron);
+      rod(leg, at(0.48), at(0.526), 0.036, brass);
+      rod(leg, at(0.96), at(1.044), 0.045, iron);
+      rod(leg, at(0.435), [0, 0.388, 0], 0.01, iron);
+    }
+    rod(frame, [0, 0.379, 0], [0, 0.394, 0], 0.151, iron);
+    const vertical = (a, b, r, mat) => rod(frame, [0, a, 0], [0, b, 0], r, mat);
+    vertical(1, 1.056, 0.125, iron);
+    vertical(1.056, 1.079, 0.114, brass);
+    vertical(1.079, 1.19, 0.056, iron);
+    const mount = new Group();
+    mount.position.y = 1.31;
+    mount.rotation.y = 0.31;
+    frame.add(mount);
+    for (const s of [-1, 1]) {
+      rod(mount, [0, -0.155, 0], [s * 0.124, -0.09, 0], 0.024, brass);
+      rod(mount, [s * 0.124, -0.09, 0], [s * 0.124, 0, 0], 0.024, brass);
+      rod(mount, [s * 0.089, 0, 0], [s * 0.155, 0, 0], 0.053, iron);
+      rod(mount, [s * 0.155, 0, 0], [s * 0.17, 0, 0], 0.033, brass);
+    }
+    const tube = new Group();
+    tube.rotation.x = -0.36;
+    mount.add(tube);
+    const barrel = (a, b, r, m, t = r) => rod(tube, [0, 0, a], [0, 0, b], r, m, t);
+    barrel(-0.33, 0.37, 0.088, ivory);
+    for (const z of [-0.326, -0.125, 0.105, 0.32]) barrel(z, z + 0.024, 0.095, brass);
+    barrel(0.35, 0.515, 0.108, iron, 0.116);
+    barrel(0.508, 0.531, 0.119, brass);
+    barrel(0.531, 0.537, 0.105, lens);
+    barrel(-0.405, -0.33, 0.051, iron, 0.09);
+    barrel(-0.506, -0.405, 0.032, brass);
+    barrel(-0.565, -0.5, 0.046, iron);
+    barrel(-0.571, -0.555, 0.04, lens);
+    rod(tube, [0, 0.07, -0.22], [0, 0.138, -0.22], 0.015, iron);
+    rod(tube, [0, 0.137, -0.35], [0, 0.137, -0.072], 0.022, brass);
+    rod(tube, [0, 0.137, -0.115], [0, 0.137, -0.062], 0.029, iron);
+    return frame;
+  }
+
+  // universe/coordinates.js?v=sky5
+  var extended = { vessel: "\u6211\u7684\u98DE\u8239", landmark: "\u5730\u8868\u88C5\u9970", story: "\u6545\u4E8B\u7EBF", exhibit: "\u5C55\u89C8", film: "\u5F71\u7247", creature: "\u661F\u7075", occasion: "\u7EAA\u5FF5\u65E5" };
+  var surfaces = { home: "Iris Bay", mood: "Mirror Lake", knowledge: "Ember Vale" };
+  var titles = { home: "\u5C0F\u8BCD\u7A9D\u661F\u7403", mood: "\u5FC3\u60C5\u6708\u7403", knowledge: "\u77E5\u8BC6\u661F\u7403", memory: "\u56DE\u5FC6\u661F\u7403", david: "David \u7684\u661F\u7403", lynn: "Lynn \u7684\u661F\u7403", dawn: "\u521D\u5149\u6052\u661F", haven: "\u6816\u5149\u7A7A\u95F4\u7AD9" };
+  var sectors = { ...titles, ...surfaces };
+
+  // universe/world.js
+  var kinds = {
+    ...extended,
+    star: "\u6052\u661F",
+    planet: "\u884C\u661F",
+    moon: "\u536B\u661F",
+    ring: "\u884C\u661F\u73AF",
+    belt: "\u5C0F\u884C\u661F\u5E26",
+    station: "\u7A7A\u95F4\u7AD9",
+    satellite: "\u4EBA\u9020\u536B\u661F",
+    ship: "\u98DE\u8239",
+    nebula: "\u661F\u4E91",
+    building: "\u5730\u8868\u5EFA\u7B51",
+    constellation: "\u661F\u5EA7",
+    wish: "\u8BB8\u613F\u6D41\u661F",
+    signal: "\u661F\u5149",
+    comet: "\u5F57\u661F\u4FE1\u4EF6",
+    entry: "\u4E2A\u4EBA\u89C6\u89D2",
+    personal: "\u4E2A\u4EBA\u661F\u7403",
+    settings: "\u504F\u597D"
+  };
+  var regions = { home: titles.home, mood: titles.mood, knowledge: titles.knowledge, memory: titles.memory, david: titles.david, lynn: titles.lynn, rim: "\u5916\u56F4\u661F\u57DF" };
+  var names = { lynn: "Lynn", david: "David" };
+  var uid = () => crypto.randomUUID();
+  var base = [
+    ["home", "#938aca", "#8cbfff", "#12396d", "garden", { water: 0.53, buildings: true, forest: true, polar: true, cloud: 0.64, spin: 0.07 }],
+    ["mood", "#dfbad8", "#f6b7ff", "#61488e", "ice", { cloud: 0.05 }],
+    ["knowledge", "#e3ac6a", "#ffe5b6", "#465075", "desert", { rings: true, moons: 1, tilt: -23, cloud: 0.21 }],
+    ["memory", "#82bccb", "#b0e4ff", "#172c5e", "gas", { rings: true, tilt: 26, moons: 1 }],
+    ["david", "#5267c8", "#b7a2ff", "#0b234e", "garden", { polar: true, moons: 1 }],
+    ["lynn", "#ce93c8", "#ffc6dd", "#423773", "garden", { rings: true, tilt: -17, cloud: 0.5 }],
+    ["haven", "#c3b7ca", "#ffe6a8", "#51387d", "brushed", { tilt: -12, spin: 0.06 }],
+    ["dawn", "#ffdb9e", "#ffac76", "#ffcc80", "plasma", {}]
+  ];
+  var initial = base.map(([id2, color3, air, sea, material2, options]) => ({
+    id: id2,
+    name: titles[id2],
+    kind: id2 === "haven" ? "station" : id2 === "dawn" ? "star" : names[id2] ? "personal" : "planet",
+    author: names[id2] ? id2 : null,
+    base: true,
+    style: {
+      color: color3,
+      air,
+      sea,
+      material: material2,
+      spin: 0.24,
+      water: 0.47,
+      cloud: 0.35,
+      tilt: 8,
+      size: 1,
+      power: 1,
+      angle: 0,
+      height: 0,
+      orbit: 0,
+      speed: 0,
+      moons: 0,
+      region: "home",
+      ...options
+    }
+  }));
+
+  // universe/api.js
+  var api = "https://lynn-words-sync.lynn-words-work.workers.dev";
+  function connect(onExpire) {
+    const care = /(?:^|\/)(?:care|david-room)\.html$/.test(location.pathname), controller = new AbortController();
+    const initial2 = care ? sessionStorage.getItem("lynn:careAdminToken") : null;
+    const checked = () => care ? initial2 && sessionStorage.getItem("lynn:careAdminToken") === initial2 : window.LynnSync?.connected?.();
+    async function send(path, init = {}, external = false) {
+      if (!checked()) {
+        onExpire();
+        throw Error("\u8BF7\u5148\u91CD\u65B0\u767B\u5F55\u3002");
+      }
+      const url = (external ? "" : "/universe") + path, headers = new Headers(init.headers);
+      const timeout = new AbortController(), alarm = setTimeout(() => timeout.abort(), 3e4);
+      const abort = () => timeout.abort();
+      controller.signal.addEventListener("abort", abort, { once: true });
+      try {
+        const options = { ...init, signal: timeout.signal, headers, cache: "no-store", referrerPolicy: "no-referrer" };
+        if (care) headers.set("Authorization", "Bearer " + initial2);
+        const res = care ? await fetch(api + url, options) : external ? await window.LynnSync.dailyRequest(url, options) : await window.LynnSync.universe(path, options);
+        if (res.status === 401) onExpire();
+        if (!res.ok) {
+          const message = (await res.json().catch(() => null))?.error;
+          throw Object.assign(Error(message || "\u6682\u65F6\u65E0\u6CD5\u8FDE\u63A5\u5C0F\u5C0F\u5B87\u5B99\u3002"), { status: res.status });
+        }
+        return res;
+      } finally {
+        clearTimeout(alarm);
+        controller.signal.removeEventListener("abort", abort);
+      }
+    }
+    async function json(path, data2, method = "POST") {
+      const init = data2 === void 0 ? {} : { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(data2) };
+      return (await send(path, init)).json();
+    }
+    async function state(previous = "") {
+      const page = await json("/state?since=" + encodeURIComponent(previous));
+      if (page.unchanged) return page;
+      let after = page.next;
+      while (after) {
+        const next = await json("/state?after=" + after);
+        if (next.revision !== page.revision) throw Error("\u661F\u56FE\u6B63\u5728\u53D8\u5316\uFF0C\u7A0D\u540E\u5C06\u91CD\u65B0\u540C\u6B65\u3002");
+        page.items.push(...next.items);
+        after = next.next;
+      }
+      return page;
+    }
+    async function upload(file, id2 = uid()) {
+      if (file.type.startsWith("image/") && window.LynnRoomPhotoUpload) file = (await window.LynnRoomPhotoUpload.prepare(file)).blob;
+      if (file.size > 6291456) throw Error("\u6BCF\u4E2A\u89C6\u9891\u6216\u97F3\u9891\u4E0A\u9650 6 MB\uFF0C\u8BF7\u7F29\u77ED\u7247\u6BB5\u6216\u6539\u7528 HTTPS \u94FE\u63A5\u3002");
+      const res = await send("/files/" + id2, { method: "POST", headers: { "Content-Type": file.type }, body: file });
+      return (await res.json()).id;
+    }
+    return {
+      state,
+      json,
+      checked,
+      upload,
+      item: (id2) => json("/items/" + id2),
+      save: (doc) => json("/items/" + doc.id, doc, "PUT"),
+      del: (item) => json("/items/" + item.id, { version: item.version, op: uid() }, "DELETE"),
+      mark: (id2, action, value) => json("/items/" + id2, { action, value }, "PATCH"),
+      file: async (item, file) => (await send("/files/" + file + "/" + item)).blob(),
+      calendar: async (key) => (await send((care ? "/care" : "") + "/daily/david?" + key, {}, true)).json(),
+      album: async () => (await send("/room/photos", {}, true)).json(),
+      photo: async (id2) => (await send("/room/photos/" + Number(id2), {}, true)).blob(),
+      async albumSave(blob, date, id2) {
+        if (window.LynnRoomPhotoUpload) blob = (await window.LynnRoomPhotoUpload.prepare(blob)).blob;
+        if (!care) return window.LynnSync.uploadRoomPhoto(blob, "\u5C0F\u5C0F\u5B87\u5B99", date, id2);
+        return send("/room/photos?upload=" + id2, { method: "POST", headers: {
+          "Content-Type": "image/jpeg",
+          "X-Photo-Caption": encodeURIComponent("\u5C0F\u5C0F\u5B87\u5B99"),
+          "X-Photo-Taken-At": date
+        }, body: blob }, true);
+      },
+      close() {
+        controller.abort();
+      }
+    };
+  }
+
+  // universe/window-sky.js
+  function locationFor(id2) {
+    let seed = 2166136261;
+    for (const char of id2) seed = Math.imul(seed ^ char.charCodeAt(0), 16777619);
+    seed = Math.imul(seed ^ seed >>> 16, 2146121005);
+    seed = Math.imul(seed ^ seed >>> 15, 2221713035);
+    const rand = () => {
+      seed ^= seed << 13;
+      seed ^= seed >>> 17;
+      seed ^= seed << 5;
+      return (seed >>> 0) / 4294967296;
+    };
+    const x = (rand() - 0.5) * 1.35, y = 0.302 + rand() * 0.275;
+    return { x, y: Math.hypot(x - 0.155, y - 0.347) < 0.078 ? y + 0.134 : y };
+  }
+  function visibleSky(items, who) {
+    const prefs = items.find((o) => o.kind === "settings" && o.author === who)?.style || {};
+    const stars = items.filter((o) => o.kind === "star").map((o) => ({
+      id: o.id,
+      name: o.name,
+      color: o.style.color,
+      ...locationFor(o.id)
+    }));
+    const mail = items.filter((o) => ["signal", "comet"].includes(o.kind) && o.author !== who && !o.opened).sort((a, b) => (b.delivery || b.created) - (a.delivery || a.created)).map((o) => ({ id: o.id, color: o.style.color, kind: o.kind }));
+    return { stars, mail, quiet: !!prefs.quiet, reduce: !!prefs.reduce };
+  }
+  function nearest(stars, x, y, radius) {
+    let best = null;
+    for (const star of stars) {
+      const d = Math.hypot((x - star.x) * Math.cos(y), y - star.y);
+      if (d < radius) {
+        best = star;
+        radius = d;
+      }
+    }
+    return best;
+  }
+
+  // room-observatory.js
+  var tau = 2 * Math.PI;
+  var color = (s) => /^#[0-9a-f]{6}$/i.test(s) ? s : "#ffe7b7";
+  function point(g, x, y, tint, r) {
+    const glow = g.createRadialGradient(x, y, 0, x, y, 6 * r);
+    glow.addColorStop(0, tint);
+    glow.addColorStop(0.19, tint + "70");
+    glow.addColorStop(0.46, tint + "15");
+    glow.addColorStop(1, tint + "00");
+    g.fillStyle = glow;
+    g.fillRect(x - 6 * r, y - 6 * r, 12 * r, 12 * r);
+    g.fillStyle = "#fffbea";
+    g.beginPath();
+    g.arc(x, y, r, 0, tau);
+    g.fill();
+    g.strokeStyle = tint;
+    g.lineWidth = 0.75;
+    g.beginPath();
+    g.moveTo(x - r * 3, y);
+    g.lineTo(x + r * 3, y);
+    g.moveTo(x, y - r * 4);
+    g.lineTo(x, y + r * 4);
+    g.stroke();
+  }
+  function starLayer() {
+    const plate = document.createElement("canvas");
+    plate.width = 1536;
+    plate.height = 576;
+    const map = new CanvasTexture(plate);
+    map.colorSpace = SRGBColorSpace;
+    return { memorySky: { value: map }, streak: { value: -1 }, streakColor: { value: new Color() } };
+  }
+  function observatory(stage, links, layer, role, reduced) {
+    const dialog = document.createElement("dialog");
+    dialog.className = "sky-finder";
+    dialog.setAttribute("aria-label", "\u9633\u53F0\u671B\u8FDC\u955C");
+    dialog.innerHTML = '<header><strong>\u9633\u53F0\u671B\u8FDC\u955C</strong><button type="button">\u56DE\u623F\u95F4</button></header><canvas width="960" height="510" aria-label="\u62D6\u52A8\u661F\u7A7A\u8C03\u6574\u65B9\u5411\uFF0C\u70B9\u51FB\u661F\u661F\u6253\u5F00\u56DE\u5FC6"></canvas><label>\u500D\u7387 <input type="range" min="1" max="5" value="1" step=".25"><output>1\xD7</output></label><div class="lens-links"></div><p role="status">\u6B63\u5728\u5BFB\u627E\u56DE\u5FC6\u2026</p><div class="lens-stars"></div>';
+    stage.append(dialog);
+    const find = (s) => dialog.querySelector(s), canvas = find("canvas"), slider = find("input"), list = find(".lens-stars");
+    dialog.addEventListener("close", () => {
+      drag = null;
+    });
+    const g = canvas.getContext("2d"), tex = layer.memorySky.value, plate = tex.image, ctx = plate.getContext("2d");
+    const api2 = connect(() => clear());
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.textContent = "\u9633\u53F0\u671B\u8FDC\u955C";
+    links.prepend(trigger);
+    const portal = (text, id2, trip) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = text;
+      b.dataset.universe = "room";
+      if (id2) b.dataset.star = id2;
+      if (trip) b.dataset.trip = trip;
+      b.onclick = () => dialog.close();
+      return b;
+    };
+    const inbox = portal("\u67E5\u770B\u6765\u4FE1", null, "mail");
+    find(".lens-links").append(portal("\u5FC3\u60C5\u6708\u7403", null, "moon"), portal("\u56DE\u5FC6\u56FE\u9274", null, "memories"), portal("\u6570\u5B66\u661F\u5EA7", null, "math"), inbox);
+    let sky = visibleSky([], role), revision = "", ended = false, busy = false, epoch = 0, elapsed = 0, active = "", last = 0, previous = 0;
+    const seen = /* @__PURE__ */ new Set(), buttons = /* @__PURE__ */ new Map();
+    let x = 0, y = 0.45, zoom = 1, drag = null;
+    function draw() {
+      const w = canvas.width, h = canvas.height, k = 600 * zoom;
+      const bg = g.createRadialGradient(w * 0.5, h * 0.42, 20, w * 0.5, h * 0.5, w * 0.65);
+      bg.addColorStop(0, "#372c61");
+      bg.addColorStop(0.65, "#171635");
+      bg.addColorStop(1, "#060619");
+      g.fillStyle = bg;
+      g.fillRect(0, 0, w, h);
+      for (let i = 1; i < 480; i++) {
+        const u = (Math.sin(i * 13.89) * 0.8 - x) * k + w / 2, v = (y - 0.45 + Math.cos(i * 48.32) * 0.48) * k + h / 2;
+        g.fillStyle = i % 4 ? "#d6c9ff60" : "#fff0da9a";
+        g.fillRect(u, v, i % 3 + 1, 1.5);
+      }
+      g.strokeStyle = "#e3d5ff45";
+      g.lineWidth = 1.4;
+      g.beginPath();
+      g.arc(w / 2, h / 2, 203, 0, tau);
+      g.stroke();
+      g.beginPath();
+      g.moveTo(454, 255);
+      g.lineTo(506, 255);
+      g.moveTo(480, 229);
+      g.lineTo(480, 281);
+      g.stroke();
+      const mx = 480 + (0.155 - x) * k, my = 255 + (y - 0.347) * k;
+      g.fillStyle = "#f1e6cd";
+      g.beginPath();
+      g.arc(mx, my, 15 * zoom, 0, tau);
+      g.fill();
+      for (const star of sky.stars) {
+        const a = 480 + (star.x - x) * k, b = 255 + (y - star.y) * k;
+        if (a < -30 || a > 990 || b < -30 || b > 540) continue;
+        point(g, a, b, color(star.color), 2.8 + zoom * 0.7);
+      }
+      const closest = nearest(sky.stars, x, y, 0.038 / zoom);
+      if (closest) {
+        g.fillStyle = "white";
+        g.font = "24px system-ui";
+        g.textAlign = "center";
+        g.fillText(closest.name, 480, 322, 760);
+      }
+    }
+    function refreshView() {
+      ctx.clearRect(0, 0, 1536, 576);
+      buttons.clear();
+      list.replaceChildren();
+      for (const s of sky.stars) {
+        point(ctx, 768 + s.x * 960, 288 + (0.45 - s.y) * 960, color(s.color), 2.1);
+        const row = document.createElement("div"), focus = document.createElement("button");
+        focus.type = "button";
+        focus.textContent = "\u5B9A\u4F4D";
+        focus.onclick = () => {
+          x = s.x;
+          y = s.y;
+          zoom = +slider.value || 1;
+          draw();
+          canvas.scrollIntoView({ block: "nearest" });
+        };
+        const open2 = portal(s.name, s.id);
+        buttons.set(s.id, open2);
+        row.append(open2, focus);
+        list.append(row);
+      }
+      tex.needsUpdate = true;
+      inbox.textContent = sky.mail.length && !sky.quiet ? "\u6253\u5F00\u6765\u4FE1" : "\u661F\u5149\u4FE1\u7BB1";
+      inbox.dataset.trip = "mail";
+      delete inbox.dataset.star;
+      if (sky.mail.length && !sky.quiet) inbox.dataset.star = sky.mail[0].id;
+      find("p").textContent = sky.stars.length ? "\u62D6\u52A8\u89C2\u6D4B\uFF0C\u70B9\u4EAE\u661F\u6216\u4E0B\u65B9\u540D\u5B57\u8BFB\u56DE\u5FC6\u3002" : "\u8FD8\u6CA1\u6709\u56DE\u5FC6\u6052\u661F\u3002\u53BB\u56DE\u5FC6\u56FE\u9274\u5199\u4E0B\u7B2C\u4E00\u4EF6\u5C0F\u4E8B\u5427\u3002";
+      if (dialog.open) draw();
+    }
+    function clear() {
+      epoch++;
+      revision = "";
+      sky = visibleSky([], role);
+      layer.streak.value = -1;
+      active = "";
+      refreshView();
+      find("p").textContent = "\u661F\u7A7A\u6682\u65F6\u672A\u8FDE\u63A5\uFF0C\u7A0D\u540E\u81EA\u52A8\u91CD\u8BD5\u3002";
+    }
+    function paused() {
+      return document.hidden || !api2.checked() || document.documentElement.classList.contains("in-universe");
+    }
+    async function poll() {
+      if (ended || !stage.isConnected) return;
+      if (paused()) {
+        if (revision || busy) clear();
+        return;
+      }
+      if (busy) return;
+      busy = true;
+      const turn = epoch;
+      try {
+        const result2 = await api2.state(revision);
+        if (ended || turn !== epoch || paused()) return;
+        if (result2.who !== role) {
+          clear();
+          return;
+        }
+        if (result2.unchanged) return;
+        sky = visibleSky(result2.items, role);
+        revision = result2.revision;
+        if (sky.quiet || sky.reduce || !sky.mail.some((m) => m.id === active)) {
+          active = "";
+          layer.streak.value = -1;
+        }
+        refreshView();
+      } catch {
+        if (!ended && turn === epoch) clear();
+      } finally {
+        busy = false;
+      }
+    }
+    function open() {
+      if (!dialog.open) {
+        if (paused()) clear();
+        dialog.showModal();
+        draw();
+        poll();
+      }
+    }
+    trigger.onclick = open;
+    find("header button").onclick = () => dialog.close();
+    dialog.onkeydown = (e) => e.stopPropagation();
+    slider.oninput = () => {
+      zoom = +slider.value;
+      find("output").textContent = zoom + "\xD7";
+      draw();
+    };
+    canvas.onpointerdown = (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      drag = { a: e.clientX, b: e.clientY, x, y, moved: false };
+    };
+    canvas.onpointermove = (e) => {
+      if (!drag) return;
+      const k = canvas.clientWidth * zoom / 1.6, dx = e.clientX - drag.a, dy = e.clientY - drag.b;
+      if (Math.hypot(dx, dy) > 4) drag.moved = true;
+      if (!drag.moved) return;
+      x = MathUtils.clamp(drag.x - dx / k, -0.74, 0.74);
+      y = MathUtils.clamp(drag.y + dy / k, 0.16, 0.74);
+      draw();
+    };
+    canvas.onpointercancel = () => {
+      drag = null;
+    };
+    canvas.onpointerup = (e) => {
+      const moved = drag?.moved;
+      drag = null;
+      if (moved || paused()) return;
+      const r = canvas.getBoundingClientRect(), u = x + ((e.clientX - r.left) / r.width - 0.5) * 1.6 / zoom;
+      const v = y - ((e.clientY - r.top) / r.height - 0.5) * 0.85 / zoom;
+      const star = nearest(sky.stars, u, v, 0.053 / zoom);
+      if (star) buttons.get(star.id)?.click();
+      else if (Math.hypot(u - 0.155, v - 0.347) < 0.04 + 0.025 / zoom) find(".lens-links button").click();
+    };
+    const suspend = () => {
+      dialog.close();
+      clear();
+    };
+    document.addEventListener("visibilitychange", poll);
+    window.addEventListener("lynn-universe-opened", suspend);
+    window.addEventListener("lynn-universe-closed", poll);
+    const timer = setInterval(() => {
+      if (!stage.getClientRects().length) {
+        if (revision) clear();
+        return;
+      }
+      poll();
+    }, 12e3);
+    setTimeout(poll, 0);
+    return {
+      open,
+      has: (u, v) => !!nearest(sky.stars, u, v, 0.021),
+      hit(u, v) {
+        if (paused()) return false;
+        const star = nearest(sky.stars, u, v, 0.021);
+        if (star) buttons.get(star.id)?.click();
+        return !!star;
+      },
+      tick(now, cam) {
+        if (!api2.checked()) {
+          if (revision) clear();
+          return;
+        }
+        if (active) {
+          elapsed += Math.min(135, Math.max(0, now - previous));
+          previous = now;
+          const t = elapsed / 2700;
+          layer.streak.value = t >= 1 ? -1 : t;
+          if (t >= 1) {
+            active = "";
+            last = now;
+          }
+        } else if (sky.mail.length && !reduced && !sky.reduce && !sky.quiet && !dialog.open && (!last || now - last > 6e3) && Math.cos(cam.rotation.y) < -0.81 && cam.rotation.x > -0.15) {
+          const signal = sky.mail.find((m) => !seen.has(m.id));
+          if (!signal) return;
+          seen.add(signal.id);
+          active = signal.id;
+          elapsed = 0;
+          previous = now;
+          layer.streak.value = 0;
+          layer.streakColor.value.set(color(signal.color));
+        }
+      },
+      destroy() {
+        ended = true;
+        clearInterval(timer);
+        api2.close();
+        dialog.close();
+        dialog.remove();
+        tex.dispose();
+        document.removeEventListener("visibilitychange", poll);
+        window.removeEventListener("lynn-universe-opened", suspend);
+        window.removeEventListener("lynn-universe-closed", poll);
+      }
+    };
+  }
+
+  // universe/moonlight.js
+  function moonlight(now = Date.now()) {
+    const date = Math.floor((now + 288e5) / 864e5);
+    const cycles = (date - 10962) / 29.53059;
+    const fraction = cycles - Math.floor(cycles);
+    const angle = 2 * Math.PI * fraction;
+    const label2 = ["\u65B0\u6708", "\u5A25\u7709\u6708", "\u4E0A\u5F26\u6708", "\u76C8\u51F8\u6708", "\u6EE1\u6708", "\u4E8F\u51F8\u6708", "\u4E0B\u5F26\u6708", "\u6B8B\u6708"][Math.round(fraction * 8) % 8];
+    return { date, label: label2, x: Math.sin(angle), z: -Math.cos(angle) };
+  }
+
   // room-terrace-metal.js
   function terraceMetal(snowy) {
     const size2 = 256, data2 = new Uint8Array(size2 * size2 * 4);
@@ -15053,8 +15584,8 @@ var LynnRoom3D = (() => {
     grit.generateMipmaps = true;
     grit.anisotropy = 4;
     grit.needsUpdate = true;
-    const finish = (color2, roughness) => new MeshPhysicalMaterial({
-      color: color2,
+    const finish = (color3, roughness) => new MeshPhysicalMaterial({
+      color: color3,
       map: grit,
       bumpMap: grit,
       bumpScale: 55e-5,
@@ -15084,16 +15615,16 @@ var LynnRoom3D = (() => {
     for (let axis = 0; axis < 3; axis++) for (const sign2 of [-1, 1]) {
       const u = (axis + 1) % 3, v = (axis + 2) % 3;
       for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
-        const point = [0, 0, 0];
-        point[axis] = half[axis] * sign2;
-        point[u] = coord(u, i);
-        point[v] = coord(v, j);
-        const core = point.map((p2, k2) => MathUtils.clamp(p2, -inner[k2], inner[k2]));
-        const n = new Vector3(...point).sub(new Vector3(...core)).normalize();
+        const point2 = [0, 0, 0];
+        point2[axis] = half[axis] * sign2;
+        point2[u] = coord(u, i);
+        point2[v] = coord(v, j);
+        const core = point2.map((p2, k2) => MathUtils.clamp(p2, -inner[k2], inner[k2]));
+        const n = new Vector3(...point2).sub(new Vector3(...core)).normalize();
         normal.push(n.x, n.y, n.z);
         const p = new Vector3(...core).addScaledVector(n, r);
         pos.push(p.x, p.y, p.z);
-        uv.push(point[u] * 2.5, point[v] * 2.5);
+        uv.push(point2[u] * 2.5, point2[v] * 2.5);
         const k = pos.length / 3 - 1;
         if (i && j) {
           if (sign2 > 0) indices.push(k - 5, k - 4, k, k - 5, k, k - 1);
@@ -15282,9 +15813,9 @@ var LynnRoom3D = (() => {
       const trunk = pos.length / 3;
       for (let i = 0; i <= 6; i++) {
         const angle = i * Math.PI / 3;
-        for (const base of [0, 1]) {
-          const r = base ? 0.081 : 6e-3;
-          pos.push(x + r * Math.cos(angle), top2 + 0.05 - height * base, z + r * Math.sin(angle));
+        for (const base2 of [0, 1]) {
+          const r = base2 ? 0.081 : 6e-3;
+          pos.push(x + r * Math.cos(angle), top2 + 0.05 - height * base2, z + r * Math.sin(angle));
           rgb.push(0.42, 0.45, 0.49);
           uv.push(0.02, 0.96);
         }
@@ -15367,15 +15898,15 @@ var LynnRoom3D = (() => {
     };
   }
   function readingNook(room, x, z, accent, tools2, shadow) {
-    const { addMesh: addMesh2, cylinder: cylinder2, material: material2, surfaces } = tools2;
+    const { addMesh: addMesh2, cylinder: cylinder2, material: material2, surfaces: surfaces2 } = tools2;
     const stand = new Group();
     stand.position.set(x, 0, z);
     stand.name = room.name + " reading light";
     room.add(stand);
-    const walnut = material2(10977384, surfaces.wood);
-    const oak2 = material2(13807241, surfaces.wood);
+    const walnut = material2(10977384, surfaces2.wood);
+    const oak2 = material2(13807241, surfaces2.wood);
     const brass = material2(13604438, { metalness: 0.68, roughness: 0.32 });
-    const glaze = material2(accent, surfaces.ceramic);
+    const glaze = material2(accent, surfaces2.ceramic);
     const opal = material2(16772566, { roughness: 0.56, emissive: 16758369, emissiveIntensity: 1.45 });
     opal.emissiveMap = tools2.canvasTexture(512, 128, (ctx, w, h) => {
       const glow = ctx.createLinearGradient(0, 0, 0, h);
@@ -15389,7 +15920,7 @@ var LynnRoom3D = (() => {
       for (let i = 0; i < w; i += 4) ctx.fillRect(i, 0, 1, h);
       for (let i = 0; i < h; i += 3) ctx.fillRect(0, i, w, 1);
     });
-    opal.map = surfaces.linen.map;
+    opal.map = surfaces2.linen.map;
     const turned = (profile, mat, segments = 40) => addMesh2(
       stand,
       new LatheGeometry(profile.map((p) => new Vector2(...p)), segments),
@@ -15880,21 +16411,21 @@ var LynnRoom3D = (() => {
       const lightDefs = extensions.lights || [];
       const lightDef = lightDefs[lightIndex];
       let lightNode;
-      const color2 = new Color(16777215);
-      if (lightDef.color !== void 0) color2.setRGB(lightDef.color[0], lightDef.color[1], lightDef.color[2], LinearSRGBColorSpace);
+      const color3 = new Color(16777215);
+      if (lightDef.color !== void 0) color3.setRGB(lightDef.color[0], lightDef.color[1], lightDef.color[2], LinearSRGBColorSpace);
       const range = lightDef.range !== void 0 ? lightDef.range : 0;
       switch (lightDef.type) {
         case "directional":
-          lightNode = new DirectionalLight(color2);
+          lightNode = new DirectionalLight(color3);
           lightNode.target.position.set(0, 0, -1);
           lightNode.add(lightNode.target);
           break;
         case "point":
-          lightNode = new PointLight(color2);
+          lightNode = new PointLight(color3);
           lightNode.distance = range;
           break;
         case "spot":
-          lightNode = new SpotLight(color2);
+          lightNode = new SpotLight(color3);
           lightNode.distance = range;
           lightDef.spot = lightDef.spot || {};
           lightDef.spot.innerConeAngle = lightDef.spot.innerConeAngle !== void 0 ? lightDef.spot.innerConeAngle : 0;
@@ -18168,7 +18699,7 @@ var LynnRoom3D = (() => {
   };
 
   // room-christmas.js
-  var tau = Math.PI * 2;
+  var tau2 = Math.PI * 2;
   var V = (...xyz) => new Vector3(...xyz);
   var polar = (r, a, y) => [r * Math.sin(a), y, r * Math.cos(a)];
   function workshop(host, mat) {
@@ -18203,7 +18734,7 @@ var LynnRoom3D = (() => {
     const p = [], idx = [];
     for (let i = 0; i <= 20; i++) {
       const t = i / 20, q = path.getPoint(t), w = 0.08 + 0.12 * Math.sin(t * Math.PI);
-      for (const side of [-1, 1]) p.push(q.x, q.y + side * w * 0.36 * Math.cos(t * tau), q.z + side * w);
+      for (const side of [-1, 1]) p.push(q.x, q.y + side * w * 0.36 * Math.cos(t * tau2), q.z + side * w);
       const k = i * 2;
       if (i) idx.push(k - 2, k - 1, k, k, k - 1, k + 1);
     }
@@ -18215,12 +18746,12 @@ var LynnRoom3D = (() => {
   }
   function foldedStar() {
     const p = [], colors2 = [];
-    const point = (i) => {
+    const point2 = (i) => {
       const a = i * Math.PI / 8, r = i % 2 ? 0.31 : i % 4 ? 0.67 : 1;
       return [r * Math.cos(a), r * Math.sin(a), 0];
     };
     for (const face of [1, -1]) for (let i = 0; i < 16; i++) {
-      p.push(0, 0, face * 0.34, ...point(i), ...point(i + face));
+      p.push(0, 0, face * 0.34, ...point2(i), ...point2(i + face));
       const col = new Color(i % 2 ? 16766322 : 14190122);
       for (let j = 0; j < 3; j++) colors2.push(col.r, col.g, col.b);
     }
@@ -18241,12 +18772,12 @@ var LynnRoom3D = (() => {
     const loops = [loopGeometry(-1), loopGeometry(1)];
     const lightPositions = [], wire = [];
     const lights = workshop(group2, bulb);
-    const point = (t) => {
-      const a = t * tau * 5.15 + 0.42;
+    const point2 = (t) => {
+      const a = t * tau2 * 5.15 + 0.42;
       return polar(0.958 * (1 - t) ** 0.82 + 0.047, a, 0.58 + t * 1.82 + 0.046 * Math.sin(a * 3));
     };
     for (let i = 0; i <= 300; i++) {
-      const p = point(i / 300);
+      const p = point2(i / 300);
       wire.push(V(...p));
       if (i % 4 === 0) {
         lights.part(ball, 16777215, p, [0.019, 0.023, 0.019]);
@@ -18255,7 +18786,7 @@ var LynnRoom3D = (() => {
     }
     addMesh2(group2, new TubeGeometry(new CatmullRomCurve3(wire), 255, 4e-3, 5, false), material2(6770985));
     for (let i = 0; i < 38; i++) {
-      const t = (i + 0.5) / 38, a = t * tau * 5.15 + 0.42, [x, y, z] = point(t);
+      const t = (i + 0.5) / 38, a = t * tau2 * 5.15 + 0.42, [x, y, z] = point2(t);
       const r = (0.059 + 0.025 * (i % 3 === 0)) * (1 - 0.27 * t);
       const drop = 0.032 + 0.028 * (i % 2), cy = y - drop - r;
       ornaments.part(pin, gold, [x, y - drop * 0.5, z], [2e-3, drop, 2e-3]);
@@ -18266,7 +18797,7 @@ var LynnRoom3D = (() => {
         for (const dy of [-0.18, 0.18]) ornaments.part(ring2, gold, [x, cy + r * dy, z], [r, r, r], [Math.PI / 2, 0, 0]);
       }
       if (i % 4 === 1 && t + 0.034 < 1) {
-        const [px2, py2, pz2] = point(t + 0.034), angle2 = a + 0.034 * tau * 5.15;
+        const [px2, py2, pz2] = point2(t + 0.034), angle2 = a + 0.034 * tau2 * 5.15;
         for (const loop of loops) cloth.part(loop, red, [px2, py2, pz2], [0.111, 0.111, 0.111], [0, angle2, 0]);
         for (const side of [-1, 1]) {
           cloth.part(cube, red, [px2 + side * 0.04 * Math.cos(angle2), py2 - 0.048, pz2 - side * 0.04 * Math.sin(angle2)], [0.042, 0.13, 0.011], [0, angle2, side * 0.43]);
@@ -18275,7 +18806,7 @@ var LynnRoom3D = (() => {
       }
     }
     for (let i = 0; i < 36; i++) {
-      const a = i * tau / 36;
+      const a = i * tau2 / 36;
       cloth.part(cube, i % 2 ? 7485476 : 8667692, polar(0.289, a, 0.184), [0.048, 0.34, 0.019], [0.193, a, 0]);
     }
     for (const y of [0.065, 0.306, 0.349]) {
@@ -18294,7 +18825,7 @@ var LynnRoom3D = (() => {
       lightPositions.push(...p);
     }
     for (let i = 0; i < 8; i++) {
-      const a = i * tau / 8, r = i % 2 ? 0.163 : 0.239;
+      const a = i * tau2 / 8, r = i % 2 ? 0.163 : 0.239;
       const p = [r * Math.cos(a) * Math.cos(angle), 2.56 + r * Math.sin(a), -r * Math.cos(a) * Math.sin(angle)];
       lights.part(ball, 16777215, p, [0.012, 0.012, 0.012]);
       lightPositions.push(...p);
@@ -18307,11 +18838,11 @@ var LynnRoom3D = (() => {
       [-0.66, -0.18, 0.29, 0.28, green, cream, 0.5],
       [0.02, 0.64, 0.39, 0.26, red, cream, -0.6]
     ]) {
-      const base = 0.045, top2 = base + h, rot = [0, a, 0], d = w * 0.83;
-      cloth.part(cube, c, [x, base + h / 2, z], [w, h, d], rot);
+      const base2 = 0.045, top2 = base2 + h, rot = [0, a, 0], d = w * 0.83;
+      cloth.part(cube, c, [x, base2 + h / 2, z], [w, h, d], rot);
       cloth.part(cube, c, [x, top2 - 0.024, z], [w + 0.018, 0.048, d + 0.018], rot);
-      cloth.part(cube, ribbon, [x, base + h / 2, z], [w * 0.14, h + 5e-3, d + 0.021], rot);
-      cloth.part(cube, ribbon, [x, base + h / 2, z], [w + 0.021, h + 6e-3, w * 0.14], rot);
+      cloth.part(cube, ribbon, [x, base2 + h / 2, z], [w * 0.14, h + 5e-3, d + 0.021], rot);
+      cloth.part(cube, ribbon, [x, base2 + h / 2, z], [w + 0.021, h + 6e-3, w * 0.14], rot);
       const u = w * 0.29;
       for (const loop of loops) cloth.part(loop, ribbon, [x, top2 + 5e-3, z], [u, u, u], rot);
       for (const side of [-1, 1]) cloth.part(cube, ribbon, [x + side * u * 0.47, top2 + 7e-3, z - u * 0.54], [u * 0.38, 5e-3, u * 1.33], [0, a - side * 0.55, 0]);
@@ -18355,7 +18886,7 @@ var LynnRoom3D = (() => {
     underlay.castShadow = false;
     const track = workshop(group2, paint2);
     for (let i = 0; i < 72; i++) {
-      const angle = i * tau / 72;
+      const angle = i * tau2 / 72;
       track.part(cube, 5321256, polar(radius, angle, 0.017), [0.045, 0.026, 0.214], [0, angle, 0]);
     }
     track.finish();
@@ -18366,19 +18897,19 @@ var LynnRoom3D = (() => {
     train.name = "alpine-express";
     group2.add(train);
     const body = workshop(train, paint2), lamps = workshop(train, bulb);
-    const base = new Matrix4(), q = new Quaternion(), euler = new Euler();
-    const part = (shape, color2, x, y, z, w, h, d, rz = 0, rx = 0, shop = body) => {
-      const p = V(x, y, radius + z).applyMatrix4(base);
+    const base2 = new Matrix4(), q = new Quaternion(), euler = new Euler();
+    const part = (shape, color3, x, y, z, w, h, d, rz = 0, rx = 0, shop = body) => {
+      const p = V(x, y, radius + z).applyMatrix4(base2);
       const turn = new Quaternion().setFromEuler(euler.set(rx, 0, rz));
       euler.setFromQuaternion(turn.premultiply(q));
-      shop.part(shape, color2, p.toArray(), [w, h, d], [euler.x, euler.y, euler.z]);
+      shop.part(shape, color3, p.toArray(), [w, h, d], [euler.x, euler.y, euler.z]);
     };
     const rods = new Group();
     train.add(rods);
     for (let i = 0; i < 3; i++) {
-      base.makeRotationY(-i * 0.402);
-      q.setFromRotationMatrix(base);
-      const color2 = i === 1 ? green : red;
+      base2.makeRotationY(-i * 0.402);
+      q.setFromRotationMatrix(base2);
+      const color3 = i === 1 ? green : red;
       const contact = addMesh2(
         train,
         new PlaneGeometry(0.61, 0.34),
@@ -18427,7 +18958,7 @@ var LynnRoom3D = (() => {
         }
         part(cube, red, 0.187, 0.121, 0, 0.039, 0.046, 0.201);
       } else {
-        part(cube, color2, 0, 0.218, 0, 0.336, 0.123, 0.17);
+        part(cube, color3, 0, 0.218, 0, 0.336, 0.123, 0.17);
         for (const side of [-1, 1]) {
           for (let j = -2; j <= 2; j++) part(cube, cream, j * 0.062, 0.232, side * 0.087, 0.044, 0.056, 4e-3, 0, 0, lamps);
           part(cube, brass, 0, 0.189, side * 0.087, 0.334, 8e-3, 5e-3);
@@ -18460,7 +18991,7 @@ var LynnRoom3D = (() => {
       if (!bulb.emissiveIntensity) return;
       clock = (clock + dt) % 34;
       const t = Math.max(0, clock - 8) / 26;
-      const angle = tau * t - Math.sin(t * tau);
+      const angle = tau2 * t - Math.sin(t * tau2);
       train.rotation.y = start + angle;
       const crank = angle * Math.round(radius / wheel);
       rods.position.set(0.017 * Math.cos(crank), -0.017 * Math.sin(crank), 0);
@@ -18817,9 +19348,9 @@ var LynnRoom3D = (() => {
   function festivalSoup(parent, { material: material2, addMesh: addMesh2, cylinder: cylinder2, sphere: sphere2, glaze }, { x = 0, z = 0, r = 0.34, celadon = false } = {}) {
     const ceramic = material2(celadon ? 10731442 : 9796215, { map: glaze, bumpMap: glaze, bumpScale: 3e-3, roughness: 0.29 });
     const brass = material2(12624489, { roughness: 0.38, metalness: 0.4 });
-    const base = 0.934, edge = base + r * 0.52;
+    const base2 = 0.934, edge = base2 + r * 0.52;
     const profile = [[0.095, 0], [0.1, 0.022], [r * 0.53, 0.03], [r * 0.84, r * 0.22], [r, r * 0.49], [r * 0.993, r * 0.54], [r * 0.946, r * 0.535], [r * 0.87, r * 0.37], [0.09, 0.058], [0, 0.051]];
-    addMesh2(parent, new LatheGeometry(profile.map(([a, b]) => new Vector2(a, b)), 48), ceramic, [x, base, z]);
+    addMesh2(parent, new LatheGeometry(profile.map(([a, b]) => new Vector2(a, b)), 48), ceramic, [x, base2, z]);
     addMesh2(parent, new TorusGeometry(r * 0.979, 8e-3, 8, 48), brass, [x, edge, z], [Math.PI / 2, 0, 0]);
     cylinder2(parent, r * 0.885, r * 0.881, 0.013, material2(13282170, { roughness: 0.31 }), [x, edge - r * 0.115, z], 40);
     const rice = material2(15786956, { roughness: 0.69 });
@@ -18856,9 +19387,9 @@ var LynnRoom3D = (() => {
     cylinder2(lantern, r * 0.08, r * 0.23, r * 0.78, copper, [0, -h / 2 - r * 0.48, 0], 12);
     return { lantern, shade };
   }
-  function ceramicCup(parent, tools2, { x, z, r = 0.086, color: color2 = 13359558, tea = 8609852 }) {
+  function ceramicCup(parent, tools2, { x, z, r = 0.086, color: color3 = 13359558, tea = 8609852 }) {
     const { material: material2, addMesh: addMesh2, cylinder: cylinder2 } = tools2;
-    const glazed = material2(color2, { map: tools2.glaze, bumpMap: tools2.glaze, bumpScale: 3e-3, roughness: 0.27 });
+    const glazed = material2(color3, { map: tools2.glaze, bumpMap: tools2.glaze, bumpScale: 3e-3, roughness: 0.27 });
     const rim2 = material2(13014101, { metalness: 0.55, roughness: 0.35 });
     cylinder2(parent, r * 1.55, r * 1.28, 0.023, glazed, [x, 0.945, z], 40);
     const profile = [[0.03, 0], [r * 0.6, 8e-3], [r * 0.76, 0.028], [r, 0.108], [r, 0.117], [r * 0.89, 0.119], [r * 0.86, 0.103], [r * 0.67, 0.031], [0, 0.024]];
@@ -19048,9 +19579,9 @@ var LynnRoom3D = (() => {
         branch.updateMatrix();
         sprigs.setMatrixAt(i, branch.matrix);
         if (i % 4 === 0 || i === 125) {
-          const point = [x, y - 0.07 - 0.032 * Math.sin(i), -0.06];
-          cable.push(new Vector3(...point));
-          lampBatch.setMatrixAt(lampIndex++, new Matrix4().makeTranslation(...point));
+          const point2 = [x, y - 0.07 - 0.032 * Math.sin(i), -0.06];
+          cable.push(new Vector3(...point2));
+          lampBatch.setMatrixAt(lampIndex++, new Matrix4().makeTranslation(...point2));
         }
       }
       garland.add(sprigs, lampBatch);
@@ -19187,28 +19718,28 @@ var LynnRoom3D = (() => {
       const model = new Object3D();
       let index = 0;
       for (let j = 0; j < 5; j++) {
-        const a = j * 2.4, base = new Vector3(0, 0.41, 0);
+        const a = j * 2.4, base2 = new Vector3(0, 0.41, 0);
         const tip = new Vector3(0.42 * Math.sin(a), 1.07 + j % 3 * 0.14, 0.32 * Math.cos(a));
-        const curve = new QuadraticBezierCurve3(base, new Vector3(0.13 * Math.sin(a), 0.95, 0.1 * Math.cos(a)), tip);
+        const curve = new QuadraticBezierCurve3(base2, new Vector3(0.13 * Math.sin(a), 0.95, 0.1 * Math.cos(a)), tip);
         addMesh2(vase, new TubeGeometry(curve, 20, 9e-3, 6), walnut);
         for (let k = 1; k <= 4; k++) {
-          const point = curve.getPoint(0.32 + 0.16 * k);
+          const point2 = curve.getPoint(0.32 + 0.16 * k);
           const n = willow ? 2 : 5;
           for (let i = 0; i < n; i++) {
             const angle = i * 2 * Math.PI / n;
             if (willow) {
-              model.position.set(point.x + 0.033 * Math.cos(angle + a), point.y - 0.055, point.z + 0.033 * Math.sin(angle + a));
+              model.position.set(point2.x + 0.033 * Math.cos(angle + a), point2.y - 0.055, point2.z + 0.033 * Math.sin(angle + a));
               model.rotation.set(-0.3, a, 0.54 * Math.cos(angle));
               model.scale.set(0.024, 0.092, 0.011);
             } else {
-              model.position.set(point.x + 0.022 * Math.cos(angle), point.y + 0.021 * Math.sin(angle), point.z - 0.015);
+              model.position.set(point2.x + 0.022 * Math.cos(angle), point2.y + 0.021 * Math.sin(angle), point2.z - 0.015);
               model.rotation.set(0, 0.36 * Math.sin(a), angle);
               model.scale.set(0.033, 0.021, 0.012);
             }
             model.updateMatrix();
             clusters.setMatrixAt(index++, model.matrix);
           }
-          if (!willow) sphere2(vase, 0.012, brass, [point.x, point.y, point.z - 0.023]);
+          if (!willow) sphere2(vase, 0.012, brass, [point2.x, point2.y, point2.z - 0.023]);
         }
       }
       vase.add(clusters);
@@ -20080,7 +20611,7 @@ var LynnRoom3D = (() => {
     }
     return players.get(file);
   }
-  function mountRoomAmbience(stage, tools2, theme, initial, save) {
+  function mountRoomAmbience(stage, tools2, theme, initial2, save) {
     const track = soundTracks[theme || "everyday"];
     if (!track) return null;
     const button = document.createElement("button");
@@ -20089,7 +20620,7 @@ var LynnRoom3D = (() => {
     button.dataset.roomAmbient = "";
     button.setAttribute("aria-label", "\u73AF\u5883\u58F0 " + track.label);
     tools2.appendChild(button);
-    let wanted = initial === true, visible = false, leaving = false;
+    let wanted = initial2 === true, visible = false, leaving = false;
     let player = null, pending = false, blocked = false, generation = 0;
     function paint2() {
       button.textContent = track.label + " \xB7 " + (!wanted ? "\u5173" : blocked ? "\u5F85\u64AD\u653E" : "\u5F00");
@@ -20189,15 +20720,15 @@ var LynnRoom3D = (() => {
     texture.anisotropy = 8;
     return texture;
   }
-  function buildWindowBench(room, theme, { material: material2, addMesh: addMesh2, box: box3, cylinder: cylinder2, sphere: sphere2, glaze, surfaces }) {
+  function buildWindowBench(room, theme, { material: material2, addMesh: addMesh2, box: box3, cylinder: cylinder2, sphere: sphere2, glaze, surfaces: surfaces2 }) {
     const bench = new Group();
     bench.name = "window-bench";
     bench.position.set(2.72, 0, 3.44);
     room.add(bench);
-    const timber = material2(9597010, surfaces.wood);
+    const timber = material2(9597010, surfaces2.wood);
     const metal = material2(9401426, { roughness: 0.44, metalness: 0.65 });
     const paper = material2(15655625, { roughness: 0.92 });
-    const ceramic = (color2, roughness = 0.49) => material2(color2, { ...surfaces.ceramic, roughness });
+    const ceramic = (color3, roughness = 0.49) => material2(color3, { ...surfaces2.ceramic, roughness });
     const cream = ceramic(15326407);
     const green = material2(6849388, { roughness: 0.82, side: DoubleSide });
     const twine = material2(12297607, { roughness: 0.97 });
@@ -20244,14 +20775,14 @@ var LynnRoom3D = (() => {
     function dish2(x, z, mat, size2 = 0.22) {
       lathe([[0, 0], [size2 * 0.47, 0], [size2 * 0.73, 0.018], [size2, 0.053], [size2, 0.06], [size2 * 0.91, 0.057], [size2 * 0.65, 0.03], [0, 0.025]], mat, x, top2, z);
     }
-    function book(x, y, z, w2, d2, color2, a) {
-      const binding = material2(color2, { roughness: 0.89 });
+    function book(x, y, z, w2, d2, color3, a) {
+      const binding = material2(color3, { roughness: 0.89 });
       box3(bench, [w2 - 0.018, 0.055, d2 - 0.017], paper, [x, y + 0.036, z], [0, a, 0]);
       for (const h of [6e-3, 0.067]) box3(bench, [w2, 0.01, d2], binding, [x, y + h, z], [0, a, 0]);
       box3(bench, [w2, 0.058, 0.012], binding, [x - d2 * 0.5 * Math.sin(a), y + 0.037, z - d2 * 0.5 * Math.cos(a)], [0, a, 0]);
     }
-    function branch(x, z, petals, color2, height) {
-      const vase = ceramic(color2);
+    function branch(x, z, petals, color3, height) {
+      const vase = ceramic(color3);
       lathe([[0.06, 0], [0.106, 0.023], [0.121, 0.11], [0.093, 0.21], [0.053, 0.27], [0.055, 0.286], [0.047, 0.288], [0.043, 0.244]], vase, x, top2, z);
       ring2(0.052, 3e-3, metal, x, top2 + 0.282, z);
       const stems = material2(8809552, { roughness: 0.9 });
@@ -20541,9 +21072,9 @@ var LynnRoom3D = (() => {
     for (let i = 0; i < tassels.count; i++) {
       const position = i % countPerHem;
       const hem = hems[Math.floor(i / countPerHem)];
-      const idx = Math.floor(position / 2), point = hem[idx].clone();
-      if (position % 2) point.lerp(hem[idx + 1], 0.5);
-      thread.position.set(point.x + 2e-3, point.y - 0.014, point.z);
+      const idx = Math.floor(position / 2), point2 = hem[idx].clone();
+      if (position % 2) point2.lerp(hem[idx + 1], 0.5);
+      thread.position.set(point2.x + 2e-3, point2.y - 0.014, point2.z);
       thread.rotation.z = Math.sin(i * 2.9) * 0.18;
       thread.scale.y = 0.87 + 0.15 * Math.sin(i * 1.9);
       thread.updateMatrix();
@@ -20551,12 +21082,12 @@ var LynnRoom3D = (() => {
     }
     room.add(tassels);
   }
-  function furnishSideTable(room, object, { material: material2, addMesh: addMesh2, cylinder: cylinder2, surfaces, shadow }) {
+  function furnishSideTable(room, object, { material: material2, addMesh: addMesh2, cylinder: cylinder2, surfaces: surfaces2, shadow }) {
     const table = new Box3().setFromObject(object);
     const middle = table.getCenter(new Vector3());
     const top2 = table.max.y + 1e-3;
     shadow(room, middle.x, middle.z, 0.253, 0.253, top2);
-    const porcelain = material2(15061949, surfaces.ceramic);
+    const porcelain = material2(15061949, surfaces2.ceramic);
     const brass = material2(12952956, { roughness: 0.48, metalness: 0.43 });
     const tea = material2(8802097, { roughness: 0.19 });
     const x = middle.x + 0.2, z = middle.z - 0.28;
@@ -20670,15 +21201,15 @@ var LynnRoom3D = (() => {
       });
       return { ...item, color: new Color(item.tint), dispersal };
     });
-    function add2(buffer, x, y, z, color2, alpha) {
+    function add2(buffer, x, y, z, color3, alpha) {
       const index = buffer.size++;
       const pos = index * 3, rgba = index * 4;
       buffer.positions[pos] = x;
       buffer.positions[pos + 1] = y;
       buffer.positions[pos + 2] = z;
-      buffer.shades[rgba] = color2.r;
-      buffer.shades[rgba + 1] = color2.g;
-      buffer.shades[rgba + 2] = color2.b;
+      buffer.shades[rgba] = color3.r;
+      buffer.shades[rgba + 1] = color3.g;
+      buffer.shades[rgba + 2] = color3.b;
       buffer.shades[rgba + 3] = alpha;
     }
     function setCounts(buffer) {
@@ -20831,13 +21362,13 @@ var LynnRoom3D = (() => {
       bone.quaternion.slerp(localRotation, amount);
     }
     return {
-      pose(point = 0, wave = 0, sway = 0, relax = 0) {
+      pose(point2 = 0, wave = 0, sway = 0, relax = 0) {
         wrist.quaternion.copy(wristRest);
         if (sway) wrist.quaternion.multiply(rotation.setFromAxisAngle(waveAxis, sway));
-        fingers.forEach((digit, i) => digit.forEach(({ bone, base, curl, opposition }, n) => {
-          const angle = pointingCurl[i][n] * point - (i === 0 ? 0.015 : 0.085) * wave + (i === 0 ? 0.04 : 0.12) * relax;
-          bone.quaternion.copy(base);
-          if (i === 0 && n === 0 && point) bone.quaternion.multiply(rotation.setFromAxisAngle(opposition, 0.53 * point));
+        fingers.forEach((digit, i) => digit.forEach(({ bone, base: base2, curl, opposition }, n) => {
+          const angle = pointingCurl[i][n] * point2 - (i === 0 ? 0.015 : 0.085) * wave + (i === 0 ? 0.04 : 0.12) * relax;
+          bone.quaternion.copy(base2);
+          if (i === 0 && n === 0 && point2) bone.quaternion.multiply(rotation.setFromAxisAngle(opposition, 0.53 * point2));
           if (angle) bone.quaternion.multiply(rotation.setFromAxisAngle(curl, angle));
         }));
       },
@@ -21078,7 +21609,7 @@ var LynnRoom3D = (() => {
     geo.computeVertexNormals();
     return geo;
   }
-  function knittedRunner(room, x, z, color2, { addMesh: addMesh2, material: material2, canvasTexture: canvasTexture2 }) {
+  function knittedRunner(room, x, z, color3, { addMesh: addMesh2, material: material2, canvasTexture: canvasTexture2 }) {
     const knit = canvasTexture2(1024, 256, (ctx, w, h) => {
       ctx.fillStyle = "#efe2d4";
       ctx.fillRect(0, 0, w, h);
@@ -21114,7 +21645,7 @@ var LynnRoom3D = (() => {
       position.setXYZ(i, a - Math.sign(a) * (d - arc - 0.042 * d * ripple), y, b);
     }
     mesh2.computeVertexNormals();
-    addMesh2(room, mesh2, material2(color2, { side: DoubleSide, map: knit, bumpMap: knit, bumpScale: 3e-3, roughness: 0.98 }), [x, 0, z]);
+    addMesh2(room, mesh2, material2(color3, { side: DoubleSide, map: knit, bumpMap: knit, bumpScale: 3e-3, roughness: 0.98 }), [x, 0, z]);
   }
   function archedBack(width, height) {
     const s = new Shape(), a = width / 2;
@@ -21287,11 +21818,11 @@ var LynnRoom3D = (() => {
     ];
     const cell = 256, columns = 3;
     const atlas = canvasTexture2(columns * cell, editions.length * cell, (ctx) => {
-      editions.forEach(([title, color2], row) => {
+      editions.forEach(([title, color3], row) => {
         const y = row * cell;
         ctx.save();
         ctx.translate(0, y);
-        ctx.fillStyle = color2;
+        ctx.fillStyle = color3;
         ctx.fillRect(0, 0, 2 * cell, cell);
         ctx.strokeStyle = "#d9bd89";
         ctx.lineWidth = 2;
@@ -21321,7 +21852,7 @@ var LynnRoom3D = (() => {
         ctx.fillRect(2 * cell, 0, cell, cell);
         ctx.fillStyle = "#b9a887";
         for (let i = 5; i < cell; i += 6) ctx.fillRect(2 * cell + i, 0, 1, cell);
-        ctx.fillStyle = color2;
+        ctx.fillStyle = color3;
         for (const edge of [0, cell - 9]) ctx.fillRect(2 * cell + edge, 0, 9, cell);
         ctx.restore();
       });
@@ -21622,12 +22153,12 @@ var LynnRoom3D = (() => {
     addMesh2(desk, new LatheGeometry(cupProfile.map(([r, h]) => new Vector2(r, h)), 40), stoneware, [cupX, 0.887, cupZ]);
     tools2.shadow(desk, cupX, cupZ, 0.226, 0.226, 0.887);
     const graphite = material2(3947573, { roughness: 0.82 });
-    for (const [offset, tilt, color2, height] of [[-0.03, 0.16, 9790026, 0.231], [0.021, -0.23, 4350293, 0.277]]) {
+    for (const [offset, tilt, color3, height] of [[-0.03, 0.16, 9790026, 0.231], [0.021, -0.23, 4350293, 0.277]]) {
       const woodPencil = new Group();
       woodPencil.position.set(cupX + offset, 0.914, cupZ);
       woodPencil.rotation.z = tilt;
       desk.add(woodPencil);
-      cylinder2(woodPencil, 6e-3, 6e-3, height, material2(color2, { roughness: 0.78 }), [0, height / 2, 0], 6);
+      cylinder2(woodPencil, 6e-3, 6e-3, height, material2(color3, { roughness: 0.78 }), [0, height / 2, 0], 6);
       cylinder2(woodPencil, 2e-3, 6e-3, 0.016, walnut, [0, height + 8e-3, 0], 6);
       cylinder2(woodPencil, 0, 2e-3, 7e-3, graphite, [0, height + 0.019, 0], 8);
     }
@@ -21725,7 +22256,7 @@ var LynnRoom3D = (() => {
     });
     const pillow = pillowParts(), cord = material2(12035981, { roughness: 0.88 });
     const ray = new Raycaster(), inward = new Vector3(-1, 0, 0);
-    for (const [offset, color2, twist] of [[-0.24, 12757112, -0.13], [0.27, 13352897, 0.18]]) {
+    for (const [offset, color3, twist] of [[-0.24, 12757112, -0.13], [0.27, 13352897, 0.18]]) {
       const z = mid.z + offset * size2.z, y = mid.y + 0.285 * size2.y;
       ray.set(room.localToWorld(new Vector3(mid.x + size2.x, y, z)), inward);
       const back = ray.intersectObject(sofa, true)[0];
@@ -21733,7 +22264,7 @@ var LynnRoom3D = (() => {
       const pad = addMesh2(
         room,
         pillow.body,
-        material2(color2, { map: weave, roughness: 0.93 }),
+        material2(color3, { map: weave, roughness: 0.93 }),
         [x, y, z],
         [1.27, Math.PI / 2 + twist, twist * 0.7],
         [0.56, 0.83, 0.7]
@@ -21742,7 +22273,7 @@ var LynnRoom3D = (() => {
       addMesh2(pad, pillow.piping, cord);
     }
   }
-  function dressDavidCoffeeTable(room, table, { box: box3, cylinder: cylinder2, addMesh: addMesh2, material: material2, surfaces, shadow }) {
+  function dressDavidCoffeeTable(room, table, { box: box3, cylinder: cylinder2, addMesh: addMesh2, material: material2, surfaces: surfaces2, shadow }) {
     room.updateWorldMatrix(true, false);
     const bounds = new Box3().setFromObject(table);
     const center2 = room.worldToLocal(bounds.getCenter(new Vector3()));
@@ -21754,7 +22285,7 @@ var LynnRoom3D = (() => {
     for (const y of [6e-3, 0.045]) addMesh2(room, easedBoard(0.359, 0.273, 0.012, 4e-3), linen, [x, top2 + y, z], [-Math.PI / 2, -0.16, 0, "YXZ"]);
     const cupX = center2.x + 0.05, cupZ = center2.z - 0.19;
     shadow(room, cupX, cupZ, 0.31, 0.31, top2 + 1e-3);
-    const ceramic = material2(13020550, surfaces.ceramic);
+    const ceramic = material2(13020550, surfaces2.ceramic);
     cylinder2(room, 0.12, 0.107, 0.012, linen, [cupX, top2 + 7e-3, cupZ], 36);
     const profile = [[0, 0], [0.055, 0], [0.069, 0.018], [0.077, 0.101], [0.073, 0.11], [0.064, 0.103], [0.06, 0.022], [0, 0.018]];
     addMesh2(room, new LatheGeometry(profile.map(([r, y]) => new Vector2(r, y)), 40), ceramic, [cupX, top2 + 0.013, cupZ]);
@@ -21763,8 +22294,8 @@ var LynnRoom3D = (() => {
   }
 
   // room-corners.js
-  var names = { lynn: "Lynn", david: "David" };
-  var roles = Object.keys(names);
+  var names2 = { lynn: "Lynn", david: "David" };
+  var roles = Object.keys(names2);
   var id = () => globalThis.crypto?.randomUUID?.() || "corner-" + Date.now() + "-" + Math.random().toString(36).slice(2);
   var age = (v) => Date.now() - v.start;
   var duskDuration = 1e5;
@@ -21930,7 +22461,7 @@ var LynnRoom3D = (() => {
       for (const who of roles) {
         const item = exhibits().find((v) => v.author === who);
         const photo = stock.get(item?.photo), card = document.createElement("figure"), title = document.createElement("strong");
-        title.textContent = names[who] + " \u7684\u5C55\u6846";
+        title.textContent = names2[who] + " \u7684\u5C55\u6846";
         card.append(title);
         if (photo) {
           const img = document.createElement("img");
@@ -22095,7 +22626,7 @@ var LynnRoom3D = (() => {
   var wallZ = hallZ - 1.02 + 0.024;
   var colors = ["#57416e", "#243951", "#a7566b", "#387963"];
   var label = (role) => role === "david" ? "David" : "Lynn";
-  var uid = () => globalThis.crypto?.randomUUID?.() || "board-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+  var uid2 = () => globalThis.crypto?.randomUUID?.() || "board-" + Date.now() + "-" + Math.random().toString(36).slice(2);
   var compare = (a, b) => (a.seq ?? Infinity) === (b.seq ?? Infinity) ? 0 : (a.seq ?? Infinity) - (b.seq ?? Infinity);
   function mountHallBoard({ scene, stage, hud, camera, canvas, box: box3, role, shared, send }) {
     const group2 = new Group();
@@ -22108,8 +22639,8 @@ var LynnRoom3D = (() => {
     for (const y of [-0.748, 0.748]) box3(group2, [2.56, 0.051, 0.07], trim, [0, y, 0.012]);
     for (const x of [-1.255, 1.255]) box3(group2, [0.052, 1.52, 0.07], trim, [x, 0, 0.012]);
     box3(group2, [1.08, 0.06, 0.17], birch, [0.58, -0.788, 0.083]);
-    for (const [i, color3] of colors.entries()) {
-      const barrel = new MeshStandardMaterial({ color: color3, roughness: 0.45 });
+    for (const [i, color4] of colors.entries()) {
+      const barrel = new MeshStandardMaterial({ color: color4, roughness: 0.45 });
       box3(group2, [0.15, 0.023, 0.023], barrel, [0.25 + i * 0.21, -0.74, 0.109], [0, -0.16, 0]);
     }
     const sheet = document.createElement("canvas");
@@ -22127,7 +22658,7 @@ var LynnRoom3D = (() => {
     drawLayer.height = 390;
     const ink = drawLayer.getContext("2d");
     const records = /* @__PURE__ */ new Map(), key = (author, id2) => author + ":" + id2;
-    let nearby = false, dialog = null, area2 = null, notes = null, form = null, undo = null, stat = null, color2 = 0, pointer = null, stroke = null, qty = 0, offline = false, ready = false;
+    let nearby = false, dialog = null, area2 = null, notes = null, form = null, undo = null, stat = null, color3 = 0, pointer = null, stroke = null, qty = 0, offline = false, ready = false;
     let layoutFrame = 0, draftText = "";
     const ray = new Raycaster(), aim = new Vector2();
     function path(ctx, data2, w, h) {
@@ -22273,7 +22804,7 @@ var LynnRoom3D = (() => {
       if (stat.textContent !== t) stat.textContent = t;
     }
     function commit(kind, data2) {
-      const m = { id: uid(), kind, data: data2 };
+      const m = { id: uid2(), kind, data: data2 };
       accept([m]);
       send(m);
     }
@@ -22338,9 +22869,9 @@ var LynnRoom3D = (() => {
         b.type = "button";
         b.textContent = name2;
         b.style.color = colors[i];
-        b.setAttribute("aria-pressed", String(color2 === i));
+        b.setAttribute("aria-pressed", String(color3 === i));
         b.onclick = () => {
-          color2 = i;
+          color3 = i;
           swatches.forEach((c, j) => c.setAttribute("aria-pressed", String(i === j)));
         };
         tools2.append(b);
@@ -22365,7 +22896,7 @@ var LynnRoom3D = (() => {
       area2.onpointerdown = (e) => {
         if (pointer !== null || e.button !== 0) return;
         pointer = e.pointerId;
-        stroke = { color: color2, points: [] };
+        stroke = { color: color3, points: [] };
         area2.setPointerCapture(pointer);
         sample2(e);
       };
@@ -22435,7 +22966,7 @@ var LynnRoom3D = (() => {
   // room-threshold.js
   var rooms = ["lynn", "david"];
   var name = (r) => r === "lynn" ? "Lynn" : "David";
-  var uid2 = () => globalThis.crypto?.randomUUID?.() || "mark-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+  var uid3 = () => globalThis.crypto?.randomUUID?.() || "mark-" + Date.now() + "-" + Math.random().toString(36).slice(2);
   function mountThreshold({ scene, stage, hud, canvas, box: box3, camera, snow, shared, change, gesture, send, previewInk, peer, shadow }) {
     const doors = {}, walls = {}, buttons = document.createElement("div");
     buttons.className = "room-threshold-tools";
@@ -22463,7 +22994,7 @@ var LynnRoom3D = (() => {
       buttons.append(b);
       return b;
     };
-    const material2 = (color2, metalness = 0) => new MeshStandardMaterial({ color: color2, metalness, roughness: metalness ? 0.34 : 0.69 });
+    const material2 = (color3, metalness = 0) => new MeshStandardMaterial({ color: color3, metalness, roughness: metalness ? 0.34 : 0.69 });
     const walnut = material2(7426880), inset = material2(4798254), bronze = material2(11901024, 0.65);
     walnut.shadowSide = FrontSide;
     const halfLeaf = 0.516;
@@ -22644,7 +23175,7 @@ var LynnRoom3D = (() => {
       if (old && old !== mark?.room) paint2(old);
       if (mark) paint2(mark.room);
     }
-    function commit(points, id2 = uid2()) {
+    function commit(points, id2 = uid3()) {
       const m = { room: editing, id: id2, points };
       accept([m]);
       send(m);
@@ -22671,10 +23202,10 @@ var LynnRoom3D = (() => {
     }
     function startStroke(id2) {
       pen = id2;
-      draftId = uid2();
+      draftId = uid3();
       live = [];
     }
-    function point(u, v) {
+    function point2(u, v) {
       if (!live) return;
       const q = (n) => Math.max(0, Math.min(1023, Math.round(n * 1023))), x = q(u), y = q(v);
       if (live.length && Math.hypot(live.at(-2) - x, live.at(-1) - y) < 3) return;
@@ -22707,7 +23238,7 @@ var LynnRoom3D = (() => {
       interrupted = false;
       editing = pane;
       startStroke(event.pointerId);
-      point(hit.x, 1 - hit.y);
+      point2(hit.x, 1 - hit.y);
       return true;
     }
     function directMove(event) {
@@ -22717,7 +23248,7 @@ var LynnRoom3D = (() => {
         interrupted = true;
         return true;
       }
-      if (!interrupted) point(hit.x, 1 - hit.y);
+      if (!interrupted) point2(hit.x, 1 - hit.y);
       return true;
     }
     function directEnd(event) {
@@ -22742,7 +23273,7 @@ var LynnRoom3D = (() => {
       stage.append(editor);
       const sample2 = (e) => {
         const b = surface.getBoundingClientRect();
-        point((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height);
+        point2((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height);
       };
       surface.onpointerdown = (e) => {
         if (pen !== null || e.button !== 0) return;
@@ -22796,7 +23327,7 @@ var LynnRoom3D = (() => {
       cooldown = Date.now() + 2e3;
       arm();
       chime(near2);
-      const id2 = uid2();
+      const id2 = uid3();
       waiting = { room: near2, id: id2, until: Date.now() + 24e3 };
       gesture({ id: id2, kind: "bell-" + near2 });
     }), inkBtn = action("\u5728\u96FE\u7A97\u4E0A\u5199\u5B57", write);
@@ -22805,7 +23336,7 @@ var LynnRoom3D = (() => {
       const { room, id: id2 } = arrival;
       arrival = null;
       replyBtn.hidden = true;
-      gesture({ id: uid2(), kind: "knock-" + room, replyTo: id2 });
+      gesture({ id: uid3(), kind: "knock-" + room, replyTo: id2 });
       canvas.focus({ preventScroll: true });
     });
     const inkHint = document.createElement("small");
@@ -23252,14 +23783,14 @@ var LynnRoom3D = (() => {
         retryButton.hidden = !s.pending || !s.failed;
         if (s.pending) status.textContent = s.failed ? "\u8FD8\u6CA1\u6536\u5230\u56DE\u6267\uFF0C\u6587\u5B57\u5DF2\u4FDD\u7559\u3002\u53EF\u91CD\u8BD5\u3002" : "\u6B63\u5728\u53D1\u9001\u2026";
       },
-      position(point) {
+      position(point2) {
         const now = performance.now(), left2 = mine?.until - now, right2 = theirs?.until - now;
         own.hidden = !(left2 > 0);
-        peer.hidden = !(right2 > 0 && point);
+        peer.hidden = !(right2 > 0 && point2);
         if (left2 > 0) own.style.opacity = String(Math.min(1, left2 / 720));
-        if (right2 > 0 && point) {
-          peer.style.left = Math.max(14, Math.min(86, point.x)) + "%";
-          peer.style.top = Math.max(18, Math.min(88, point.y)) + "%";
+        if (right2 > 0 && point2) {
+          peer.style.left = Math.max(14, Math.min(86, point2.x)) + "%";
+          peer.style.top = Math.max(18, Math.min(88, point2.y)) + "%";
           peer.style.opacity = String(Math.min(1, right2 / 720));
         }
       },
@@ -23470,8 +24001,8 @@ var LynnRoom3D = (() => {
   }
 
   // room-kitchen-journal.js
-  function mountTastingJournal({ stage, role, api, dishName: dishName2, canvas }) {
-    const names3 = { lynn: "Lynn", david: "David" }, url = "/room/kitchen/tastings";
+  function mountTastingJournal({ stage, role, api: api2, dishName: dishName2, canvas }) {
+    const names4 = { lynn: "Lynn", david: "David" }, url = "/room/kitchen/tastings";
     const dialog = document.createElement("dialog");
     dialog.className = "kitchen-journal";
     dialog.setAttribute("aria-label", "\u9910\u540E\u5C0F\u7B3A");
@@ -23492,7 +24023,7 @@ var LynnRoom3D = (() => {
       }
     };
     let chosen = null, seq = 0, destroyed = false, pending = read("pending") || {};
-    const request = (method, body) => api(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const request = (method, body) => api2(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const idKey = (r) => r.cook + ":" + r.id;
     const title = (r) => r.title || dishName2(r.dish);
     const score = () => Number(field.querySelector(":checked")?.value) || 0;
@@ -23528,7 +24059,7 @@ var LynnRoom3D = (() => {
         const line = document.createElement("article"), label2 = document.createElement("strong");
         label2.textContent = "\u300A" + title(r) + "\u300B \xB7 " + (r.stars ? r.stars + " / 5 \u661F" : "\u8FD8\u6CA1\u6253\u5206");
         const meta = document.createElement("small");
-        meta.textContent = names3[r.cook] + " \u505A \xB7 " + names3[r.eater] + " \u5403";
+        meta.textContent = names4[r.cook] + " \u505A \xB7 " + names4[r.eater] + " \u5403";
         const comment = document.createElement("p");
         comment.textContent = r.comment || "";
         line.append(label2, meta, comment);
@@ -23562,7 +24093,7 @@ var LynnRoom3D = (() => {
       if (meal.cook === role) {
         pending[meal.id] = meal;
         put("pending", pending);
-        if (api) flush().catch(() => {
+        if (api2) flush().catch(() => {
         });
       }
       invite.textContent = "\u7ED9\u300A" + title(meal) + "\u300B\u6253\u4E2A\u5206";
@@ -23586,13 +24117,13 @@ var LynnRoom3D = (() => {
       if (!dialog.open) dialog.showModal();
       invite.hidden = true;
       if (meal) select(meal);
-      if (!api) {
+      if (!api2) {
         status.textContent = "\u5F53\u524D\u672A\u8FDE\u63A5\u9910\u684C\u3002\u8349\u7A3F\u7559\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u3002";
         return;
       }
       try {
         await flush();
-        const { entries } = await api(url);
+        const { entries } = await api2(url);
         if (turn === seq && !destroyed) history(entries);
       } catch {
         if (turn === seq) status.textContent = "\u9910\u684C\u6682\u65F6\u8FDE\u4E0D\u4E0A\u3002\u8349\u7A3F\u4F1A\u4FDD\u7559\uFF0C\u7A0D\u540E\u53EF\u91CD\u8BD5\u3002";
@@ -23603,7 +24134,7 @@ var LynnRoom3D = (() => {
         status.textContent = "\u5148\u9009 1 \u5230 5 \u661F\u5427\u3002";
         return;
       }
-      if (!api) {
+      if (!api2) {
         draft();
         status.textContent = "\u5C1A\u672A\u540C\u6B65\uFF0C\u8349\u7A3F\u5DF2\u7559\u5728\u672C\u673A\u3002";
         return;
@@ -23853,12 +24384,12 @@ var LynnRoom3D = (() => {
         tangent.subVectors(hi, lo).normalize();
         right2.crossVectors(ref, tangent).normalize();
         front.crossVectors(tangent, right2).normalize();
-        const base = diameter * (0.46 + 0.54 * force) * (1 - 0.4 * u);
+        const base2 = diameter * (0.46 + 0.54 * force) * (1 - 0.4 * u);
         for (let j = 0; j < sides; j++) {
           const angle = j / sides * Math.PI * 2, k = i * sides + j;
           const x = Math.cos(angle), z = Math.sin(angle);
           const pulse = 1 + 0.11 * Math.sin(u * 33 - seconds2 * 38 + angle * 1.9) * Math.sin(Math.PI * u);
-          positions.setXYZ(k, q.x + base * pulse * (right2.x * x + front.x * z * 0.88), q.y + base * pulse * (right2.y * x + front.y * z * 0.88), q.z + base * pulse * (right2.z * x + front.z * z * 0.88));
+          positions.setXYZ(k, q.x + base2 * pulse * (right2.x * x + front.x * z * 0.88), q.y + base2 * pulse * (right2.y * x + front.y * z * 0.88), q.z + base2 * pulse * (right2.z * x + front.z * z * 0.88));
           normals.setXYZ(k, right2.x * x + front.x * z, right2.y * x + front.y * z, right2.z * x + front.z * z);
         }
       }
@@ -23934,7 +24465,7 @@ var LynnRoom3D = (() => {
     }
     rings.renderOrder = 3;
     drops.renderOrder = 4;
-    const o = new Object3D(), point = new Vector2();
+    const o = new Object3D(), point2 = new Vector2();
     let amount = 0;
     function hide() {
       root.visible = false;
@@ -23961,15 +24492,15 @@ var LynnRoom3D = (() => {
       rings.count = Math.max(2, Math.round(ringCount * amount));
       rings.material.opacity = 0.3 + 0.39 * amount;
       function location2(source, angle, d) {
-        point.set(source.x + Math.cos(angle) * d, source.z + Math.sin(angle) * d);
-        if (point.lengthSq() > rim * rim) point.setLength(rim);
+        point2.set(source.x + Math.cos(angle) * d, source.z + Math.sin(angle) * d);
+        if (point2.lengthSq() > rim * rim) point2.setLength(rim);
       }
       for (let i = 0; i < rings.count; i++) {
         const seed = fract(i * 0.61803399 + 0.11), src = sources[i % sources.length];
         const life = reducedMotion ? 0.28 + 0.42 * seed : fract(seconds2 * (1.35 + 0.96 * seed) + seed + i * 0.07);
         location2(src, i * 2.399963 + 0.31 * seed, (src.sizzleRadius ?? src.radius) * (0.85 + 0.48 * seed));
         const radius = (16e-4 + (19e-4 + 27e-4 * seed) * life) * Math.sin(Math.PI * Math.sqrt(life)) * (0.66 + 0.34 * amount);
-        o.position.set(point.x, level + 18e-4 + 7e-4 * seed, point.y);
+        o.position.set(point2.x, level + 18e-4 + 7e-4 * seed, point2.y);
         o.rotation.set(-Math.PI / 2, 0, i * 0.73);
         o.scale.set(radius, radius * 0.86, radius);
         o.updateMatrix();
@@ -23982,7 +24513,7 @@ var LynnRoom3D = (() => {
         const seed = fract(0.21 + i * 0.75487), src = sources[i % sources.length], life = fract(seconds2 * (2.2 + seed * 0.7) + i * 0.381);
         location2(src, i * 2.399963, (src.sizzleRadius ?? src.radius) * 0.84 + 0.02 * life);
         const size2 = (7e-4 + seed * 115e-5) * (1 - life) * (0.7 + 0.3 * amount);
-        o.position.set(point.x, level + 2e-3 + (0.016 + 0.023 * seed) * 4 * life * (1 - life), point.y);
+        o.position.set(point2.x, level + 2e-3 + (0.016 + 0.023 * seed) * 4 * life * (1 - life), point2.y);
         o.rotation.set(0, 0, i);
         o.scale.set(size2, size2 * (1.05 + 0.42 * life), size2);
         o.updateMatrix();
@@ -25164,16 +25695,16 @@ var LynnRoom3D = (() => {
   function fillState() {
     return { speed: 0, angle: 0, x: 0, z: 0, ripple: 0, rippleAge: 3, brush: null, dx: 0, dz: 0, strength: 0 };
   }
-  function moveSpoon(flow, point) {
-    if (!Array.isArray(point) || point.length !== 2 || !point.every(Number.isFinite) || Math.hypot(...point) > simmer.r) return 0;
+  function moveSpoon(flow, point2) {
+    if (!Array.isArray(point2) || point2.length !== 2 || !point2.every(Number.isFinite) || Math.hypot(...point2) > simmer.r) return 0;
     const prev = flow.brush;
-    flow.brush = point.slice();
-    flow.x = point[0];
-    flow.z = point[1];
+    flow.brush = point2.slice();
+    flow.x = point2[0];
+    flow.z = point2[1];
     if (!prev) return 0;
-    const d = diff(point, prev), dist2 = Math.hypot(...d);
+    const d = diff(point2, prev), dist2 = Math.hypot(...d);
     if (dist2 < 15e-4 || dist2 > 0.15) return 0;
-    const signed = cross(prev, point) / (simmer.r * simmer.r);
+    const signed = cross(prev, point2) / (simmer.r * simmer.r);
     flow.speed = clamp6(flow.speed * 0.92 + signed * 6.4, -9, 9);
     flow.dx = clamp6(flow.dx * 0.72 + d[0] * 13, -1, 1);
     flow.dz = clamp6(flow.dz * 0.72 + d[1] * 13, -1, 1);
@@ -25208,9 +25739,9 @@ var LynnRoom3D = (() => {
       simmer.rim - 0.012 - level
     );
   }
-  function floorLanding(point) {
-    if (!Array.isArray(point) || point.length !== 2 || !point.every(Number.isFinite)) return null;
-    let [x, z] = point;
+  function floorLanding(point2) {
+    if (!Array.isArray(point2) || point2.length !== 2 || !point2.every(Number.isFinite)) return null;
+    let [x, z] = point2;
     x = clamp6(x, -2.73, 2.73);
     z = clamp6(z, -1.49, 2.98);
     if (x > -0.15 && x < 2.15 && z > -0.39 && z < 1.16) {
@@ -25288,11 +25819,11 @@ var LynnRoom3D = (() => {
     }
     const target = pieces.find((p) => p.id === op.id && (p.where === "board" || p.where === "floor"));
     if (!target) return pieces;
-    const { floor, ...base } = target;
-    if (op.t === "p" || op.t === "x") return pieces.map((p) => p === target ? { ...base, where: op.t === "p" ? "pot" : "bin" } : p);
+    const { floor, ...base2 } = target;
+    if (op.t === "p" || op.t === "x") return pieces.map((p) => p === target ? { ...base2, where: op.t === "p" ? "pot" : "bin" } : p);
     if (op.t === "d") {
       const dest = floorLanding([op.x, op.z]);
-      return dest ? pieces.map((p) => p === target ? { ...base, where: "floor", floor: dest } : p) : pieces;
+      return dest ? pieces.map((p) => p === target ? { ...base2, where: "floor", floor: dest } : p) : pieces;
     }
     if (op.t !== "m") return pieces;
     const [x, z] = polygonCentre(target.poly), dx = op.x - x, dz = op.z - z;
@@ -25305,7 +25836,7 @@ var LynnRoom3D = (() => {
     } catch (_) {
       return pieces;
     }
-    return pieces.map((p) => p === target ? { ...base, where: "board", poly, offset: [p.offset[0] + dx, p.offset[1] + dz] } : p);
+    return pieces.map((p) => p === target ? { ...base2, where: "board", poly, offset: [p.offset[0] + dx, p.offset[1] + dz] } : p);
   }
   function validOp(op) {
     if (!op || typeof op !== "object") return false;
@@ -25481,23 +26012,23 @@ var LynnRoom3D = (() => {
       blank.spots[id2] = spot;
     }
     for (const id2 of tools) {
-      const coords = floorLanding(saved.floor?.[id2]);
-      if (coords) blank.floor[id2] = coords;
+      const coords2 = floorLanding(saved.floor?.[id2]);
+      if (coords2) blank.floor[id2] = coords2;
     }
     if (["counter", "bin"].includes(saved.shells)) blank.shells = saved.shells;
     else if (saved.shells === "floor") {
-      const coords = floorLanding(saved.floor?.shells);
-      if (coords) {
+      const coords2 = floorLanding(saved.floor?.shells);
+      if (coords2) {
         blank.shells = "floor";
-        blank.floor.shells = coords;
+        blank.floor.shells = coords2;
       }
     }
     if (saved.served && ["table", "desk", "carried"].includes(saved.bowlSpot)) blank.bowlSpot = saved.bowlSpot;
     else if (saved.served && saved.bowlSpot === "floor") {
-      const coords = floorLanding(saved.floor?.bowl);
-      if (coords) {
+      const coords2 = floorLanding(saved.floor?.bowl);
+      if (coords2) {
         blank.bowlSpot = "floor";
-        blank.floor.bowl = coords;
+        blank.floor.bowl = coords2;
       }
     }
     for (const [id2, { max }] of Object.entries(seasonings))
@@ -25628,8 +26159,8 @@ var LynnRoom3D = (() => {
     if (!canPick(state, used)) return null;
     if (used === "bowl") {
       if (where === "floor") {
-        const coords = floorLanding(position);
-        return coords ? { ...state, bowlSpot: "floor", floor: { ...state.floor, bowl: coords } } : null;
+        const coords2 = floorLanding(position);
+        return coords2 ? { ...state, bowlSpot: "floor", floor: { ...state.floor, bowl: coords2 } } : null;
       }
       if (!["table", "serve-counter", "desk", "carried"].includes(where)) return null;
       const bowlSpot = where === "serve-counter" ? "counter" : where;
@@ -25646,15 +26177,15 @@ var LynnRoom3D = (() => {
       return { ...state, floor };
     }
     if (where === "floor") {
-      const coords = floorLanding(position);
-      if (!coords) return null;
-      if (used === "shells") return { ...state, shells: "floor", floor: { ...state.floor, shells: coords } };
+      const coords2 = floorLanding(position);
+      if (!coords2) return null;
+      if (used === "shells") return { ...state, shells: "floor", floor: { ...state.floor, shells: coords2 } };
       if (isPiece(used)) {
-        return movePart(state, used, { t: "d", id: used, x: coords[0], z: coords[1] });
+        return movePart(state, used, { t: "d", id: used, x: coords2[0], z: coords2[1] });
       }
-      if (tools.includes(used)) return { ...state, floor: { ...state.floor, [used]: coords } };
+      if (tools.includes(used)) return { ...state, floor: { ...state.floor, [used]: coords2 } };
       if (!ingredients.includes(used)) return null;
-      return { ...state, spots: { ...state.spots, [used]: "floor" }, floor: { ...state.floor, [used]: coords } };
+      return { ...state, spots: { ...state.spots, [used]: "floor" }, floor: { ...state.floor, [used]: coords2 } };
     }
     if (!dropTargets(state, used).includes(where)) return null;
     if (isPiece(used)) {
@@ -25993,7 +26524,7 @@ var LynnRoom3D = (() => {
         g.name = "shiitake-gills";
       }
     } else if (id2 === "scallion") {
-      const palette = [14280121, 9743733, cooked ? 5864771 : 4550464].map((color2) => new MeshStandardMaterial({ color: color2, roughness: 0.66 }));
+      const palette = [14280121, 9743733, cooked ? 5864771 : 4550464].map((color3) => new MeshStandardMaterial({ color: color3, roughness: 0.66 }));
       const roots = new MeshStandardMaterial({ color: 11245434, roughness: 0.83 });
       for (let i = 0; i < 3; i++) {
         const x = (i - 1) * 0.022, y = 0.012 + i * 4e-3;
@@ -26017,7 +26548,7 @@ var LynnRoom3D = (() => {
         }
       }
     } else if (id2 === "shrimp") {
-      let point = function(t, a, done) {
+      let point2 = function(t, a, done) {
         const angle = -1.38 + t * (2.82 + 1.17 * done), r = 0.031 - 6e-3 * t - 4e-3 * done;
         const bevel = Math.min(1, 0.2 + Math.sin(Math.PI * Math.min(1, t / 0.18) * 0.5) * 0.8, 0.3 + (1 - t) * 8);
         const band = (0.5 + 0.5 * Math.cos(2 * Math.PI * (t * 7 + 0.08 * Math.sin(a)))) ** 6;
@@ -26029,8 +26560,8 @@ var LynnRoom3D = (() => {
       const blend = new Color(), cookedColors = [];
       for (let k = 0; k <= rows; k++) for (let l = 0; l <= around; l++) {
         const t = k / rows, a = l / around * Math.PI * 2;
-        raw.push(...point(t, a, 0));
-        set.push(...point(t, a, 1));
+        raw.push(...point2(t, a, 0));
+        set.push(...point2(t, a, 1));
         uv.push(t, l / around);
         const dorsal = (0.5 + 0.5 * Math.cos(a)) * 0.65 + 0.35 * Math.max(0, Math.sin(a));
         const vein = (0.5 + 0.5 * Math.cos(2 * Math.PI * (t * 7 + 0.1 * Math.sin(a)))) ** 4;
@@ -26155,7 +26686,7 @@ var LynnRoom3D = (() => {
       }
       seed.setAttribute("color", new Float32BufferAttribute(colors2, 3));
       seed.computeVertexNormals();
-      const tones = (corn ? [15247919, 16766058, 16039491] : [6588741, 7969612, 9352284]).map((color2) => new MeshPhysicalMaterial({ color: color2, vertexColors: true, roughness: cooked ? 0.4 : 0.55, clearcoat: corn ? 0.21 : 0.12 }));
+      const tones = (corn ? [15247919, 16766058, 16039491] : [6588741, 7969612, 9352284]).map((color3) => new MeshPhysicalMaterial({ color: color3, vertexColors: true, roughness: cooked ? 0.4 : 0.55, clearcoat: corn ? 0.21 : 0.12 }));
       for (let i = 0; i < 17; i++) {
         const a = i * 2.39996, r = 0.046 * Math.sqrt(i / 17);
         const o = add(root, seed, tones[i % 3], Math.cos(a) * r, 9e-3 + (i < 5 ? 0.011 : 0), Math.sin(a) * r * 0.73);
@@ -26171,12 +26702,12 @@ var LynnRoom3D = (() => {
     const x = c.getContext("2d"), C = 256;
     x.scale(1.5, 1.5);
     const grain = (i, s = 0) => (Math.sin(i * 71.73 + s * 113.17) * 17963.91 % 1 + 1) % 1;
-    const base = x.createRadialGradient(244, 226, 18, C, C, 280);
-    base.addColorStop(0, "#d36349");
-    base.addColorStop(0.4, "#bf5036");
-    base.addColorStop(0.78, "#c65940");
-    base.addColorStop(1, "#882c25");
-    x.fillStyle = base;
+    const base2 = x.createRadialGradient(244, 226, 18, C, C, 280);
+    base2.addColorStop(0, "#d36349");
+    base2.addColorStop(0.4, "#bf5036");
+    base2.addColorStop(0.78, "#c65940");
+    base2.addColorStop(1, "#882c25");
+    x.fillStyle = base2;
     x.fillRect(0, 0, 512, 512);
     x.save();
     x.translate(C, C);
@@ -26269,11 +26800,11 @@ var LynnRoom3D = (() => {
     const c = document.createElement("canvas");
     c.width = 384;
     c.height = 192;
-    const x = c.getContext("2d"), base = x.createLinearGradient(0, 0, 0, 192);
-    base.addColorStop(0, "#4d5556");
-    base.addColorStop(0.49, "#7e8380");
-    base.addColorStop(1, "#aaa597");
-    x.fillStyle = base;
+    const x = c.getContext("2d"), base2 = x.createLinearGradient(0, 0, 0, 192);
+    base2.addColorStop(0, "#4d5556");
+    base2.addColorStop(0.49, "#7e8380");
+    base2.addColorStop(1, "#aaa597");
+    x.fillStyle = base2;
     x.fillRect(0, 0, 384, 192);
     x.lineWidth = 0.78;
     for (let j = -1; j < 22; j++) for (let i = -1; i < 44; i++) {
@@ -26316,11 +26847,11 @@ var LynnRoom3D = (() => {
     g.morphAttributes.normal = [new Float32BufferAttribute(normal, 3)];
   }
   function salmonFlesh(ctx, w, h, section) {
-    const base = ctx.createLinearGradient(0, 0, w, h);
-    base.addColorStop(0, "#cb6250");
-    base.addColorStop(0.58, "#f19b75");
-    base.addColorStop(1, "#df7859");
-    ctx.fillStyle = base;
+    const base2 = ctx.createLinearGradient(0, 0, w, h);
+    base2.addColorStop(0, "#cb6250");
+    base2.addColorStop(0.58, "#f19b75");
+    base2.addColorStop(1, "#df7859");
+    ctx.fillStyle = base2;
     ctx.fillRect(0, 0, w, h);
     let stride = -w * 0.08;
     for (let i = 0; i < 26; i++) {
@@ -26741,14 +27272,14 @@ var LynnRoom3D = (() => {
     root.scale.x *= 1 + (spec[2] - 1) * done;
     root.scale.z *= 1 + (spec[2] - 1) * done;
     root.scale.y *= 1 + (spec[3] - 1) * done;
-    for (const [m, base, r, toast] of a.mats) {
+    for (const [m, base2, r, toast] of a.mats) {
       if (toast) {
         toast.value = brown * (m.userData.contact ?? 0.7);
         toast.fishCook.value = m.userData.fishFlesh ? done : 0;
         toast.glazeFilm.value = coat;
         toast.glazeTone.value = tone;
       }
-      m.color.copy(base).lerp(a.to, done * spec[1]).lerp(sear, brown * (m.userData.contact ?? 0.64));
+      m.color.copy(base2).lerp(a.to, done * spec[1]).lerp(sear, brown * (m.userData.contact ?? 0.64));
       m.roughness = Math.max(0.24, r - 0.15 * done + 0.19 * brown);
     }
     for (const o of a.joints) {
@@ -27032,12 +27563,12 @@ var LynnRoom3D = (() => {
     }
     return [half(-1), half(1)];
   }
-  function buildSoupSurface(pot, material2, base = simmer.water) {
+  function buildSoupSurface(pot, material2, base2 = simmer.water) {
     const bands = 7, rays = 36, radius = simmer.r + 6e-3;
-    const verts = [0, base, 0], indices = [];
+    const verts = [0, base2, 0], indices = [];
     for (let band = 1; band <= bands; band++) for (let i = 0; i < rays; i++) {
       const angle = i / rays * Math.PI * 2, r = radius * band / bands;
-      verts.push(Math.cos(angle) * r, base, Math.sin(angle) * r);
+      verts.push(Math.cos(angle) * r, base2, Math.sin(angle) * r);
     }
     const idx = (band, i) => 1 + (band - 1) * rays + i % rays;
     for (let i = 0; i < rays; i++) indices.push(0, idx(1, i + 1), idx(1, i));
@@ -27054,7 +27585,7 @@ var LynnRoom3D = (() => {
     surface.receiveShadow = true;
     pot.add(surface);
     return { surface, apply(flow) {
-      for (let i = 0; i < points.count; i++) points.setY(i, base + panWave(flow, points.getX(i), points.getZ(i), base));
+      for (let i = 0; i < points.count; i++) points.setY(i, base2 + panWave(flow, points.getX(i), points.getZ(i), base2));
       points.needsUpdate = true;
       geometry.computeVertexNormals();
     } };
@@ -27222,7 +27753,7 @@ var LynnRoom3D = (() => {
 
   // room-kitchen-model.js
   var V2 = (x, y, z) => new Vector3(x, y, z);
-  var color = (c, extra = {}) => new MeshStandardMaterial({ color: c, roughness: 0.64, ...extra });
+  var color2 = (c, extra = {}) => new MeshStandardMaterial({ color: c, roughness: 0.64, ...extra });
   var basic = (c, extra = {}) => new MeshBasicMaterial({ color: c, ...extra });
   function mesh(g, geometry, material2, x, y, z, shadow = true) {
     const m = new Mesh(geometry, material2);
@@ -27236,10 +27767,10 @@ var LynnRoom3D = (() => {
   var cyl = (g, rt, rb, h, m, x, y, z, n = 30) => mesh(g, new CylinderGeometry(rt, rb, h, n), m, x, y, z);
   var round2 = (g, r, m, x, y, z) => mesh(g, new SphereGeometry(r, 22, 14), m, x, y, z);
   var group = (g, x, y, z) => {
-    const base = new Group();
-    base.position.set(x, y, z);
-    g.add(base);
-    return base;
+    const base2 = new Group();
+    base2.position.set(x, y, z);
+    g.add(base2);
+    return base2;
   };
   function ring(g, r, t, m, x, y, z) {
     const o = mesh(g, new TorusGeometry(r, t, 10, 40), m, x, y, z);
@@ -27301,9 +27832,9 @@ var LynnRoom3D = (() => {
             ctx.lineWidth = 0.58 + i % 4 * 0.17;
             ctx.beginPath();
             for (let k = 0; k <= 40; k++) {
-              const px2 = x + length * k / 40, base = y + 2 + i * 1.39;
-              const warp = Math.exp(-Math.pow((px2 - node) / (length * 0.21), 2)) * Math.sin((base - grainY) * 0.18) * 4.4;
-              const py2 = base + warp + 1.8 * Math.sin(k * 0.18 + row * 0.7 + i * 0.21) + 0.64 * Math.sin(k * 0.53 + row + i * 0.29);
+              const px2 = x + length * k / 40, base2 = y + 2 + i * 1.39;
+              const warp = Math.exp(-Math.pow((px2 - node) / (length * 0.21), 2)) * Math.sin((base2 - grainY) * 0.18) * 4.4;
+              const py2 = base2 + warp + 1.8 * Math.sin(k * 0.18 + row * 0.7 + i * 0.21) + 0.64 * Math.sin(k * 0.53 + row + i * 0.29);
               ctx[k ? "lineTo" : "moveTo"](px2, py2);
             }
             ctx.stroke();
@@ -27516,8 +28047,8 @@ var LynnRoom3D = (() => {
       [0, 0.045]
     ];
     mesh(b, new LatheGeometry(profile.map(([r, h]) => new Vector2(r, h)), 56), m, 0, 0, 0);
-    ring(b, 0.191, 31e-4, color(11374236, { roughness: 0.32 }), 0, 0.137, 0);
-    ring(b, 0.178, 16e-4, color(13217454, { roughness: 0.43 }), 0, 0.095, 0).castShadow = false;
+    ring(b, 0.191, 31e-4, color2(11374236, { roughness: 0.32 }), 0, 0.137, 0);
+    ring(b, 0.178, 16e-4, color2(13217454, { roughness: 0.43 }), 0, 0.095, 0).castShadow = false;
     return b;
   }
   function strands(g, r, y, m) {
@@ -27551,8 +28082,8 @@ var LynnRoom3D = (() => {
       m.count = 0;
       return m;
     }
-    const oil = scatter(31, new SphereGeometry(1, 14, 7), color(15184461, { roughness: 0.16, transparent: true, opacity: 0.69, depthWrite: false }), 5, 56e-4);
-    const pepper = scatter(37, new IcosahedronGeometry(1, 0), color(4733230, { roughness: 0.84 }), 3, 21e-4);
+    const oil = scatter(31, new SphereGeometry(1, 14, 7), color2(15184461, { roughness: 0.16, transparent: true, opacity: 0.69, depthWrite: false }), 5, 56e-4);
+    const pepper = scatter(37, new IcosahedronGeometry(1, 0), color2(4733230, { roughness: 0.84 }), 3, 21e-4);
     return (d = {}, wet = true) => {
       root.position.y = wet ? y : y * 0.5;
       oil.count = wet ? Math.min(31, Math.ceil((d.oil || 0) * 0.8)) : 0;
@@ -27606,7 +28137,7 @@ var LynnRoom3D = (() => {
     const flesh = new Color(16024145).lerp(new Color(15100727), 0.45 * done);
     const core = new Color(16034924), pocket = new Color(13916728), seed = new Color(16638114);
     const position = [], colors2 = [], count = 10, r = 0.049, h = 0.019;
-    const point = (i, radius, y) => {
+    const point2 = (i, radius, y) => {
       const a = -0.92 + 1.84 * i / count;
       return [radius * Math.cos(a), y, radius * Math.sin(a)];
     };
@@ -27617,21 +28148,21 @@ var LynnRoom3D = (() => {
       }
     }
     for (let i = 0; i < count; i++) {
-      const outer = point(i, r, h * 0.72), next = point(i + 1, r, h * 0.72);
-      const inner = point(i, r * 0.56, h), inside = point(i + 1, r * 0.56, h);
+      const outer = point2(i, r, h * 0.72), next = point2(i + 1, r, h * 0.72);
+      const inner = point2(i, r * 0.56, h), inside = point2(i + 1, r * 0.56, h);
       tri([0, h * 0.66, 0], inside, inner, core, pocket, pocket);
       tri(inner, inside, next, pocket, pocket, peel);
       tri(inner, next, outer, flesh, peel, peel);
-      const last = point(i, r * 0.97, 0), end = point(i + 1, r * 0.97, 0);
+      const last = point2(i, r * 0.97, 0), end = point2(i + 1, r * 0.97, 0);
       tri(outer, next, end, peel);
       tri(outer, end, last, peel);
       if (i === 2 || i === 5 || i === 8) {
-        const at = point(i + 0.4, r * 0.6, h + 12e-4);
+        const at = point2(i + 0.4, r * 0.6, h + 12e-4);
         tri([at[0] - 2e-3, at[1], at[2] - 1e-3], [at[0] - 1e-3, at[1], at[2] + 13e-4], [at[0] + 24e-4, at[1], at[2]], seed);
       }
     }
     for (const i of [0, count]) {
-      const lip = point(i, r, h * 0.72), bottom2 = point(i, r * 0.97, 0);
+      const lip = point2(i, r, h * 0.72), bottom2 = point2(i, r * 0.97, 0);
       tri([0, 0, 0], [0, h * 0.66, 0], lip, core);
       tri([0, 0, 0], lip, bottom2, flesh);
     }
@@ -27687,9 +28218,9 @@ var LynnRoom3D = (() => {
     finishFry(curds, "egg", [done, brown], dressing);
   }
   function buildRoomMeal(parent, meal) {
-    const dry = meal.dish === "kitchen-fry", plate = dry ? fryPlate(parent) : dish(parent, color(15525102, { roughness: 0.28 }), 0, 0, 0, 0.98);
+    const dry = meal.dish === "kitchen-fry", plate = dry ? fryPlate(parent) : dish(parent, color2(15525102, { roughness: 0.28 }), 0, 0, 0, 0.98);
     const visual = meal.visual, d = visual?.dressing, food = new Set(meal.food), cuts = visual?.cuts || [], sliced = new Set(cuts.map((p) => p.kind));
-    const base = dry ? 0.024 : 0.095;
+    const base2 = dry ? 0.024 : 0.095;
     const ceramic = dry && plate.getObjectByName("blender-meadow-plate"), ray = ceramic ? new Raycaster() : null;
     const start = V2(), normal = V2(), pos = V2();
     if (ray) {
@@ -27711,7 +28242,7 @@ var LynnRoom3D = (() => {
     }
     const level = (id2) => visual ? visual.cook?.[id2] || [0, 0] : [1, 0.1];
     if (cuts.length) {
-      const cutGroup = group(plate, 0, base + 3e-3, 0), dummy = () => new Group();
+      const cutGroup = group(plate, 0, base2 + 3e-3, 0), dummy = () => new Group();
       const factory = buildCutSurfaces(dummy(), dummy(), dummy(), dummy());
       factory.portions(cutGroup, cuts, false, true, visual?.fishFlakes);
       cutGroup.name = "bowl-cut-pieces";
@@ -27738,25 +28269,25 @@ var LynnRoom3D = (() => {
       if (food.has("tomato") || sliced.has("tomato")) broth.lerp(new Color(13003584), 0.6);
       if (food.has("egg")) broth.lerp(new Color(14990466), 0.25);
       broth.lerp(new Color(6569771), Math.min(0.72, (d2.soy || 0) * 0.019)).lerp(new Color(12163693), (d2.vinegar || 0) * 6e-3);
-      cyl(plate, 0.157, 0.138, 0.01, color(broth, { roughness: 0.21, transparent: true, opacity: 0.71, depthWrite: false }), 0, 0.091, 0, 48);
-      const meniscus = ring(plate, 0.156, 15e-4, color(broth.clone().lerp(new Color(16773057), 0.28), { roughness: 0.17 }), 0, 0.096, 0);
+      cyl(plate, 0.157, 0.138, 0.01, color2(broth, { roughness: 0.21, transparent: true, opacity: 0.71, depthWrite: false }), 0, 0.091, 0, 48);
+      const meniscus = ring(plate, 0.156, 15e-4, color2(broth.clone().lerp(new Color(16773057), 0.28), { roughness: 0.17 }), 0, 0.096, 0);
       meniscus.castShadow = false;
       surfaceSeasoning(plate, 0.144, 0.096)(d2);
     }
     if (dry && d?.pepper) surfaceSeasoning(plate, 0.093, 0.06)(d, false);
     if (food.has("noodles") || !food.size && meal.dish === "tomato-noodles") {
-      const pasta = group(plate, 0, base, 0);
-      strands(pasta, 0.153, 5e-3, color(15186537, { roughness: 0.48 }));
+      const pasta = group(plate, 0, base2, 0);
+      strands(pasta, 0.153, 5e-3, color2(15186537, { roughness: 0.48 }));
       foodLook(pasta, "noodles", level("noodles"));
     }
     if (dry && food.has("tomato") && !sliced.has("tomato")) platedTomato(plate, level("tomato"), d);
     if (!dry && food.has("tomato") && !sliced.has("tomato") && visual) {
-      const m = mesh(plate, tomatoBody(0.06), color(11290673), -0.064, base - 8e-3, -0.026);
+      const m = mesh(plate, tomatoBody(0.06), color2(11290673), -0.064, base2 - 8e-3, -0.026);
       m.scale.y = 0.72;
       foodLook(m, "tomato", level("tomato"));
     }
     if (!dry && food.has("tomato") && !visual) {
-      const skin = color(12341303, { roughness: 0.5 }), flesh = color(14849116, { roughness: 0.48 });
+      const skin = color2(12341303, { roughness: 0.5 }), flesh = color2(14849116, { roughness: 0.48 });
       for (let i = 0; i < 5; i++) {
         const a = i * 2.39996, x = 0.084 * Math.cos(a), z = 0.084 * Math.sin(a);
         const wedge = mesh(plate, new CylinderGeometry(0.024, 0.027, 0.012, 18, 1, false, 0, Math.PI * 1.25), [skin, flesh, flesh], x, 0.102, z);
@@ -27775,7 +28306,7 @@ var LynnRoom3D = (() => {
     const sides = panAddIns.filter((id2) => food.has(id2) && !sliced.has(id2));
     for (const [i, id2] of sides.entries()) {
       const a = i * 2.39996, r = dry ? 0.048 : sides.length === 1 ? 0.071 : 0.068;
-      const part = group(plate, Math.cos(a) * r, base, Math.sin(a) * r);
+      const part = group(plate, Math.cos(a) * r, base2, Math.sin(a) * r);
       part.rotation.y = a + 0.3;
       part.scale.setScalar(sides.length < 3 ? 0.98 : 0.88);
       buildVegetable(id2, part, false);
@@ -27803,16 +28334,16 @@ var LynnRoom3D = (() => {
     scene.background = new Color(5325651);
     scene.environment = kitchenReflections();
     scene.environmentIntensity = 0.48;
-    const wall = color(15524063), lilac = color(8876950), lightLilac = color(11310519), shadow = color(5719652);
-    const wood = color(14072733, { map: oak(), roughness: 0.78 });
+    const wall = color2(15524063), lilac = color2(8876950), lightLilac = color2(11310519), shadow = color2(5719652);
+    const wood = color2(14072733, { map: oak(), roughness: 0.78 });
     const brush = brushed();
-    const copper = color(12820855, { metalness: 0.54, roughness: 0.37, roughnessMap: brush });
-    const brassEdge = color(14071691, { metalness: 0.55, roughness: 0.28 });
-    const sinkMetal = color(10721937, { metalness: 0.45, roughness: 0.39, roughnessMap: brush, side: DoubleSide });
+    const copper = color2(12820855, { metalness: 0.54, roughness: 0.37, roughnessMap: brush });
+    const brassEdge = color2(14071691, { metalness: 0.55, roughness: 0.28 });
+    const sinkMetal = color2(10721937, { metalness: 0.45, roughness: 0.39, roughnessMap: brush, side: DoubleSide });
     const slab = stone(), marble = new MeshPhysicalMaterial({ color: 15852763, map: slab, roughness: 0.49, clearcoat: 0.16, clearcoatRoughness: 0.41 });
-    const ivory = color(16050907, { roughness: 0.46 }), iron = color(3945792, { metalness: 0.34, roughness: 0.44 });
-    const green = color(6451530);
-    const dough = color(16043385), porcelain = new MeshPhysicalMaterial({ color: 15656162, roughness: 0.3, clearcoat: 0.4, clearcoatRoughness: 0.34 });
+    const ivory = color2(16050907, { roughness: 0.46 }), iron = color2(3945792, { metalness: 0.34, roughness: 0.44 });
+    const green = color2(6451530);
+    const dough = color2(16043385), porcelain = new MeshPhysicalMaterial({ color: 15656162, roughness: 0.3, clearcoat: 0.4, clearcoatRoughness: 0.34 });
     const soupMat = new MeshPhysicalMaterial({
       color: 11978183,
       roughness: 0.23,
@@ -27830,7 +28361,7 @@ var LynnRoom3D = (() => {
     box(bg, 0.2, 3.12, 6.84, wall, -3.21, 1.55, 0.26, false);
     box(bg, 0.2, 3.12, 6.84, wall, 3.21, 1.55, 0.26, false);
     box(bg, 6.5, 3.12, 0.17, wall, 0, 1.55, 3.63, false);
-    const exitTrim = color(5782613, { roughness: 0.57 }), exitWood = color(9861531, { roughness: 0.52 });
+    const exitTrim = color2(5782613, { roughness: 0.57 }), exitWood = color2(9861531, { roughness: 0.52 });
     const exitDoor = box(bg, 1.24, 2.31, 0.095, exitWood, -0.63, 1.155, 3.49);
     targets.set("exit", exitDoor);
     for (const x of [-1.285, 0.025]) box(bg, 0.085, 2.4, 0.145, exitTrim, x, 1.2, 3.45);
@@ -27838,9 +28369,9 @@ var LynnRoom3D = (() => {
     for (const y of [0.57, 1.58]) soft(bg, 1.012, 0.78, 0.024, 0.035, lightLilac, -0.63, y, 3.431);
     soft(bg, 0.15, 0.027, 0.073, 9e-3, brassEdge, -0.2, 1.04, 3.4);
     nameplate(bg, "\u8D70\u5ECA", -0.63, 2.04, 3.43, 0.27, 0.093).rotation.y = Math.PI;
-    box(bg, 6.49, 0.12, 6.96, color(14866140), 0, 3.12, 0.22, false);
+    box(bg, 6.49, 0.12, 6.96, color2(14866140), 0, 3.12, 0.22, false);
     for (const x of [-3.09, 3.09]) box(bg, 0.065, 0.14, 6.7, shadow, x, 0.07, 0.23, false);
-    const tile = mesh(bg, new PlaneGeometry(4.5, 1.02), color(16776440, { map: backsplash(), roughness: 0.52 }), 0.56, 1.46, -2.976, false);
+    const tile = mesh(bg, new PlaneGeometry(4.5, 1.02), color2(16776440, { map: backsplash(), roughness: 0.52 }), 0.56, 1.46, -2.976, false);
     tile.castShadow = false;
     const cabinets = group(scene, 0, 0, 0);
     soft(cabinets, 4.58, 0.7, 1.12, 0.017, shadow, 0.55, 0.391, -2.43);
@@ -27848,7 +28379,7 @@ var LynnRoom3D = (() => {
     box(cabinets, 1.18, 0.118, 1.1, shadow, 0.64, 0.761, -2.43);
     box(cabinets, 0.45, 0.17, 1.1, shadow, 1.46, 0.805, -2.43);
     box(cabinets, 0.27, 0.17, 1.1, shadow, 2.702, 0.805, -2.43);
-    const skirting = color(4339527, { roughness: 0.73 });
+    const skirting = color2(4339527, { roughness: 0.73 });
     box(cabinets, 4.45, 0.113, 0.045, skirting, 0.53, 0.073, -1.84);
     box(cabinets, 4.37, 0.014, 0.029, copper, 0.54, 0.136, -1.794);
     const doors = [-0.99, -0.22, 0.56, 1.34, 2.12];
@@ -27926,7 +28457,7 @@ var LynnRoom3D = (() => {
     targets.set("faucet", box(cabinets, 0.28, 0.43, 0.35, new MeshBasicMaterial({ visible: false }), 2.14, 1.23, -2.61, false));
     const wallShelf = group(bg, 0.57, 1.99, -2.889);
     wallShelf.name = "kitchen-solid-wall";
-    const ash = color(11047301, { map: oak(), roughness: 0.73 });
+    const ash = color2(11047301, { map: oak(), roughness: 0.73 });
     soft(wallShelf, 2.07, 0.06, 0.27, 0.014, ash, 0, 0, 0.053);
     for (const x of [-0.78, 0.78]) {
       lineTube(wallShelf, [[x, -0.175, -0.048], [x, -0.08, -0.012], [x, -0.026, 0.127]], 0.01, copper);
@@ -27938,10 +28469,10 @@ var LynnRoom3D = (() => {
     scene.add(softTask);
     for (const [x, r, h, c] of [[-0.72, 0.083, 0.142, 13544859], [-0.46, 0.074, 0.188, 11575459], [0.62, 0.092, 0.204, 9538164]]) {
       const shape = [[0, 0], [r * 0.87, 0], [r, 0.014], [r, h * 0.65], [r * 0.95, h * 0.89], [r * 0.79, h], [r * 0.71, h], [0, h]];
-      mesh(wallShelf, new LatheGeometry(shape.map(([r2, y]) => new Vector2(r2, y)), 34), color(c, { roughness: 0.38 }), x, 0.03, 0.055);
+      mesh(wallShelf, new LatheGeometry(shape.map(([r2, y]) => new Vector2(r2, y)), 34), color2(c, { roughness: 0.38 }), x, 0.03, 0.055);
       cyl(wallShelf, r * 0.81, r * 0.84, 0.024, copper, x, h + 0.042, 0.055, 24);
     }
-    const ribbed = soft(wallShelf, 0.39, 0.507, 0.027, 0.033, color(10779744, { map: choppingGrain(), roughness: 0.73 }), 0.2, 0.244, -0.03);
+    const ribbed = soft(wallShelf, 0.39, 0.507, 0.027, 0.033, color2(10779744, { map: choppingGrain(), roughness: 0.73 }), 0.2, 0.244, -0.03);
     ribbed.rotation.z = -0.062;
     ring(wallShelf, 0.011, 16e-4, brassEdge, 0.187, 0.446, -0.012).rotation.x = 0;
     const led = basic(16768178);
@@ -27982,7 +28513,7 @@ var LynnRoom3D = (() => {
       const shade = mesh(
         bg,
         new LatheGeometry(shape.map(([r, y]) => new Vector2(r, y)), 48),
-        color(11902125, { side: DoubleSide, roughness: 0.58 }),
+        color2(11902125, { side: DoubleSide, roughness: 0.58 }),
         x,
         2.48,
         -0.8,
@@ -27993,7 +28524,7 @@ var LynnRoom3D = (() => {
       round2(bg, 0.057, led, x, 2.486, -0.8).scale.y = 0.56;
     }
     const cold = group(scene, -2.52, 0, -2.43);
-    const cool = new MeshPhysicalMaterial({ color: 12891086, roughness: 0.4, clearcoat: 0.34, clearcoatRoughness: 0.23 }), lining = color(15787745), edge = color(6642289);
+    const cool = new MeshPhysicalMaterial({ color: 12891086, roughness: 0.4, clearcoat: 0.34, clearcoatRoughness: 0.23 }), lining = color2(15787745), edge = color2(6642289);
     soft(cold, 0.93, 2.2, 0.115, 0.026, lilac, 0, 1.13, -0.45);
     for (const x of [-0.435, 0.435]) {
       soft(cold, 0.102, 2.21, 0.81, 0.023, lilac, x, 1.13, -0.046);
@@ -28051,12 +28582,12 @@ var LynnRoom3D = (() => {
     boardGeo.rotateX(-Math.PI / 2);
     const uv = boardGeo.attributes.uv, positions = boardGeo.attributes.position;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, (positions.getX(i) + 0.46) / 0.92, (positions.getZ(i) + 0.28) / 0.56);
-    mesh(work, boardGeo, color(14863283, { map: choppingGrain(), roughness: 0.77 }), -1.15, 0.969, -2.22);
+    mesh(work, boardGeo, color2(14863283, { map: choppingGrain(), roughness: 0.77 }), -1.15, 0.969, -2.22);
     const gutter = roundedBoard(0.797, 0.44, 0.045).getSpacedPoints(48).slice(0, -1).map((p) => V2(p.x, 0, -p.y));
     mesh(
       work,
       new TubeGeometry(new CatmullRomCurve3(gutter, true), 64, 28e-4, 6, true),
-      color(8412229, { roughness: 0.86 }),
+      color2(8412229, { roughness: 0.86 }),
       -1.15,
       1.01,
       -2.22,
@@ -28064,12 +28595,12 @@ var LynnRoom3D = (() => {
     );
     const cook = group(work, 0, -stoveDrop, 0);
     const glassTop = new MeshPhysicalMaterial({ color: 3419196, roughness: 0.25, clearcoat: 0.45, metalness: 0.14 });
-    const frameMetal = color(9601415, { roughness: 0.4, metalness: 0.42 });
+    const frameMetal = color2(9601415, { roughness: 0.4, metalness: 0.42 });
     soft(cook, 1.07, 0.039, 0.743, 0.017, glassTop, 0.64, 0.979, -2.36);
     soft(cook, 1.108, 0.018, 0.784, 0.016, frameMetal, 0.64, 0.979, -2.36);
     box(cook, 0.984, 6e-3, 0.014, brassEdge, 0.64, 0.987, -1.978, false);
     const heat = ring(cook, 0.237, 8e-3, basic(15622198, { transparent: true, opacity: 0 }), 0.58, 1.006, -2.42);
-    const print = color(12626351, { roughness: 0.55 });
+    const print = color2(12626351, { roughness: 0.55 });
     ring(cook, 0.223, 36e-4, print, 0.58, 1.001, -2.42).castShadow = false;
     ring(cook, 0.258, 2e-3, print, 0.58, 1.001, -2.42).castShadow = false;
     for (let i = 0; i < 7; i++) {
@@ -28105,11 +28636,11 @@ var LynnRoom3D = (() => {
     targets.set("table", tableTap);
     const herb = group(corner, 0.63, 0.104, -0.28);
     herb.scale.setScalar(0.76);
-    const clay = color(11834754, { roughness: 0.69 });
+    const clay = color2(11834754, { roughness: 0.69 });
     mesh(herb, new LatheGeometry([[0, 0], [0.072, 0], [0.085, 0.024], [0.098, 0.115], [0.106, 0.148], [0.103, 0.163], [0.092, 0.164], [0.081, 0.13], [0, 0.122]].map(([r, y]) => new Vector2(r, y)), 34), clay, 0, 0, 0);
-    ring(herb, 0.099, 3e-3, color(13940385), 0, 0.151, 0);
-    cyl(herb, 0.089, 0.084, 0.013, color(4536619, { roughness: 0.98 }), 0, 0.135, 0);
-    const plantStem = color(6648140, { roughness: 0.76 });
+    ring(herb, 0.099, 3e-3, color2(13940385), 0, 0.151, 0);
+    cyl(herb, 0.089, 0.084, 0.013, color2(4536619, { roughness: 0.98 }), 0, 0.135, 0);
+    const plantStem = color2(6648140, { roughness: 0.76 });
     for (let i = 0; i < 8; i++) {
       const a = i * 2.3999, d = 0.062 + i % 3 * 0.028, yy = 0.21 + i % 4 * 0.033;
       const px2 = d * Math.cos(a), pz2 = d * Math.sin(a);
@@ -28124,7 +28655,7 @@ var LynnRoom3D = (() => {
         p.setXYZ(j, x, y, -x * x * 9 + y * y * 4);
       }
       geo.computeVertexNormals();
-      const leaf = mesh(herb, geo, color(i % 2 === 0 ? 7241810 : 8226649, { side: DoubleSide, roughness: 0.66 }), px2, yy, pz2);
+      const leaf = mesh(herb, geo, color2(i % 2 === 0 ? 7241810 : 8226649, { side: DoubleSide, roughness: 0.66 }), px2, yy, pz2);
       leaf.rotation.set(0.48 + Math.sin(a) * 0.12, -a, 0.67 * Math.cos(a));
       leaf.castShadow = false;
     }
@@ -28146,12 +28677,12 @@ var LynnRoom3D = (() => {
       ctx.lineWidth = 1.1;
       ctx.strokeRect(14, 14, w - 28, h - 28);
     });
-    const rug = mesh(bg, new PlaneGeometry(2.38, 0.72), color(10914717, { map: runner, roughness: 1 }), 0.09, 3e-3, -1.214, false);
+    const rug = mesh(bg, new PlaneGeometry(2.38, 0.72), color2(10914717, { map: runner, roughness: 1 }), 0.09, 3e-3, -1.214, false);
     rug.rotation.x = -Math.PI / 2;
-    const dishMat = color(16047048, { roughness: 0.36 });
-    const linen = mesh(corner, new PlaneGeometry(0.73, 0.58), color(11969460, { map: runner, roughness: 1, side: DoubleSide }), 0, 0.106, 0.015, false);
+    const dishMat = color2(16047048, { roughness: 0.36 });
+    const linen = mesh(corner, new PlaneGeometry(0.73, 0.58), color2(11969460, { map: runner, roughness: 1, side: DoubleSide }), 0, 0.106, 0.015, false);
     linen.rotation.set(-Math.PI / 2, 0, -0.028);
-    const folded = soft(corner, 0.27, 0.01, 0.22, 6e-3, color(11903927, { roughness: 0.94 }), -0.62, 0.112, 0.24);
+    const folded = soft(corner, 0.27, 0.01, 0.22, 6e-3, color2(11903927, { roughness: 0.94 }), -0.62, 0.112, 0.24);
     folded.rotation.y = 0.16;
     const sharedLeft = group(corner, 0.24, 0.095, -0.2), sharedRight = group(corner, -0.3, 0.095, -0.2);
     sharedLeft.scale.setScalar(0.83);
@@ -28220,7 +28751,7 @@ var LynnRoom3D = (() => {
     });
     let binLid;
     const bin = prop("bin", [2.71, 0, -0.9], [0.41, 0.55, 0.42], (o) => {
-      const stainless = color(7567236, { roughness: 0.36, metalness: 0.58 });
+      const stainless = color2(7567236, { roughness: 0.36, metalness: 0.58 });
       const walls = [[0, 0.017], [0.154, 0.017], [0.17, 0.045], [0.185, 0.418], [0.182, 0.435], [0.171, 0.435], [0.158, 0.062], [0, 0.048]];
       mesh(o, new LatheGeometry(walls.map(([r, y]) => new Vector2(r, y)), 40), stainless, 0, 0, 0);
       const liner = [[0, 0.052], [0.147, 0.052], [0.16, 0.087], [0.173, 0.412], [0.173, 0.423], [0.168, 0.423], [0.157, 0.087], [0, 0.061]];
@@ -28256,7 +28787,7 @@ var LynnRoom3D = (() => {
       body.computeVertexNormals();
       mesh(o, body, porcelain, 0, 0, 0);
       ring(o, 0.073, 25e-4, brassEdge, 0, 0.218, 0).castShadow = false;
-      ring(o, 0.078, 13e-4, color(11705248), 0, 0.074, 0).castShadow = false;
+      ring(o, 0.078, 13e-4, color2(11705248), 0, 0.074, 0).castShadow = false;
       lineTube(o, [[-0.061, 0.194, 0], [-0.114, 0.18, 0], [-0.131, 0.139, 0], [-0.111, 0.086, 0], [-0.071, 0.076, 0]], 92e-4, porcelain);
       const contents = cyl(o, 0.068, 0.068, 9e-3, new MeshPhysicalMaterial({
         color: 12110800,
@@ -28292,11 +28823,11 @@ var LynnRoom3D = (() => {
       panGeo.setIndex(outside.concat(inside));
       panGeo.addGroup(0, outside.length, 0);
       panGeo.addGroup(outside.length, inside.length, 1);
-      const castMetal = color(6444650, { roughness: 0.55, metalness: 0.49, roughnessMap: brush });
+      const castMetal = color2(6444650, { roughness: 0.55, metalness: 0.49, roughnessMap: brush });
       const cookingFinish = new MeshPhysicalMaterial({ color: 6705998, roughness: 0.57, metalness: 0.41, clearcoat: 0.11, clearcoatRoughness: 0.46, roughnessMap: brush });
       const pan = mesh(o, panGeo, [castMetal, cookingFinish], 0, 0, 0);
       pan.name = "pan-shell";
-      const panLip = ring(o, 0.229, 6e-3, color(14727843, { roughness: 0.37, metalness: 0.49 }), 0, simmer.rim, 0);
+      const panLip = ring(o, 0.229, 6e-3, color2(14727843, { roughness: 0.37, metalness: 0.49 }), 0, simmer.rim, 0);
       panLip.castShadow = false;
       const baseRing = ring(o, 0.156, 26e-4, iron, 0, 6e-3, 0);
       baseRing.name = "pan-base-ring";
@@ -28335,7 +28866,7 @@ var LynnRoom3D = (() => {
         [0.296, 0.024],
         [0.302, 0.016],
         [0.304, 0]
-      ], color(12883572, { map: choppingGrain(), roughness: 0.54 }));
+      ], color2(12883572, { map: choppingGrain(), roughness: 0.54 }));
       for (const [x, r] of [[0.117, 0.0245], [0.259, 0.0266]]) cyl(grip, 41e-4, 41e-4, 17e-4, brassEdge, x, 0.77 * r, 0, 16).castShadow = false;
     });
     const { surface: liquid, apply: applySoup } = buildSoupSurface(pot, soupMat);
@@ -28389,7 +28920,7 @@ var LynnRoom3D = (() => {
     saucePool.visible = false;
     const grainsShape = new IcosahedronGeometry(1, 0), grainPose = new Object3D();
     const potGrains = Object.fromEntries([["salt", 15852242], ["pepper", 4665381]].map(([id2, tint2]) => {
-      const o = new InstancedMesh(grainsShape, color(tint2, { roughness: 0.82 }), 72);
+      const o = new InstancedMesh(grainsShape, color2(tint2, { roughness: 0.82 }), 72);
       o.name = "pot-" + id2 + "-grains";
       o.count = 0;
       o.frustumCulled = false;
@@ -28553,7 +29084,7 @@ var LynnRoom3D = (() => {
           0,
           0
         );
-        const capMat = color(cap, { metalness: id2 === "oil" || shaker ? 0.36 : 0.1, roughness: 0.34 });
+        const capMat = color2(cap, { metalness: id2 === "oil" || shaker ? 0.36 : 0.1, roughness: 0.34 });
         const collar = neck * (shaker ? 1.09 : 1.12), capY = h * 0.927;
         cyl(o, collar, collar, 0.023, capMat, 0, capY, 0, 36);
         ring(o, collar * 0.989, 16e-4, capMat, 0, capY - 9e-3, 0).castShadow = false;
@@ -28612,13 +29143,13 @@ var LynnRoom3D = (() => {
         mesh(
           o,
           new CylinderGeometry(r + 12e-4, r + 12e-4, shaker ? 0.07 : 0.085, 22, 1, true, -labelArc / 2, labelArc),
-          color(16777215, { map, roughness: 0.79 }),
+          color2(16777215, { map, roughness: 0.79 }),
           0,
           sill,
           0,
           false
         );
-        ring(o, r * 0.974, 19e-4, color(tint2, { roughness: 0.32 }), 0, plinth + 4e-3, 0).castShadow = false;
+        ring(o, r * 0.974, 19e-4, color2(tint2, { roughness: 0.32 }), 0, plinth + 4e-3, 0).castShadow = false;
       });
     }
     const diced = group(pot, 0, 0.15, 0), cooked = group(pot, 0, 0, 0), eggInPot = group(cooked, 0, 0.148, 0);
@@ -28647,7 +29178,7 @@ var LynnRoom3D = (() => {
     eggAction.visible = false;
     let crack = null;
     const spoon = prop("spoon", [1.37, 1.014, -2.11], [0.34, 0.1, 0.18], (o) => {
-      soft(o, 0.211, 0.023, 0.024, 8e-3, color(6834489, { roughness: 0.65 }), -0.035, 0.023, 0);
+      soft(o, 0.211, 0.023, 0.024, 8e-3, color2(6834489, { roughness: 0.65 }), -0.035, 0.023, 0);
       cyl(o, 45e-4, 45e-4, 2e-3, brassEdge, -0.096, 0.036, 0, 12);
       cyl(o, 45e-4, 45e-4, 2e-3, brassEdge, -0.014, 0.036, 0, 12);
       const face = roundedBoard(0.11, 0.074, 0.012);
@@ -28664,7 +29195,7 @@ var LynnRoom3D = (() => {
         vp.setY(i, vp.getY(i) + 34e-4 * (z / 0.037) ** 2 - 0.06 * x);
       }
       blade.computeVertexNormals();
-      mesh(o, blade, color(11117218, { metalness: 0.58, roughness: 0.32, roughnessMap: brush }), 0.115, 0.017, 0);
+      mesh(o, blade, color2(11117218, { metalness: 0.58, roughness: 0.32, roughnessMap: brush }), 0.115, 0.017, 0);
       lineTube(o, [[0.05, 0.022, 0], [0.067, 0.021, 0], [0.083, 0.018, 0]], 5e-3, iron);
     });
     const trace = new BufferGeometry();
@@ -28783,7 +29314,7 @@ var LynnRoom3D = (() => {
       noodles: [-2.69, 0.523, -2.22],
       scallion: [-2.36, 0.523, -2.22]
     };
-    const packs = {}, packHits = {}, basket = color(13153173), paper = color(15524811), mint = color(10799542);
+    const packs = {}, packHits = {}, basket = color2(13153173), paper = color2(15524811), mint = color2(10799542);
     const film = new MeshPhysicalMaterial({ color: 15137007, roughness: 0.19, transparent: true, opacity: 0.16, depthWrite: false });
     const packSpec = {
       tofu: [0.225, 0.195, 0.076, "\u5AE9\u8C46\u8150", 7375988],
@@ -29273,7 +29804,7 @@ var LynnRoom3D = (() => {
         guideEnd.position.y += 0.049;
       }
     }
-    function dragTo(id2, point, angle = null, tilt = 0) {
+    function dragTo(id2, point2, angle = null, tilt = 0) {
       if (drag && drag.userData.kitchenDrag !== id2) {
         forgetCopy(drag);
         drag = null;
@@ -29285,7 +29816,7 @@ var LynnRoom3D = (() => {
       if (drag) {
         drag.userData.aim = true;
         drag.scale.setScalar(1);
-        drag.position.copy(point);
+        drag.position.copy(point2);
         drag.position.y += angle === null ? 0.05 : 0;
         if (angle !== null) {
           drag.rotation.set(0, -angle, tilt, "YXZ");
@@ -29299,12 +29830,12 @@ var LynnRoom3D = (() => {
     }
     const hand = V2(), handRotation = new Quaternion(), pourRotation = new Quaternion(), scratchRotation = new Quaternion(), pourEuler = new Euler(0, 0, 0, "YXZ");
     const nozzleWorld = V2(), nozzleOffset = V2(), seasonLanding = V2(), seasonTiltStart = V2(), axisY = V2(0, 1, 0), axisZ = V2(0, 0, 1);
-    function startSeasoning(point, now, id2) {
+    function startSeasoning(point2, now, id2) {
       if (seasoning?.id !== id2 || seasoning.released || now > seasoning.until + 380) {
         seasoning = {
           id: id2,
-          aim: point.clone(),
-          at: point.clone(),
+          aim: point2.clone(),
+          at: point2.clone(),
           started: seasoningTime,
           until: now + 340,
           stop: null,
@@ -29313,13 +29844,13 @@ var LynnRoom3D = (() => {
           wrist: 0
         };
       } else {
-        seasoning.aim.copy(point);
+        seasoning.aim.copy(point2);
         seasoning.until = now + 340;
         seasoning.returning = false;
       }
     }
-    function aimSeasoning(point) {
-      if (seasoning && !seasoning.returning) seasoning.aim.copy(point);
+    function aimSeasoning(point2) {
+      if (seasoning && !seasoning.returning) seasoning.aim.copy(point2);
     }
     function endSeasoning(now, abort = false) {
       if (abort) {
@@ -29405,18 +29936,18 @@ var LynnRoom3D = (() => {
         drag.quaternion.copy(handRotation);
       }
     }
-    function animate(from, to, at, point = null) {
+    function animate(from, to, at, point2 = null) {
       if (!to || !props.has(from) || !props.has(to)) return;
       if (motion) forgetCopy(motion.mesh);
       const original = props.get(from), held = drag?.userData.kitchenDrag === from ? drag : original;
       const o = visualCopy(from, true);
       if (!o) return;
-      const src = held.getWorldPosition(new Vector3()), dest = point?.clone() || props.get(to).getWorldPosition(new Vector3());
+      const src = held.getWorldPosition(new Vector3()), dest = point2?.clone() || props.get(to).getWorldPosition(new Vector3());
       if (isPiece(from) && to === "board") dest.y = 1.018;
       else dest.y += 0.13;
       motion = { mesh: o, from: src, to: dest, start: at, verb: from };
     }
-    function dropFood(id2, target, point = null) {
+    function dropFood(id2, target, point2 = null) {
       const original = props.get(id2);
       if (!original) return;
       const held = drag?.userData.kitchenDrag === id2 ? drag : original;
@@ -29427,12 +29958,12 @@ var LynnRoom3D = (() => {
       else if (target === "serve-counter") dest = bowlHome.clone();
       else if (target === "bin") dest = V2(bin.position.x, 0.3, bin.position.z);
       else if (target === "rest") dest = toolHomes.get(id2)?.clone();
-      else if (target === "floor") dest = point && V2(point.x, toolHomes.has(id2) || id2 === "shells" ? toolFloorY(id2) : id2 === "egg" ? 6e-3 : 3e-3, point.z);
+      else if (target === "floor") dest = point2 && V2(point2.x, toolHomes.has(id2) || id2 === "shells" ? toolFloorY(id2) : id2 === "egg" ? 6e-3 : 3e-3, point2.z);
       else if (target === "pot") {
-        const dx = (point?.x ?? simmer.x) - simmer.x, dz = (point?.z ?? simmer.z) - simmer.z;
+        const dx = (point2?.x ?? simmer.x) - simmer.x, dz = (point2?.z ?? simmer.z) - simmer.z;
         const k = Math.min(1, 0.136 / (Math.hypot(dx, dz) || 1));
         dest = V2(simmer.x + dx * k, simmer.y, simmer.z + dz * k);
-      } else if (target === "board") dest = point ? V2(point.x, 1.017, point.z) : V2(...boardHomes[id2]);
+      } else if (target === "board") dest = point2 ? V2(point2.x, 1.017, point2.z) : V2(...boardHomes[id2]);
       else dest = V2(...destinations[id2]);
       if (!dest) {
         forgetCopy(o);
@@ -29606,7 +30137,7 @@ var LynnRoom3D = (() => {
       zones[id2] = hit;
     }
     const plates = /* @__PURE__ */ new Map();
-    function display(key, meal, point, visible = true) {
+    function display(key, meal, point2, visible = true) {
       const previous = plates.get(key), signature = meal ? previous?.ref === meal ? previous.signature : JSON.stringify([meal.dish, meal.food, meal.visual]) : null;
       if (previous && previous.signature !== signature) {
         previous.mesh.removeFromParent();
@@ -29623,7 +30154,7 @@ var LynnRoom3D = (() => {
       }
       slot.ref = meal;
       slot.mesh.visible = visible;
-      if (point) slot.mesh.position.copy(point);
+      if (point2) slot.mesh.position.copy(point2);
     }
     let roomSteam = null, kitchenSteam = null, vapour = null;
     const steamAt = new Vector3();
@@ -29683,14 +30214,14 @@ var LynnRoom3D = (() => {
       if (origin && heat > 0) kitchenSteam ||= plume(world);
       updatePlume(kitchenSteam, origin, now, heat);
     }
-    function near2(free, point = null) {
+    function near2(free, point2 = null) {
       const zone = suiteZone(camera.position.x);
       if (!free || zone === "hall") return null;
       const at = zones[zone].position;
       if (Math.hypot(camera.position.x - at.x, camera.position.z - at.z) > 2.55) return null;
-      if (point) {
+      if (point2) {
         camera.updateMatrixWorld();
-        look.setFromCamera(ndc.set(point.x, point.y), camera);
+        look.setFromCamera(ndc.set(point2.x, point2.y), camera);
         zones[zone].updateWorldMatrix(true, false);
         if (!look.intersectObject(zones[zone]).length) return null;
       }
@@ -29741,14 +30272,14 @@ var LynnRoom3D = (() => {
     if (cls) node.className = cls;
     return node;
   };
-  var names2 = { lynn: "Lynn", david: "David" };
-  var uid3 = () => globalThis.crypto?.randomUUID?.() || "kitchen-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+  var names3 = { lynn: "Lynn", david: "David" };
+  var uid4 = () => globalThis.crypto?.randomUUID?.() || "kitchen-" + Date.now() + "-" + Math.random().toString(36).slice(2);
   function buildEntrance(scene, box3) {
     const g = new Group();
     g.position.set(center, 0, doorZ);
     g.rotation.y = Math.PI;
     scene.add(g);
-    const material2 = (color2, roughness = 0.59, metalness = 0) => new MeshStandardMaterial({ color: color2, roughness, metalness });
+    const material2 = (color3, roughness = 0.59, metalness = 0) => new MeshStandardMaterial({ color: color3, roughness, metalness });
     const trim = material2(5126219), wood = material2(9006995), recess = material2(7033975), brass = material2(12490869, 0.38, 0.68);
     const glass = new MeshStandardMaterial({ color: 11772081, emissive: 10644835, emissiveIntensity: 0.24, roughness: 0.39 });
     const door = box3(g, [1.24, 2.3, 0.086], wood, [0, 1.15, 0.013]);
@@ -29847,7 +30378,7 @@ var LynnRoom3D = (() => {
   .kitchen-ui .kitchen-table{top:50px;max-height:calc(100% - 58px)}
 }
 `;
-  function mountRoomKitchen({ scene, stage, hud, canvas, renderer, roomCamera, box: box3, disposeScene, windowTexture, role = "lynn", api, sharedRequest, reducedMotion, onToggle }) {
+  function mountRoomKitchen({ scene, stage, hud, canvas, renderer, roomCamera, box: box3, disposeScene, windowTexture, role = "lynn", api: api2, sharedRequest, reducedMotion, onToggle }) {
     let active = false, model = null, selected = null, heldOnReturn = null, mealId = null, pointer = null, shareId = null, note = "", remote = {}, netBusy = false, dead = false;
     let state = freshKitchen(), flow = fillState(), notice = "", until = 0, jugTask = null, deskNote = "", deskRoom = role, servedAt = 0;
     let yaw = 0, pitch = -0.075, aspect = 1, aimedItem = null, aimAfter = 0, walkCycle = 0, eyeSway = 0;
@@ -30070,7 +30601,7 @@ var LynnRoom3D = (() => {
     deliveryUI.innerHTML = '<p class="kitchen-hint" data-eat-hint role="status" hidden></p><p class="kitchen-hint" data-carry-hint hidden></p><button type="button" data-delivery-open hidden></button><aside class="kitchen-table" aria-label="\u623F\u95F4\u9910\u684C" hidden><h3 data-desk-heading></h3><p data-desk-meals></p><div class="kitchen-table-actions"><button type="button" data-desk-set hidden>\u653E\u5230\u684C\u4E0A</button><button type="button" data-desk-send hidden>\u7559\u7ED9\u5BF9\u65B9</button><button type="button" data-desk-take hidden>\u6536\u4E0B\u8FD9\u4EFD\u83DC</button><button type="button" data-desk-eat hidden>\u5403\u81EA\u5DF1\u7684\u83DC</button><button type="button" data-gift-eat hidden>\u5403\u5BF9\u65B9\u505A\u7684\u83DC</button><button type="button" data-desk-pick hidden>\u91CD\u65B0\u7AEF\u8D77</button><button type="button" data-desk-clear hidden>\u6536\u7897\uFF0C\u5F00\u65B0\u4E00\u9505</button><button type="button" data-desk-close>\u5173\u95ED</button></div><p data-desk-status role="status"></p></aside>';
     const dfind = (s) => deliveryUI.querySelector(s), deliveryPanel = dfind("aside"), deliveryOpen = dfind("[data-delivery-open]");
     const carryHint = dfind("[data-carry-hint]");
-    const journal = mountTastingJournal({ stage, role, api, dishName, canvas });
+    const journal = mountTastingJournal({ stage, role, api: api2, dishName, canvas });
     journal.attach(table);
     journal.attach(deliveryPanel);
     const deskStatus = dfind("[data-desk-status]");
@@ -30117,18 +30648,18 @@ var LynnRoom3D = (() => {
       if (!tableZone) return;
       const own = tableZone === role, carried = carrying(), onDesk = onDeskAt(tableZone), full = occupied(tableZone), incoming = own ? roomServing(remote.incoming) : null;
       const outgoing = own ? null : roomServing(remote.mine);
-      dfind("[data-desk-heading]").textContent = names2[tableZone] + " \u7684\u684C\u4E0A";
+      dfind("[data-desk-heading]").textContent = names3[tableZone] + " \u7684\u684C\u4E0A";
       const lines = [];
       if (carried) lines.push("\u624B\u91CC\u7AEF\u7740" + roomDish() + "\u3002");
       if (onDesk) lines.push("\u653E\u5728\u684C\u4E0A\uFF1A" + roomDish());
       if (carried) lines.push(full ? "\u684C\u4E0A\u6CA1\u6709\u7A7A\u4F4D\uFF0C\u83DC\u5148\u7559\u5728\u624B\u91CC\u3002" : "\u6709\u4E00\u4E2A\u7A7A\u4F4D\u3002\u653E\u5230\u684C\u4E0A\u53EA\u5728\u672C\u673A\u663E\u793A\uFF0C\u4E0D\u4F1A\u53D1\u7ED9\u5BF9\u65B9\u3002");
       const card = remote.cards?.[tableZone];
-      if (card?.note) lines.push(names2[tableZone] + " \u7684\u684C\u8FB9\u4FBF\u7B7E \xB7 " + card.title + "\n" + card.note);
+      if (card?.note) lines.push(names3[tableZone] + " \u7684\u684C\u8FB9\u4FBF\u7B7E \xB7 " + card.title + "\n" + card.note);
       else if (onDesk && deskNote) lines.push("\u684C\u8FB9\u4FBF\u7B7E\uFF1A" + deskNote);
       const last = own ? remote.incoming : remote.mine;
       if (last?.destination === "room" && last.takenAt) lines.push(sharedDish(last) + (last.eatenAt ? " \xB7 \u5DF2\u4EAB\u7528" : " \xB7 \u5DF2\u6536\u4E0B") + (last.note ? "\n" + last.note : ""));
-      if (incoming) lines.push(names2[other] + " \u9001\u6765\u4E86" + sharedDish(incoming) + "\u3002" + (incoming.note ? "\n" + incoming.note : ""));
-      if (outgoing) lines.push("\u4F60\u7559\u4E0B\u4E86" + sharedDish(outgoing) + "\uFF0C\u7B49 " + names2[other] + " \u6765\u6536\u3002" + (outgoing.note ? "\n" + outgoing.note : ""));
+      if (incoming) lines.push(names3[other] + " \u9001\u6765\u4E86" + sharedDish(incoming) + "\u3002" + (incoming.note ? "\n" + incoming.note : ""));
+      if (outgoing) lines.push("\u4F60\u7559\u4E0B\u4E86" + sharedDish(outgoing) + "\uFF0C\u7B49 " + names3[other] + " \u6765\u6536\u3002" + (outgoing.note ? "\n" + outgoing.note : ""));
       dfind("[data-desk-meals]").textContent = lines.join("\n\n") || "\u684C\u4E0A\u6682\u65F6\u6CA1\u6709\u65B0\u9910\u70B9\u3002";
       const set = dfind("[data-desk-set]");
       set.hidden = !carried;
@@ -30137,7 +30668,7 @@ var LynnRoom3D = (() => {
       send.hidden = !onDesk || !shared;
       const take = dfind("[data-desk-take]");
       take.hidden = !incoming;
-      take.disabled = netBusy || !api;
+      take.disabled = netBusy || !api2;
       dfind("[data-desk-pick]").hidden = !onDesk;
       dfind("[data-desk-clear]").hidden = !onDesk;
       dfind("[data-desk-eat]").hidden = !(onDesk || carried);
@@ -30146,10 +30677,10 @@ var LynnRoom3D = (() => {
       ge.disabled = netBusy;
     }
     function refreshRoom() {
-      if (!api || netBusy) return;
+      if (!api2 || netBusy) return;
       nextDeliveryCheck = performance.now() + 3e4;
       network(async () => {
-        remote = await api("/room/kitchen");
+        remote = await api2("/room/kitchen");
         return "";
       }, deskStatus);
     }
@@ -30220,7 +30751,7 @@ var LynnRoom3D = (() => {
       if (tableZone && nearDesk !== tableZone && !netBusy) closeDelivery(false);
       deliveryOpen.hidden = !atWork(nearDesk) || !deliveryPanel.hidden;
       if (bite) deliveryOpen.hidden = true;
-      if (!deliveryOpen.hidden) setText(deliveryOpen, carrying() && !occupied(nearDesk) ? "\u653E\u5230\u684C\u4E0A" : "\u67E5\u770B " + names2[nearDesk] + " \u7684\u9910\u684C");
+      if (!deliveryOpen.hidden) setText(deliveryOpen, carrying() && !occupied(nearDesk) ? "\u653E\u5230\u684C\u4E0A" : "\u67E5\u770B " + names3[nearDesk] + " \u7684\u9910\u684C");
       carryHint.hidden = !carrying() || !deliveryPanel.hidden;
       if (!carryHint.hidden) {
         const text = roomDish() + " \xB7 \u7AEF\u5230\u623F\u95F4\u684C\u8FB9\u518D\u653E\u4E0B";
@@ -30229,12 +30760,12 @@ var LynnRoom3D = (() => {
       if (!nextDeliveryCheck || nearDesk && now >= nextDeliveryCheck) refreshRoom();
       tickBite(now, false);
     }
-    function interactRoom(free, point = null) {
+    function interactRoom(free, point2 = null) {
       if (!deliveryPanel.hidden) {
         closeDelivery();
         return true;
       }
-      return openDelivery(delivery.near(free, point));
+      return openDelivery(delivery.near(free, point2));
     }
     const closeName = () => {
       naming.hidden = true;
@@ -30342,7 +30873,7 @@ var LynnRoom3D = (() => {
       return 0;
     }
     function eatOwnPlate() {
-      const caption = roomDish(), meal = plate(), ticket = { id: uid3(), cook: role, title: state.title, dish: meal.dish };
+      const caption = roomDish(), meal = plate(), ticket = { id: uid4(), cook: role, title: state.title, dish: meal.dish };
       clearMeal();
       selected = null;
       startBite("meal", caption, meal, ticket);
@@ -30370,7 +30901,7 @@ var LynnRoom3D = (() => {
     function eatGift(place, status) {
       if (bite || !readyGift(remote.incoming, place)) return;
       network(async () => {
-        const m = remote.incoming, res = await api("/room/kitchen/" + encodeURIComponent(m.id) + "/eat", { method: "POST" });
+        const m = remote.incoming, res = await api2("/room/kitchen/" + encodeURIComponent(m.id) + "/eat", { method: "POST" });
         remote = { ...remote, incoming: res.serving };
         startBite("meal", sharedDish(m), m, { id: m.id, title: m.title, dish: m.dish, cook: other });
         return "\u5403\u5B8C\u540E\u4ECD\u53EF\u67E5\u770B\u968F\u9910\u7559\u8A00\u3002";
@@ -30403,14 +30934,14 @@ var LynnRoom3D = (() => {
       else if (selected === "shells") words = "\u86CB\u58F3 \xB7 \u70B9\u6C34\u69FD\u65C1\u8FB9\u7684\u5783\u573E\u6876\u4E22\u6389";
       else if (selected === "jug") words = state.jugFull ? "\u6C34\u58F6\u91CC\u6709\u6C34 \xB7 \u70B9\u9505\u5012\u8FDB\u53BB" : "\u7A7A\u6C34\u58F6 \xB7 \u5230\u6C34\u69FD\u65C1\u70B9\u6C34\u9F99\u5934\u63A5\u6C34";
       else if (selected) words = "\u624B\u4E0A\uFF1A" + label2(selected) + (food(selected) ? " \xB7 \u70B9\u7269\u4EF6\u653E\u4E0B\uFF0C\u6216\u70B9\u5783\u573E\u6876\u4E22\u6389" : " \xB7 \u70B9\u7269\u4EF6\u653E\u4E0B\uFF0C\u70B9\u5730\u677F\u677E\u624B");
-      else if (state.served) words = roomDish() + (myDesk() ? " \xB7 \u653E\u5728 " + names2[deskRoom] + " \u7684\u623F\u95F4\u684C\u4E0A" : state.bowlSpot === "table" ? " \xB7 \u70B9\u9910\u684C\u53EF\u4EE5\u7559\u9910" : "\u505A\u597D\u4E86 \xB7 \u53EF\u4EE5\u76F4\u63A5\u7AEF\u8D70");
+      else if (state.served) words = roomDish() + (myDesk() ? " \xB7 \u653E\u5728 " + names3[deskRoom] + " \u7684\u623F\u95F4\u684C\u4E0A" : state.bowlSpot === "table" ? " \xB7 \u70B9\u9910\u684C\u53EF\u4EE5\u7559\u9910" : "\u505A\u597D\u4E86 \xB7 \u53EF\u4EE5\u76F4\u63A5\u7AEF\u8D70");
       else words = "\u8D70\u8FD1\u540E\u70B9\u7269\u4EF6\u4E92\u52A8 \xB7 \u7535\u8111\u4E5F\u53EF\u6309 E";
       const value = notice || contextual(aimedItem) || words;
       if (hint.textContent !== value) hint.textContent = value;
       updateGuide();
     }
     function renderTable() {
-      const other2 = names2[role === "lynn" ? "david" : "lynn"];
+      const other2 = names3[role === "lynn" ? "david" : "lynn"];
       const mine = remote.mine?.destination !== "room" ? remote.mine : null, incoming = remote.incoming?.destination !== "room" ? remote.incoming : null;
       find("[data-outgoing]").textContent = mine ? mine.takenAt ? other2 + " \u5DF2\u7ECF\u6536\u4E0B\u4F60\u7559\u7684\u9910\u70B9\u3002" : "\u4F60\u7ED9 " + other2 + " \u7559\u4E86\u4E00\u7897\uFF0C\u7B49\u5BF9\u65B9\u6765\u6536\u3002" : "\u4F60\u7684\u9910\u4F4D\u73B0\u5728\u662F\u7A7A\u7684\u3002";
       find("[data-incoming]").textContent = incoming && !incoming.takenAt ? other2 + " \u7ED9\u4F60\u7559\u4E86" + sharedDish(incoming) + "\u3002" + (incoming.note ? "\n" + incoming.note : "") : "\u6682\u65F6\u6CA1\u6709\u7559\u7ED9\u4F60\u7684\u65B0\u9910\u70B9\u3002";
@@ -30418,13 +30949,13 @@ var LynnRoom3D = (() => {
       const eat = find("[data-shared-eat]");
       eat.hidden = !readyGift(incoming, "shared");
       eat.disabled = netBusy;
-      find("[data-put]").disabled = !api || netBusy || !state.served || state.bowlSpot !== "table" || !!(remote.mine && (!remote.mine.takenAt || remote.mine.id === shareId));
+      find("[data-put]").disabled = !api2 || netBusy || !state.served || state.bowlSpot !== "table" || !!(remote.mine && (!remote.mine.takenAt || remote.mine.id === shareId));
       find("[data-take]").hidden = !incoming || !!incoming.takenAt;
-      find("[data-take]").disabled = !api || netBusy;
+      find("[data-take]").disabled = !api2 || netBusy;
       if (model) model.setSharedDishes(mine?.takenAt ? null : mine, incoming?.takenAt ? null : incoming);
     }
     async function network(task, status = netStatus) {
-      if (!api) {
+      if (!api2) {
         status.textContent = "\u767B\u5F55\u540E\u624D\u80FD\u7559\u9910\u3002";
         return;
       }
@@ -30447,16 +30978,16 @@ var LynnRoom3D = (() => {
       }
     }
     async function takeMeal(id2) {
-      const next = await api("/room/kitchen/" + encodeURIComponent(id2) + "/take", { method: "POST" });
+      const next = await api2("/room/kitchen/" + encodeURIComponent(id2) + "/take", { method: "POST" });
       remote = { ...remote, incoming: next.serving };
       return next.serving;
     }
     async function postMeal(destination) {
       if (!shareId || remote.mine?.takenAt && remote.mine.id === shareId) {
-        shareId = uid3();
+        shareId = uid4();
         save();
       }
-      const next = await api("/room/kitchen", {
+      const next = await api2("/room/kitchen", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ requestId: shareId, note, dish: dishType(state), title: state.title, destination, food: mealFoodIds(state), visual: mealVisual(state) })
@@ -30470,7 +31001,7 @@ var LynnRoom3D = (() => {
       table.hidden = false;
       renderTable();
       network(async () => {
-        remote = await api("/room/kitchen");
+        remote = await api2("/room/kitchen");
       });
     }
     find("[data-close]").onclick = () => {
@@ -30532,8 +31063,8 @@ var LynnRoom3D = (() => {
       updateUI();
       if (innerWidth <= 600 || landscape.matches) alignKitchen();
       shared?.enter();
-      if (api) network(async () => {
-        remote = await api("/room/kitchen");
+      if (api2) network(async () => {
+        remote = await api2("/room/kitchen");
       });
     }
     function exit() {
@@ -30633,12 +31164,12 @@ var LynnRoom3D = (() => {
       return x > boardBounds.left - pad && x < boardBounds.right + pad && z > boardBounds.back - pad && z < boardBounds.front + pad;
     }
     const inPan = (p) => close(p) && Math.hypot(...localSoup(p)) <= simmer.r + 0.018;
-    function release(coords) {
+    function release(coords2) {
       if (!selected || jugTask) return false;
       if (loose(selected)) {
-        const next = kitchenAction(state, selected, "floor", coords);
+        const next = kitchenAction(state, selected, "floor", coords2);
         if (!next) return false;
-        const [x, z] = coords;
+        const [x, z] = coords2;
         model.dropFood(selected, "floor", new Vector3(x, 0, z));
         state = next;
       } else if (!["mix", "pot"].includes(selected)) return false;
@@ -30705,7 +31236,7 @@ var LynnRoom3D = (() => {
       }
       if (!selected) {
         if (id2 === "table") {
-          if (api) showTable();
+          if (api2) showTable();
           else if (!shared?.open()) show("\u8FD9\u662F\u4F60\u7684\u9910\u684C\u3002\u7AEF\u8D77\u9910\u7897\u540E\u70B9\u684C\u9762\uFF0C\u5C31\u80FD\u4E0A\u684C\u3002");
           return;
         }
@@ -31180,8 +31711,8 @@ var LynnRoom3D = (() => {
     white: 16777215,
     ink: 4467541
   };
-  var material = (color2, options = {}) => new MeshStandardMaterial({
-    color: color2,
+  var material = (color3, options = {}) => new MeshStandardMaterial({
+    color: color3,
     roughness: options.roughness ?? 0.68,
     metalness: options.metalness ?? 0,
     map: options.map ?? null,
@@ -31433,6 +31964,7 @@ var LynnRoom3D = (() => {
     const landscape = new SphereGeometry(64, 64, 32);
     const sky = addMesh(room, landscape, new ShaderMaterial({
       uniforms: {
+        ...starLayer(),
         ...valley.uniforms,
         harborFlashes: { value: harborFlashes },
         skyTime: duskPhase,
@@ -31470,6 +32002,9 @@ var LynnRoom3D = (() => {
       #ifdef VALLEY_FLASH
       uniform vec4 harborFlashes[3];
       #endif
+      uniform sampler2D memorySky;
+      uniform float streak;
+      uniform vec3 streakColor;
       float houseTiming(vec2 uv) {
         vec2 cell=floor(uv*vec2(174.,220.));
         return fract(sin(dot(cell,vec2(127.1,311.7)))*43758.5453);
@@ -31524,6 +32059,21 @@ var LynnRoom3D = (() => {
           sky=mix(sky,rock*mix(.16,1.,lit),(1.0-smoothstep(.91,1.0,radius))*moonLight);
         }
         #endif
+        // Project the same angular catalogue as the finder, behind the terrain.
+        vec2 viewSky=vec2(-angles.x,angles.y);
+        vec2 uvSky=(viewSky-vec2(0.,.45))/vec2(1.6,.6)+.5;
+        vec4 memory=texture2D(memorySky,uvSky);
+        sky+=memory.rgb*memory.a*mix(.48,1.9,smoothstep(.22,.86,skyTime))*(1.-land);
+        if(streak>=0.){
+          vec2 velocity=vec2(.88,-.235);
+          vec2 rel=viewSky-vec2(-.44,.537)-streak*velocity;
+          float behind=-dot(rel,normalize(velocity));
+          float width=length(rel+clamp(behind,0.,.24)*normalize(velocity));
+          float opacity=smoothstep(0.,.18,streak)*(1.-smoothstep(.69,1.,streak));
+          float trail=exp(-width*394.)*exp(-max(0.,behind)*17.);
+          float flash=exp(-length(rel)*96.);
+          sky+=(streakColor*(trail+flash*.62)+vec3(.9)*flash)*opacity*(1.-land);
+        }
         if (nightStars>0.0) {
           vec2 grid=p*vec2(345.,198.);
           float hash=houseTiming(floor(grid)/43.0);
@@ -31612,7 +32162,7 @@ var LynnRoom3D = (() => {
     const width = 14.8, back = 4.64, front = 7.22;
     const depth = front - back, middle = (front + back) / 2;
     const stone2 = material(10128256, { roughness: 0.91 });
-    const { bar, rail, base } = metal;
+    const { bar, rail, base: base2 } = metal;
     box2(room, [width, 0.18, depth], stone2, [0, -0.195, middle]);
     box2(room, [width, 0.075, 0.18], stone2, [0, -0.093, front]);
     addTerracePavers(room, width, back, depth);
@@ -31620,7 +32170,7 @@ var LynnRoom3D = (() => {
     function post(x, z) {
       bar(room, [0.054, 1.023, 0.054], rail, [x, 0.442, z], 5e-3);
       const deck = z === railZ ? -0.0555 : -0.077;
-      bar(room, [0.13, 0.021, 0.13], base, [x, deck + 0.0105, z], 3e-3).castShadow = false;
+      bar(room, [0.13, 0.021, 0.13], base2, [x, deck + 0.0105, z], 3e-3).castShadow = false;
     }
     for (let i = 0; i <= 10; i++) post(right2 * (i / 5 - 1), railZ);
     for (const x of [-right2, right2]) post(x, middle);
@@ -32331,8 +32881,8 @@ var LynnRoom3D = (() => {
     try {
       saved = JSON.parse(localStorage.getItem("lynn.room.settings.v1:" + id2) || "null");
       if (!saved && !roomPreferences.has(id2) && id2 === "everyday") {
-        const legacy = JSON.parse(localStorage.getItem("lynn.room.lights") || "null");
-        if (legacy) saved = { lights: legacy };
+        const legacy2 = JSON.parse(localStorage.getItem("lynn.room.lights") || "null");
+        if (legacy2) saved = { lights: legacy2 };
       }
     } catch (_) {
     }
@@ -32424,11 +32974,11 @@ var LynnRoom3D = (() => {
     scene.background = new Color(11384e3);
     const environment = canvasTexture(1024, 512, (ctx, width2, height2) => {
       const sky2 = ctx.createLinearGradient(0, 0, 0, height2);
-      const color2 = (hex) => new Color(hex).getStyle();
-      sky2.addColorStop(0, sunset ? "#9daec4" : color2(skyLight.sky));
-      sky2.addColorStop(0.42, sunset ? "#c8c7c4" : color2(skyLight.fill));
-      sky2.addColorStop(0.54, sunset ? "#aaa49b" : color2(skyLight.bounce));
-      sky2.addColorStop(1, sunset ? "#554e45" : color2(skyLight.ground));
+      const color3 = (hex) => new Color(hex).getStyle();
+      sky2.addColorStop(0, sunset ? "#9daec4" : color3(skyLight.sky));
+      sky2.addColorStop(0.42, sunset ? "#c8c7c4" : color3(skyLight.fill));
+      sky2.addColorStop(0.54, sunset ? "#aaa49b" : color3(skyLight.bounce));
+      sky2.addColorStop(1, sunset ? "#554e45" : color3(skyLight.ground));
       ctx.fillStyle = sky2;
       ctx.fillRect(0, 0, width2, height2);
       const windowGlow = ctx.createRadialGradient(width2 * 0.18, height2 * 0.46, 0, width2 * 0.18, height2 * 0.46, width2 * 0.28);
@@ -32601,7 +33151,7 @@ var LynnRoom3D = (() => {
       davidBounce.intensity = floorBounce.intensity;
       key.intensity = skyLight.direct * direct * (1 - amount * lerp2(0.045, 0.19, nightLevel));
       if (!sunset) windowFill.color.copy(baseWindowColor);
-      for (const [color2, day, nightColor] of changes) color2.copy(day).lerp(nightColor, fade);
+      for (const [color3, day, nightColor] of changes) color3.copy(day).lerp(nightColor, fade);
       if (borrowedLight) windowFill.color.lerp(borrowedLight, 0.37 * nightLevel);
       davidWindowFill.color.copy(windowFill.color);
       davidBounce.color.copy(floorBounce.color);
@@ -32697,8 +33247,8 @@ var LynnRoom3D = (() => {
         facing: index ? -Math.PI / 2 : Math.PI
       }));
     });
-    const glaze = handGlaze(), surfaces = furnitureFinishes(glaze);
-    const woodSeat = material(10847088, surfaces.wood);
+    const glaze = handGlaze(), surfaces2 = furnitureFinishes(glaze);
+    const woodSeat = material(10847088, surfaces2.wood);
     for (const [name2, offset] of [["lynn", 0], ["david", davidRoomX]]) {
       const bench = new Group();
       bench.position.set(offset + 2.8, 0, 5.42);
@@ -32744,7 +33294,7 @@ var LynnRoom3D = (() => {
       modelLoads.push(request);
       return request;
     };
-    const roomTools = { material, addMesh, box: box2, cylinder, sphere, canvasTexture, glaze, surfaces };
+    const roomTools = { material, addMesh, box: box2, cylinder, sphere, canvasTexture, glaze, surfaces: surfaces2 };
     const shadow = roomTools.shadow = contactShadows(roomTools);
     const finish = roomFinishes[options.theme] || roomFinishes.everyday;
     const windowBench = buildWindowBench(room, options.theme || "everyday", roomTools);
@@ -32756,7 +33306,7 @@ var LynnRoom3D = (() => {
     const davidBed = buildBedroomBed(davidRoom, 1.08, -2.61, { fabric: 6520697, runner: 4614497, quilt: 11057065, thread: "#778d84" }, roomTools);
     function furnishBed(parent, bounds, accent) {
       const [left2, right2, back, front] = bounds, x = (left2 + right2) / 2, z = back + 1.57;
-      flutedPanel(parent, x, z, material(accent, surfaces.linen), addMesh);
+      flutedPanel(parent, x, z, material(accent, surfaces2.linen), addMesh);
       shadow(parent, x, (back + front) / 2, 3.24, 3.76);
       return readingNook(parent, x - 1.76, z - 1.18, accent, roomTools, shadow);
     }
@@ -33013,11 +33563,12 @@ var LynnRoom3D = (() => {
       updateNaturalLight(darkLevel);
     }
     window.addEventListener("lynn-room-moonlight", onMoonlight);
-    function aimAtMoon() {
-      if (!moonMap || duskPhase.value < 0.8) return false;
+    function aimAtSky() {
       const ray = raycaster.ray.direction;
       const angle = Math.atan2(ray.x, ray.z) - moonAngles.x;
-      if (Math.hypot(angle * Math.cos(moonAngles.y), Math.asin(ray.y) - moonAngles.y) > moonAngles.z * (mobile ? 2.2 : 1.45)) return false;
+      const u = -Math.atan2(ray.x, ray.z), v = Math.asin(ray.y);
+      const lunarHit = moonMap && duskPhase.value >= 0.8 && Math.hypot(angle * Math.cos(moonAngles.y), v - moonAngles.y) <= moonAngles.z * (mobile ? 2.2 : 1.45);
+      if (!lunarHit && !finder.has(u, v)) return false;
       for (const { object } of raycaster.intersectObjects(scene.children, true)) {
         if (object === sky || !object.isMesh || object.material === windowGlass) continue;
         if (object.material?.transparent && object.material.opacity < 0.5) continue;
@@ -33025,6 +33576,7 @@ var LynnRoom3D = (() => {
         while (node && node.visible) node = node.parent;
         if (!node) return false;
       }
+      if (!lunarHit) return finder.hit(u, v);
       moonEntry.click();
       return true;
     }
@@ -33193,6 +33745,9 @@ var LynnRoom3D = (() => {
       }
     };
     const obstacles = [windowBenchBounds, lynnBed, lynnNook.obstacle, ...options.kitchenEnabled || options.kitchenApi ? [deliveryBounds] : [], ...davidObstacles.map(([left2, right2, near2, far]) => [left2 + davidRoomX, right2 + davidRoomX, near2, far])];
+    const scopes = [buildTelescope(room), buildTelescope(davidRoom)];
+    for (const dx of [0, davidRoomX]) obstacles.push([dx + 0.15, dx + 1.53, 5.5, 6.82]);
+    const finder = observatory(stage, moonLinks, sky.material.uniforms, options.role || "lynn", reducedMotion);
     if (season) obstacles.push(season.obstacle);
     if (owned.has("bed")) obstacles.push([-6.19, -2.52, -0.36, 1.53]);
     if (owned.has("lamp")) obstacles.push([-6.35, -5.45, 1.78, 3.05]);
@@ -33206,6 +33761,10 @@ var LynnRoom3D = (() => {
     balconyButton.className = "room-balcony-action room-light-trigger";
     balconyButton.hidden = true;
     hud.appendChild(balconyButton);
+    const scopeButton = balconyButton.cloneNode();
+    scopeButton.textContent = "\u7528\u671B\u8FDC\u955C";
+    scopeButton.onclick = finder.open;
+    hud.appendChild(scopeButton);
     function inDoorway(x, z, zone) {
       const local = x - (zone === "david" ? davidRoomX : 0);
       return z > 4.06 && z < 4.91 && local > doorLeft - 0.07 && local < doorRight + 0.07;
@@ -33322,9 +33881,9 @@ var LynnRoom3D = (() => {
       if (!latestPeer || rest || seatMotion) return;
       gestureRay.setFromCamera(center2, camera);
       const photo = kind === "point" && gestureRay.intersectObjects(photoTargets, false)[0];
-      const point = photo?.distance <= 12 ? photo.point : gestureRay.ray.at(68, aimPoint);
+      const point2 = photo?.distance <= 12 ? photo.point : gestureRay.ray.at(68, aimPoint);
       const gesture = { id: crypto.randomUUID?.() || "gesture-" + Date.now() + "-" + Math.random().toString(36).slice(2), kind };
-      if (kind === "point") gesture.target = point.toArray();
+      if (kind === "point") gesture.target = point2.toArray();
       outgoingGesture = { ...gesture, at: performance.now() };
       presence.sendGesture(gesture);
       canvas.focus({ preventScroll: true });
@@ -33637,7 +34196,8 @@ var LynnRoom3D = (() => {
       nearBalcony = zone !== "hall" && camera.position.z > 3.12 && camera.position.z < 5.98 && localX > doorLeft - 1.28 && localX < doorRight + 1.1 && !seated ? zone : null;
       thresholds.step(delta, !rest && !seated && !seatMotion);
       board.step(!rest && !seated && !seatMotion, hallLight.intensity / 14);
-      balconyButton.hidden = !nearBalcony;
+      scopeButton.hidden = seated || camera.position.z < 4.94 || Math.abs(localX - 0.84) > 1.42;
+      balconyButton.hidden = !nearBalcony || !scopeButton.hidden;
       balconyButton.disabled = !!nearBalcony && openDoors[nearBalcony] && occupiedDoor(nearBalcony);
       const doorLabel = nearBalcony && openDoors[nearBalcony] ? "\u5173\u95ED\u9633\u53F0\u95E8" : "\u6253\u5F00\u9633\u53F0\u95E8";
       if (balconyButton.textContent !== doorLabel) balconyButton.textContent = doorLabel;
@@ -33657,25 +34217,26 @@ var LynnRoom3D = (() => {
       if (bedButton.textContent !== bedLabel) bedButton.textContent = bedLabel;
       hud.classList.toggle("is-resting", !!rest);
       hud.classList.toggle("can-open", !!nearPhoto || nearSofa || !!nearBed);
-      const prompt = rest ? "\u62D6\u52A8\u73AF\u987E \xB7 \u6309 E \u8D77\u8EAB" : nearBed ? "\u6309 E \u6216\u70B9\u51FB\u6309\u94AE\u8EBA\u4E0B" : nearPhoto ? "\u6309 E \u6216\u70B9\u51FB\uFF0C\u67E5\u770B\u8FD9\u5F20\u7167\u7247" : seated ? mobile ? "\u62D6\u52A8\u73AF\u987E" : "\u62D6\u52A8\u73AF\u987E \xB7 \u6309 E \u8D77\u8EAB" : nearSofa ? camera.position.z > 4.93 ? "\u6309 E \u6216\u70B9\u51FB\u6309\u94AE\u5750\u4E0A\u9633\u53F0\u957F\u6905" : "\u6309 E \u6216\u70B9\u51FB\u6C99\u53D1\u5750\u4E0B" : nearBalcony ? balconyButton.disabled ? "\u7B49\u95E8\u53E3\u7684\u4EBA\u8D70\u5F00\uFF0C\u5C31\u53EF\u4EE5\u5173\u95E8" : "\u6309 E \u6216\u70B9\u51FB\u6309\u94AE\u64CD\u4F5C\u9633\u53F0\u95E8" : zone === "hall" ? "\u6CBF\u8D70\u5ECA\u53EF\u5728\u4E24\u95F4\u623F\u4E4B\u95F4\u901A\u884C" : zone === "lynn" && camera.position.x < -3.7 && camera.position.z < -0.95 ? "\u8D70\u5ECA\u901A\u5F80 David \u7684\u623F\u95F4" : "\u70B9\u51FB\u7167\u7247\u67E5\u770B \xB7 \u8D70\u8FD1\u4E5F\u53EF\u6309 E";
+      const prompt = rest ? "\u62D6\u52A8\u73AF\u987E \xB7 \u6309 E \u8D77\u8EAB" : nearBed ? "\u6309 E \u6216\u70B9\u51FB\u6309\u94AE\u8EBA\u4E0B" : nearPhoto ? "\u6309 E \u6216\u70B9\u51FB\uFF0C\u67E5\u770B\u8FD9\u5F20\u7167\u7247" : seated ? mobile ? "\u62D6\u52A8\u73AF\u987E" : "\u62D6\u52A8\u73AF\u987E \xB7 \u6309 E \u8D77\u8EAB" : !scopeButton.hidden ? "\u6309 E \u6216\u70B9\u51FB\u671B\u8FDC\u955C\uFF0C\u5BFB\u627E\u56DE\u5FC6\u6052\u661F" : nearSofa ? camera.position.z > 4.93 ? "\u6309 E \u6216\u70B9\u51FB\u6309\u94AE\u5750\u4E0A\u9633\u53F0\u957F\u6905" : "\u6309 E \u6216\u70B9\u51FB\u6C99\u53D1\u5750\u4E0B" : nearBalcony ? balconyButton.disabled ? "\u7B49\u95E8\u53E3\u7684\u4EBA\u8D70\u5F00\uFF0C\u5C31\u53EF\u4EE5\u5173\u95E8" : "\u6309 E \u6216\u70B9\u51FB\u6309\u94AE\u64CD\u4F5C\u9633\u53F0\u95E8" : zone === "hall" ? "\u6CBF\u8D70\u5ECA\u53EF\u5728\u4E24\u95F4\u623F\u4E4B\u95F4\u901A\u884C" : zone === "lynn" && camera.position.x < -3.7 && camera.position.z < -0.95 ? "\u8D70\u5ECA\u901A\u5F80 David \u7684\u623F\u95F4" : "\u70B9\u51FB\u7167\u7247\u67E5\u770B \xB7 \u8D70\u8FD1\u4E5F\u53EF\u6309 E";
       if (hint.textContent !== prompt) hint.textContent = prompt;
       if (Math.floor((Date.now() + 288e5) / 864e5) !== lunar.date) {
         Object.assign(lunar, moonlight());
         moonDirection.set(lunar.x, lunar.z);
         moonEntry.textContent = lunar.label + " \xB7 \u5FC3\u60C5\u6708\u7403";
       }
+      finder.tick(now, camera);
       valley.update(camera, duskPhase.value, now);
       renderer.render(scene, camera);
       if (speech) {
-        let point = null;
+        let point2 = null;
         if (remote?.root.visible && latestPeer?.speech) {
           remoteTag.getWorldPosition(speechPoint);
           speechPoint.y += 0.26;
           speechPoint.project(camera);
           if (speechPoint.z > -1 && speechPoint.z < 1 && Math.abs(speechPoint.x) < 1 && Math.abs(speechPoint.y) < 1)
-            point = { x: 50 + speechPoint.x * 50, y: 50 - speechPoint.y * 50 };
+            point2 = { x: 50 + speechPoint.x * 50, y: 50 - speechPoint.y * 50 };
         }
-        speech.position(point);
+        speech.position(point2);
       }
       if (splash.isConnected) {
         stage.dataset.roomBackdrop = "ready";
@@ -33771,13 +34332,15 @@ var LynnRoom3D = (() => {
         const sofa = sofas[suiteZone(camera.position.x)]?.model;
         const sofaHit = !seated && sofa && raycaster.intersectObject(sofa, true)[0];
         const hit = raycaster.intersectObjects([...fixtures, ...photoTargets], false)[0];
-        if (sofaHit && sofaHit.distance < 3.15 && (!hit || sofaHit.distance < hit.distance)) toggleSeat();
+        const scopeHit = raycaster.intersectObjects(scopes, true)[0];
+        if (scopeHit && scopeHit.distance < 9 && (!hit || scopeHit.distance < hit.distance) && (!sofaHit || scopeHit.distance < sofaHit.distance)) finder.open();
+        else if (sofaHit && sofaHit.distance < 3.15 && (!hit || sofaHit.distance < hit.distance)) toggleSeat();
         else if (hit?.object.userData.lightKey && hit.distance <= 9) {
           const key2 = hit.object.userData.lightKey;
           lightState[key2] = !lightState[key2];
           applyLightState(true);
         } else if (hit?.object.userData.photo) options.onPhoto?.(hit.object.userData.photo);
-        else aimAtMoon();
+        else aimAtSky();
       }
       dragging = pointers.size > 0;
       if (dragging) {
@@ -33811,7 +34374,8 @@ var LynnRoom3D = (() => {
         if (seated) toggleSeat();
         else if (rest || nearBed) toggleBed();
         else if (kitchen?.interactRoom(canEnterKitchen()) || kitchen?.tryEnter(canEnterKitchen()) || board.interact() || thresholds.toggleNear()) {
-        } else if (nearBalcony) toggleBalcony();
+        } else if (!scopeButton.hidden) finder.open();
+        else if (nearBalcony) toggleBalcony();
         else if (nearPhoto) openFocusedPhoto();
         else if (seated || nearSofa) toggleSeat();
         event.preventDefault();
@@ -34000,6 +34564,7 @@ var LynnRoom3D = (() => {
         window.removeEventListener("pagehide", persistRoom);
         resizeObserver.disconnect();
         intersection.disconnect();
+        finder.destroy();
         disposeObject(scene);
         environment.dispose();
         valley.dispose();

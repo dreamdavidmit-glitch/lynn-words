@@ -1,3 +1,4 @@
+import {formulaPanel} from './formula-sky.js';
 import {moonlight} from './moonlight.js';
 import {day,stamp,escape as E,uid,names,kinds,matches,structures,initial,regions,defaults,categories} from './world.js?v=sky5';
 import {button as b,select,range,row,note,toggle,group,field,read} from './components.js?v=quiet1';
@@ -129,13 +130,18 @@ export async function moon(c,chosen=day(c.now())){
 }
 export async function knowledge(c){
   const root=c.show('知识星球','学习足迹',note('正在整理你的学习记录…'));
-  const r=await c.api.json('/learning');if(!root.isConnected)return;
+  formulaPanel(c,root);
+  const content=root.lastElementChild;
+  let r;
+  try{r=await c.api.json('/learning');}
+  catch{content.textContent='单词学习记录暂时不可用。';return;}
+  if(!root.isConnected)return;
   const ideas=[{name:'今天新学了 '+r.reading+' 个词',title:'New Words · '+r.reading,show:r.reading>0},
     {name:'完成 '+r.listening+' 组听力练习',title:'Soundwaves · '+r.listening,show:r.listening>0},
     ...(r.completed||[]).map(book=>({name:'完成词本 · '+book,title:'Last Page · '+book,show:true})),
     ...r.milestones.map(m=>({name:m.title,show:true,date:day(Date.parse(m.achieved_at))})),
     ...[['一场考试','Milestone'],['学会一个新概念','Eureka'],['完成一个项目','Finish Line']].map(([name,title])=>({name,title,show:true}))].filter(i=>i.show);
-  root.innerHTML=`<div class="stack">${note('我的累计单词记录 '+r.learned+' 词 · 今日新词 '+r.reading+
+  content.innerHTML=`<div class="stack">${note('我的累计单词记录 '+r.learned+' 词 · 今日新词 '+r.reading+
     (r.listening!=null?' · 听力进度 '+r.listening+' 组':''))}
     <h3>选一件事，放进星空</h3>${ideas.map((s,i)=>b('achievement',s.name,'add',i)).join('')}
     ${note('选择后可以改写内容。只有确认保存才会创建恒星。')}

@@ -128,3 +128,17 @@ world-portals :is(button,a):focus-visible {outline:3px solid #ffe896;outline-off
 .room-3d-stage .room-moon-links{display:grid;gap:5px;padding-top:7px;border-top:1px solid #ffffff30}
 .room-3d-stage .room-moon-links button{width:100%;min-height:40px;padding:6px;border-radius:12px;border:1px solid #eee0ff55;color:#fff;background:#c7b0ff22;font:600 13px system-ui;cursor:pointer}
 .room-3d-stage .room-moon-links button:hover{background:#bea0ff50}
+dialog.sky-finder{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(560px,96vw);height:auto;max-height:90dvh;padding:16px;background:#18152e;color:#fff5ec;border:1px solid #696187;border-radius:22px;box-shadow:0 20px 80px #0b072880;pointer-events:auto;overflow:auto;overscroll-behavior:contain}
+dialog.sky-finder::backdrop{background:#07051cc9}
+dialog.sky-finder :is(header,label,.lens-links,.lens-stars>div){display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+dialog.sky-finder header{font-size:19px}
+dialog.sky-finder canvas{width:100%;height:auto;position:static;display:block;border-radius:16px;touch-action:none;cursor:crosshair;margin:12px 0}
+dialog.sky-finder label{padding:6px;color:#d0c0f6}
+dialog.sky-finder input{flex:1;min-width:70px;accent-color:#c8acfa}
+dialog.sky-finder button{font:600 14px system-ui;overflow-wrap:anywhere;min-height:42px;cursor:pointer;background:#393055;border:1px solid #ffffff19;color:#f5edff;border-radius:12px;padding:8px 12px}
+dialog.sky-finder button:hover{background:#554778}
+dialog.sky-finder .lens-links{margin-top:10px}
+dialog.sky-finder .lens-links button{flex:auto;background:#d8c4fc;color:#372357}
+dialog.sky-finder p{font:14px/1.6 system-ui;color:#cbbfe3}
+dialog.sky-finder .lens-stars>div{margin:6px 0}
+dialog.sky-finder .lens-stars button:first-child{flex:1;min-width:0;text-align:left}

@@ -1,3 +1,5 @@
+import {buildTelescope} from './room-telescope.js';
+import {observatory,starLayer} from './room-observatory.js';
 import {moonlight} from './universe/moonlight.js';
 import { terraceMetal, railSnow } from './room-terrace-metal.js';
 import { furnitureFinishes, satinFinish } from './room-finishes.js';
@@ -295,7 +297,7 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
   const landscape=new THREE.SphereGeometry(64,64,32);
   const sky = addMesh(room, landscape, new THREE.ShaderMaterial({
     uniforms:{
-      ...valley.uniforms, harborFlashes:{value:harborFlashes},
+      ...starLayer(),...valley.uniforms, harborFlashes:{value:harborFlashes},
       skyTime:duskPhase, valleyMask:{value:valleyMask}, valleySun,
       movingSun:{value:skyLight===exterior.sunset ? 1 : 0},
       moonMap:{value:moonMap}, moonFixed:{value:skyLight===exterior.lake ? 1 : 0},
@@ -324,6 +326,9 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
       #ifdef VALLEY_FLASH
       uniform vec4 harborFlashes[3];
       #endif
+      uniform sampler2D memorySky;
+      uniform float streak;
+      uniform vec3 streakColor;
       float houseTiming(vec2 uv) {
         vec2 cell=floor(uv*vec2(174.,220.));
         return fract(sin(dot(cell,vec2(127.1,311.7)))*43758.5453);
@@ -378,6 +383,21 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
           sky=mix(sky,rock*mix(.16,1.,lit),(1.0-smoothstep(.91,1.0,radius))*moonLight);
         }
         #endif
+        // Project the same angular catalogue as the finder, behind the terrain.
+        vec2 viewSky=vec2(-angles.x,angles.y);
+        vec2 uvSky=(viewSky-vec2(0.,.45))/vec2(1.6,.6)+.5;
+        vec4 memory=texture2D(memorySky,uvSky);
+        sky+=memory.rgb*memory.a*mix(.48,1.9,smoothstep(.22,.86,skyTime))*(1.-land);
+        if(streak>=0.){
+          vec2 velocity=vec2(.88,-.235);
+          vec2 rel=viewSky-vec2(-.44,.537)-streak*velocity;
+          float behind=-dot(rel,normalize(velocity));
+          float width=length(rel+clamp(behind,0.,.24)*normalize(velocity));
+          float opacity=smoothstep(0.,.18,streak)*(1.-smoothstep(.69,1.,streak));
+          float trail=exp(-width*394.)*exp(-max(0.,behind)*17.);
+          float flash=exp(-length(rel)*96.);
+          sky+=(streakColor*(trail+flash*.62)+vec3(.9)*flash)*opacity*(1.-land);
+        }
         if (nightStars>0.0) {
           vec2 grid=p*vec2(345.,198.);
           float hash=houseTiming(floor(grid)/43.0);
@@ -1722,11 +1742,12 @@ export function mountRoom3D(stage, options = {}) {
     updateNaturalLight(darkLevel);
   }
   window.addEventListener('lynn-room-moonlight',onMoonlight);
-  function aimAtMoon(){
-    if(!moonMap||duskPhase.value<.8)return false;
+  function aimAtSky(){
     const ray=raycaster.ray.direction;
     const angle=Math.atan2(ray.x,ray.z)-moonAngles.x;
-    if(Math.hypot(angle*Math.cos(moonAngles.y),Math.asin(ray.y)-moonAngles.y)>moonAngles.z*(mobile?2.2:1.45))return false;
+    const u=-Math.atan2(ray.x,ray.z),v=Math.asin(ray.y);
+    const lunarHit=moonMap&&duskPhase.value>=.8&&Math.hypot(angle*Math.cos(moonAngles.y),v-moonAngles.y)<=moonAngles.z*(mobile?2.2:1.45);
+    if(!lunarHit&&!finder.has(u,v))return false;
     // Occlusion check only on a tap close to the disc, never during a drag.
     for(const {object} of raycaster.intersectObjects(scene.children,true)){
       if(object===sky||!object.isMesh||object.material===windowGlass)continue;
@@ -1735,6 +1756,7 @@ export function mountRoom3D(stage, options = {}) {
       while(node&&node.visible)node=node.parent;
       if(!node)return false;
     }
+    if(!lunarHit)return finder.hit(u,v);
     moonEntry.click();return true;
   }
   const ambience = mountRoomAmbience(stage,sceneTools,options.theme,preferences.ambience,enabled=>{
@@ -1904,6 +1926,9 @@ export function mountRoom3D(stage, options = {}) {
     }
   };
   const obstacles = [windowBenchBounds,lynnBed,lynnNook.obstacle,...(options.kitchenEnabled||options.kitchenApi?[deliveryBounds]:[]),...davidObstacles.map(([left,right,near,far])=>[left+davidRoomX,right+davidRoomX,near,far])];
+  const scopes=[buildTelescope(room),buildTelescope(davidRoom)];
+  for(const dx of [0,davidRoomX])obstacles.push([dx+.15,dx+1.53,5.5,6.82]);
+  const finder=observatory(stage,moonLinks,sky.material.uniforms,options.role||'lynn',reducedMotion);
   if (season) obstacles.push(season.obstacle);
   if (owned.has('bed')) obstacles.push([-6.19,-2.52,-.36,1.53]);
   if (owned.has('lamp')) obstacles.push([-6.35,-5.45,1.78,3.05]);
@@ -1917,6 +1942,10 @@ export function mountRoom3D(stage, options = {}) {
   balconyButton.className='room-balcony-action room-light-trigger';
   balconyButton.hidden=true;
   hud.appendChild(balconyButton);
+  const scopeButton=balconyButton.cloneNode();
+  scopeButton.textContent='用望远镜';
+  scopeButton.onclick=finder.open;
+  hud.appendChild(scopeButton);
   function inDoorway(x,z,zone) {
     const local=x-(zone==='david' ? davidRoomX : 0);
     return z>4.06 && z<4.91 && local>doorLeft-.07 && local<doorRight+.07;
@@ -2265,7 +2294,8 @@ export function mountRoom3D(stage, options = {}) {
     nearBalcony=zone!=='hall' && camera.position.z>3.12 && camera.position.z<5.98
       && localX>doorLeft-1.28 && localX<doorRight+1.10 && !seated ? zone : null;
     thresholds.step(delta,!rest&&!seated&&!seatMotion);board.step(!rest&&!seated&&!seatMotion,hallLight.intensity/14);
-    balconyButton.hidden=!nearBalcony;
+    scopeButton.hidden=seated||camera.position.z<4.94||Math.abs(localX-.84)>1.42;
+    balconyButton.hidden=!nearBalcony||!scopeButton.hidden;
     balconyButton.disabled=!!nearBalcony && openDoors[nearBalcony] && occupiedDoor(nearBalcony);
     const doorLabel=nearBalcony && openDoors[nearBalcony] ? '关闭阳台门' : '打开阳台门';
     if(balconyButton.textContent!==doorLabel) balconyButton.textContent=doorLabel;
@@ -2292,6 +2322,7 @@ export function mountRoom3D(stage, options = {}) {
       : nearBed ? '按 E 或点击按钮躺下'
       : nearPhoto ? '按 E 或点击，查看这张照片'
       : seated ? (mobile ? '拖动环顾' : '拖动环顾 · 按 E 起身')
+      : !scopeButton.hidden ? '按 E 或点击望远镜，寻找回忆恒星'
       : nearSofa ? (camera.position.z>4.93?'按 E 或点击按钮坐上阳台长椅':'按 E 或点击沙发坐下')
       : nearBalcony ? (balconyButton.disabled ? '等门口的人走开，就可以关门' : '按 E 或点击按钮操作阳台门')
       : zone==='hall' ? '沿走廊可在两间房之间通行'
@@ -2303,6 +2334,7 @@ export function mountRoom3D(stage, options = {}) {
       moonDirection.set(lunar.x,lunar.z);
       moonEntry.textContent=lunar.label+' · 心情月球';
     }
+    finder.tick(now,camera);
     valley.update(camera,duskPhase.value,now);
     renderer.render(scene, camera);
     if(speech){
@@ -2376,11 +2408,13 @@ export function mountRoom3D(stage, options = {}) {
       const sofa=sofas[suiteZone(camera.position.x)]?.model;
       const sofaHit=!seated && sofa && raycaster.intersectObject(sofa,true)[0];
       const hit=raycaster.intersectObjects([...fixtures,...photoTargets],false)[0];
-      if(sofaHit && sofaHit.distance<3.15 && (!hit || sofaHit.distance<hit.distance)) toggleSeat();
+      const scopeHit=raycaster.intersectObjects(scopes,true)[0];
+      if(scopeHit&&scopeHit.distance<9&&(!hit||scopeHit.distance<hit.distance)&&(!sofaHit||scopeHit.distance<sofaHit.distance))finder.open();
+      else if(sofaHit && sofaHit.distance<3.15 && (!hit || sofaHit.distance<hit.distance)) toggleSeat();
       else if(hit?.object.userData.lightKey && hit.distance<=9) {
         const key=hit.object.userData.lightKey; lightState[key]=!lightState[key];applyLightState(true);
       } else if(hit?.object.userData.photo) options.onPhoto?.(hit.object.userData.photo);
-      else aimAtMoon();
+      else aimAtSky();
     }
     dragging = pointers.size > 0;
     if (dragging) {
@@ -2407,6 +2441,7 @@ export function mountRoom3D(stage, options = {}) {
       if (seated) toggleSeat();
       else if (rest || nearBed) toggleBed();
       else if (kitchen?.interactRoom(canEnterKitchen()) || kitchen?.tryEnter(canEnterKitchen()) || board.interact() || thresholds.toggleNear()) {}
+      else if (!scopeButton.hidden) finder.open();
       else if (nearBalcony) toggleBalcony();
       else if (nearPhoto) openFocusedPhoto();
       else if (seated || nearSofa) toggleSeat();
@@ -2553,6 +2588,7 @@ export function mountRoom3D(stage, options = {}) {
       window.removeEventListener('pagehide',persistRoom);
       resizeObserver.disconnect();
       intersection.disconnect();
+      finder.destroy();
       disposeObject(scene);
       environment.dispose();
       valley.dispose();

@@ -1,15 +1,16 @@
+import {formulasFor} from './formula-sky.js';
 import {names,kinds,defaults,sceneData,day,stamp,historical,uid,escape as E} from './world.js?v=sky5';
 import {top,button as b,note} from './components.js?v=quiet1';
 import {connect} from './api.js';
 import {soundscape} from './audio.js';
 import {edit} from './editor.js?v=hands7';
 import {inspect} from './details.js?v=hands7';
-import * as panels from './panels.js?v=moon12';
+import * as panels from './panels.js?v=sky13';
 import {journeys} from './journeys.js?v=hands7';
 import {extended} from './coordinates.js?v=sky5';
 import {completed,introduction} from './first-visit.js?v=hands7';
 import {everyday,welcome,mapBodies} from './everyday.js?v=hands7';
-const loadScene=()=>import('./scene.js?v=sky5');
+const loadScene=()=>import('./scene.js?v=sky13');
 const payload=(o)=>o.key||o.id;
 const wait=n=>new Promise(resolve=>setTimeout(resolve,n));
 export async function openUniverse(fromRoom=false,deep='',trip=''){
@@ -136,6 +137,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
       const frame=solo?[solo]:mapBodies(bodies);
       c.scene.set(frame,solo?[]:lines,born);
     }else c.scene?.set(bodies,lines,born);
+    c.scene?.mathStars?.(c.timeline?[]:c.formulas||[]);
     el.classList.toggle('reduced',settings.reduce);callout();
   }
   async function refresh(force=false,born=null){
@@ -175,6 +177,8 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
           dismiss(true);notify('这条内容已删除。');
         }else c.editor.reconcile();
       }
+      c.formulas=await formulasFor(c,entries).catch(()=>[]);
+      if(!alive)return;
       draw(born);c.panelUpdate?.();
       if(c.viewing&&entries.some(i=>i.parent===c.viewing&&!old.has(i.id)))pick(c.viewing);
       if(signal&&!settings.quiet&&!c.timeline){
@@ -187,7 +191,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
     if(!alive)return;
     bar.textContent='连接中断 · 正在重试';el.classList.add('offline');
     if(wasOnline){
-      wasOnline=false;revision='';
+      c.formulas=[];wasOnline=false;revision='';
       // A disconnected client cannot verify continued sharing. Hide received data until revalidation.
       entries=entries.filter(o=>o.author===c.me);c.waiting=[];c.invitation=null;
       trips.receive(null);trips.changes(true,false);
@@ -334,7 +338,11 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
       closePanel();c.scene?.guide([...new Set(route)]);notify('自动导览中，拖动星空即可停止。');return;
     }
     if(a==='mood'){if(c.simple){c.solo='mood';draw();}c.scene?.focus('mood');return panels.moon(c,c.timeline?.end||day(c.now()));}
-    if(a==='knowledge')return panels.knowledge(c);
+    if(a==='knowledge'){
+      if(c.simple){c.solo='knowledge';draw();}
+      c.scene?.focus('knowledge');
+      return panels.knowledge(c);
+    }
     if(a==='land'){
       closePanel();landed=true;audio.cue('land');get('#skip').hidden=false;
       if(c.scene)c.scene.enter(false,room);else room();return;
@@ -451,13 +459,15 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
       try{
         const {createScene}=await loadScene();if(!alive)return;
         c.scene=createScene(canvas,get('#labels'),settings,pick,false,c);draw();
-        if(fromRoom){c.scene.skip();if(trip!=='moon')c.scene.enter(true,()=>{});}
+        if(fromRoom){c.scene.skip();if(trip!=='moon'&&trip!=='math'&&!deep)c.scene.enter(true,()=>{});}
         canvas.focus({preventScroll:true});
       }catch(err){
         console.warn('Universe renderer unavailable',err);
         el.classList.add('text-only');if(!c.simple)panels.atlas(c);
       }
-      if(!deep&&trip==='moon')await action('mood');
+      if(!deep&&trip==='math')await action('knowledge');
+      else if(!deep&&trip==='mail')await action('mail');
+      else if(!deep&&trip==='moon')await action('mood');
       else if(!deep&&trip==='memories')await c.daily.handle('memories');
       else if(!deep&&trip==='write'){c.daily.track('memories');c.daily.track('new','star');create('star');}
       if(deep){
