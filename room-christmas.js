@@ -328,3 +328,104 @@ function lightMap(canvasTexture){
     ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
   });
 }
+
+// The shelf and balcony corner sit outside the walkable strip of the suite.
+// All small parts share a handful of instanced batches, including the window panes.
+export function winterVillage(parent,material,windowBulb,david){
+  const scene=new THREE.Group();
+  scene.name='christmas-village';
+  parent.add(scene);
+  const matte=workshop(scene,material(0xffffff,{roughness:.87}));
+  const lights=workshop(scene,windowBulb);
+  const cube=new THREE.BoxGeometry(),ball=new THREE.SphereGeometry(1,20,14);
+  const cone=new THREE.ConeGeometry(1,1,16),post=new THREE.CylinderGeometry(1,1,1,16);
+  const side=david?1:-1, snow=0xfff7ee,coal=0x261c28,pine=0x154339;
+  const wool=david?0x214e81:0xb32944,gold=0xe2ad61;
+  const block=(c,x,y,z,w,h,d,rz=0)=>matte.part(cube,c,[x,y,z],[w,h,d],[0,0,rz]);
+  const bead=(c,x,y,z,r,h=r,d=r)=>matte.part(ball,c,[x,y,z],[r,h,d]);
+  // Bracketed walnut shelf. Local X is the depth of the building, local Z runs along the street.
+  const shelf=1.55,wood=0x794632;
+  block(wood,side*6.69,shelf-.036,1.96,.36,.062,3.48);
+  block(gold,side*6.506,shelf-.029,1.96,.01,.009,3.46);
+  for(const z of [.55,1.96,3.37]){
+    block(wood,side*6.83,shelf-.19,z,.06,.26,.062);
+    block(wood,side*6.715,shelf-.17,z,.044,.345,.045,side*.79);
+  }
+  bead(snow,side*6.68,shelf,1.96,.167,.036,1.73);
+  const roof=new THREE.Shape();
+  roof.moveTo(-.5,0);roof.lineTo(.5,0);roof.lineTo(0,1);roof.closePath();
+  const gable=new THREE.ExtrudeGeometry(roof,{depth:1,bevelEnabled:false});
+  gable.translate(0,0,-.5);gable.rotateY(Math.PI/2);
+  const palette=[wool,0xe1ac65,pine,0xab493c,0xe9c18d];
+  for(const [i,z] of [.66,1.29,1.96,2.56,3.25].entries()){
+    const height=[.33,.45,.54,.32,.41][i],w=i===2?.43:.37,x=side*6.69,y=shelf+.018;
+    const colour=palette[i],peak=w*.6;
+    block(colour,x,y+height/2,z,.236,height,w);
+    matte.part(gable,colour,[x,y+height,z],[.236,peak,w]);
+    for(const dir of [-1,1]){
+      const tilt=dir*Math.atan(1.2);
+      for(const [offset,c] of [[0,wood],[.03,snow]]){
+        matte.part(cube,c,[x,y+height+peak*.46+offset,z+dir*w*.27],[.30,.029,w*.89],[tilt,0,0]);
+      }
+    }
+    block(wood,x,y+height+peak*.84,z+.103,.065,.24,.062);
+    block(snow,x,y+height+peak*.84+.12,z+.103,.079,.025,.079);
+    block(0x3d2730,x-side*.12,y+.088,z,.012,.17,.076);
+    bead(gold,x-side*.132,y+.09,z+.021,.009);
+    for(const dz of [-.109,.109]){
+      for(const level of [0,1]){
+        const cy=y+height*(level?.74:.34);
+        block(wood,x-side*.12,cy,z+dz,.015,.107,.081);
+        lights.part(cube,0xffffff,[x-side*.13,cy,z+dz],[.009,.088,.062]);
+        block(wood,x-side*.137,cy,z+dz,.006,.009,.068);
+        block(wood,x-side*.137,cy,z+dz,.006,.09,.007);
+      }
+    }
+    lights.part(ball,0xffffff,[x-side*.121,y+height+.069,z],[.009,.03,.03]);
+  }
+  for(const [i,z] of [.37,.985,1.61,2.28,2.91,3.56].entries()){
+    const h=i%2?.35:.49;
+    for(let j=0;j<3;j++){
+      const y=shelf+h*(.28+j*.235),r=.125-j*.022;
+      matte.part(cone,pine,[side*6.65,y,z],[r,h*.61,r]);
+      matte.part(cone,snow,[side*6.65,y+.04,z],[r*.86,h*.55,r*.86]);
+    }
+  }
+
+  // Folded eight-point paper stars suspended from the garland rail.
+  const paper=foldedStar();
+  for(const [i,[offset,y,r]] of [[.72,2.28,.245],[1.38,2.58,.15],[3.02,2.31,.205],[5.55,2.32,.20],[6.17,2.57,.13]].entries()){
+    const x=side*offset;
+    block(wood,x,3.06,4.39,.015,.016,.31);
+    block(gold,x,(3.06+y)/2,4.25,.006,3.06-y,.006);
+    bead(gold,x,y+r+.035,4.25,.027);
+    matte.part(paper,i%2?0xffedbb:gold,[x,y,4.25],[r,r,r],[0,.27*Math.cos(i*2),0]);
+    lights.part(ball,0xffffff,[x,y,4.25-r*.33],[.027,.027,.019]);
+  }
+
+  // A hand-packed snowman, turned inward to face the room.
+  const cx=side*6.80,cz=5.93;
+  const point=(x,y,z)=>[cx-side*(x*.6+z*.8),y,cz+(.8*x-.6*z)];
+  const round=(c,x,y,z,r,h=r)=>matte.part(ball,c,point(x,y,z),[r,h,r]);
+  round(snow,0,.31,0,.34,.38);round(snow,0,.72,0,.266,.292);round(snow,0,1.115,0,.229,.213);
+  for(const dx of [-.085,.085])round(coal,dx,1.16,.204,.022);
+  for(let i=-2;i<=2;i++)round(coal,i*.038,1.018+i*i*.008,.204-i*i*.001,.012);
+  for(const y of [.48,.66,.81])round(coal,0,y,y===.48?.30:.258,.029);
+  matte.part(cone,0xe56f22,point(0,1.098,.285),[.042,.186,.042],[-Math.PI/2,side*Math.atan2(.8,.6),0,'YXZ']);
+  for(const [y,h,r,c] of [[.927,.092,.224,wool],[.952,.012,.227,gold],[1.28,.032,.252,coal],[1.378,.19,.166,coal],[1.328,.055,.17,wool]]){
+    matte.part(post,c,point(0,y,0),[r,h,r]);
+  }
+  for(const [j,x] of [-.135,-.066].entries()){
+    const height=.275-j*.088;
+    for(const [offset,h,c] of [[0,height,wool],[height*.36,.018,gold]]){
+      matte.part(cube,c,point(x,.932-height/2-offset,.237),[.064,h,.041],[0,side*Math.atan2(.8,.6),0]);
+    }
+  }
+  for(const dir of [-1,1]){
+    for(const [x,y,h,angle] of [[.344,.82,.324,-.85],[.417,.953,.15,.12]]){
+      matte.part(post,wood,point(x*dir,y,0),[.018,h,.018],[0,side*Math.atan2(.8,.6),-side*dir*angle,'YXZ']);
+    }
+  }
+  matte.finish();
+  return lights.finish().map(batch=>{batch.castShadow=false;return batch;});
+}

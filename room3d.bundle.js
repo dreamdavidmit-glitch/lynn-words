@@ -18984,7 +18984,7 @@ var LynnRoom3D = (() => {
     }
   };
 
-  // room-christmas.js
+  // room-christmas.js?v=snow19
   var tau3 = Math.PI * 2;
   var V = (...xyz) => new Vector3(...xyz);
   var polar = (r, a, y) => [r * Math.sin(a), y, r * Math.cos(a)];
@@ -19361,6 +19361,108 @@ var LynnRoom3D = (() => {
       g.addColorStop(1, "rgba(255,143,50,0)");
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, w, h);
+    });
+  }
+  function winterVillage(parent, material2, windowBulb, david) {
+    const scene = new Group();
+    scene.name = "christmas-village";
+    parent.add(scene);
+    const matte = workshop(scene, material2(16777215, { roughness: 0.87 }));
+    const lights = workshop(scene, windowBulb);
+    const cube = new BoxGeometry(), ball = new SphereGeometry(1, 20, 14);
+    const cone = new ConeGeometry(1, 1, 16), post = new CylinderGeometry(1, 1, 1, 16);
+    const side = david ? 1 : -1, snow = 16775150, coal = 2497576, pine = 1393465;
+    const wool = david ? 2182785 : 11741508, gold = 14855521;
+    const block = (c, x, y, z, w, h, d, rz = 0) => matte.part(cube, c, [x, y, z], [w, h, d], [0, 0, rz]);
+    const bead = (c, x, y, z, r, h = r, d = r) => matte.part(ball, c, [x, y, z], [r, h, d]);
+    const shelf = 1.55, wood = 7947826;
+    block(wood, side * 6.69, shelf - 0.036, 1.96, 0.36, 0.062, 3.48);
+    block(gold, side * 6.506, shelf - 0.029, 1.96, 0.01, 9e-3, 3.46);
+    for (const z of [0.55, 1.96, 3.37]) {
+      block(wood, side * 6.83, shelf - 0.19, z, 0.06, 0.26, 0.062);
+      block(wood, side * 6.715, shelf - 0.17, z, 0.044, 0.345, 0.045, side * 0.79);
+    }
+    bead(snow, side * 6.68, shelf, 1.96, 0.167, 0.036, 1.73);
+    const roof = new Shape();
+    roof.moveTo(-0.5, 0);
+    roof.lineTo(0.5, 0);
+    roof.lineTo(0, 1);
+    roof.closePath();
+    const gable = new ExtrudeGeometry(roof, { depth: 1, bevelEnabled: false });
+    gable.translate(0, 0, -0.5);
+    gable.rotateY(Math.PI / 2);
+    const palette = [wool, 14789733, pine, 11225404, 15319437];
+    for (const [i, z] of [0.66, 1.29, 1.96, 2.56, 3.25].entries()) {
+      const height = [0.33, 0.45, 0.54, 0.32, 0.41][i], w = i === 2 ? 0.43 : 0.37, x = side * 6.69, y = shelf + 0.018;
+      const colour = palette[i], peak = w * 0.6;
+      block(colour, x, y + height / 2, z, 0.236, height, w);
+      matte.part(gable, colour, [x, y + height, z], [0.236, peak, w]);
+      for (const dir of [-1, 1]) {
+        const tilt = dir * Math.atan(1.2);
+        for (const [offset, c] of [[0, wood], [0.03, snow]]) {
+          matte.part(cube, c, [x, y + height + peak * 0.46 + offset, z + dir * w * 0.27], [0.3, 0.029, w * 0.89], [tilt, 0, 0]);
+        }
+      }
+      block(wood, x, y + height + peak * 0.84, z + 0.103, 0.065, 0.24, 0.062);
+      block(snow, x, y + height + peak * 0.84 + 0.12, z + 0.103, 0.079, 0.025, 0.079);
+      block(4007728, x - side * 0.12, y + 0.088, z, 0.012, 0.17, 0.076);
+      bead(gold, x - side * 0.132, y + 0.09, z + 0.021, 9e-3);
+      for (const dz of [-0.109, 0.109]) {
+        for (const level of [0, 1]) {
+          const cy = y + height * (level ? 0.74 : 0.34);
+          block(wood, x - side * 0.12, cy, z + dz, 0.015, 0.107, 0.081);
+          lights.part(cube, 16777215, [x - side * 0.13, cy, z + dz], [9e-3, 0.088, 0.062]);
+          block(wood, x - side * 0.137, cy, z + dz, 6e-3, 9e-3, 0.068);
+          block(wood, x - side * 0.137, cy, z + dz, 6e-3, 0.09, 7e-3);
+        }
+      }
+      lights.part(ball, 16777215, [x - side * 0.121, y + height + 0.069, z], [9e-3, 0.03, 0.03]);
+    }
+    for (const [i, z] of [0.37, 0.985, 1.61, 2.28, 2.91, 3.56].entries()) {
+      const h = i % 2 ? 0.35 : 0.49;
+      for (let j = 0; j < 3; j++) {
+        const y = shelf + h * (0.28 + j * 0.235), r = 0.125 - j * 0.022;
+        matte.part(cone, pine, [side * 6.65, y, z], [r, h * 0.61, r]);
+        matte.part(cone, snow, [side * 6.65, y + 0.04, z], [r * 0.86, h * 0.55, r * 0.86]);
+      }
+    }
+    const paper = foldedStar();
+    for (const [i, [offset, y, r]] of [[0.72, 2.28, 0.245], [1.38, 2.58, 0.15], [3.02, 2.31, 0.205], [5.55, 2.32, 0.2], [6.17, 2.57, 0.13]].entries()) {
+      const x = side * offset;
+      block(wood, x, 3.06, 4.39, 0.015, 0.016, 0.31);
+      block(gold, x, (3.06 + y) / 2, 4.25, 6e-3, 3.06 - y, 6e-3);
+      bead(gold, x, y + r + 0.035, 4.25, 0.027);
+      matte.part(paper, i % 2 ? 16772539 : gold, [x, y, 4.25], [r, r, r], [0, 0.27 * Math.cos(i * 2), 0]);
+      lights.part(ball, 16777215, [x, y, 4.25 - r * 0.33], [0.027, 0.027, 0.019]);
+    }
+    const cx = side * 6.8, cz = 5.93;
+    const point2 = (x, y, z) => [cx - side * (x * 0.6 + z * 0.8), y, cz + (0.8 * x - 0.6 * z)];
+    const round3 = (c, x, y, z, r, h = r) => matte.part(ball, c, point2(x, y, z), [r, h, r]);
+    round3(snow, 0, 0.31, 0, 0.34, 0.38);
+    round3(snow, 0, 0.72, 0, 0.266, 0.292);
+    round3(snow, 0, 1.115, 0, 0.229, 0.213);
+    for (const dx of [-0.085, 0.085]) round3(coal, dx, 1.16, 0.204, 0.022);
+    for (let i = -2; i <= 2; i++) round3(coal, i * 0.038, 1.018 + i * i * 8e-3, 0.204 - i * i * 1e-3, 0.012);
+    for (const y of [0.48, 0.66, 0.81]) round3(coal, 0, y, y === 0.48 ? 0.3 : 0.258, 0.029);
+    matte.part(cone, 15036194, point2(0, 1.098, 0.285), [0.042, 0.186, 0.042], [-Math.PI / 2, side * Math.atan2(0.8, 0.6), 0, "YXZ"]);
+    for (const [y, h, r, c] of [[0.927, 0.092, 0.224, wool], [0.952, 0.012, 0.227, gold], [1.28, 0.032, 0.252, coal], [1.378, 0.19, 0.166, coal], [1.328, 0.055, 0.17, wool]]) {
+      matte.part(post, c, point2(0, y, 0), [r, h, r]);
+    }
+    for (const [j, x] of [-0.135, -0.066].entries()) {
+      const height = 0.275 - j * 0.088;
+      for (const [offset, h, c] of [[0, height, wool], [height * 0.36, 0.018, gold]]) {
+        matte.part(cube, c, point2(x, 0.932 - height / 2 - offset, 0.237), [0.064, h, 0.041], [0, side * Math.atan2(0.8, 0.6), 0]);
+      }
+    }
+    for (const dir of [-1, 1]) {
+      for (const [x, y, h, angle] of [[0.344, 0.82, 0.324, -0.85], [0.417, 0.953, 0.15, 0.12]]) {
+        matte.part(post, wood, point2(x * dir, y, 0), [0.018, h, 0.018], [0, side * Math.atan2(0.8, 0.6), -side * dir * angle, "YXZ"]);
+      }
+    }
+    matte.finish();
+    return lights.finish().map((batch) => {
+      batch.castShadow = false;
+      return batch;
     });
   }
 
@@ -19773,7 +19875,7 @@ var LynnRoom3D = (() => {
     };
   }
 
-  // room-season-models.js
+  // room-season-models.js?v=snow19
   function buildSeason(parent, theme, { material: material2, addMesh: addMesh2, box: box3, cylinder: cylinder2, sphere: sphere2, canvasTexture: canvasTexture2, glaze }, owner = "lynn") {
     if (!theme) return null;
     const david = owner === "david";
@@ -19914,7 +20016,7 @@ var LynnRoom3D = (() => {
         }
       }
       garland.add(sprigs, lampBatch);
-      lamps.push(lampBatch, ...ringBells(garland, tools2, windowBulb, david));
+      lamps.push(...winterVillage(parent, material2, windowBulb, david), lampBatch, ...ringBells(garland, tools2, windowBulb, david));
       addMesh2(garland, new TubeGeometry(new CatmullRomCurve3(cable), 64, 9e-3, 5, false), core);
       for (const x of [-6.8, -3.4, 0]) {
         cylinder2(garland, 0.035, 0.035, 0.1, brass, [x, 3.09, 5e-3], 12, [Math.PI / 2, 0, 0]);

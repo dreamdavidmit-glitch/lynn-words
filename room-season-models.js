@@ -1,4 +1,4 @@
-import { alpineExpress, dressFir, ringBells } from './room-christmas.js';
+import { alpineExpress, dressFir, ringBells, winterVillage } from './room-christmas.js?v=snow19';
 import * as THREE from './vendor/three/three.module.min.js';
 import { layTableRunner } from './room-reading-corner.js';
 import { ceramicCup, dragonBoat, festivalSoup, festiveSteam, newYearClock, palaceLantern, pastryPlate } from './room-festival-crafts.js';
@@ -128,7 +128,7 @@ export function buildSeason(parent, theme, {material, addMesh, box, cylinder, sp
         lampBatch.setMatrixAt(lampIndex++,new THREE.Matrix4().makeTranslation(...point));
       }
     }
-    garland.add(sprigs,lampBatch);lamps.push(lampBatch,...ringBells(garland,tools,windowBulb,david));
+    garland.add(sprigs,lampBatch);lamps.push(...winterVillage(parent,material,windowBulb,david),lampBatch,...ringBells(garland,tools,windowBulb,david));
     addMesh(garland,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cable),64,.009,5,false),core);
     for(const x of [-6.8,-3.4,0]){
       cylinder(garland,.035,.035,.10,brass,[x,3.09,.005],12,[Math.PI/2,0,0]);

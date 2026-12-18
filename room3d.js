@@ -10,9 +10,9 @@ import * as THREE from './vendor/three/three.module.min.js';
 import { GLTFLoader } from './vendor/three/addons/loaders/GLTFLoader.js';
 import { RectAreaLightUniformsLib } from './vendor/three/addons/lights/RectAreaLightUniformsLib.js';
 
-import { buildSeason } from './room-season-models.js';
+import { buildSeason } from './room-season-models.js?v=snow19';
 import { sunlightAboveRidge, duskSun, mountDuskControl, standingEye, captureX, valleyTerrain, valleyProjection } from './room-dusk.js';
-import {balconyLights} from './room-christmas.js';
+import {balconyLights} from './room-christmas.js?v=snow19';
 import { makeValleyTiles, valleyTilesShader } from './room-valley-tiles.js';
 import { mountRoomAmbience } from './room-ambient.js';
 import { buildWindowBench, handGlaze, roomFinishes, windowBenchBounds } from './room-occasion-details.js';

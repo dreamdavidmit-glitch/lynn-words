@@ -26,6 +26,16 @@ try {
     assert.ok(train);
     assert.equal(channels.tree.halo.geometry.attributes.position.count,86);
     assert.ok(channels['window-garland'].fixtures.length);
+    const village=root.getObjectByName('christmas-village');
+    assert.ok(village);
+    const garland=channels['window-garland'];
+    const windows=village.children.filter(node=>node.material===garland.material);
+    assert.ok(windows.every(node=>garland.fixtures.includes(node)));
+    assert.equal(windows.reduce((sum,node)=>sum+node.count,0),30);
+    village.updateMatrixWorld();
+    const bounds=new THREE.Box3().setFromObject(village,true);
+    assert.ok(bounds.min.y>-.1 && bounds.max.y<3.15);
+    assert.ok(owner==='david'?bounds.min.x>0:bounds.max.x<0);
     let meshes=0;
     root.traverse(node=>{
       if(!node.isMesh)return;
