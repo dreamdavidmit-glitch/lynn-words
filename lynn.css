@@ -657,3 +657,4 @@ body.sync-open :is(.sync-pill,.message-pill){visibility:hidden}
 .room-3d-hud.watching-stars{pointer-events:auto}
 .room-3d-hud.watching-stars>:not(.night-actions){display:none!important}
 .watching-stars .night-actions{bottom:max(7%,env(safe-area-inset-bottom))}
+.room-3d-hud.watching-stars{touch-action:none;cursor:grab}.room-3d-hud.watching-stars:active{cursor:grabbing}

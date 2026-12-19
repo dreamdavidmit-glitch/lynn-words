@@ -1,5 +1,5 @@
 import {dressWindows} from './room-weather.js';
-import {mountProjector} from './room-projector.js';
+import {mountProjector} from './room-projector.js?v=sky21';
 import {lunarDisc} from './room-eyepiece.js';
 import {buildTelescope} from './room-telescope.js';
 import {observatory,starLayer} from './room-observatory.js?v=sky20';
@@ -2400,10 +2400,10 @@ export function mountRoom3D(stage, options = {}) {
     weather(now/1000,wet,openDoors);
     const arc=(Date.now()%42000)/6400;
     uniforms.comet.value=snowNight&&!reducedMotion&&arc<=1?arc:-1;
-    projector.step(Date.now(),camera.aspect,zone==='david'?davidRoom:room);
+    projector.step(Date.now(),camera.aspect,zone==='david'?davidRoom:room,renderer,camera);
     finder.tick(now,camera);
     valley.update(camera,duskPhase.value,now);
-    renderer.render(scene, projector.camera||camera);
+    renderer.render(projector.screen||scene, projector.camera||camera);
     if(speech){
       let point=null;
       if(remote?.root.visible&&latestPeer?.speech){
