@@ -275,6 +275,20 @@
             catch { body.focus(); body.select(); copy.textContent = '已选中，请手动复制'; }
           });
           card.append(title,body,copy);
+          const draftDay=new Date(draft.createdAt+28800000).toISOString().slice(0,10);
+          if (draft.kind === 'mood' && draftDay === today()) {
+            const use=document.createElement('button');
+            use.type='button';
+            use.textContent='填入今天的心情（不发布）';
+            use.addEventListener('click', () => {
+              if (!section.isConnected || token() !== session) return;
+              if (draftDay !== today()) { status.textContent = '已过北京时间午夜，请重新读取今天的草稿。'; return; }
+              const detail={day:draftDay, text:body.value, accepted:false};
+              window.dispatchEvent(new CustomEvent('lynn-use-mood-draft',{detail}));
+              status.textContent=detail.accepted ? '已填入编辑框，尚未分享。' : '先展开今日心情并保留现有编辑，再重试；也可直接复制。';
+            });
+            card.append(use);
+          }
           list.append(card);
         }
       } catch (e) { if (section.isConnected && section.open) status.textContent = e.message; }

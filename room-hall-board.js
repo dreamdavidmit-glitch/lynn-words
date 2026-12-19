@@ -27,7 +27,7 @@ export function mountHallBoard({scene,stage,hud,camera,canvas,box,role,shared,se
   const ink=drawLayer.getContext('2d');
   const records=new Map(), key=(author,id)=>author+':'+id;
   let nearby=false,dialog=null,area=null,notes=null,form=null,undo=null,stat=null,color=0,pointer=null,stroke=null,qty=0,offline=false,ready=false;
-  let layoutFrame=0,draftText='';
+  let layoutFrame=0,draftText='',eraseMode=false;
   const ray=new T.Raycaster(), aim=new T.Vector2();
   function path(ctx,data,w,h){
     if(!data?.points?.length)return;
@@ -38,7 +38,7 @@ export function mountHallBoard({scene,stage,hud,camera,canvas,box,role,shared,se
     ctx.moveTo(x(0),y(1));for(let i=2;i<p.length;i+=2)ctx.lineTo(x(i),y(i+1));ctx.stroke();
   }
   function entries(kind){
-    const removed=new Set([...records.values()].filter(v=>v.kind==='erase').map(v=>key(v.author,v.data)));
+    const removed=new Set([...records.values()].filter(v=>v.kind==='erase').map(v=>typeof v.data==='string'?key(v.author,v.data):key(v.data?.author,v.data?.id)));
     return [...records.values()].filter(v=>v.kind===kind&&!removed.has(key(v.author,v.id)));
   }
   function lines(ctx,text,max){
@@ -90,10 +90,10 @@ export function mountHallBoard({scene,stage,hud,camera,canvas,box,role,shared,se
     for(const note of items){
       const row=document.createElement('article'),author=document.createElement('strong'),body=document.createElement('p');
       author.textContent=label(note.author);body.textContent=note.data;row.append(author,body);
-      if(note.author===role){
-        const del=document.createElement('button');del.type='button';del.textContent='撤下';del.setAttribute('aria-label','撤下自己的公告');
-        del.onclick=()=>{if(confirm('撤下这条公告？'))commit('erase',note.id);};row.append(del);
-      }
+      const del=document.createElement('button');del.type='button';del.textContent='撤下';
+      del.setAttribute('aria-label','撤下 '+label(note.author)+' 的公告');
+      del.onclick=()=>{if(confirm('从共享白板撤下 '+label(note.author)+' 的这条公告？两边都会移除。'))eraseItem(note);};
+      row.append(del);
       notes.append(row);
     }
     if(undo)undo.disabled=!entries('stroke').some(s=>s.author===role);
@@ -112,6 +112,20 @@ export function mountHallBoard({scene,stage,hud,camera,canvas,box,role,shared,se
     if(stat.textContent!==t)stat.textContent=t;
   }
   function commit(kind,data){const m={id:uid(),kind,data};accept([m]);send(m);}
+  function eraseItem(item){commit('erase',item.author===role?item.id:{author:item.author,id:item.id});}
+  function eraseStroke(e){
+    const r=area.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    for(const item of entries('stroke').reverse()){
+      const p=item.data.points;
+      for(let i=0;i<p.length;i+=2){
+        const j=Math.max(0,i-2);
+        const ax=p[j]*r.width/1023,ay=p[j+1]*r.height/1023;
+        const dx=p[i]*r.width/1023-ax,dy=p[i+1]*r.height/1023-ay;
+        const t=Math.min(1,Math.max(0,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)));
+        if(Math.hypot(x-ax-t*dx,y-ay-t*dy)<=10){eraseItem(item);return;}
+      }
+    }
+  }
   function finish(){
     if(pointer===null)return;
     const data=stroke;stroke=null;pointer=null;
@@ -149,6 +163,11 @@ export function mountHallBoard({scene,stage,hud,camera,canvas,box,role,shared,se
       b.setAttribute('aria-pressed',String(color===i));b.onclick=()=>{color=i;swatches.forEach((c,j)=>c.setAttribute('aria-pressed',String(i===j)));};
       tools.append(b);return b;
     });
+    const eraser=document.createElement('button');eraser.type='button';eraser.textContent='橡皮擦';
+    eraser.title='点一笔即可从共享画板移除，两边都会同步';
+    eraser.setAttribute('aria-pressed','false');
+    eraser.onclick=()=>{eraseMode=!eraseMode;eraser.setAttribute('aria-pressed',String(eraseMode));area.style.cursor=eraseMode?'pointer':'';};
+    tools.append(eraser);
     undo=document.createElement('button');undo.type='button';undo.textContent='撤回我上一笔';
     undo.onclick=()=>{const mine=entries('stroke').findLast(v=>v.author===role);if(mine)commit('erase',mine.id);};tools.append(undo);
     function sample(e){
@@ -158,11 +177,11 @@ export function mountHallBoard({scene,stage,hud,camera,canvas,box,role,shared,se
       if(p.length>=256)stroke.points=p.filter((_,i)=>i%4<2);
       stroke.points.push(x,y);schedulePaint();
     }
-    area.onpointerdown=e=>{if(pointer!==null||e.button!==0)return;pointer=e.pointerId;stroke={color,points:[]};area.setPointerCapture(pointer);sample(e);};
+    area.onpointerdown=e=>{if(pointer!==null||e.button!==0)return;if(eraseMode){eraseStroke(e);return;}pointer=e.pointerId;stroke={color,points:[]};area.setPointerCapture(pointer);sample(e);};
     area.onpointermove=e=>{if(e.pointerId===pointer)sample(e);};
     area.onpointerup=area.onpointercancel=area.onlostpointercapture=e=>{if(e.pointerId!==pointer)return;if(e.type==='pointerup')sample(e);finish();};
     dialog.querySelector('[data-board-close]').onclick=()=>dialog.close();
-    dialog.onclose=()=>{finish();dialog.remove();dialog=area=notes=form=undo=stat=null;canvas.focus({preventScroll:true});};
+    dialog.onclose=()=>{finish();eraseMode=false;dialog.remove();dialog=area=notes=form=undo=stat=null;canvas.focus({preventScroll:true});};
     stage.append(dialog);dialog.showModal();queue(qty,offline,ready);renderNotes();paint();return true;
   }
   trigger.onclick=open;

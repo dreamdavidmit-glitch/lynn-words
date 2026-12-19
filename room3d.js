@@ -24,13 +24,13 @@ import { buildReadingCart } from './room-reading-corner.js';
 import { bindRoomPlayer, playerEyeHeight, playerLookDown, playerSeatDrop, seatedFacing, stepLength } from './room-player.js';
 import { davidRoomX, hallZ, suiteZone, canWalkSuite, doorLeft, doorRight, buildBedroomBed, buildConnectedStructure, buildDavidFurniture, addLoungeCushions, dressDavidCoffeeTable } from './room-suite.js?v=sky20';
 import { mountRoomCorners } from './room-corners.js?v=sky20';
-import { mountHallBoard } from './room-hall-board.js';
+import { mountHallBoard } from './room-hall-board.js?v=sharedboard1';
 import { mountThreshold } from './room-threshold.js';
-import { mountRoomPresence } from './room-presence.js';
+import { mountRoomPresence } from './room-presence.js?v=sharedboard1';
 import { mountRoomSpeech } from './room-speech.js';
 import { mountRoomKitchen } from './room-kitchen.js';
 import { buildLynnMealPendant, deliveryBounds } from './room-kitchen-delivery.js';
-export { createPreviewRoomExchange } from './room-presence.js';
+export { createPreviewRoomExchange } from './room-presence.js?v=sharedboard1';
 
 RectAreaLightUniformsLib.init();
 if (window.LynnRoomLocalAssets) {

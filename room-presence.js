@@ -34,8 +34,9 @@ export function createPreviewRoomExchange(role) {
     }
     let board=read('hall-board-v1') || [];
     const draft=body.boardWrite;
+    const target=typeof draft?.data==='string'?{author:role,id:draft.data}:draft?.data;
     if(draft && !board.some(m=>m.id===draft.id && m.author===role) &&
-      (draft.kind!=='erase' || board.some(m=>m.id===draft.data&&m.author===role&&m.kind!=='erase'))){
+      (draft.kind!=='erase' || board.some(m=>m.id===target?.id&&m.author===target?.author&&['note','stroke'].includes(m.kind)))){
       board=[...board,{...draft,author:role,seq:(board.at(-1)?.seq||0)+1}].slice(-180);
       localStorage.setItem(key('hall-board-v1'),JSON.stringify(board));
     }

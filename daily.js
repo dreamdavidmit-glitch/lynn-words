@@ -610,6 +610,15 @@
             if(current()){status.textContent=error.message;retry.hidden=false;}
           }finally{busy=false;if(current())update();}
         }
+        box.addEventListener('lynn-mood-prefill',({detail})=>{
+          const clean=field.value.trim()===(davidSaved?.note||'')&&level()===(davidSaved?.level||null);
+          if(!current()||busy||loading||!clean||orbit.changed()||davidDay!==detail.day||davidDay!==new Date(Date.now()+28800000).toISOString().slice(0,10)||
+             typeof detail.text!=='string'||!detail.text.trim())return;
+          field.value=detail.text;
+          field.dispatchEvent(new Event('input',{bubbles:true}));
+          detail.accepted=true;
+          field.focus();
+        });
         form.addEventListener('input',()=>{edits++;update();});
         form.onsubmit=e=>{e.preventDefault();publish();};
         clear.onclick=()=>publish(true);retry.onclick=load;davidPanel=box;load();
@@ -618,6 +627,10 @@
       davidCalendar.ensure();
       touchCare();
     }
+    window.addEventListener('lynn-use-mood-draft',({detail})=>{
+      if(detail&&davidPanel?.isConnected&&!davidPanel.closest('[hidden]'))
+        davidPanel.dispatchEvent(new CustomEvent('lynn-mood-prefill',{detail}));
+    });
     window.addEventListener('lynn-care-rendered',mountDavidCare);
     document.addEventListener('visibilitychange',()=>{touchCare();davidCalendar?.refresh();});
     window.addEventListener('pageshow',touchCare);

@@ -1569,11 +1569,13 @@ async function roomLive(request, env, role) {
     m.points.length<=256 && m.points.length%2===0 && m.points.every(n=>Number.isInteger(n)&&n>=0&&n<=1023);
   const data=boardWrite?.data;
   const boardKind=boardWrite?.kind;
+  const eraseTarget=typeof data==='string'?{author:role,id:data}:
+    data && Object.keys(data).sort().join(',')==='author,id' ? data : null;
   const validBoard=boardWrite && validId(boardWrite.id) && (
     (boardKind==='note' && typeof data==='string' && data.trim().length>0 && data.length<=480) ||
     (boardKind==='stroke' && Number.isInteger(data?.color) && data.color>=0 && data.color<4 &&
        validMark({id:boardWrite.id,room:'lynn',points:data.points}) && data.points.length>0) ||
-    (boardKind==='erase' && validId(data) && data!==boardWrite.id));
+    (boardKind==='erase' && ['david','lynn'].includes(eraseTarget?.author) && validId(eraseTarget?.id) && eraseTarget.id!==boardWrite.id));
   const validCue=cue=>cue==null||(validId(cue.id) && Number.isSafeInteger(cue.start) && Math.abs(Date.now()-cue.start)<=600000 &&
     ['lynn','david'].includes(cue.room));
   const validCorner=cornerWrite==null||(cornerWrite.kind==='note' && typeof cornerWrite.text==='string' && cornerWrite.text.length<=2400)||
@@ -1629,7 +1631,7 @@ async function roomLive(request, env, role) {
     const stored=JSON.stringify(boardKind==='note'?data.trim():boardKind==='stroke'?{color:data.color,points:data.points}:data);
     if(boardKind==='erase')statements.push(env.DB.prepare(`INSERT OR IGNORE INTO room_hall_board(client_id,author,kind,data)
       SELECT ?,?,?,? WHERE EXISTS (SELECT 1 FROM room_hall_board WHERE client_id=? AND author=? AND kind IN ('stroke','note'))`)
-      .bind(boardWrite.id,role,boardKind,stored,data,role));
+      .bind(boardWrite.id,role,boardKind,stored,eraseTarget.id,eraseTarget.author));
     else statements.push(env.DB.prepare('INSERT OR IGNORE INTO room_hall_board(client_id,author,kind,data) VALUES(?,?,?,?)')
       .bind(boardWrite.id,role,boardKind,stored));
     // Keep only the most recent board events. A removed event is always newer than its target.
