@@ -1,3 +1,4 @@
+import {ingestDraft, draftInbox} from './ai-drafts.js';
 import {universeRoute} from './universe.js';
 import {kitchenMail} from './kitchen-sharing.js';
 import {lynnListeningState,lynnListeningCatalog,listeningCareTrack,cet4CareTrack,listeningPack} from './listening-progress.js';
@@ -1804,6 +1805,10 @@ async function universeLearning(env,who,today) {
 export default {
   async fetch(request, env) {
     const aiURL = new URL(request.url);
+    if (aiURL.pathname === '/ai/v1/drafts') {
+      try { return await ingestDraft(request, env, aiURL, bearer, constantTimeEqual); }
+      catch { return new Response('{"error":"data_unavailable"}', {status:503,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}}); }
+    }
     if (aiURL.pathname === '/ai/v1/content' || aiURL.pathname.startsWith('/ai/v1/content/')) {
       try { return await aiPrivateRead(request, env, aiURL); }
       catch { return new Response('{"error":"data_unavailable"}', {status:503,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}}); }
@@ -1845,6 +1850,7 @@ export default {
       if (url.pathname === '/admin/session' && request.method === 'POST') return await adminSession(request, env);
       if (url.pathname === '/care/session' && request.method === 'POST') return await careSession(request, env);
       if (url.pathname === '/care/password' && request.method === 'PUT') return await setCarePassword(request, env);
+      if (url.pathname === '/care/ai-drafts') return await draftInbox(request,env,url,careAuthorized,json);
       if (url.pathname === '/care/overview' && request.method === 'GET') return await careOverview(request, env);
       if (url.pathname === '/care/sites' && ['GET', 'POST'].includes(request.method)) return await careSites(request, env);
       if (url.pathname === '/care/sites/status' && request.method === 'GET') return await careSiteStatus(request, env);

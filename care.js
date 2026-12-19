@@ -228,7 +228,57 @@
     }
     const track=overview.studyTracks?.cet4;
     mountWordGoal(track?.total||todayTarget,track?.done??todayData.newWords);
+    mountAIDrafts();
     window.dispatchEvent(new CustomEvent('lynn-care-rendered', {detail:{overview}}));
+  }
+
+  function mountAIDrafts() {
+    if (app.querySelector('#ai-draft-inbox')) return;
+    const section = document.createElement('details');
+    section.className = 'care-card';
+    section.id = 'ai-draft-inbox';
+    const heading = document.createElement('summary');
+    heading.textContent = 'GPT 私人草稿';
+    const status = document.createElement('p');
+    status.setAttribute('role','status');
+    const list = document.createElement('div');
+    section.append(heading,status,list);
+    app.append(section);
+    section.addEventListener('toggle', async () => {
+      list.replaceChildren();
+      if (!section.open) return;
+      const session = token();
+      if (!session) { status.textContent = '请先登录 Care。'; return; }
+      status.textContent = '正在读取草稿…';
+      try {
+        const res = await fetch(ENDPOINT+'/care/ai-drafts',{headers:{Authorization:'Bearer '+session},cache:'no-store'});
+        if (res.status === 401) throw new Error('登录已过期，请重新登录 Care。');
+        if (!res.ok) throw new Error('草稿暂时不可用。');
+        const {drafts} = await res.json();
+        if (!section.isConnected || !section.open || token() !== session) return;
+        status.textContent = drafts.length ? '只有 Care 登录后可见，不会发给 Lynn。' : '最近七天没有草稿。';
+        const format = new Intl.DateTimeFormat('zh-CN',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Shanghai'});
+        for (const draft of drafts) {
+          const card = document.createElement('article');
+          const title = document.createElement('h3');
+          title.textContent = ({mood:'心情',letter:'留言',note:'笔记'}[draft.kind] || '草稿') + ' · ' + format.format(draft.createdAt);
+          const body = document.createElement('textarea');
+          body.readOnly = true;
+          body.rows = 5;
+          body.setAttribute('aria-label','草稿正文');
+          body.value = draft.text;
+          const copy = document.createElement('button');
+          copy.type = 'button';
+          copy.textContent = '复制草稿';
+          copy.addEventListener('click', async () => {
+            try { await navigator.clipboard.writeText(body.value); copy.textContent = '已复制'; }
+            catch { body.focus(); body.select(); copy.textContent = '已选中，请手动复制'; }
+          });
+          card.append(title,body,copy);
+          list.append(card);
+        }
+      } catch (e) { if (section.isConnected && section.open) status.textContent = e.message; }
+    });
   }
 
   app.addEventListener('submit', async event => {
