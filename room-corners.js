@@ -154,7 +154,7 @@ export function mountRoomCorners({scene,stage,hud,tools,camera,canvas,box,role,p
       dusk?.release();return;
     }
     if(!nearBalcony||!dusk)return;
-    if(alive(peerDusk))joinedDusk=peerDusk;
+    if(alive(peerDusk)){joinedDusk=peerDusk;publish({});}
     else {
       joinedDusk=hostDusk={id:id(),room,start:Date.now()+900};
       publish({dusk:hostDusk});
@@ -169,6 +169,7 @@ export function mountRoomCorners({scene,stage,hud,tools,camera,canvas,box,role,p
       if(!ray.intersectObjects(Object.values(frames),false).length)return false;
       openExhibit();return true;
     },
+    stopDusk(){if(joinedDusk){joinedDusk=hostDusk=null;dusk?.release();}},
     peer(cues){peerDusk=cues?.dusk||null;},
     step(){
       const p=camera.position;room=suiteZone(p.x);

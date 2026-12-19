@@ -18,7 +18,7 @@ export function terraceMetal(snowy) {
   grit.generateMipmaps=true;grit.anisotropy=4;grit.needsUpdate=true;
   const finish=(color,roughness)=>new T.MeshPhysicalMaterial({
     color,map:grit,bumpMap:grit,bumpScale:.00055,roughnessMap:grit,
-    roughness,metalness:.06,specularIntensity:.54
+    roughness,metalness:.06,specularIntensity:.36
   });
   const shapes=new Map();
   function bar(parent,dimensions,mat,position,r=.004) {

@@ -1,3 +1,4 @@
+import {winterStars} from './room-weather.js';
 import {optics,reticle} from './room-eyepiece.js';
 import * as T from './vendor/three/three.module.min.js';
 import {connect} from './universe/api.js';
@@ -24,7 +25,7 @@ export function starLayer(){
   map.colorSpace=T.SRGBColorSpace;
   return {memorySky:{value:map},streak:{value:-1},streakColor:{value:new T.Color()}};
 }
-export function observatory(stage,links,layer,role,reduced){
+export function observatory(stage,links,layer,role,reduced,festive=false){
   const dialog=document.createElement('dialog');dialog.className='sky-finder';
   dialog.setAttribute('aria-label','阳台望远镜');
   dialog.innerHTML=`<canvas aria-label="拖动观测，双指缩放，点月亮或亮星打开内容"></canvas>
@@ -36,6 +37,7 @@ export function observatory(stage,links,layer,role,reduced){
   stage.append(dialog);
   const find=s=>dialog.querySelector(s),canvas=find('canvas'),slider=find('input'),list=find('.lens-stars'),drawer=find('section');
   const g=canvas.getContext('2d'),tex=layer.memorySky.value,plate=tex.image,ctx=plate.getContext('2d');
+  if(festive){winterStars(ctx,768-.35*960,288-.027*960,.153*960);tex.needsUpdate=true;}
   const api=connect(()=>clear());
   const trigger=document.createElement('button');trigger.type='button';trigger.textContent='阳台望远镜';links.prepend(trigger);
   const portal=(text,id,trip)=>{
@@ -64,6 +66,7 @@ export function observatory(stage,links,layer,role,reduced){
     if(!dialog.open||!glass)return;
     const mx=cx-x*k,my=cy+y*k;
     glass.paint(g,w,h,mx,my,r,x,y,zoom);
+    if(festive)winterStars(g,mx-.505*k,my-.13*k,.153*k);
     reticle(g,cx,cy,Math.min(w*.41,h*.305));
     let best=32;activeStar=null;
     for(const star of sky.stars){
@@ -112,7 +115,9 @@ export function observatory(stage,links,layer,role,reduced){
     glass=null;canvas.width=canvas.height=1;
   });
   function refreshView(){
-    ctx.clearRect(0,0,1536,576);buttons.clear();list.replaceChildren();
+    ctx.clearRect(0,0,1536,576);
+    if(festive)winterStars(ctx,768-.35*960,288-.027*960,.153*960);
+    buttons.clear();list.replaceChildren();
     for(const s of sky.stars){
       point(ctx,768+s.x*960,288+(.45-s.y)*960,color(s.color),1.91*magnitude(s.id));
       const row=document.createElement('div'),focus=document.createElement('button');

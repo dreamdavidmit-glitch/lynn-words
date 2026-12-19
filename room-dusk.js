@@ -1,3 +1,4 @@
+import {beijingSky} from './room-weather.js';
 const duration = 100;
 const clamp = value => Math.max(0, Math.min(1, value));
 export const standingEye = 1.63;
@@ -131,13 +132,14 @@ export function valleyTerrain(canvasTexture) {
 
 export function mountDuskControl(tools, saved, update, save) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let automatic=saved?.automatic??true,minute=-1;
   let phase = clamp(Number(saved?.phase) || 0);
-  let playing = !reduced && saved?.playing !== false && phase < 1;
+  let playing = !automatic && !reduced && saved?.playing !== false && phase < 1;
   const control = document.createElement('div');
   control.className = 'room-dusk-control';
   control.innerHTML = `<button type="button" class="room-light-trigger" data-room-dusk-trigger aria-expanded="false" aria-label="窗景时间">窗景</button>
     <div class="room-dusk-panel" hidden>
-      <label>窗景时间<input type="range" min="0" max="100" step="1" value="0" data-room-dusk-range></label>
+      <button type="button" data-beijing>跟随北京时间</button><label>窗景时间<input type="range" min="0" max="100" step="1" value="0" data-room-dusk-range></label>
       <div class="room-dusk-labels"><span>夕阳</span><span>暮光</span><span>夜色</span></div>
       <button type="button" data-room-dusk-play>暂停</button>
     </div>`;
@@ -146,11 +148,17 @@ export function mountDuskControl(tools, saved, update, save) {
   const panel = control.querySelector('.room-dusk-panel');
   const range = control.querySelector('input');
   const play = control.querySelector('[data-room-dusk-play]');
+  const clock=control.querySelector("[data-beijing]");
   let displayed = -1, following = null;
   const status = now => now < .32 ? '夕阳' : now < .80 ? '暮光' : '夜色';
   function paint() {
-    const now=following??phase,label=status(now);
-    update(now,label);
+    const time=automatic&&following===null?beijingSky():null;
+    if(time){phase=time.phase;minute=Math.floor(Date.now()/60000);}
+    const now=following??phase,label=time?.label||status(now);
+    clock.disabled=following!==null;
+    clock.textContent=time?'北京时间 · '+label:'跟随北京时间';
+    clock.setAttribute('aria-pressed',String(!!time));
+    update(now,label,time);
     const percent = Math.round(now*100);
     if (percent === displayed) return;
     displayed = percent;
@@ -159,14 +167,16 @@ export function mountDuskControl(tools, saved, update, save) {
     range.setAttribute('aria-valuetext',label+' '+percent+'%');
     play.textContent = playing ? '暂停' : phase === 1 ? '重看日落' : '继续播放';
   }
-  function persist() { save({phase,playing}); }
+  function persist() { save({phase,playing,automatic}); }
   function setPanel(open) {
     panel.hidden = !open;
     trigger.setAttribute('aria-expanded',String(open));
   }
   function toggle() { setPanel(panel.hidden); }
   function dismiss(event) { if (!control.contains(event.target)) setPanel(false); }
+  clock.onclick=()=>{automatic=true;playing=false;displayed=-1;paint();persist();};
   function seek() {
+    automatic=false;
     playing = false;
     phase = clamp(Number(range.value)/100);
     displayed = -1;
@@ -174,6 +184,7 @@ export function mountDuskControl(tools, saved, update, save) {
     persist();
   }
   function togglePlay() {
+    automatic=false;
     if (phase === 1) phase = 0;
     playing = !playing;
     displayed = -1;
@@ -204,12 +215,14 @@ export function mountDuskControl(tools, saved, update, save) {
     },
     step(seconds) {
       if(following!==null)return;
+      if(automatic&&minute!==Math.floor(Date.now()/60000)){displayed=-1;paint();}
       if (!playing || !seconds) return;
       phase = clamp(phase+seconds/duration);
       if (phase === 1) { playing = false; displayed = -1; persist(); }
       paint();
     },
     persist,
+    close(){setPanel(false);},
     destroy() {
       persist();
       document.removeEventListener('pointerdown',dismiss);

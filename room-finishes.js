@@ -52,8 +52,8 @@ export function furnitureFinishes(glaze) {
     const over=((x>>2)+(y>>2))%2;
     const yarn=Math.sin((over?x:y)*Math.PI/2);
     const thread=yarn*8+noise()*22;
-    return [241+thread,238+thread,234+thread,125+thread*3,238-yarn*10];
-  },.00072);
+    return [241+thread,238+thread,234+thread,125+thread*3,246-yarn*7];
+  },.00102);
   const hide=surface(384,256,(x,y)=>{
     const grain=5*Math.sin(.31*x+Math.sin(.49*y))*Math.sin(.61*y)+noise()*28;
     return [235+grain,222+grain,207+grain,128+grain*3.2,195-grain];

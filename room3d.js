@@ -1,9 +1,11 @@
+import {dressWindows} from './room-weather.js';
+import {mountProjector} from './room-projector.js';
 import {lunarDisc} from './room-eyepiece.js';
 import {buildTelescope} from './room-telescope.js';
-import {observatory,starLayer} from './room-observatory.js';
+import {observatory,starLayer} from './room-observatory.js?v=sky20';
 import {moonlight} from './universe/moonlight.js';
-import { terraceMetal, railSnow } from './room-terrace-metal.js';
-import { furnitureFinishes, satinFinish } from './room-finishes.js';
+import { terraceMetal, railSnow } from './room-terrace-metal.js?v=sky20';
+import { furnitureFinishes, satinFinish } from './room-finishes.js?v=sky20';
 import { frameValley } from './room-valley-forest.js';
 import { flutedPanel, contactShadows, readingNook } from './room-bedside.js';
 import * as THREE from './vendor/three/three.module.min.js';
@@ -11,7 +13,7 @@ import { GLTFLoader } from './vendor/three/addons/loaders/GLTFLoader.js';
 import { RectAreaLightUniformsLib } from './vendor/three/addons/lights/RectAreaLightUniformsLib.js';
 
 import { buildSeason } from './room-season-models.js?v=snow19';
-import { sunlightAboveRidge, duskSun, mountDuskControl, standingEye, captureX, valleyTerrain, valleyProjection } from './room-dusk.js';
+import { sunlightAboveRidge, duskSun, mountDuskControl, standingEye, captureX, valleyTerrain, valleyProjection } from './room-dusk.js?v=sky20';
 import {balconyLights} from './room-christmas.js?v=snow19';
 import { makeValleyTiles, valleyTilesShader } from './room-valley-tiles.js';
 import { mountRoomAmbience } from './room-ambient.js';
@@ -20,8 +22,8 @@ import { drapeSofaThrow, furnishSideTable } from './room-lounge-details.js';
 import { buildHarborFireworks } from './room-fireworks.js';
 import { buildReadingCart } from './room-reading-corner.js';
 import { bindRoomPlayer, playerEyeHeight, playerLookDown, playerSeatDrop, seatedFacing, stepLength } from './room-player.js';
-import { davidRoomX, hallZ, suiteZone, canWalkSuite, doorLeft, doorRight, buildBedroomBed, buildConnectedStructure, buildDavidFurniture, addLoungeCushions, dressDavidCoffeeTable } from './room-suite.js';
-import { mountRoomCorners } from './room-corners.js';
+import { davidRoomX, hallZ, suiteZone, canWalkSuite, doorLeft, doorRight, buildBedroomBed, buildConnectedStructure, buildDavidFurniture, addLoungeCushions, dressDavidCoffeeTable } from './room-suite.js?v=sky20';
+import { mountRoomCorners } from './room-corners.js?v=sky20';
 import { mountHallBoard } from './room-hall-board.js';
 import { mountThreshold } from './room-threshold.js';
 import { mountRoomPresence } from './room-presence.js';
@@ -270,7 +272,7 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
     color:0xeee7df, map:floorDiffuse, normalMap:floorNormal, aoMap:floorArm,
     aoMapIntensity:.49, roughnessMap:floorArm, roughness:1, specularIntensity:.26
   });
-  satinFinish(wood,.53);
+  satinFinish(wood,.65);
   wood.normalScale.set(.65,.65);
   const trim = material(0xe4dcd3, {roughness: .7});
   const gold = material(COLORS.gold, {roughness: .26, metalness: .42});
@@ -299,7 +301,7 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
   const landscape=new THREE.SphereGeometry(64,64,32);
   const sky = addMesh(room, landscape, new THREE.ShaderMaterial({
     uniforms:{
-      ...starLayer(),...valley.uniforms, harborFlashes:{value:harborFlashes},
+      noon:{value:0},east:{value:0},comet:{value:-1},rainLevel:{value:0},...starLayer(),...valley.uniforms, harborFlashes:{value:harborFlashes},
       skyTime:duskPhase, valleyMask:{value:valleyMask}, valleySun,
       movingSun:{value:skyLight===exterior.sunset ? 1 : 0},
       moonMap:{value:moonMap}, moonFixed:{value:skyLight===exterior.lake ? 1 : 0},
@@ -315,6 +317,7 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
       }`,
     fragmentShader:`varying vec3 direction;
       uniform sampler2D valleyMask;
+      uniform float noon,east,comet,rainLevel;
       uniform float skyTime, movingSun, nightStars, moonFixed;
       uniform vec2 valleySun;
       #ifdef VALLEY_MOON
@@ -343,12 +346,18 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
         vec2 dx=dFdx(p),dy=dFdy(p);
         float phase=movingSun*smoothstep(.06,1.,skyTime);
         vec3 sky=valleyPhoto(p,phase,dx,dy);
+        float cloudDay=1.-smoothstep(.08,.93,skyTime);
+        float windows=smoothstep(.27,.67,skyTime+.22*(.5-houseTiming(uv)));
         #ifdef WINTER_LIGHT
+        // Relight the snow plate without replacing the ridge or the forest.
+        float lamp=smoothstep(.025,.145,sky.r-sky.b)*land;
+        sky=mix(sky,sky*vec3(.37,.43,.53),lamp*(1.-windows));
+        sky+=cloudDay*(sky*vec3(.84,.69,.51)+vec3(.046,.046,.053));
         // Broaden only warm village lights, leaving the moon and snow crisp.
         if (uv.y<.42 && uv.y>.15) {
           vec3 lamps=textureLod(valleyPreview,p,3.4).rgb;
           float amber=max(0.,lamps.r-lamps.b*.98);
-          sky+=vec3(1.,.46,.15)*amber*.35;
+          sky+=vec3(1.,.46,.15)*amber*.35*windows;
         }
         #endif
         if(movingSun>.5 && valleyAfterReady>.5 && land>.5 && phase>.01 && phase<.99) {
@@ -358,12 +367,15 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
           float appear=smoothstep(.38+t*.17,.73+t*.21,skyTime);
           sky += late*warm*(appear-phase)*.65;
         }
+        sky=mix(sky,sky*vec3(.84,1.02,1.2)+vec3(.055,.082,.136),noon*.82);
+        sky+=east*cloudDay*vec3(.086,.041,.024)*(1.-land);
+        sky=mix(sky,vec3(dot(sky,vec3(.28,.52,.20)))*vec3(.56,.7,.9),rainLevel*.55);
         vec3 haze=valleyHaze*mix(.22,.52,1.0-land);
         float distanceHaze = smoothstep(.18,.53,uv.y)*land;
         sky=mix(sky,haze,valleyHazeAmount*(.25+.62*distanceHaze+.19*(1.0-land)));
         vec2 angles=vec2(atan(ray.x,ray.z),asin(clamp(ray.y,-1.0,1.0)));
         float dist=length((angles-valleySun)*vec2(cos(valleySun.y),1.0));
-        float solar=movingSun*(1.0-smoothstep(.62,.79,skyTime))*(1.0-land);
+        float solar=movingSun*(1.-noon)*(1.-rainLevel)*(1.0-smoothstep(.62,.79,skyTime))*(1.0-land);
         sky += vec3(1.0,.43,.15)*solar*(exp(-dist*19.0)*.22+exp(-dist*5.0)*.06);
         // Thin backlit mist in the valley below the sunset.
         float mist=exp(-abs(ray.y-.055)*10.)*land*exp(-abs(angles.x-valleySun.x)*2.);
@@ -397,6 +409,14 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
         vec2 uvSky=(viewSky-vec2(0.,.45))/vec2(1.6,.6)+.5;
         vec4 memory=texture2D(memorySky,uvSky);
         sky+=memory.rgb*memory.a*visibility*1.22;
+        if(comet>=0.){
+          vec2 tail=viewSky-vec2(-.59+1.24*comet,.64-.26*comet);
+          float q=clamp(-tail.x,0.,.28);
+          float off=length(tail+vec2(q,-.21*q));
+          float glint=exp(-length(tail)*121.);
+          float dust=exp(-off*220./(1.+10.*q)-14.*q);
+          sky+=visibility*(vec3(1.,.56,.19)*dust+vec3(1.,.95,.8)*glint)*smoothstep(0.,.1,comet)*(1.-smoothstep(.82,1.,comet));
+        }
         if(streak>=0.){
           vec2 velocity=vec2(.88,-.235);
           vec2 rel=viewSky-vec2(-.44,.537)-streak*velocity;
@@ -442,8 +462,8 @@ function buildWindowWall(room,skyLight,metal,sharedGlass) {
   room.add(balcony);
   buildBalcony(balcony, metal, skyLight===exterior.snow || skyLight.snowCover, skyLight===exterior.snow);
   const glass = sharedGlass || new THREE.MeshPhysicalMaterial({
-    color:0xf4f7fa,transparent:true,opacity:.026,roughness:.095,ior:1.46,
-    envMapIntensity:.29,specularIntensity:.62,depthWrite:false,side:THREE.DoubleSide
+    color:0xf4f7fa,transparent:true,opacity:.026,roughness:.17,ior:1.46,
+    envMapIntensity:.29,specularIntensity:.45,depthWrite:false,side:THREE.DoubleSide
   });
   glass.onBeforeCompile = shader => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
@@ -633,7 +653,7 @@ function buildOutdoorSnow(room, mobile, soft) {
       }`
   });
   const snow=new THREE.Points(geo,mat);snow.frustumCulled=false;room.add(snow);
-  return mat.uniforms;
+  return {...mat.uniforms,snow};
 }
 
 function buildWindow(parent) {
@@ -1104,6 +1124,7 @@ function disposeObject(root) {
     if (object.geometry) geometry.add(object.geometry);
     for(const mat of [].concat(object.material || [])) materials.add(mat);
     if (object.isInstancedMesh) object.dispose();
+    if(object.isLight)object.shadow?.dispose();
     if (object.isSkinnedMesh) object.skeleton.dispose();
   });
   for (const mat of materials) {
@@ -1359,12 +1380,14 @@ export function mountRoom3D(stage, options = {}) {
 
   let darkTarget = 0;
   let darkLevel = null;
+  let clockSky=null,wet=false;
   let transition = 0, shadowAt = -1;
   const bouncePower = floorBounce.intensity;
-  const daylightGlass = sunset ? new THREE.Color(0xf4f7fa) : null;
-  const twilightGlass = sunset ? new THREE.Color(0xb8c8e4) : null;
+  const daylightGlass = new THREE.Color(0xf4f7fa);
+  const twilightGlass = new THREE.Color(0xb8c8e4);
   const {lerp,smoothstep} = THREE.MathUtils;
   const clearSunColor = key.color.clone();
+  const middayColor=new THREE.Color(0xfff4e3);
   const settingSunColor = new THREE.Color(0xff7955);
   const changes = sunset ? [
     [ambient.color, ambient.color.clone(), new THREE.Color(0x9eb5e0)],
@@ -1375,7 +1398,7 @@ export function mountRoom3D(stage, options = {}) {
   let borrowedLight=null;
   const baseWindowColor=windowFill.color.clone();
   const updateNaturalLight = amount => {
-    const fade = sunset ? smoothstep(transition,.12,1) : 0;
+    const fade = (sunset||snowNight) ? smoothstep(transition,.12,1) : 0;
     const nightLevel = night ? 1 : fade;
     const {azimuth,elevation}=duskSun(transition);
     const direct = sunset ? sunlightAboveRidge(azimuth,elevation) : 1;
@@ -1391,15 +1414,27 @@ export function mountRoom3D(stage, options = {}) {
     if(borrowedLight)windowFill.color.lerp(borrowedLight,.37*nightLevel);
     davidWindowFill.color.copy(windowFill.color);
     davidBounce.color.copy(floorBounce.color);
-    if(!sunset)return;
-    key.color.copy(clearSunColor).lerp(settingSunColor,1-direct);
-    valleySun.value.set(azimuth,elevation);
-    const distance = 38, sunBearing=azimuth;
-    key.position.set(key.target.position.x+distance*Math.sin(sunBearing)*Math.cos(elevation),
-      distance*Math.sin(elevation)+1,distance*Math.cos(sunBearing)*Math.cos(elevation)-1.5);
+    if(snowNight){
+      const daylight=1-smoothstep(transition,.04,.93);
+      ambient.intensity+=daylight*.44;
+      windowFill.intensity+=daylight*.78;
+      davidWindowFill.intensity=windowFill.intensity;
+      key.intensity+=daylight*.69;
+      key.color.copy(clearSunColor).lerp(settingSunColor,daylight*(1-(clockSky?.noon||0))*.43);
+    }
+    if(!sunset&&!snowNight)return;
+    if(sunset)key.color.copy(clearSunColor).lerp(settingSunColor,1-direct);
+    const bearing=azimuth*(1-2*(clockSky?.east||0));
+    const height=(snowNight?Math.max(.26,elevation):elevation)+(clockSky?.noon||0)*.57;
+    key.color.lerp(middayColor,clockSky?.noon||0);
+    if(wet)key.intensity*=.43;
+    valleySun.value.set(bearing,height);
+    const distance = 38, sunBearing=bearing;
+    key.position.set(key.target.position.x+distance*Math.sin(sunBearing)*Math.cos(height),
+      distance*Math.sin(height)+1,distance*Math.cos(sunBearing)*Math.cos(height)-1.5);
     windowGlass.opacity = lerp(.026,.061,fade);
     windowGlass.color.copy(daylightGlass).lerp(twilightGlass,fade);
-    windowGlass.envMapIntensity = lerp(.29,.47,fade);
+    windowGlass.envMapIntensity = lerp(.23,.35,fade);
     if (direct > .025 && Math.abs(transition-shadowAt) >= .004) {
       shadowAt = transition;
       renderer.shadowMap.needsUpdate = true;
@@ -1717,7 +1752,14 @@ export function mountRoom3D(stage, options = {}) {
   lightSceneButtons.forEach(button=>button.addEventListener('click',chooseLightScene));
   applyLightState(false);
 
-  const dusk = sunset ? mountDuskControl(sceneTools,preferences.dusk,(phase,label)=>{
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const weather=dressWindows([room,davidRoom],reducedMotion);
+  const uniforms=sky.material.uniforms;
+  const dusk = sunset||snowNight ? mountDuskControl(sceneTools,preferences.dusk,(phase,label,time)=>{
+    clockSky=time;
+    uniforms.noon.value=time?.noon||0;
+    uniforms.east.value=time?.east||0;
+    if(time)shadowAt=-1;
     transition = duskPhase.value = phase;
     tintForest(THREE.MathUtils.smoothstep(phase,.22,.98));
     updateNaturalLight(darkLevel);
@@ -1743,7 +1785,14 @@ export function mountRoom3D(stage, options = {}) {
   memories.dataset.trip='memories';
   memories.textContent='去看回忆';
   moonLinks.append(moonEntry,memories);
-  moonPanel.append(moonLinks);
+  const rain=document.createElement('button');
+  rain.type='button';rain.textContent='玻璃雨滴 · 关';rain.setAttribute('aria-pressed','false');
+  rain.onclick=()=>{
+    wet=!wet;for(const layer of snowfall)layer.snow.visible=!wet;uniforms.rainLevel.value=Number(wet);
+    rain.setAttribute('aria-pressed',String(wet));rain.textContent=wet?'玻璃雨滴 · 开':'玻璃雨滴 · 关';
+    updateNaturalLight(darkLevel);
+  };
+  moonPanel.append(rain,moonLinks);
   function onMoonlight(event){
     const value=event.detail;
     if(value!==null&&!/^#[0-9a-f]{6}$/i.test(value))return;
@@ -1806,7 +1855,6 @@ export function mountRoom3D(stage, options = {}) {
   const locationBadge=document.createElement('span');
   locationBadge.className='room-location';
   hud.appendChild(locationBadge);
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const updateSeatControls = () => {
     hud.classList.toggle('is-seated', seated);
     seatButton.textContent = seated ? '起身' : camera.position.z>4.93?'坐上阳台长椅':'坐上沙发';
@@ -1938,7 +1986,7 @@ export function mountRoom3D(stage, options = {}) {
   const obstacles = [windowBenchBounds,lynnBed,lynnNook.obstacle,...(options.kitchenEnabled||options.kitchenApi?[deliveryBounds]:[]),...davidObstacles.map(([left,right,near,far])=>[left+davidRoomX,right+davidRoomX,near,far])];
   const scopes=[buildTelescope(room),buildTelescope(davidRoom)];
   for(const dx of [0,davidRoomX])obstacles.push([dx+.15,dx+1.53,5.5,6.82]);
-  const finder=observatory(stage,moonLinks,sky.material.uniforms,options.role||'lynn',reducedMotion);
+  const finder=observatory(stage,moonLinks,sky.material.uniforms,options.role||'lynn',reducedMotion,snowNight);
   if (season) obstacles.push(season.obstacle);
   if (owned.has('bed')) obstacles.push([-6.19,-2.52,-.36,1.53]);
   if (owned.has('lamp')) obstacles.push([-6.35,-5.45,1.78,3.05]);
@@ -1984,13 +2032,17 @@ export function mountRoom3D(stage, options = {}) {
     send:m=>presence?.addMark(m),shadow:()=>{renderer.shadowMap.needsUpdate=true;}
   });
   const board=mountHallBoard({scene,stage,hud,camera,canvas,box,role:options.role||'lynn',shared:!!options.exchange,send:op=>presence?.addBoard(op)});
+  const projector=mountProjector({rooms:[room,davidRoom],hud,panel:moonPanel,festive:snowNight,
+    shared:!!options.exchange,role:options.role||'lynn',reduced:reducedMotion,
+    publish:cue=>{if(cue)corners.stopDusk();presence?.setCues(cue);},closePanel:()=>{keys.clear();resetStick();pointers.clear();dragging=false;setPanel(false);dusk?.close();}});
   const corners=mountRoomCorners({scene,stage,hud,tools:sceneTools,camera,canvas,box,role:options.role||'lynn',photos:options.photoCatalog||options.photos||[],loadPhotoURL:options.loadPhotoURL,
-    shared:!!options.exchange,onPhoto:options.onPhoto,dusk,send:op=>presence?.setCorner(op),publish:cues=>presence?.setCues(cues)});
+    shared:!!options.exchange,onPhoto:options.onPhoto,dusk,send:op=>presence?.setCorner(op),publish:cues=>{if(cues)projector.cancel();presence?.setCues(cues);}});
   const speech=options.exchange&&options.liveSpeech!==false?mountRoomSpeech({stage,hud,tools:sceneTools,send:text=>presence?.sendSpeech(text),retry:()=>presence?.retrySpeech()}):null;
   const speechPoint=new THREE.Vector3();
   const presence=options.exchange ? mountRoomPresence(options.exchange,{
     onPeer(peer) {
-      latestPeer=peer;speech?.receive(peer?.speech);corners.peer(peer?.cues);thresholds.receiveInk(peer?.ink || null);
+      latestPeer=peer;speech?.receive(peer?.speech);const cue=peer?.cues?.dusk;
+      projector.peer(cue);corners.peer(cue?.id?.startsWith('stars-')?null:peer?.cues);thresholds.receiveInk(peer?.ink || null);
       if (!peer) incomingGesture=null;
       if (peer?.gesture && peer.gesture.id!==lastGestureId) {
         lastGestureId=peer.gesture.id;
@@ -2345,9 +2397,13 @@ export function mountRoom3D(stage, options = {}) {
       if(moonMap){moonMap.image=lunarDisc(lunar,192);moonMap.needsUpdate=true;}
       moonEntry.textContent=lunar.label+' · 心情月球';
     }
+    weather(now/1000,wet,openDoors);
+    const arc=(Date.now()%42000)/6400;
+    uniforms.comet.value=snowNight&&!reducedMotion&&arc<=1?arc:-1;
+    projector.step(Date.now(),camera.aspect,zone==='david'?davidRoom:room);
     finder.tick(now,camera);
     valley.update(camera,duskPhase.value,now);
-    renderer.render(scene, camera);
+    renderer.render(scene, projector.camera||camera);
     if(speech){
       let point=null;
       if(remote?.root.visible&&latestPeer?.speech){
@@ -2371,7 +2427,7 @@ export function mountRoom3D(stage, options = {}) {
   const onPointerDown = event => {
     canvas.focus({preventScroll:true});
     if(kitchen?.active){kitchen.pointerDown(event);return;}
-    if(thresholds.drawing())return;
+    if(projector.camera||thresholds.drawing())return;
     if(!pointers.size && thresholds.directStart(event)){
       gaitWeight=0;smoothForward=smoothSideways=0;fovTarget=camera.fov;
       canvas.setPointerCapture(event.pointerId);event.preventDefault();return;
@@ -2438,6 +2494,7 @@ export function mountRoom3D(stage, options = {}) {
     canvas.releasePointerCapture?.(event.pointerId);
   };
   const onKeyDown = event => {
+    if(projector.camera)return;
     if(thresholds.drawing()){event.preventDefault();return;}
     if (['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.code)) {
       keys.add(event.code);
@@ -2563,7 +2620,7 @@ export function mountRoom3D(stage, options = {}) {
   return {
     destroy() {
       saveViewIfSeated();
-      dusk?.destroy();
+      projector.destroy();dusk?.destroy();
       ambience?.destroy();
       destroyed = true;
       thresholds.destroy();board.destroy();corners.destroy();kitchen?.destroy();

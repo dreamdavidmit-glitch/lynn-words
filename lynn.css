@@ -636,3 +636,24 @@ body.sync-open :is(.sync-pill,.message-pill){visibility:hidden}
 .release-welcome__ending [data-release-egg][hidden]{display:none}
 .release-welcome__ending strong{font-size:.92rem}
 .release-welcome__ending p{font-size:.87rem;line-height:1.6;margin:.35em 0 0}
+
+/* Window and ceiling controls stay within the stage, including short landscape views. */
+.room-dusk-control{position:static}
+.room-scene-tools .room-dusk-panel:not([hidden]){
+  width:min(232px,calc(100vw - 58px));box-sizing:border-box;
+  max-height:min(52dvh,340px);overflow:auto;overscroll-behavior:contain;
+  background:#211e35f5;gap:8px;font-size:13px;scrollbar-width:thin
+}
+.room-3d-stage{container-type:size}
+@supports(height:1cqh){
+  .room-scene-tools .room-dusk-panel:not([hidden]){max-height:min(calc(100cqh - 118px),420px)}
+}
+.night-projector{display:grid;gap:6px;padding-bottom:9px;border-bottom:1px solid #ffffff30}
+.room-dusk-panel button,.night-projector button{min-height:40px;font-size:13px;border-radius:11px;cursor:pointer}
+.room-dusk-panel [aria-pressed=true],.night-projector [data-stars]{background:#e6d9ff;color:#2c1b49}
+.night-actions{position:absolute;display:flex;gap:6px;bottom:19%;left:50%;transform:translateX(-50%);pointer-events:auto;white-space:nowrap}
+.night-actions button{min-height:42px;font-size:13px}
+.night-actions[hidden],.night-actions button[hidden],.night-projector button[hidden]{display:none!important}
+.room-3d-hud.watching-stars{pointer-events:auto}
+.room-3d-hud.watching-stars>:not(.night-actions){display:none!important}
+.watching-stars .night-actions{bottom:max(7%,env(safe-area-inset-bottom))}

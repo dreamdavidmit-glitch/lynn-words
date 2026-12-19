@@ -509,6 +509,9 @@ function furnishDesk(room,tools) {
   const bulb=cylinder(desk,.102,.102,.012,porcelain,[lampX-.29,1.423,lampZ-.045],32);
   bulb.castShadow=false;
   const light=new SpotLight(0xffd3a5,2.95,2.15,.78,.86,2);
+  light.castShadow=true;light.shadow.mapSize.set(512,512);light.shadow.radius=3;
+  light.shadow.camera.near=.045;light.shadow.bias=-.00035;light.shadow.normalBias=.002;
+  diary.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.receiveShadow=o.castShadow=true;});
   light.position.set(lampX-.29,1.395,lampZ-.045);light.target.position.set(.29,.878,-.075);
   desk.add(light,light.target);
 
