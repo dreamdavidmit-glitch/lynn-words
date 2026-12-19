@@ -42,3 +42,14 @@ node tools/lynn-draft.mjs mood .\today.txt
 `mood` 回执给出北京时间日期。在 Care 的「GPT 私人草稿」可把同日草稿填进原来的心情框；这只是填字，不会保存或分享，也不会覆盖你正在改的内容。CLI 没有发出、覆盖正式心情和擦除白板的命令。
 
 白板命令只显示当前可见项目，不把已擦掉的笔记正文放回导出。
+
+## CLI 画廊：本机画稿 → 私人预览 → 共享白板
+
+```powershell
+node tools/lynn-draft.mjs draw meteor .\meteor.json
+node tools/lynn-draft.mjs draw from .\custom.json .\drawing.json
+```
+
+`draw` 不联网、无需密钥，只新建本机文件、不覆盖旧画稿。自定义 JSON 形如 `{"format":"lynn-board-drawing","version":1,"strokes":[{"color":0,"points":[100,100,400,400]}]}`。坐标为归一化整数 0–1023，按 x,y 排列；颜色 0 紫、1 蓝、2 玫瑰、3 绿。每幅最多八笔，只接受线段坐标，不接受 HTML、SVG 脚本或网址。
+
+用 David 的房间进入走廊白板，点「导入 CLI 画稿」选文件。预览只在本机白板对话框出现，关闭或取消不提交。想共享时再点「贴到共享白板」并确认；这一操作使用房间自己的已登录同步，不给 CLI 增加白板写权限。

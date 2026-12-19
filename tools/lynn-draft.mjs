@@ -2,6 +2,7 @@
 import {readFile, writeFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
+import {meteorDrawing,parseDrawing} from '../board-drawing.mjs';
 
 const origin = 'https://lynn-words-sync.lynn-words-work.workers.dev';
 const collections = new Set(['messages','board','lynn-moods','david-moods','photos','photo-notes','wishes','glass-marks','exhibits']);
@@ -14,6 +15,8 @@ const help = `小词窝私人 CLI
   export <内容分类|all> <新文件.json>
   photo <照片编号> <新文件>
   stats [分类]
+  draw meteor <新画稿.json>
+  draw from <自定义画稿.json> <新画稿.json>
   mood|letter|note <文本文件> [重试 UUID]
 
 读取使用 AI_CONTENT_TOKEN（统计使用 AI_READ_TOKEN）。
@@ -61,6 +64,14 @@ export async function run(args, {env=process.env, fetcher=fetch, read=readFile, 
   };
   const writeNew = (file, bytes) => save(file,bytes,{flag:'wx',mode:0o600});
   if (!cmd || cmd==='help' || cmd==='--help') return out(help);
+  if (cmd==='draw') {
+    let drawing,file;
+    if(tail[0]==='meteor'&&tail.length===2){drawing=meteorDrawing();file=tail[1];}
+    else if(tail[0]==='from'&&tail.length===3){drawing=parseDrawing(await read(tail[1],'utf8'));file=tail[2];}
+    else throw new Error('用法：draw meteor <新文件.json> 或 draw from <原文件.json> <新文件.json>');
+    await writeNew(file,JSON.stringify(drawing)+'\n');
+    return output({status:'local-preview',strokes:drawing.strokes.length,file});
+  }
   if (cmd==='list' && !tail.length) return output(await content());
   if (cmd==='read' && tail[0]==='board' && tail.length===1) return output({section:'board',entries:await getAll('board')});
   if (cmd==='read' && tail[0]!=='board' && tail.length>=1 && tail.length<=2) return output(await page(...tail));

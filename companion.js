@@ -240,7 +240,7 @@
     // self-contained build for file previews and interrupted module downloads.
     const bundled = () => localAssets.then(() => new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'room3d.bundle.js?v=sharedboard1';
+      script.src = 'room3d.bundle.js?v=boarddraw1';
       script.async = true;
       script.dataset.room3dEngine = 'true';
       script.onload = () => root.LynnRoom3D ? resolve(root.LynnRoom3D) : reject(new Error('3D engine did not initialize'));
@@ -248,7 +248,7 @@
       document.head.appendChild(script);
     }));
     room3DLoader = /^https?:$/.test(root.location?.protocol)
-      ? import('./room3d.js?v=sharedboard1').then(engine => (root.LynnRoom3D = engine)).catch(bundled)
+      ? import('./room3d.js?v=boarddraw1').then(engine => (root.LynnRoom3D = engine)).catch(bundled)
       : bundled();
     room3DLoader = room3DLoader.catch(error => { room3DLoader = null; throw error; });
     return room3DLoader;
