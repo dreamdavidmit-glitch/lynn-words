@@ -14,7 +14,7 @@
     return loading;
   }
   const spokenWord=word=>window.VocabUsage?.display(word)||word;
-  const fileFor=word=>{if(!index)return null;const hit=index[String(spokenWord(word)).toLowerCase()];return typeof hit==='string'?hit:hit?.file||null;};
+  const fileFor=word=>{if(!index)return null;const hit=index[String(spokenWord(word)).toLowerCase()];const path=typeof hit==='string'?hit:hit?.file||null;return path==='em84eeb8492554774f02.mp3'?path+'?v=occasion-us1':path;};
   function warmAudio(word){
     const path=fileFor(word);if(!path)return null;
     if(warm.has(path)){
