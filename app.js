@@ -85,18 +85,38 @@ window.addEventListener('lynn-goal-cards',async ({detail})=>{
   if(!state||replacing||!M.applyGoalCards(state,detail))return;
   if(!await save())return;
   if(route==='home')render();
-  toast('新词目标已更新为 '+state.wordGoal.today+' 个，已学进度保留');
+  toast(state.wordGoal.today?'新词目标已更新为 '+state.wordGoal.today+' 个，已学进度保留':'已恢复智能推荐，已学进度保留');
 });
-A.addEventListener('click',e=>{
-  if(!e.target.closest('[data-plus-words]'))return;
-  const f=A.querySelector('#set-today');f.elements.count.value=Math.min(200,Number(f.elements.count.value)+35);
+function previewGoal(f){
+  const value=f.elements.count.valueAsNumber,done=Number(f.dataset.done),left=Math.max(0,value-done);
+  f.querySelector('output').textContent=f.elements.count.validity.valid
+    ? '已学 '+done+' 个 · '+(left?'还要学 '+left+' 个，约 '+Math.ceil(left/state.settings.batchSize)+' 组':'今天已达标，进度都会保留')
+    : '请填写 5 到 200 之间的整数';
+}
+A.addEventListener('input',e=>{
+  if(e.target.form?.id==='set-today')previewGoal(e.target.form);
+});
+A.addEventListener('click',async e=>{
+  const btn=e.target.closest('#set-today button[type=button]');
+  if(!btn)return;
+  const f=btn.form;
+  if(btn.hasAttribute('data-auto-goal')){
+    M.setWordGoal(state,0,'auto');
+    if(await save()){render();toast('已恢复智能推荐，已学进度保留');}
+    return;
+  }
+  f.elements.count.value=Math.max(5,Math.min(200,(Number(f.elements.count.value)||Number(f.dataset.target))+Number(btn.dataset.delta)));
+  previewGoal(f);
 });
 A.addEventListener('submit',async e=>{
   if(e.target.id!=='set-today')return;
   e.preventDefault();
+  const f=e.target;
+  if(f.dataset.day!==M.beijingDay(Date.now())){render();return toast('已经是新的一天，请重新确认目标');}
   try{
-    M.setWordGoal(state,Number(e.target.elements.count.value),'today');
-    if(await save()){render();toast('今天的目标已更新，已学进度保留 ✓');}
+    const value=Number(f.elements.count.value);
+    M.setWordGoal(state,value,'today');
+    if(await save()){render();toast('今天共 '+value+' 个新词，已学进度保留 ✓');}
   }catch(error){toast(error.message);}
 });
 function planInfo(){let d=deck();return d?M.dailyPlan(state,d,state.settings):null;}
@@ -202,8 +222,13 @@ function home(){
     <div class="focus-actions">${primary}${secondary}</div>
   </section>`;
   const planner=plan?`<section class="panel daily-planner"><div class="planner-head"><div><h2>今天的节奏</h2><p>${E(plan.reason)}</p></div></div>
-    <form id="set-today"><label>今天背 <input type="number" name="count" min="5" max="200" step="1" required inputmode="numeric" value="${plan.target}"> 个</label>
-    <button type="button" class="btn" data-plus-words>＋35</button><button type="submit" class="btn primary">只改今天</button></form>
+    <form id="set-today" data-target="${plan.target}" data-day="${M.beijingDay(Date.now())}" data-done="${t.newToday}">
+      <div class="goal-row"><label>今天背 <input type="number" name="count" min="5" max="200" step="1" required inputmode="numeric" value="${plan.target}"> 个</label>
+      <button type="submit" class="btn primary">只改今天</button></div>
+      <div class="goal-steps"><button type="button" data-delta="-5">−5</button><button type="button" data-delta="5">＋5</button><button type="button" data-delta="10">＋10</button><button type="button" data-plus-words data-delta="35">＋35</button></div>
+      <output aria-live="polite">已学 ${t.newToday} 个 · ${remaining?'还要学 '+remaining+' 个，约 '+Math.ceil(remaining/state.settings.batchSize)+' 组':'今天已达标，进度都会保留'}</output>
+      ${state.wordGoal?.daily||plan.selected==='custom'?'<button type="button" data-auto-goal>恢复智能推荐</button>':''}
+    </form>
     <div class="plan-options">${plan.plans.map(item=>`<button type="button" class="plan-option ${plan.selected===item.mode?'active':''}" data-action="daily-plan" data-mode="${item.mode}" aria-pressed="${plan.selected===item.mode}"><span>${item.name}${plan.recommended===item.mode?'<i>推荐</i>':''}</span><strong>${item.target} 个</strong><small>约 ${item.estimatedMinutes} 分钟</small></button>`).join('')}</div></section>`:'';
   const stats=t?`<div class="stats">${[['见过面的词',t.seen],['今天新认识',t.newToday],['等你复习',t.due],['长期记住',t.longTerm]].map(([a,b])=>`<div class="stat"><p>${a}</p><strong>${b}</strong><small>词</small></div>`).join('')}</div><div class="weekly-teaser"><div><span>全部词本</span><small>查看每周练习与易错词。</small></div>${B('查看本周报告','nav','data-page="report"','secondary compact')}</div>${t.nextDelayedAt?`<div class="notice">⏰ ${new Date(t.nextDelayedAt).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})} 左右，有几个词会回到「到期复习」。</div>`:''}`:'';
   const hello=`<section class="hero home-hello"><div class="hero-copy"><div class="eyebrow">小紫怪陪你背单词</div><h2>每天一点，把陌生词变成老朋友。</h2><p>${E(greeting())}</p></div><div class="mascot"><button class="mascot-btn" data-action="poke" aria-label="戳一戳小紫怪"><img src="${mascot()}" width="80" height="80" loading="lazy" decoding="async" alt="抱着单词本的小紫怪"></button><div class="bubble" id="bubble">${pokes?E(pick(POKES)):'戳戳我试试？'}</div></div></section>`;

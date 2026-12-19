@@ -385,3 +385,9 @@ footer p, footer small { font-size: 9px; }
 .goal-controls input{width:84px;text-align:center;font-weight:bold}
 .goal-controls button[type=submit]{color:white;background:#6946ad;border-color:transparent;font-weight:650}
 .goal-controls button:disabled{opacity:.6}
+.goal-steps:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;width:100%;max-width:390px}
+.goal-steps button,[data-auto-goal],[data-restore]{border:1px solid #dcd0ee;color:#604595;background:#faf8ff;font:600 14px system-ui;min-height:42px;border-radius:13px;cursor:pointer}
+.goal-steps button:hover,.goal-steps button:focus-visible{background:#eadfff}
+#set-today output,.care-word-goal output{display:block;color:#64489a;font-weight:600;font-size:13px;line-height:1.55}
+[data-auto-goal],[data-restore]{padding:6px 12px}
+.care-word-goal output:not(:empty){margin:10px 0 4px}.care-word-goal small{display:block;margin-top:9px}.goal-controls select{max-width:100%}

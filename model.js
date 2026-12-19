@@ -348,6 +348,10 @@
     let changed=false;
     for(const m of messages){
       if(m.sender!=='owner'||m.photoId||!Number.isSafeInteger(m.id)||m.id<=(state.wordGoal?.card||0))continue;
+      const reset=/^【小词窝·新词目标】(\d{4}-\d{2}-\d{2}) 恢复智能推荐$/.exec(m.body);
+      if(reset&&Number.isFinite(Date.parse(m.createdAt))&&reset[1]===beijingDay(Date.parse(m.createdAt))&&reset[1]<=beijingDay(now)){
+        setWordGoal(state,0,'auto',now);state.wordGoal.card=m.id;changed=true;continue;
+      }
       const match=/^【小词窝·新词目标】(\d{4}-\d{2}-\d{2}) (仅今天|每天) (\d{1,3}) 个$/.exec(m.body);
       if(!match||!Number.isFinite(Date.parse(m.createdAt))||beijingDay(Date.parse(m.createdAt))!==match[1])continue;
       const [,date,label,value]=match,count=Number(value);

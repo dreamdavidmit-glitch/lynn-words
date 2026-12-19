@@ -15,7 +15,7 @@
   const pad = value => String(value).padStart(2, '0');
   const day = value => `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
   const addDays = (key, amount) => { const value = new Date(`${key}T12:00:00`); value.setDate(value.getDate() + amount); return day(value); };
-  const today = () => day(new Date());
+  const today = () => new Date(Date.now()+28800000).toISOString().slice(0,10);
   const percent = (correct, attempts) => attempts ? `${Math.round(correct / attempts * 100)}%` : '—';
   const formatDate = key => key ? new Date(`${key}T12:00:00`).toLocaleDateString('zh-CN', {month:'long', day:'numeric', weekday:'short'}) : '还没有记录';
   const friendlyTime = value => {
@@ -92,39 +92,83 @@
       form.className='care-word-goal';
       form.innerHTML=`<div><strong>四级新词目标</strong><p data-summary></p></div>
         <div class="goal-controls"><label>目标 <input aria-label="新词总数" name="count" type="number" min="5" max="200" step="1" inputmode="numeric" required> 个</label>
-        <button type="button" data-extra>＋35</button>
-        <select aria-label="生效范围" name="scope"><option>仅今天</option><option>每天</option></select>
+
+        <select aria-label="生效范围" name="scope"><option>仅今天</option><option>每天</option><option>恢复智能推荐</option></select>
         <button type="submit">发送目标卡</button></div>
+        <div class="goal-steps"><button type="button" data-delta="-5">−5</button><button type="button" data-delta="5">＋5</button><button type="button" data-delta="10">＋10</button><button type="button" data-delta="35" data-extra>＋35</button></div>
+        <output aria-live="polite"></output>
+        <button type="button" data-restore hidden></button>
         <small role="status">通过留言发送给 Lynn，连网后自动更新。已学新词会保留。</small>`;
       (app.querySelector('.dual-study-rings')||app.querySelector('.presence-card')).after(form);
       const count=form.elements.count,scope=form.elements.scope,info=form.querySelector('small'),submit=form.querySelector('[type=submit]');
+      const restore=form.querySelector('[data-restore]'),preview=form.querySelector('output');
       function edit(){
-        form.dataset.edited='1';
-        info.textContent='将发送给 Lynn · '+scope.value+'共 '+count.value+' 个新词，已学进度保留';
+        form.dataset.edited='1';submit.disabled=false;
+        const auto=scope.value==='恢复智能推荐';
+        count.disabled=auto;
+        form.querySelector('.goal-steps').hidden=auto;
+        for(const button of form.querySelectorAll('[data-delta]'))button.disabled=auto;
+        preview.textContent=auto?'取消固定目标，以后按学习情况推荐':count.validity.valid
+          ? scope.value+'共 '+count.value+' 个 · '+(count.valueAsNumber>Number(form.dataset.done)?'今天还剩 '+(count.valueAsNumber-Number(form.dataset.done))+' 个':'今天已达标，已学进度保留')
+          : '请填写 5 到 200 之间的整数';
+        info.textContent='通过留言发送给 Lynn，连网后自动更新。';
       }
-      form.oninput=edit;
-      form.querySelector('[data-extra]').onclick=()=>{count.value=Math.min(200,Number(count.value)+35);edit();};
+      form.oninput=edit;scope.onchange=edit;
+      for(const button of form.querySelectorAll('[data-delta]'))button.onclick=()=>{
+        count.value=Math.max(5,Math.min(200,(Number(count.value)||Number(form.dataset.target))+Number(button.dataset.delta)));edit();
+      };
+      restore.onclick=()=>{
+        count.value=restore.dataset.previous;scope.value='仅今天';edit();count.focus();
+        info.textContent='已填入上次的数量，点击发送后只改今天，不撤销每天的设置。';
+      };
       form.onsubmit=async e=>{
         e.preventDefault();
         if(submit.disabled||!token()||!form.reportValidity())return;
         const date=new Date(Date.now()+28800000).toISOString().slice(0,10);
         if(form.dataset.date!==date){info.textContent='已跨日，请刷新后重新确认目标。';return;}
-        const text='【小词窝·新词目标】'+date+' '+scope.value+' '+Number(count.value)+' 个';
+        const auto=scope.value==='恢复智能推荐';
+        const text='【小词窝·新词目标】'+date+' '+scope.value+(auto?'':' '+Number(count.value)+' 个');
+        const previous=form.dataset.target;
+        for(const el of form.querySelectorAll('button,select,input'))el.disabled=true;
         submit.disabled=true;
+        let sent=false;
         try {
           const res=await fetch(ENDPOINT+'/care/messages',{method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({body:text})});
           if(!res.ok)throw Error(await message(res));
           info.textContent='已发送，等待 Lynn 端同步。实际进度以同步后的数字为准。';
+          sent=true;
+          restore.dataset.previous=previous;restore.textContent='填回之前的 '+previous+' 个';restore.hidden=auto||previous===count.value;
+          form.dataset.pending=auto?'auto':count.value;
+          form.dataset.sent=String(Date.now());
           form.dataset.edited='';
         }catch(err){info.textContent='发送失败，请核对留言后重试。'+err.message;}
-        finally{submit.disabled=false;}
+        finally{
+          for(const el of form.querySelectorAll('button,select,input'))el.disabled=false;
+          count.disabled=auto;submit.disabled=sent;
+        }
       };
     }
-    if(!form.dataset.edited&&document.activeElement!==form.elements.count){
+    form.dataset.target=String(target);form.dataset.done=String(done);
+    const currentDay=new Date(Date.now()+28800000).toISOString().slice(0,10);
+    if(form.dataset.date&&form.dataset.date!==currentDay&&!form.dataset.edited){
+      form.querySelector('[type=submit]').disabled=false;
+      form.dataset.pending='';form.elements.scope.value='仅今天';form.elements.count.disabled=false;
+      form.querySelector('[data-restore]').hidden=true;form.querySelector('.goal-steps').hidden=false;
+      form.querySelector('small').textContent='新的一天，目标以最新同步为准。';
+      form.querySelector('output').textContent='';
+    }
+    if(form.dataset.pending&&!form.dataset.edited&&Date.parse(overview.updatedAt)>=Number(form.dataset.sent)){
+      const auto=form.dataset.pending==='auto';
+      if(auto?!overview.dailyPlan:form.dataset.pending===String(target)){
+        form.querySelector('small').textContent=auto?'云端已恢复智能推荐':'云端目标已更新为 '+target+' 个';
+        form.dataset.pending='';
+      }
+    }
+    if(!form.dataset.edited&&!form.dataset.pending&&document.activeElement!==form.elements.count){
       form.elements.count.value=target;
       form.dataset.date=new Date(Date.now()+28800000).toISOString().slice(0,10);
     }
-    form.querySelector('[data-summary]').textContent='已同步 · 今天已学 '+done+' 个，目标 '+target+' 个';
+    form.querySelector('[data-summary]').textContent='今天已学 '+done+' / '+target+' 个 · '+(done>=target?'已达标':'还剩 '+(target-done)+' 个');
   }
 
   function renderDashboard() {

@@ -662,3 +662,9 @@ body.sync-open :is(.sync-pill,.message-pill){visibility:hidden}
 #set-today{padding:3px 0 14px;font-size:14px}
 #set-today .btn{min-height:44px;padding:9px 13px}
 #set-today input{border:1px solid #cfc1e8;border-radius:12px;font-size:16px;min-height:44px;width:74px;text-align:center;background:#fff;color:#563991;font-weight:700}
+.goal-steps:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;width:100%;max-width:390px}
+.goal-steps button,[data-auto-goal],[data-restore]{border:1px solid #dcd0ee;color:#604595;background:#faf8ff;font:600 14px system-ui;min-height:42px;border-radius:13px;cursor:pointer}
+.goal-steps button:hover,.goal-steps button:focus-visible{background:#eadfff}
+#set-today output,.care-word-goal output{display:block;color:#64489a;font-weight:600;font-size:13px;line-height:1.55}
+[data-auto-goal],[data-restore]{padding:6px 12px}
+#set-today .goal-row{display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px;flex-wrap:wrap}#set-today{max-width:390px}#set-today output{flex-basis:100%}
