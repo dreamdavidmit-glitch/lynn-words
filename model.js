@@ -73,7 +73,7 @@
     state.moodLog[date] = {level:bucket, ...(bucket!==level?{feeling:level}:{}), note: text, createdAt: now};
     const keys = Object.keys(state.moodLog).filter(validDay).sort();
     if (keys.length > 400) for (const old of keys.slice(0, keys.length - 400)) delete state.moodLog[old];
-    if(date===beijingDay(now))state.dailyPlan = null;
+    if(date===beijingDay(now)&&state.dailyPlan?.mode!=='custom')state.dailyPlan = null;
     return state.moodLog[date];
   }
   function cleanText(value, max, label, empty = true) {
@@ -335,8 +335,34 @@
     const plans = Object.keys(targets).map(mode => ({mode, name: names[mode], target: targets[mode], estimatedMinutes: Math.max(5, Math.round((targets[mode] * 1.1 + Math.min(due, 30) * .3) / 5) * 5)}));
     return {date: today, recommended, reason, accuracy, attempts, averageMinutes: Math.round(averageMinutes), due, plans};
   }
+  // An explicit count overrides recommendations without touching the current study session.
+  function setWordGoal(state,target,scope,now=Date.now()) {
+    if(!['today','daily','auto'].includes(scope))throw Error('请选择生效范围');
+    const count=scope==='auto'?0:integer(target,5,200,'新词目标');
+    const date=beijingDay(now),prev=state.wordGoal;
+    state.wordGoal={date,today:count,daily:scope==='today'?(prev?.daily||0):count,
+      changed:now,card:prev?.card||0};
+    state.dailyPlan=count?{mode:'custom',date,target:count}:null;
+  }
+  function applyGoalCards(state,messages,now=Date.now()){
+    let changed=false;
+    for(const m of messages){
+      if(m.sender!=='owner'||m.photoId||!Number.isSafeInteger(m.id)||m.id<=(state.wordGoal?.card||0))continue;
+      const match=/^【小词窝·新词目标】(\d{4}-\d{2}-\d{2}) (仅今天|每天) (\d{1,3}) 个$/.exec(m.body);
+      if(!match||!Number.isFinite(Date.parse(m.createdAt))||beijingDay(Date.parse(m.createdAt))!==match[1])continue;
+      const [,date,label,value]=match,count=Number(value);
+      if(count<5||count>200||date>beijingDay(now)||(label==='仅今天'&&date!==beijingDay(now)))continue;
+      setWordGoal(state,count,label==='每天'?'daily':'today',now);
+      state.wordGoal.card=m.id;changed=true;
+    }
+    return changed;
+  }
   function dailyPlan(state, deck, settings = DEFAULT_SETTINGS, now = Date.now()) {
     const recommendation = recommendDailyPlans(state, deck, settings, now);
+    const policy=state.wordGoal,date=beijingDay(now);
+    const count=policy?.date===date?policy.today:policy?.daily;
+    if(count)return {...recommendation,date,selected:'custom',target:count,estimatedMinutes:Math.ceil(count*1.1),
+      reason:'今天的目标是 '+count+' 个新词。'+(policy.daily?'平时每天 '+policy.daily+' 个。':'明天恢复智能推荐。')};
     const saved = state.dailyPlan;
     if (isRecord(saved) && saved.date === recommendation.date && ['light', 'normal', 'sprint'].includes(saved.mode)) {
       const plan = recommendation.plans.find(item => item.mode === saved.mode);
@@ -348,6 +374,7 @@
   function setDailyPlan(state, mode, deck, settings = DEFAULT_SETTINGS, now = Date.now()) {
     if (!['light', 'normal', 'sprint'].includes(mode)) throw new Error('请选择轻松、适中或冲刺。');
     const recommendation = recommendDailyPlans(state, deck, settings, now), plan = recommendation.plans.find(item => item.mode === mode);
+    if(state.wordGoal)state.wordGoal={...state.wordGoal,date:beijingDay(now),today:0,changed:now};
     state.dailyPlan = {date: recommendation.date, mode, target: plan.target}; return dailyPlan(state, deck, settings, now);
   }
   function weeklyReport(state, now = Date.now(), offset = 0) {
@@ -409,7 +436,10 @@
       if (!localMood || remoteMood.createdAt > localMood.createdAt) out.moodLog[date] = remoteMood;
     }
     if (!out.activeDeckId || !out.decks.some(deck => deck.id === out.activeDeckId)) out.activeDeckId = remote.activeDeckId;
-    if (!out.dailyPlan && remote.dailyPlan) out.dailyPlan = remote.dailyPlan;
+    if(remote.wordGoal&&(!out.wordGoal||remote.wordGoal.card>out.wordGoal.card||
+      (remote.wordGoal.card===out.wordGoal.card&&remote.wordGoal.changed>out.wordGoal.changed))){
+      out.wordGoal=remote.wordGoal;out.dailyPlan=remote.dailyPlan;
+    }else if(!out.wordGoal&&!out.dailyPlan&&remote.dailyPlan)out.dailyPlan=remote.dailyPlan;
     return validate(out);
   }
   function shuffle(items, random = Math.random) { const copy = [...items]; for (let i = copy.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [copy[i], copy[j]] = [copy[j], copy[i]]; } return copy; }
@@ -506,9 +536,15 @@
         state.dailyLog[date] = item;
       }
     }
+    if(raw.wordGoal!=null){
+      const g=raw.wordGoal;
+      if(!isRecord(g)||!validDay(g.date)||!validStamp(g.changed)||!Number.isSafeInteger(g.card)||g.card<0)throw Error('新词目标格式不正确');
+      const count=v=>v===0?0:integer(v,5,200,'新词目标');
+      state.wordGoal={date:g.date,today:count(g.today),daily:count(g.daily),changed:g.changed,card:g.card};
+    }
     if (raw.dailyPlan != null) {
-      if (!isRecord(raw.dailyPlan) || !validDay(raw.dailyPlan.date) || !['light', 'normal', 'sprint'].includes(raw.dailyPlan.mode)) throw new Error('每日任务选择格式不正确。');
-      state.dailyPlan = {date: raw.dailyPlan.date, mode: raw.dailyPlan.mode, target: integer(raw.dailyPlan.target, 5, 40, '每日任务量')};
+      if (!isRecord(raw.dailyPlan) || !validDay(raw.dailyPlan.date) || !['light', 'normal', 'sprint','custom'].includes(raw.dailyPlan.mode)) throw new Error('每日任务选择格式不正确。');
+      state.dailyPlan = {date: raw.dailyPlan.date, mode: raw.dailyPlan.mode, target: integer(raw.dailyPlan.target, 5, raw.dailyPlan.mode==='custom'?200:40, '每日任务量')};
     }
     if (raw.moodLog != null) {
       if (!isRecord(raw.moodLog) || Object.keys(raw.moodLog).length > 400) throw new Error('心情记录格式不正确。');
@@ -582,7 +618,7 @@
     });
     saveQueue = operation; return operation;
   }
-  const api = {VERSION, APP_ID, DB_NAME, DEFAULT_SETTINGS, LONG_TERM_GAP_MS, SLOW_RESPONSE_MS, day, addDays, beijingDay, makeUpYesterday, markStudyDay, streak, recordStudyTime, recordDailyAnswer, recordMood, moodMode, recommendDailyPlans, dailyPlan, setDailyPlan, weeklyReport, activityCalendar, rescueWords, markRescueDone, mergeStates, validDay, daysBetween, fresh, createDeck, updateDeckWords, wordState, see, answer, reviewInfo, dueWords, reviewBatch, nextNewWords, stats, shuffle, overlap, chooseOptions, validate, validatedSettings, exportBackup, importBackup, load, save};
+  const api = {setWordGoal,applyGoalCards,VERSION, APP_ID, DB_NAME, DEFAULT_SETTINGS, LONG_TERM_GAP_MS, SLOW_RESPONSE_MS, day, addDays, beijingDay, makeUpYesterday, markStudyDay, streak, recordStudyTime, recordDailyAnswer, recordMood, moodMode, recommendDailyPlans, dailyPlan, setDailyPlan, weeklyReport, activityCalendar, rescueWords, markRescueDone, mergeStates, validDay, daysBetween, fresh, createDeck, updateDeckWords, wordState, see, answer, reviewInfo, dueWords, reviewBatch, nextNewWords, stats, shuffle, overlap, chooseOptions, validate, validatedSettings, exportBackup, importBackup, load, save};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.PublicModel = api;
 })(typeof window !== 'undefined' ? window : globalThis);

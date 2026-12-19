@@ -105,6 +105,7 @@
       const result = await window.LynnSync.messages(markRead);
       if (id !== generation || !connected()) return;
       thread = result.messages || [];
+      window.dispatchEvent(new CustomEvent('lynn-goal-cards',{detail:thread}));
       unread = Number(result.unread) || 0;
       error = '';
     } catch (reason) { if (id === generation) error = reason.message || '暂时收不到留言。'; }

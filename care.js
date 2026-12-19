@@ -85,6 +85,48 @@
     window.scrollTo(0,0);
   });
 
+  function mountWordGoal(target,done) {
+    let form=app.querySelector('.care-word-goal');
+    if(!form){
+      form=document.createElement('form');
+      form.className='care-word-goal';
+      form.innerHTML=`<div><strong>四级新词目标</strong><p data-summary></p></div>
+        <div class="goal-controls"><label>目标 <input aria-label="新词总数" name="count" type="number" min="5" max="200" step="1" inputmode="numeric" required> 个</label>
+        <button type="button" data-extra>＋35</button>
+        <select aria-label="生效范围" name="scope"><option>仅今天</option><option>每天</option></select>
+        <button type="submit">发送目标卡</button></div>
+        <small role="status">通过留言发送给 Lynn，连网后自动更新。已学新词会保留。</small>`;
+      (app.querySelector('.dual-study-rings')||app.querySelector('.presence-card')).after(form);
+      const count=form.elements.count,scope=form.elements.scope,info=form.querySelector('small'),submit=form.querySelector('[type=submit]');
+      function edit(){
+        form.dataset.edited='1';
+        info.textContent='将发送给 Lynn · '+scope.value+'共 '+count.value+' 个新词，已学进度保留';
+      }
+      form.oninput=edit;
+      form.querySelector('[data-extra]').onclick=()=>{count.value=Math.min(200,Number(count.value)+35);edit();};
+      form.onsubmit=async e=>{
+        e.preventDefault();
+        if(submit.disabled||!token()||!form.reportValidity())return;
+        const date=new Date(Date.now()+28800000).toISOString().slice(0,10);
+        if(form.dataset.date!==date){info.textContent='已跨日，请刷新后重新确认目标。';return;}
+        const text='【小词窝·新词目标】'+date+' '+scope.value+' '+Number(count.value)+' 个';
+        submit.disabled=true;
+        try {
+          const res=await fetch(ENDPOINT+'/care/messages',{method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({body:text})});
+          if(!res.ok)throw Error(await message(res));
+          info.textContent='已发送，等待 Lynn 端同步。实际进度以同步后的数字为准。';
+          form.dataset.edited='';
+        }catch(err){info.textContent='发送失败，请核对留言后重试。'+err.message;}
+        finally{submit.disabled=false;}
+      };
+    }
+    if(!form.dataset.edited&&document.activeElement!==form.elements.count){
+      form.elements.count.value=target;
+      form.dataset.date=new Date(Date.now()+28800000).toISOString().slice(0,10);
+    }
+    form.querySelector('[data-summary]').textContent='已同步 · 今天已学 '+done+' 个，目标 '+target+' 个';
+  }
+
   function renderDashboard() {
     if (!overview) {
       app.innerHTML = `<section class="loading-card"><span class="pulse">●</span><p>${error ? escape(error) : '小紫怪正在翻找学习脚印…'}</p>${error ? '<button class="secondary" data-action="refresh">再试一次</button>' : ''}</section>`;
@@ -140,6 +182,8 @@
       }
       presenceCard.after(section);
     }
+    const track=overview.studyTracks?.cet4;
+    mountWordGoal(track?.total||todayTarget,track?.done??todayData.newWords);
     window.dispatchEvent(new CustomEvent('lynn-care-rendered', {detail:{overview}}));
   }
 

@@ -376,3 +376,12 @@ footer p, footer small { font-size: 9px; }
 .care-david-album .care-mini-list strong{flex:1;font-size:12px;min-width:100px}
 .care-david-album .care-mini-list select{width:min(145px,55%);padding:4px 7px;font:inherit}
 .care-david-album .care-mini-list button{font-size:11px}
+.care-word-goal{margin:16px 0;padding:18px 20px;border:1px solid #dfd6f5;border-radius:22px;background:linear-gradient(110deg,#fcfaff,#f2eeff);color:#463468}
+.care-page:not([data-view=overview]) .care-word-goal{display:none}
+.care-word-goal p,.care-word-goal small{font-size:13px;line-height:1.55;color:#725f89;margin:5px 0}
+.goal-controls,.goal-controls label{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.goal-controls{margin:12px 0}
+.goal-controls :is(button,select,input){box-sizing:border-box;border:1px solid #ddd3ef;background:white;color:#594584;border-radius:13px;min-height:44px;font:inherit;font-size:16px;padding:7px 12px}
+.goal-controls input{width:84px;text-align:center;font-weight:bold}
+.goal-controls button[type=submit]{color:white;background:#6946ad;border-color:transparent;font-weight:650}
+.goal-controls button:disabled{opacity:.6}

@@ -658,3 +658,7 @@ body.sync-open :is(.sync-pill,.message-pill){visibility:hidden}
 .room-3d-hud.watching-stars>:not(.night-actions){display:none!important}
 .watching-stars .night-actions{bottom:max(7%,env(safe-area-inset-bottom))}
 .room-3d-hud.watching-stars{touch-action:none;cursor:grab}.room-3d-hud.watching-stars:active{cursor:grabbing}
+#set-today,#set-today label{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#set-today{padding:3px 0 14px;font-size:14px}
+#set-today .btn{min-height:44px;padding:9px 13px}
+#set-today input{border:1px solid #cfc1e8;border-radius:12px;font-size:16px;min-height:44px;width:74px;text-align:center;background:#fff;color:#563991;font-weight:700}
