@@ -73,6 +73,10 @@ export function capsules(c){
  ${note('给 '+names[c.other]+' 写封信，或者放一张照片。到约定的北京时间，对方才能打开。')}
  ${b('seal','写一封未来的信','edit','','primary')}
  <div data-arrival></div><div data-list class="stack"></div>${b('mail','前往信箱','mail')}</div>`,'library');
+ if(window.Duo?.twins&&window.Duo.request){
+   const open=document.createElement('button');open.type='button';open.textContent='双人时间胶囊 · 两封信一起打开';
+   open.onclick=()=>window.Duo.twins();root.querySelector('[data-arrival]').before(open);
+ }
  let times=[];
  function render(){
   const now=c.now();

@@ -132,6 +132,8 @@ export function valleyTerrain(canvasTexture) {
 
 export function mountDuskControl(tools, saved, update, save) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let offset=0;
+  const clockTime=()=>Date.now()+offset;
   let automatic=saved?.automatic??true,minute=-1;
   let phase = clamp(Number(saved?.phase) || 0);
   let playing = !automatic && !reduced && saved?.playing !== false && phase < 1;
@@ -152,8 +154,8 @@ export function mountDuskControl(tools, saved, update, save) {
   let displayed = -1, following = null;
   const status = now => now < .32 ? '夕阳' : now < .80 ? '暮光' : '夜色';
   function paint() {
-    const time=automatic&&following===null?beijingSky():null;
-    if(time){phase=time.phase;minute=Math.floor(Date.now()/60000);}
+    const time=automatic&&following===null?beijingSky(clockTime()):null;
+    if(time){phase=time.phase;minute=Math.floor(clockTime()/60000);}
     const now=following??phase,label=time?.label||status(now);
     clock.disabled=following!==null;
     clock.textContent=time?'北京时间 · '+label:'跟随北京时间';
@@ -204,6 +206,10 @@ export function mountDuskControl(tools, saved, update, save) {
   document.addEventListener('pointerdown',dismiss);
   paint();
   return {
+    setServerTime(now){
+      if(!Number.isFinite(now))return;
+      offset=now-Date.now();if(automatic&&following===null)paint();
+    },
     follow(value){
       if(following===value)return;
       if(following===null){range.disabled=play.disabled=true;displayed=-1;}
@@ -215,7 +221,7 @@ export function mountDuskControl(tools, saved, update, save) {
     },
     step(seconds) {
       if(following!==null)return;
-      if(automatic&&minute!==Math.floor(Date.now()/60000)){displayed=-1;paint();}
+      if(automatic&&minute!==Math.floor(clockTime()/60000)){displayed=-1;paint();}
       if (!playing || !seconds) return;
       phase = clamp(phase+seconds/duration);
       if (phase === 1) { playing = false; displayed = -1; persist(); }

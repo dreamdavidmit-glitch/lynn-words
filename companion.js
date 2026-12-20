@@ -240,7 +240,7 @@
     // self-contained build for file previews and interrupted module downloads.
     const bundled = () => localAssets.then(() => new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'room3d.bundle.js?v=boarddraw1';
+      script.src = 'room3d.bundle.js?v=pair1';
       script.async = true;
       script.dataset.room3dEngine = 'true';
       script.onload = () => root.LynnRoom3D ? resolve(root.LynnRoom3D) : reject(new Error('3D engine did not initialize'));
@@ -248,7 +248,7 @@
       document.head.appendChild(script);
     }));
     room3DLoader = /^https?:$/.test(root.location?.protocol)
-      ? import('./room3d.js?v=boarddraw1').then(engine => (root.LynnRoom3D = engine)).catch(bundled)
+      ? import('./room3d.js?v=pair1').then(engine => (root.LynnRoom3D = engine)).catch(bundled)
       : bundled();
     room3DLoader = room3DLoader.catch(error => { room3DLoader = null; throw error; });
     return room3DLoader;
@@ -269,7 +269,7 @@
       const photos=cloud.photos || [], davidPhotos=cloud.davidPhotos || [];
       const localPreview=root.location?.pathname?.endsWith('/room-preview.html');
       const exchange=localPreview ? room3DModule.createPreviewRoomExchange('lynn') : (connected() ? root.LynnSync?.roomLive : null);
-      room3D = room3DModule.mountRoom3D(stage, {owned:roomFurniture, photos, davidPhotos, photoCatalog:[...photos,...davidPhotos], loadPhotoURL:wall.loadFrame, theme:room.dataset.roomTheme, onPhoto:show3DPhoto, exchange, liveSpeech:!localPreview, kitchenEnabled:!localPreview&&connected(), kitchenMail:!localPreview&&connected()?root.LynnSync?.kitchenMail:null, outboxKey:'lynn:glass-outbox:'+(localPreview?'preview:':'')+'lynn'});
+      room3D = room3DModule.mountRoom3D(stage, {together:!localPreview&&connected()?root.Duo?.request:null,owned:roomFurniture, photos, davidPhotos, photoCatalog:[...photos,...davidPhotos], loadPhotoURL:wall.loadFrame, theme:room.dataset.roomTheme, onPhoto:show3DPhoto, exchange, liveSpeech:!localPreview, kitchenEnabled:!localPreview&&connected(), kitchenMail:!localPreview&&connected()?root.LynnSync?.kitchenMail:null, outboxKey:'lynn:glass-outbox:'+(localPreview?'preview:':'')+'lynn'});
       stage.classList.remove('is-loading');
     } catch (reason) {
       if (!stage.isConnected) return;

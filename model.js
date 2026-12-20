@@ -197,6 +197,7 @@
         w.intervalDays=w.repetitions===1
           ? Math.max(2,Math.min(7,Math.round(w.ease*2.4)-(slow ? 2 : 0)-(recentLapse ? 1 : 0)))
           : Math.min(36500,Math.ceil((Math.max(1,w.intervalDays)+credit)*growth));
+        if(globalThis.DuoCurve?.enabled)w.intervalDays=globalThis.DuoCurve.interval(w,w.intervalDays,null,slow);
         w.repetitions++;
         w.due=addDays(today,w.intervalDays);
         w.lastScheduled=today;
@@ -223,7 +224,7 @@
     const shortDueAt=shortReviewAt(w);
     const isDayDue=dueOnDay(w,today,now), isShortDue=shortDueAt!==null && now>=shortDueAt;
     const overdueDays = daysUntil === null ? 0 : Math.max(0, -daysUntil), isDue = isDayDue || isShortDue;
-    return {due: w.due, isDue, isDayDue, isShortDue, shortDueAt, shortMinutesUntil: shortDueAt===null ? null : Math.max(0, Math.ceil((shortDueAt-now)/60000)), checkedAt: w.checkedAt, daysUntil, overdueDays, intervalDays: w.intervalDays, repetitions: w.repetitions, ease: w.ease, lapses: w.lapses, longTermSuccesses: w.longTermSuccesses, priority: isDue ? 100000 + overdueDays * 100 + (isShortDue ? 50 : 0) + Math.min(49, w.lapses * 3 + w.wrong) : -1};
+    return {due: w.due, isDue, isDayDue, isShortDue, shortDueAt, shortMinutesUntil: shortDueAt===null ? null : Math.max(0, Math.ceil((shortDueAt-now)/60000)), checkedAt: w.checkedAt, daysUntil, overdueDays, intervalDays: w.intervalDays, repetitions: w.repetitions, ease: w.ease, lapses: w.lapses, longTermSuccesses: w.longTermSuccesses, priority: isDue ? 100000 + overdueDays * 100 + (globalThis.DuoCurve?.priority(w)||0) + (isShortDue ? 50 : 0) + Math.min(49, w.lapses * 3 + w.wrong) : -1};
   }
   function dueWords(deck, now = Date.now()) {
     const today=day(now), due=[];

@@ -175,6 +175,10 @@
       if (evidence !== null) {
         const scheduled = scheduleRecall(w, evidence, today, now, recentlySeen);
         qualified = scheduled && observed && !recentlySeen && w.lastLapseDate !== today;
+        if(qualified && previouslyDue && previousScheduled && previousScheduled<today && globalThis.DuoCurve?.enabled){
+          w.intervalDays=globalThis.DuoCurve.interval(w,w.intervalDays,state.hard?.[id]?.r,evidence==='slow');
+          w.due=addDays(today,w.intervalDays);
+        }
       } else {
         // A due answer shortly after seeing the meaning is rehearsal, not a
         // spaced success. Restart at one day without penalizing easiness.
@@ -230,7 +234,7 @@
     const overdueDays = daysUntil === null ? 0 : Math.max(0, -daysUntil);
     const m = w.memory, recallProbability = m?.lastRecallAt != null ? recallChance(m.lastRecallAt, m.halfLifeDays, now) : null;
     const risk = recallProbability === null ? 0 : Math.round((1 - recallProbability) * 100);
-    const priority = isDue ? 100000 + overdueDays * 100 + risk + (isShortDue ? 50 : 0) + Math.min(49, w.lapses * 3 + (w.wrong || 0)) : daysUntil === null ? -1 : -daysUntil;
+    const priority = isDue ? 100000 + overdueDays * 100 + risk + (globalThis.DuoCurve?.priority(w,state.hard?.[id]?.r)||0) + (isShortDue ? 50 : 0) + Math.min(49, w.lapses * 3 + (w.wrong || 0)) : daysUntil === null ? -1 : -daysUntil;
     return {due: w.due, isDue, isDayDue, isShortDue, shortDueAt: w.delayedDueAt, shortMinutesUntil, checkedAt: w.checkedAt, longTermSuccesses: w.longTermSuccesses, daysUntil, overdueDays, intervalDays: w.intervalDays, repetitions: w.repetitions, ease: w.ease, lapses: w.lapses, recallProbability, priority};
   }
   function isDue(state, id, now = Date.now()) { return reviewInfo(state, id, day(new Date(now)), now).isDue; }

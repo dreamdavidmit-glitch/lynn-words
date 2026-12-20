@@ -31,7 +31,7 @@ export function arrange(canvas,catalog){
     o.group.position.copy(o.mapPosition);
   }
   for(const o of catalog.values()){
-    const slot=o.data.base&&slots[o.id];
+    const slot=o.data.twin&&!short?(vertical?[.496,.682,.098,1]:[.358,.813,.083,1]):o.data.base&&slots[o.id];
     if(!slot){extra.push(o);continue;}
     const [u,v,size,z]=slot,x=left+u*width,y=top+v*space;
     const r=unit*size*(o.data.kind==='personal'?clamp(o.data.style.size,.75,1.23):1);

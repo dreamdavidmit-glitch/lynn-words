@@ -40,7 +40,7 @@ document.addEventListener('click',async e=>{
   opening=true;btn.setAttribute('aria-busy','true');
   try{
     if(document.fullscreenElement)await document.exitFullscreen();
-    const {openUniverse}=await import('./universe.js?v=days1');
+    const {openUniverse}=await import('./universe.js?v=pair1');
     const deep=btn.dataset.star||location.hash.match(/^#u=([a-z0-9-]{1,48})$/)?.[1];
     const opened=await openUniverse(btn.dataset.universe==='room',deep,btn.dataset.trip);
     if(deep&&!btn.dataset.star&&opened!==false)history.replaceState(null,'',location.pathname+location.search);

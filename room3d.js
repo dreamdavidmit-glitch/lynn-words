@@ -1,3 +1,4 @@
+import {mountSkylight} from './room-keepsakes.js';
 import {dressWindows} from './room-weather.js';
 import {mountProjector} from './room-projector.js?v=sky21';
 import {lunarDisc} from './room-eyepiece.js';
@@ -1380,7 +1381,7 @@ export function mountRoom3D(stage, options = {}) {
 
   let darkTarget = 0;
   let darkLevel = null;
-  let clockSky=null,wet=false;
+  let clockSky=null,wet=false,cloudCover=0;
   let transition = 0, shadowAt = -1;
   const bouncePower = floorBounce.intensity;
   const daylightGlass = new THREE.Color(0xf4f7fa);
@@ -1408,7 +1409,7 @@ export function mountRoom3D(stage, options = {}) {
     floorBounce.intensity = lerp(bouncePower*(sunset ? .58+.42*direct : 1),.069,fade) * (1-amount*lerp(.23,.64,nightLevel));
     davidWindowFill.intensity=windowFill.intensity;
     davidBounce.intensity=floorBounce.intensity;
-    key.intensity = skyLight.direct * direct * (1-amount*lerp(.045,.19,nightLevel));
+    key.intensity = skyLight.direct * direct * (1-cloudCover*.62) * (1-amount*lerp(.045,.19,nightLevel));
     if(!sunset)windowFill.color.copy(baseWindowColor);
     for (const [color,day,nightColor] of changes) color.copy(day).lerp(nightColor,fade);
     if(borrowedLight)windowFill.color.lerp(borrowedLight,.37*nightLevel);
@@ -1787,12 +1788,28 @@ export function mountRoom3D(stage, options = {}) {
   moonLinks.append(moonEntry,memories);
   const rain=document.createElement('button');
   rain.type='button';rain.textContent='玻璃雨滴 · 关';rain.setAttribute('aria-pressed','false');
-  rain.onclick=()=>{
-    wet=!wet;for(const layer of snowfall)layer.snow.visible=!wet;uniforms.rainLevel.value=Number(wet);
+  const seasonalSnow=snowfall.length>0;
+  function applyWeather(mood){
+    wet=mood==='雨';
+    const snow=mood==='雪'||(mood==='手动'&&seasonalSnow);
+    if(snow&&!snowfall.length){
+      for(const target of [room,davidRoom]){
+        const flakes=buildOutdoorSnow(target,mobile,true);
+        flakes.pixels.value=renderer.domElement.height||600;snowfall.push(flakes);
+      }
+    }
+    for(const layer of snowfall)layer.snow.visible=snow;
+    cloudCover=wet?1:snow ? .44:mood==='雾' ? .76:mood==='阴' ? .62:mood==='多云' ? .22:0;
+    uniforms.rainLevel.value=cloudCover;
     rain.setAttribute('aria-pressed',String(wet));rain.textContent=wet?'玻璃雨滴 · 开':'玻璃雨滴 · 关';
     updateNaturalLight(darkLevel);
   };
+  rain.onclick=()=>applyWeather(wet?'手动':'雨');
   moonPanel.append(rain,moonLinks);
+  const closeSky=mountSkylight({
+    request:options.together,rooms:[room,davidRoom],panel:moonPanel,manual:rain,hallZ,
+    role:options.role||'lynn',clock:dusk,apply:applyWeather
+  });
   function onMoonlight(event){
     const value=event.detail;
     if(value!==null&&!/^#[0-9a-f]{6}$/i.test(value))return;
@@ -2206,6 +2223,7 @@ export function mountRoom3D(stage, options = {}) {
   const canEnterKitchen=()=>!rest&&!seated&&!seatMotion&&!pendingSeat&&!thresholds.drawing();
   const draw = now => {
     if (destroyed || !visible || !valley.ready || document.hidden || document.documentElement.classList.contains('in-universe') || document.body.classList.contains('message-open')) { frame = 0; return; }
+    if(closeSky.viewing?.()){lastFrame=now;frame=requestAnimationFrame(draw);return;}
     resize();
     const elapsed = Math.max(0, (now - lastFrame) / 1000);
     const delta = Math.min(.05,elapsed);
@@ -2472,6 +2490,9 @@ export function mountRoom3D(stage, options = {}) {
         dragging=false;canvas.classList.remove('is-dragging');canvas.releasePointerCapture?.(event.pointerId);return;
       }
       if(board.interact(pointer.x,pointer.y)||corners.interact(pointer.x,pointer.y)){dragging=false;canvas.classList.remove('is-dragging');return;}
+      if(closeSky.inspect?.(raycaster,suiteZone(camera.position.x))){
+        dragging=false;keys.clear();canvas.classList.remove('is-dragging');canvas.releasePointerCapture?.(event.pointerId);return;
+      }
       const sofa=sofas[suiteZone(camera.position.x)]?.model;
       const sofaHit=!seated && sofa && raycaster.intersectObject(sofa,true)[0];
       const hit=raycaster.intersectObjects([...fixtures,...photoTargets],false)[0];
@@ -2620,7 +2641,7 @@ export function mountRoom3D(stage, options = {}) {
   return {
     destroy() {
       saveViewIfSeated();
-      projector.destroy();dusk?.destroy();
+      closeSky();projector.destroy();dusk?.destroy();
       ambience?.destroy();
       destroyed = true;
       thresholds.destroy();board.destroy();corners.destroy();kitchen?.destroy();

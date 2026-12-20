@@ -18,10 +18,11 @@
    d.append(body);d.addEventListener('keydown',e=>e.stopPropagation());
    d.onclose=()=>d.remove();document.body.append(d);d.showModal();return body;
  }
- function button(book,ref,word){
+ function button(book,ref,word,meaning=''){
    if(!word||!ref)return '';
    const key=encodeURIComponent(JSON.stringify([book,ref,word]));
-   return '<button type="button" class="cx-flag" data-report="'+key+'" title="反馈读音、释义或例句问题"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4c5-5 9 4 15 0v10c-6 4-10-5-15 0"/></svg>纠错</button>';
+   const pair=encodeURIComponent(JSON.stringify([word,String(meaning||'')]));
+   return (meaning===null?'':'<button type="button" data-gift="'+pair+'" aria-label="送一个词">送词</button>')+'<button type="button" class="cx-flag" data-report="'+key+'" title="反馈读音、释义或例句问题"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4c5-5 9 4 15 0v10c-6 4-10-5-15 0"/></svg>纠错</button>';
 
  }
  document.addEventListener('click',e=>{
@@ -62,27 +63,96 @@
    root.parentElement.addEventListener('close',()=>{stopCurrent();context?.close().catch(()=>{});},{once:true});
    const clearPlayers=()=>Array.from(rows.children).forEach(item=>item.release?.());
    root.parentElement.addEventListener('close',clearPlayers,{once:true});
-   let serial=0;
+   let serial=0,stage='todo',audioIndex;
+   const modes={todo:'待处理',review:'复核中',done:'已处理'};
+   const batch=el('div');batch.className='duo-row cx-batch';tabs.after(batch);
+   tabs.style.flexWrap='wrap';
+   async function original(r){
+     if(r.book==='四级'){
+       audioIndex ||= await fetch('audio/index.json?v=emma-1').then(res=>res.json());
+       const hit=audioIndex[r.word.toLowerCase()],file=typeof hit==='string'?hit:hit?.file;
+       if(typeof file==='string'&&/^[a-z0-9_/-]+\.mp3$/i.test(file))return 'audio/'+file+(file==='em84eeb8492554774f02.mp3'?'?v=occasion-us1':'');
+     }
+     if(r.book==='小窝听力'){
+       const key=r.playback.match(/ · ([0-9a-f]{32}\.mp3)$/)?.[1];
+       if(key)return 'https://lynn-listening-audio.lynn-words-work.workers.dev/assets/listening-public/lynn-cixu-a-v1/'+key;
+     }
+     if(['词序阅读','词序听力'].includes(r.book)&&/^[a-z0-9_-]+$/i.test(r.ref))return 'https://david-cixu.pages.dev/audio/'+r.ref+'.mp3';
+     throw Error('旧反馈没有可定位的录音，仍可选择本机文件。');
+   }
    async function load(closed,page=0){
      const n=++serial;clearPlayers();rows.textContent='正在读取…';
-     tabs.replaceChildren(...['待处理','已处理'].map((s,i)=>btn((i===+closed?'● ':'')+s,()=>load(!!i))));
+     stopCurrent();batch.replaceChildren();
+     tabs.replaceChildren(...Object.entries(modes).map(([key,s])=>btn((key===stage?'● ':'')+s,()=>{stage=key;load(key==='done');})));
      try{
-       const data=await request('?page='+page+'&closed='+Number(closed));
+       const data=await request('?page='+page+'&closed='+Number(closed)+'&stage='+stage);
        if(!root.isConnected||n!==serial)return;
        rows.textContent=data.rows.length?'':'这里还没有反馈。';
+       const picks=new Map(),count=el('small'),error=el('small');
+       error.role='status';
+       const key=r=>JSON.stringify([r.book,r.ref,r.playback]);
+       function refresh(){
+         const size=[...picks.values()].filter(c=>c.checked).length;
+         count.textContent='本页已选 '+size;
+         for(const b of batch.querySelectorAll('button'))b.disabled=!size;
+       }
+       async function change(ids,next){
+         if(n!==serial||!ids.length||batch.dataset.busy==='1')return;
+         batch.dataset.busy='1';error.textContent='正在处理…';
+         try{
+           await request('',{ids,stage:next});
+           if(n===serial)await load(closed,data.rows.length===ids.length&&page?page-1:page);
+         }catch{error.textContent='未确认更新，请检查网络后重试。';}
+         finally{delete batch.dataset.busy;}
+       }
+       const selected=()=>[...picks].filter(([,c])=>c.checked).map(([id])=>id);
+       if(data.rows.length)batch.append(count,...Object.keys(modes).filter(k=>k!==stage).map(k=>btn('转为'+modes[k],()=>change(selected(),k))),error);
        for(const r of data.rows){
          const item=el('section');item.className='cx-ticket';
          const status=el('small');
-         item.append(el('strong',r.word+' · '+r.reason),el('small',r.book+' · '+r.ref+' · '+r.playback),
+         const check=el('input');check.type='checkbox';check.setAttribute('aria-label','选择 '+r.word);check.onchange=refresh;
+         check.style.cssText='width:22px;height:22px';picks.set(r.id,check);
+         const group=data.rows.filter(other=>key(r)===key(other)),line=el('div');line.className='duo-row';line.append(check);
+         if(group.length>1)line.append(btn('选中本页同源 '+group.length+' 条',()=>{for(const x of group)picks.get(x.id).checked=true;refresh();}));
+         item.append(line,el('strong',r.word+' · '+r.reason),el('small',r.book+' · '+r.ref+' · '+r.playback),
            el('small',r.author+' · '+new Date(r.created).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})),el('div',r.note));
-         const toggle=btn(closed?'重新打开':'标记已处理',async()=>{
-           toggle.disabled=true;
-           try{await request('',{id:r.id,resolve:!closed});if(n===serial)await load(closed,page);}
-           catch{toggle.disabled=false;status.textContent='更新失败，请重试。';}
-         });
+         const toggle=btn(closed?'重新打开':'标记已处理',()=>change([r.id],closed?'todo':'done'));
          const compare=el('details');
          compare.append(el('summary','新旧录音对听'),el('small','选择本机文件试听，不会上传或替换网站录音。'));
          const release=[];
+         const listen=el('div');listen.className='duo-row';compare.append(listen);
+         let audio,utterance,turn=0;
+         function stop(){
+           turn++;audio?.pause();audio?.remove();audio=null;
+           if(utterance){window.speechSynthesis?.cancel();utterance=null;}
+           status.textContent='';
+         }
+         release.push(stop);
+         listen.append(btn('网站录音',async()=>{
+           stopCurrent();stopCurrent=stop;const stamp=++turn;
+           try{
+             status.textContent='正在读取录音…';
+             const url=await original(r);if(turn!==stamp||!item.isConnected)return;
+             // Use the source URL: some WebKit media backends reject object URLs for valid MP3s.
+             audio=new Audio(url);audio.controls=true;audio.setAttribute('playsinline','');
+             audio.style.cssText='width:100%;min-width:0;height:42px';
+             audio.setAttribute('aria-label','网站录音 · '+r.word);
+             audio.onplaying=()=>{if(turn===stamp){audio.dataset.started='yes';status.textContent='正在播放。';}};
+             audio.onended=()=>{if(turn===stamp)status.textContent='播放完毕。';};
+             audio.onerror=()=>{if(turn===stamp)status.textContent='录音播放失败，请重试或选择本机文件。';};
+             listen.append(audio);
+             try{await audio.play();}
+             catch(e){if(e.name!=='NotAllowedError')throw e;if(turn===stamp)status.textContent='请点播放器上的播放键。';}
+           }catch(e){if(turn===stamp)status.textContent=e.message?.startsWith('旧反馈')?e.message:'播放失败，可重试或选择本机文件。';}
+         }));
+         for(const [lang,label] of [['en-GB','英式'],['en-US','美式']])listen.append(btn('系统'+label,()=>{
+           stopCurrent();stopCurrent=stop;
+           const synth=window.speechSynthesis,voice=synth?.getVoices().find(v=>v.lang===lang&&v.localService);
+           if(!voice){status.textContent='本机还没有就绪的'+label+'语音。';return;}
+           utterance=new SpeechSynthesisUtterance(r.word);utterance.lang=lang;utterance.voice=voice;
+           utterance.onerror=()=>{if(utterance)status.textContent='系统语音暂不可用。';};
+           synth.speak(utterance);
+         }));
          function add(label){
            const field=el('div'),file=el('input'),state=el('small');
            file.type='file';file.accept='audio/*';file.setAttribute('aria-label',label);
@@ -127,6 +197,7 @@
          item.release=()=>release.forEach(fn=>fn());
          item.append(compare,toggle,status);rows.append(item);
        }
+       refresh();
        if(page)rows.append(btn('上一页',()=>load(closed,page-1)));
        if(data.more)rows.append(btn('下一页',()=>load(closed,page+1)));
      }catch{if(n===serial)rows.replaceChildren(btn('读取失败，重试',()=>load(closed,page)));}

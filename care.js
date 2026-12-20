@@ -101,7 +101,7 @@
         <small role="status">通过留言发送给 Lynn，连网后自动更新。已学新词会保留。</small>`;
       app.querySelector('.care-portals').after(form);
       const reports=document.createElement('button');
-      reports.type='button';reports.className='secondary review-reports';reports.textContent='词卡纠错 · 查看反馈';
+      reports.type='button';reports.className='secondary review-reports';reports.textContent='词卡纠错 · 查看反馈';reports.setAttribute('aria-label',reports.textContent);
       reports.onclick=()=>{const session=token();window.WordReport.manage(async(q,body)=>{
         if(!session||session!==token())throw Error();
         const res=await fetch(ENDPOINT+'/word-reports'+q,{method:body?'POST':'GET',cache:'no-store',

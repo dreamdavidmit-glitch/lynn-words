@@ -1,4 +1,4 @@
-import {dayShelf,capsules} from './little-days.js?v=1';
+import {dayShelf,capsules} from './little-days.js?v=pair1';
 import {tutorials} from './tutorial.js?v=hands7';
 import {button as b,field,select,note,group} from './components.js?v=quiet1';
 import {escape as E,names,categories} from './world.js?v=sky5';

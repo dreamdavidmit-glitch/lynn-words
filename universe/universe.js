@@ -1,5 +1,5 @@
 import {formulasFor} from './formula-sky.js';
-import {names,kinds,defaults,sceneData,day,stamp,historical,uid,escape as E} from './world.js?v=sky5';
+import {initial,names,kinds,defaults,sceneData,day,stamp,historical,uid,escape as E} from './world.js?v=sky5';
 import {top,button as b,note} from './components.js?v=quiet1';
 import {connect} from './api.js';
 import {soundscape} from './audio.js';
@@ -9,7 +9,7 @@ import * as panels from './panels.js?v=sky13';
 import {journeys} from './journeys.js?v=hands7';
 import {extended} from './coordinates.js?v=sky5';
 import {completed,introduction} from './first-visit.js?v=hands7';
-import {everyday,welcome,mapBodies} from './everyday.js?v=days1';
+import {everyday,welcome,mapBodies} from './everyday.js?v=pair1';
 const loadScene=()=>import('./scene.js?v=sky13');
 const payload=(o)=>o.key||o.id;
 const wait=n=>new Promise(resolve=>setTimeout(resolve,n));
@@ -117,11 +117,19 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
       c.joined?b('mode','共同探索','mode'):!settings.quiet&&signal?b('open',signal.kind==='comet'?'打开彗星信':'打开星光','star',signal.id):
       c.waiting.length&&!settings.quiet?b('mail','查看日期邀请','time'):'';
   }
+  // A transient map marker, not an editable universe item or part of exports.
+  let latestTwin;
+  function twinMarker(star){
+    const seed=parseInt(star.id.slice(0,6),16);
+    return {id:'twin:'+star.id,kind:'planet',name:'双子星',created:star.opens,twin:true,
+      style:{...initial.find(o=>o.id==='memory').style,xyz:[1.4,-5.2,-1.65],size:.96,
+        seed:seed%113,tilt:-10-seed%7,color:'#be97ff',rings:true,moons:0,speed:0}};
+  }
   function draw(born){
     if(!alive)return;
     const visible=c.items();
     trips.sky();el.classList.toggle('basic',!settings.journeys);
-    const lines=visible.filter(i=>i.kind==='constellation'),bodies=c.chart();
+    const lines=visible.filter(i=>i.kind==='constellation'),bodies=c.chart().slice();
     if(c.editor){
       const obj=c.editor.draft();
       const items=obj.kind==='constellation'?lines:c.placing?bodies:null;
@@ -130,6 +138,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
         items.push({...obj,draft:true});
       }
     }
+    if(latestTwin&&!c.editor&&!c.timeline&&!c.solo&&!c.director)bodies.push(twinMarker(latestTwin));
     if(settings.quiet)for(let i=bodies.length-1;i>=0;i--)if(['signal','comet'].includes(bodies[i].kind))bodies.splice(i,1);
     if(c.simple&&c.scene&&!c.timeline){
       c.daily.reconcile();
@@ -206,6 +215,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
   function pick(id){
     if(!alive||c.director||c.switching)return;
     if(el.classList.contains('observing')){action('restore');return;}
+    if(latestTwin&&id==='twin:'+latestTwin.id&&!c.editor){window.Duo.twins(latestTwin);return;}
     const obj=c.find(id);
     if(c.editor)return c.editor.pick(obj);
     if(!obj){if(panel.classList.contains('detail'))c.simple?c.command('back'):dismiss();return;}
@@ -459,6 +469,10 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
       try{
         const {createScene}=await loadScene();if(!alive)return;
         c.scene=createScene(canvas,get('#labels'),settings,pick,false,c);draw();
+        if(window.Duo?.twins&&window.Duo.request)window.Duo.api('star').then(({star})=>{
+          if(!alive||!star)return;
+          latestTwin=star;draw();
+        }).catch(()=>{});
         if(fromRoom){c.scene.skip();if(trip!=='moon'&&trip!=='math'&&!deep)c.scene.enter(true,()=>{});}
         canvas.focus({preventScroll:true});
       }catch(err){

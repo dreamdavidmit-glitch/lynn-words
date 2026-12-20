@@ -8,6 +8,7 @@
   const node=(tag,text)=>{const element=document.createElement(tag);if(text)element.textContent=text;return element;};
   const token=()=>{try{return sessionStorage.getItem('lynn:careAdminToken');}catch(_){return null;}};
   const jsonBody=body=>({headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(window.Duo)window.Duo.request=(path,body)=>api(path,body?{method:'POST',...jsonBody(body)}:{});
   const dateQuery=day=>'?date='+encodeURIComponent(day);
   async function request(path,options={}) {
     if (!care) return window.LynnSync.dailyRequest(path,options);
@@ -695,6 +696,12 @@
       if (!area.contains(panel)) area.prepend(panel);
     }
     window.addEventListener('lynn-care-rendered',mountCare);
+    function addShelf(){
+      const after=document.querySelector('.care-content .review-reports')||document.querySelector('.care-content .care-portals');
+      if(!after||!window.Duo||after.parentNode.querySelector('.duo-bar'))return;
+      after.after(Duo.mount(after.parentNode));
+    }
+    window.addEventListener('lynn-care-rendered',addShelf);addShelf();
     // The overview may already be present on a fast response before this deferred file runs.
     if(document.querySelector('.care-content .presence-card')){
       mountDavidCare();
@@ -785,7 +792,7 @@
       finally{loading=false;}
     };
     detail.addEventListener('toggle',()=>{if(detail.open)void box.updateWords(true);});
-    box.append(study,davidCareComposer());
+    box.append(study,davidCareComposer());window.Duo?.mount(box);
     return box;
   }
   function showDavidPresence(card,info){

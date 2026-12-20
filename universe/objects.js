@@ -234,6 +234,72 @@ function trail(g,r,col){
   haze(g,r*1.7,col,2,true);
   particles(g,xyz,colors,sizes);
 }
+// The local +X and -X limbs face the same sunrise. The orbits are rendered in
+// world space, so the ring can pass both in front of and behind the larger body.
+const twinClouds=`
+  uniform sampler2D grain;
+  uniform float t,seed,companion,detail;
+  varying vec3 p,n,wp;
+  float marble(vec3 q){
+    vec3 a=floor(q),b=fract(q);
+    b=b*b*(3.-2.*b);
+    vec2 st=a.xy+vec2(37.,17.)*a.z+b.xy;
+    vec2 pair=texture2D(grain,(st+.5)/256.).rg;
+    return mix(pair.x,pair.y,b.z);
+  }
+  float filaments(vec3 q){
+    float v=0.,w=.54;
+    for(int i=0;i<5;i++){
+      v+=marble(q)*w;
+      if(float(i)>=detail)break;
+      q=vec3(q.z,.8*q.y+.6*q.x,.8*q.x-.6*q.y)*2.16+2.43;
+      w*=.48;
+    }
+    return v;
+  }
+  void main(){
+    vec3 P=normalize(p),N=normalize(n),eye=normalize(cameraPosition-wp);
+    float edge=pow(1.-max(0.,dot(N,eye)),3.4);
+    vec3 light=normalize(vec3(1.-2.*companion,.23*companion-.05,.36));
+    float sun=dot(light,N);
+    float a=filaments(P*3.2+seed);
+    float b=filaments(P*8.2+2.7*a+vec3(0.,t*.014,0.));
+    float c=filaments(P*22.+a*6.3+b*3.6);
+    float v=P.y+.24*a+.087*b+.024*c;
+    float band=.50+.20*sin(v*17.)+.11*sin(v*53.)+.07*cos(102.*v)+.22*(c-.4);
+    vec3 lilac=mix(vec3(.055,.026,.21),vec3(.78,.42,.98),smoothstep(.24,.84,band));
+    vec3 rose=mix(vec3(.34,.064,.11),vec3(1.,.48,.19),smoothstep(.18,.78,a+.64*(b-.44)));
+    vec3 surface=mix(lilac,rose,companion);
+    float veil=smoothstep(.57,.86,c*.4+b*.6);
+    surface=mix(surface,vec3(1.,.86,.67),veil*.69);
+    vec3 radiance=surface*(.28+.95*smoothstep(-.44,.94,sun));
+    radiance+=vec3(1.12,.49,.28)*pow(max(0.,sun),6.);
+    radiance+=edge*mix(vec3(.24,.2,.6),vec3(2.05,1.45,.92),smoothstep(-.5,.82,sun));
+    gl_FragColor=vec4(radiance,1.);
+  }`;
+function doubleWorld(tilt,u,r){
+  const worlds=[];
+  for(const side of [0,1]){
+    const body=new T.Group();tilt.add(body);
+    body.position.set((side?.805:-.37)*r,(side?.058:.04)*r,side?.07*r:0);
+    const radius=r*(side?.365:.645);
+    const world=lod(body,radius,shader({...u,companion:{value:side}},twinClouds));
+    worlds.push(world);
+    haze(body,radius*1.95,side?'#ffc893':'#ac85fb',.63);
+    if(!side){
+      const belt=annulus(body,radius*.84,'#ffdfcc',15);
+      belt.rotation.x=.37;belt.rotation.z=-.155;
+    }
+  }
+  const dawn=haze(tilt,r*.40,'#ffe4ba',3.5,true);
+  dawn.position.set(.353*r,.011*r,.06*r);
+  // Only transform the existing meshes. No per-frame textures, lights or allocations.
+  return time=>{
+    worlds[0].rotation.y=time*.048;
+    worlds[1].rotation.y=-time*.071;
+    dawn.material.uniforms.strength.value=3.5+.35*Math.sin(time*1.35);
+  };
+}
 export function makeBody(data,grain,low=false){
   const {id,kind:k,style:a}=data;
   const star=['star','comet','signal','wish'].includes(k);
@@ -247,9 +313,11 @@ export function makeBody(data,grain,low=false){
     variant:a.material==='pearl'?1:0});
   let clouds,halo,ring,land,flare;
   const satellites=[];
-  let ship,friend;
+  let ship,friend,updatePair;
   tilt.rotation.x=T.MathUtils.degToRad(a.rotationX||0);tilt.rotation.y=T.MathUtils.degToRad(a.rotationY||0);
-  if(k==='vessel'||k==='ship'){
+  if(data.twin&&id.startsWith('twin:')){
+    updatePair=doubleWorld(tilt,u,r);
+  }else if(k==='vessel'||k==='ship'){
     ship=vessel(spin,a);ship.hull.scale.setScalar(r*.67);ship.hull.rotation.y=2.51;
   }else if(k==='creature'){
     friend=companion(spin,a);friend.g.scale.setScalar(r);friend.g.rotation.y=Math.PI;
@@ -290,13 +358,13 @@ export function makeBody(data,grain,low=false){
       satellites.push(moon);
     }
   }
-  const radius=['ring','belt','nebula'].includes(k)?r*2.1:r;
+  const radius=updatePair?r*1.29:['ring','belt','nebula'].includes(k)?r*2.1:r;
   if(a.lamp&&a.lux>0&&k!=='star')group.add(new T.PointLight(a.lamp,a.lux*r*2.1,r*5));
   return {id,group,tilt,spin,land,r:radius,data,u,star,halo,clouds,satellites,
     update(time,dist){
       u.t.value=time;u.detail.value=dist<r*6?(low?4:6):dist<r*16?4:2;
       spin.rotation.y=a.dayLength?time*TAU/a.dayLength:time*a.spin*.084;
-      friend?.animate(time);
+      friend?.animate(time);updatePair?.(time);
       if(clouds)clouds.rotation.y=spin.rotation.y*1.12+time*.009;
       if(ring)ring.rotation.y=time*.007;
       if(land)land.visible=dist<r*14;

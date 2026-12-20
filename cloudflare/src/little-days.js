@@ -34,12 +34,31 @@ export async function littleDays(req,db,url,role,reply,learning){
     return reply({date,counts,pending,since:prefs.get(who)||null,now});
   }
   if(method==='GET'&&role==='david'){
+    const stage=url.searchParams.get('stage');
+    if(['todo','review','done'].includes(stage)){
+      const page=Math.max(0,Math.min(10000,parseInt(url.searchParams.get('page'),10)||0));
+      const condition=stage==='done'?'r.resolved>0':'r.resolved=0 AND q.id IS '+(stage==='review'?'NOT ':'')+'NULL';
+      const rows=await db.prepare('SELECT r.* FROM word_reports r LEFT JOIN report_review q ON q.id=r.id WHERE '+condition+' ORDER BY r.created DESC,r.id LIMIT 31 OFFSET ?').bind(page*30).all();
+      return reply({rows:rows.results.slice(0,30),more:rows.results.length>30});
+    }
     const closed=url.searchParams.get('closed')==='1';
     const page=Math.max(0,Math.min(10000,Number.parseInt(url.searchParams.get('page'),10)||0));
     const rows=await db.prepare('SELECT * FROM word_reports WHERE resolved '+(closed?'>0':'=0')+' ORDER BY created DESC,id LIMIT 31 OFFSET ?').bind(page*30).all();
     return reply({rows:rows.results.slice(0,30),more:rows.results.length>30});
   }
   if(method!=='POST')return error('仅 Care 可以查看。',403);
+  if(Array.isArray(d.ids)){
+    if(role!=='david')return error('仅 Care 可以处理。',403);
+    const ids=[...new Set(d.ids)];
+    if(!['todo','review','done'].includes(d.stage)||!ids.length||ids.length>30||!ids.every(id=>typeof id==='string'&&/^[a-f0-9-]{36}$/.test(id)))return error('请检查选择。');
+    const keys=ids.map(()=>'?').join(',');
+    const update=db.prepare('UPDATE word_reports SET resolved=? WHERE id IN ('+keys+')').bind(d.stage==='done'?now:0,...ids);
+    const queue=d.stage==='review'
+      ?db.prepare('INSERT OR REPLACE INTO report_review(id,reviewed) SELECT id,? FROM word_reports WHERE id IN ('+keys+')').bind(now,...ids)
+      :db.prepare('DELETE FROM report_review WHERE id IN ('+keys+')').bind(...ids);
+    const [result]=await db.batch([update,queue]);
+    return reply({ok:true,changed:result.meta.changes});
+  }
   if(typeof d.id!=='string'||!/^[a-f0-9-]{36}$/.test(d.id))return error('缺少反馈编号。');
   if(typeof d.resolve==='boolean'){
     if(role!=='david')return error('仅 Care 可以处理。',403);
