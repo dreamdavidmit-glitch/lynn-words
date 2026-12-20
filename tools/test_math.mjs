@@ -3,6 +3,23 @@ import assert from 'node:assert/strict';
 import {fixture} from './universe_fixture.mjs';
 import {matches} from '../math/check.js';
 import {cards} from '../math/cards.js';
+import {cards as deck} from '../math/ap7.js';
+
+test('AP through U7: original ids, source references, audible prompts and numerical examples',()=>{
+  assert.equal(new Set(deck.map(c=>c.id)).size,deck.length);
+  assert.deepEqual(deck.slice(0,cards.length).map(({unit,...row})=>row),cards);
+  assert.deepEqual(Array.from({length:8},(_,u)=>deck.filter(c=>c.unit===u).length),[20,9,19,8,5,9,15,16]);
+  for(const c of deck.slice(cards.length)){
+    assert.ok(c.unit>=1&&c.unit<=7&&c.page>=1&&c.page<=23);
+    assert.ok(question(c).length>10&&hint(c).length>6);
+    assert.ok(matches(c,c.answer)&&!matches(c,''));
+  }
+  const check=(id,s)=>matches(deck.find(c=>c.id==='bc-'+id),String(s));
+  assert.ok(check('rate',0.02*40*(80-40))&&!check('rate',40));
+  assert.ok(check('e2',1.5+0.5*(0.5+1.5)));
+  assert.ok(check('trap',(1+5)*2/2)&&check('slope',2-3));
+  assert.ok(check('isin','-cos(x)+C')&&!check('isin','-cos(x)'));
+});
 import {publish,readProgress} from '../math/share.js';
 
 test('math recall: stable cards and equivalent forms',()=>{

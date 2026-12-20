@@ -1,11 +1,16 @@
 import {gradeItem,plan,due,when} from './schedule.js';
-import {hint,speak,stopAudio} from './coach.js';
-import {cards} from './cards.js';
+import {hint,speak,stopAudio} from './coach.js?v=ap7';
+import {cards,units} from './ap7.js';
 import {matches} from './check.js';
 import {publish} from './share.js?v=12';
 const storage='lynn:david:math:v1';
 const day=()=>new Date(Date.now()+28800000).toISOString().slice(0,10);
-const groups=[...new Set(cards.map(c=>c.group))];
+const order=[7,1,2,3,4,5,6,0];
+const catalog=order.map(unit=>({
+  unit,title:(unit?'U'+unit+' · ':'')+units[unit],
+  list:cards.filter(c=>c.unit===unit)
+}));
+const source=c=>(c.voice?'老师公式表':'原笔记')+'第 '+c.page+' 页';
 const defaults=['−','(',')','/','^','²','√','π','sin','cos','tan','sec','csc','cot','ln','′'];
 const dialog=document.createElement('dialog');
 dialog.className='formula';
@@ -72,17 +77,18 @@ const batch=3;
 function home(){
   const root=page('AP CALCULUS BC'),hero=el('div',null,'fm-hero'),t=today();
   const {ready,fresh,upcoming}=plan(cards,state.items,Date.now());
+  fresh.sort((a,b)=>Number(b.unit===7)-Number(a.unit===7));
   const misses=cards.filter(c=>stat(c).tries&&!stat(c).streak);
   const resume=state.round;
   const list=(ready.length?ready:fresh).slice(0,batch);
-  const title=resume?'接着上次学':ready.length?'复习时间到了':fresh.length?'今天，记一点数学':'这一轮都练过了';
+  const title=resume?'接着上次学':ready.length?'复习时间到了':fresh.length?list[0].unit===7?'第 7 单元 · 微分方程':'今天，记一点数学':'这一轮都练过了';
   const detail=resume?(resume.phase==='learn'?'带背':'听写')+' · '+resume.ids.map(byId)[resume.index].group:
     ready.length?'有 '+ready.length+' 题到期，先试着回忆。':fresh.length?'先带背 '+list.length+' 题，再听写。':'下次复习 · '+when(due(stat(upcoming[0])));
-  hero.append(el('small','DAVID   /   数学自习室'),el('h2',title),el('p',detail),
+  hero.append(el('small','DAVID   /   AP BC · 学到 U7'),el('h2',title),el('p',detail),
     button(resume?'继续学习':ready.length?'开始复习':fresh.length?'开始带背':'自由听写',
       ()=>resume?run():ready.length?start(list,false):fresh.length?start(list):start(upcoming.slice(0,batch),false),'fm-main'));
   const counts=el('div',null,'fm-stats');
-  for(const [label,value] of [['今日答对',t.right+' / '+t.tries],['待复习',String(ready.length)],['已掌握',cards.filter(mastered).length+' / 50']]){
+  for(const [label,value] of [['今日答对',t.right+' / '+t.tries],['待复习',String(ready.length)],['已掌握',cards.filter(mastered).length+' / '+cards.length]]){
     const item=el('div');item.append(el('strong',value),el('small',label));counts.append(item);
   }
   const schedule=el('details',null,'fm-notes');
@@ -94,21 +100,22 @@ function home(){
     row.append(el('small',when(due(stat(c)))));schedule.append(row);
   }
   const grid=el('div',null,'fm-grid');
-  const icons=['sin','xⁿ','f⁻¹','2θ','±','lim','f′','π'];
-  for(const [i,group] of groups.entries()){
-    const set=cards.filter(c=>c.group===group),count=set.filter(mastered).length;
-    const b=button('',()=>topic(group,set));
-    const words=el('span',group),pending=set.filter(c=>ready.includes(c)).length;
+  for(const {unit,title,list:set} of catalog){
+    const count=set.filter(mastered).length;
+    const b=button('',()=>topic(title,set));
+    const words=el('span',units[unit]),pending=set.filter(c=>ready.includes(c)).length;
     words.append(el('small',pending?pending+' 题到期':'掌握 '+count+' / '+set.length));
-    b.append(el('i',icons[i]),words,el('span','›'));grid.append(b);
+    b.append(el('i',unit?'U'+unit:'π'),words,el('span','›'));grid.append(b);
   }
   sharing();persist();
   const lessons=el('div',null,'fm-heading');
-  lessons.append(el('h3','按知识点学习'),button('公式速览',review));
+  lessons.append(el('h3','按单元学习'),button('公式速览',review));
   const shortcuts=el('div',null,'fm-actions');
   if(misses.length)shortcuts.append(button('错题重练 · '+misses.length,()=>start(misses,false)));
   shortcuts.append(button('直接听写',()=>start([...ready,...fresh,...upcoming].slice(0,5),false)));
-  root.append(hero,counts,schedule,shortcuts,lessons,grid,el('p','自动分享开启时，Lynn 可在关心面板和「David 的数学手记」看到本机统计。作答内容不会上传。'),toggle,status);
+  const later=el('details',null,'fm-notes');
+  later.append(el('summary','还没学到 · 暂不出题'),el('p','U8 积分应用与体积 · U9 参数、极坐标与向量 · U10 无穷级数与泰勒展开。老师表中的这些内容不计入当前进度。'));
+  root.append(hero,counts,schedule,shortcuts,lessons,grid,later,el('p','自动分享开启时，Lynn 可在关心面板和「David 的数学手记」看到本机统计。作答内容不会上传。'),toggle,status);
   if(!state.autoOff)root.append(button('重新同步',()=>sync()));
   // A due time may pass while the home screen is open.
   if(upcoming.length){
@@ -124,9 +131,15 @@ function topic(group,list){
   const root=page('专项练习',true);
   root.append(el('h2',group),el('p','每次最多带背三题，背完一组就听写一组。也可以点一道题单独练。'),
     button('带背这一组',()=>start(list),'fm-main'),button('直接听写',()=>start(list,false)));
-  for(const c of list){
+  for(const group of new Set(list.map(c=>c.group))){
+    const part=list.filter(c=>c.group===group);
+    const heading=el('div',null,'fm-heading');
+    heading.append(el('h3',group),button('练这 '+part.length+' 题',()=>start(part)));
+    root.append(heading);
+    for(const c of part){
     const b=button(c.question,()=>start([c]),'fm-due');
     b.append(el('small',stat(c).tries?when(due(stat(c)))+' 复习':'未练习'));root.append(b);
+    }
   }
 }
 function start(list,learn=true){
@@ -144,7 +157,7 @@ function run(){
   const meter=el('progress');
   meter.max=r.ids.length;meter.value=r.index+1;
   meter.setAttribute('aria-label','本组进度');
-  root.append(meter,el('small',c.group+'　·　笔记第 '+c.page+' 页'));
+  root.append(meter,el('small',c.group+'　·　'+source(c)));
   persist();
   if(!learn){dictate(root,c,r);return;}
   const paper=el('div',null,'fm-paper'),answer=el('h2',c.answer),cue=el('p',hint(c));
@@ -174,17 +187,20 @@ function run(){
 function review(){
   const root=page('公式速览',true);
   root.append(el('p','点开一个知识点复习。看公式不会改变掌握进度。'));
-  for(const group of groups){
-    const list=cards.filter(c=>c.group===group),section=el('details',null,'fm-notes');
+  for(const {title,list:unitCards} of catalog){
+    root.append(el('h3',title));
+    for(const group of new Set(unitCards.map(c=>c.group))){
+    const list=unitCards.filter(c=>c.group===group),section=el('details',null,'fm-notes');
     section.append(el('summary',group+'　·　'+list.length+' 题'));
     for(const card of list){
       const row=el('div');
-      row.append(el('small',card.question),el('strong',card.answer));
+      row.append(el('small',card.question),el('strong',card.answer),el('small',hint(card)+' · '+source(card)));
       if(card.id==='dc')row.append(el('small','也等于 1 − 2sin²x 或 2cos²x − 1'));
       section.append(row);
     }
     section.append(button('默写这一组',()=>start(list,false),'fm-main'));
     root.append(section);
+    }
   }
 }
 function keyboard(root,input){

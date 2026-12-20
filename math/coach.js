@@ -51,8 +51,9 @@ const prompts={
   cotzero:['Between zero and pi, where is cotangent x zero?','余切的分子是余弦，找它等于零的点。'],
   cscva:['Between negative pi and pi, where is the vertical asymptote of cosecant x?','余割的分母是正弦。排除两端，剩下原点。']
 };
-export const hint=c=>prompts[c.id][1];
+export const hint=c=>c.cue||prompts[c.id][1];
 export function question(c){
+  if(c.voice)return c.voice;
   const text=prompts[c.id][0];
   return /^[A-Z]/.test(text)?text:'What is the derivative of '+text+'?';
 }
