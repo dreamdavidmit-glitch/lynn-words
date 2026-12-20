@@ -18,18 +18,18 @@
     signOff: '想把这里布置成什么样，可以慢慢告诉我。'
   };
   const release = {
-    id:'2026.12.20-little-days',
-    version:'2026.12.20 · 写给未来的你',
+    id:'2026.12.20-folio',
+    version:'2026.12.20 · 小窝换新装',
     date:'2026年12月20日',
-    title:'Lynn，昨天变成了一颗星球',
-    message:'在小小宇宙里，昨天的回忆可以再看一遍，今天的话也可以留到未来再读。',
+    title:'Lynn，小紫怪把书桌收拾好啦',
+    message:'今天要学的词放在最前面。想歇一会儿，往下就能回房间，或去小小宇宙看看。',
     items:[
-      {icon:'🪐',title:'每日星球',text:'打开小小宇宙里的「每日星球」，选一天看看当时留下的星星。新词数默认只给自己看，想分享时再打开。'},
-      {icon:'💌',title:'时间胶囊',text:'写一封信，放一张照片，约好一个北京时间。到那时，对方才可以打开。'},
-      {icon:'🎧',title:'读音不对，点一下纠错',text:'在四级或听力词卡上，点读音旁的「纠错」，选出问题就能发给 David。'}
+      {icon:'📖',title:'一眼找到今天的练习',text:'首页的学习卡上能看到今天的目标和进度。点主按钮开始或继续，旁边就是听力练习。'},
+      {icon:'🎧',title:'纠错搬到小旗子那里了',text:'四级词卡右上角有一面小旗。读音、释义或例句不对时，点「纠错」告诉 David。听力词卡也能反馈。'},
+      {icon:'💜',title:'Care 里，两圈进度分开看',text:'David 打开概览，就能看到粉色的听力环和紫色的四级环。往下是他的词序、数学和你们的小房间。'}
     ],
-    signOff:'慢慢学，慢慢收集我们的小日子。',
-    easterEgg:{title:'给 Lynn 留了一只暖碗',text:'不用背够多少词，也不用做出满分的菜。今天再忙，也记得给自己留一口热乎的。—— David'}
+    signOff:'书桌收拾好了，今天学几页，由你决定。',
+    easterEgg:{title:'书页里夹着一张小纸条',text:'翻到这里啦。今天最喜欢的那个词，要不要留给我？—— David'}
   };
   Object.defineProperty(root,'LYNN_RELEASE',{configurable:true,get(){
     if(root.location?.pathname?.endsWith('/room-preview.html'))return previewRelease;

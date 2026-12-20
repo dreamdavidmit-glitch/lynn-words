@@ -5,34 +5,36 @@
  const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text||'';return n;};
  function btn(text,fn){
    const a=el('button',text);a.type='button';a.onclick=fn;
-   a.style.cssText='cursor:pointer;font:inherit;min-height:42px;border:0;border-radius:16px;padding:9px 14px;background:#efe6fc;color:#593a7e;white-space:normal';
+   a.className='btn secondary';
    return a;
  }
  function box(title){
    const d=el('dialog');d.setAttribute('aria-label',title);
-   d.style.cssText='box-sizing:border-box;width:min(430px,94vw);max-height:84dvh;overflow:auto;border:1px solid #e4d8ef;border-radius:24px;background:#fffbff;color:#433753;padding:20px;margin:auto;font:16px/1.55 system-ui;overflow-wrap:anywhere;box-shadow:0 16px 60px #32144b40';
-   const body=el('div');body.style='display:grid;gap:12px;grid-template-columns:minmax(0,1fr)';
-   const head=el('div');head.style='display:flex;align-items:center;justify-content:space-between;gap:8px';
-   head.append(el('strong',title),btn('关闭',()=>d.close()));body.append(head);
+   d.className='cx-report';
+   const body=el('div');body.className='cx-fields';
+   const head=el('div');head.className='cx-heading';
+   const close=btn('×',()=>d.close());close.setAttribute('aria-label','关闭');close.className='cx-close';
+   head.append(el('strong',title),close);body.append(head);
    d.append(body);d.addEventListener('keydown',e=>e.stopPropagation());
    d.onclose=()=>d.remove();document.body.append(d);d.showModal();return body;
  }
  function button(book,ref,word){
    if(!word||!ref)return '';
    const key=encodeURIComponent(JSON.stringify([book,ref,word]));
-   return '<button type="button" data-report="'+key+'" style="font:inherit;font-size:14px;color:inherit;cursor:pointer;min-height:40px;padding:5px 9px;border:1px solid #af8ece66;background:#ad8ace15;border-radius:16px">纠错</button>';
+   return '<button type="button" class="cx-flag" data-report="'+key+'" title="反馈读音、释义或例句问题"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4c5-5 9 4 15 0v10c-6 4-10-5-15 0"/></svg>纠错</button>';
+
  }
  document.addEventListener('click',e=>{
    const target=e.target.closest?.('[data-report]');if(!target)return;
    e.preventDefault();e.stopPropagation();
    const [book,ref,word]=JSON.parse(decodeURIComponent(target.dataset.report));
    const playback=played.get(book==='四级'?word:ref)||'本页尚未记录播放';
-   const body=box('这条词卡哪里不对？');
+   const body=box('词卡纠错');
    const pick=el('select'),note=el('textarea'),message=el('div');
    pick.setAttribute('aria-label','反馈类型');note.setAttribute('aria-label','补充说明');
    for(const label of issues)pick.add(new Option(label,label));
    note.maxLength=300;note.rows=3;note.placeholder='可选，比如：应该读作动词，重音在后面';
-   for(const n of [pick,note])n.style='box-sizing:border-box;width:100%;padding:12px;font:inherit;border:1px solid #d8c9e8;border-radius:14px;background:white;color:#423754';
+   const type=el('label','问题类型'),desc=el('label','补充说明（选填）');type.append(pick);desc.append(note);
    message.role='status';let last='',id;
    const send=btn('提交给 David',async()=>{
      const key=JSON.stringify([pick.value,note.value]);
@@ -48,11 +50,14 @@
        send.disabled=pick.disabled=note.disabled=false;send.textContent='重试提交';
      }
    });
-   body.append(el('strong',word),el('small',book+' · '+ref+' · '+playback),pick,note,el('small','只发送这条词卡、播放来源和你的反馈，不发送学习记录。'),send,message);
+   send.className='btn primary';
+   const info=el('div');info.className='cx-info';
+   info.append(el('strong',word),el('small',book+' · '+playback.split(' · ')[0]));
+   body.append(info,type,desc,el('small','仅发送词卡、播放来源和你的反馈，不含学习记录。'),send,message);
  },true);
  function manage(request){
    const root=box('词卡纠错'),tabs=el('div'),rows=el('div');
-   tabs.style='display:flex;gap:8px';root.append(tabs,rows);
+   tabs.className='cx-tabs';root.append(tabs,rows);
    let context,stopCurrent=()=>{};
    root.parentElement.addEventListener('close',()=>{stopCurrent();context?.close().catch(()=>{});},{once:true});
    const clearPlayers=()=>Array.from(rows.children).forEach(item=>item.release?.());
@@ -66,7 +71,7 @@
        if(!root.isConnected||n!==serial)return;
        rows.textContent=data.rows.length?'':'这里还没有反馈。';
        for(const r of data.rows){
-         const item=el('section');item.style='border-top:1px solid #eadff6;padding:14px 0;display:grid;gap:6px';
+         const item=el('section');item.className='cx-ticket';
          const status=el('small');
          item.append(el('strong',r.word+' · '+r.reason),el('small',r.book+' · '+r.ref+' · '+r.playback),
            el('small',r.author+' · '+new Date(r.created).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})),el('div',r.note));

@@ -695,6 +695,11 @@
       if (!area.contains(panel)) area.prepend(panel);
     }
     window.addEventListener('lynn-care-rendered',mountCare);
+    // The overview may already be present on a fast response before this deferred file runs.
+    if(document.querySelector('.care-content .presence-card')){
+      mountDavidCare();
+      mountCare();
+    }
     return;
   }
 
