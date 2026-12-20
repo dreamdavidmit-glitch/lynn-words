@@ -17,20 +17,26 @@ export async function beijingWeather(now,get=fetch){
 
 async function moments(db,now){
   const start=Math.floor((now+8*hour)/day)*day-8*hour;
-  const [today,total]=await Promise.all([
-    db.prepare(`SELECT 'word' AS kind,sender,created AS at FROM gift_words WHERE created>=?
-    UNION ALL SELECT 'joined',CASE sender WHEN 'lynn' THEN 'david' ELSE 'lynn' END,joined FROM twin_letters WHERE joined>=?
-    UNION ALL SELECT 'invite',sender,created FROM twin_letters WHERE created>=?
+  const from=new Date(start).toISOString(),until=new Date(now).toISOString();
+  // D1 accepts at most five terms per compound SELECT. Keep both groups in one
+  // batch with the keepsakes, then take the latest 24 across both timestamp formats.
+  const [shared,room,total]=await db.batch([
+    db.prepare(`SELECT 'word' AS kind,sender,created AS at FROM gift_words WHERE created BETWEEN ? AND ?
+    UNION ALL SELECT 'joined',CASE sender WHEN 'lynn' THEN 'david' ELSE 'lynn' END,joined FROM twin_letters WHERE joined BETWEEN ? AND ?
+    UNION ALL SELECT 'invite',sender,created FROM twin_letters WHERE created BETWEEN ? AND ?
     UNION ALL SELECT 'twin',sender,opens FROM twin_letters WHERE joined IS NOT NULL AND opens BETWEEN ? AND ?
-    UNION ALL SELECT 'meal',sender,CAST(strftime('%s',created_at) AS INTEGER)*1000 FROM room_kitchen_mail WHERE created_at>=?
-    UNION ALL SELECT 'photo',owner,CAST(strftime('%s',created_at) AS INTEGER)*1000 FROM room_photos WHERE wall_slot BETWEEN 0 AND 11 AND created_at>=?
-    ORDER BY at DESC LIMIT 24`).bind(start,start,start,start,now,new Date(start).toISOString(),new Date(start).toISOString()).all(),
+    ORDER BY at DESC LIMIT 24`).bind(start,now,start,now,start,now,start,now),
+    db.prepare(`SELECT 'meal' AS kind,sender,CAST(strftime('%s',created_at) AS INTEGER)*1000 AS at FROM room_kitchen_mail WHERE created_at BETWEEN ? AND ?
+    UNION ALL SELECT 'photo',owner,CAST(strftime('%s',created_at) AS INTEGER)*1000 FROM room_photos WHERE wall_slot BETWEEN 0 AND 11 AND created_at BETWEEN ? AND ?
+    ORDER BY at DESC LIMIT 24`).bind(from,until,from,until),
     db.prepare(`SELECT EXISTS(SELECT 1 FROM gift_words) AS book,
     EXISTS(SELECT 1 FROM twin_letters WHERE joined IS NOT NULL AND opens<=?) AS twins,
     EXISTS(SELECT 1 FROM room_kitchen_mail WHERE taken_at IS NOT NULL) AS meal,
-    EXISTS(SELECT 1 FROM room_photos WHERE wall_slot BETWEEN 0 AND 11) AS photo`).bind(now).first()
+    EXISTS(SELECT 1 FROM room_photos WHERE wall_slot BETWEEN 0 AND 11) AS photo`).bind(now)
   ]);
-  return {events:today.results.filter(e=>e.at>=start&&e.at<=now),souvenirs:total};
+  const events=shared.results.concat(room.results).filter(e=>e.at>=start&&e.at<=now)
+    .sort((a,b)=>b.at-a.at).slice(0,24);
+  return {events,souvenirs:total.results[0]};
 }
 
 export async function together(req,db,url,role,reply){

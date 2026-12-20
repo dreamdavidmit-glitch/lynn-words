@@ -51,6 +51,42 @@ test('sealed pair, no plaintext and no early joins by sender; clock, midnight, w
     t+=180000;a.equal((await api('care','today')).events.length,0);
   }finally{Date.now=real;}
 });
+test('today stays within D1 compound limits and merges all six kinds into the latest 24',async()=>{
+  const {api,db}=setup(),real=Date.now,prepare=db.prepare.bind(db);
+  const midnight=Date.parse('2026-12-20T16:00:00.000Z'),now=midnight+60000;
+  const iso=offset=>new Date(midnight+offset).toISOString();
+  // Desktop SQLite accepts more than five compound SELECT terms, unlike production D1.
+  db.prepare=sql=>{
+    if((sql.match(/\bUNION\s+ALL\b/gi)||[]).length>=5)throw Error('too many terms in compound SELECT');
+    return prepare(sql);
+  };
+  Date.now=()=>now;
+  try{
+    await api(null,'today',null,401);
+    await api('david-words','today',null,403);
+    a.deepEqual((await api('care','today')).events,[]);
+    const word=db.prepare("INSERT INTO gift_words(id,sender,word,meaning,note,created) VALUES(?,'lynn','word','meaning','PRIVATE',?)");
+    word.run(id(),midnight-1);word.run(id(),midnight);
+    db.prepare("INSERT INTO twin_letters(id,sender,created,opens,first_letter,joined,second_letter) VALUES(?,'david',?,?,'PRIVATE',?,'PRIVATE')")
+      .run(id(),midnight+1000,midnight+3000,midnight+2000);
+    db.prepare("INSERT INTO room_kitchen_mail(sender,request_id,packet,created_at,taken_at) VALUES('lynn',?,'PRIVATE',?,?)")
+      .run(id(),iso(59000),iso(60000));
+    db.prepare("INSERT INTO room_photos(owner,created_at,wall_slot,caption) VALUES('david',?,11,'PRIVATE'),('lynn',?, -1,'PRIVATE')")
+      .run(iso(58000),iso(57000));
+    for(const role of ['care','user']){
+      const data=await api(role,'today');
+      a.deepEqual(data.events.map(e=>e.kind),['meal','photo','twin','joined','invite','word']);
+      a.equal(data.events[3].sender,'lynn');
+      a.equal(data.events.at(-1).at,midnight);
+      a.deepEqual(data.souvenirs,{book:1,twins:1,meal:1,photo:1});
+      a.ok(!JSON.stringify(data).includes('PRIVATE'));
+    }
+    for(let i=0;i<25;i++){word.run(id(),midnight+4000+i);word.run(id(),now+1+i);}
+    const {events}=await api('care','today');
+    a.equal(events.length,24);
+    a.deepEqual(events.map(e=>e.at),[midnight+59000,midnight+58000,...Array.from({length:22},(_,i)=>midnight+4024-i)]);
+  }finally{Date.now=real;db.prepare=prepare;db.close();}
+});
 test('report triage: Care only, batch, undo and only own receipts',async()=>{
   const {api}=setup(),ids=[id(),id()];
   for(const key of ids)await api('user','word-reports',{id:key,book:'四级',word:'rose',ref:'cet4:rose',reason:'机械音明显',playback:'demo',note:''});
