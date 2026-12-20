@@ -6,7 +6,7 @@ import {beijingWeather} from '../cloudflare/src/together.js';
 const id=()=>crypto.randomUUID();
 function setup(){
   const {db,call}=fixture();
-  for(const file of ['0034_room_kitchen_mail','0037_word_reports_days','0038_together']){
+  for(const file of ['0034_room_kitchen_mail','0037_word_reports_days','0038_together','0039_paired_capsules']){
     const sql=readFileSync(new URL('../cloudflare/migrations/'+file+'.sql',import.meta.url),'utf8');db.exec(sql);db.exec(sql);
   }
   const api=async(role,view,body,status=200)=>{
@@ -16,6 +16,42 @@ function setup(){
   };
   return {api,db};
 }
+test('paired: private drafts, both seals, concurrent readiness lease and server countdown',async()=>{
+  const {api,db}=setup(),real=Date.now;
+  let t=Date.now();Date.now=()=>t;
+  try{
+    const key=id(),view='paired&id='+key,invite={action:'invite',sender:'lynn',title:'spring',theme:'iris',opens:t+70000,id:key,note:'hello'};
+    const act=(role,action,extra={},status=200)=>api(role,'paired',{id:key,action,...extra},status);
+    await api(null,'paired',null,401);await api('david-words','paired',null,403);
+    await api('care','paired',invite);
+    a.equal((await api('user',view)).row.sender,'david');
+    const msg={body:'PRIVATE',photo:'',mood:'test',rev:0};
+    await act('care','accept',{},409);await act('care','seal',msg,409);
+    await act('user','accept');await act('user','decline',{},409);
+    await act('care','draft',msg);await act('care','draft',msg,409);
+    a.match((await api('care',view)).row.draft,/PRIVATE/);
+    a.doesNotMatch(JSON.stringify(await api('user',view)),/PRIVATE/);
+    await act('care','seal',{...msg,rev:1});await act('care','draft',{...msg,rev:2},409);
+    a.equal((await api('user','today')).souvenirs.glass.lynn_seal,null);
+    await act('user','seal',{...msg,body:'SECOND'});
+    await act('care','ready',{},409);t+=71000;
+    await act('care','ready');t+=61000;
+    await act('user','ready');a.equal((await api('user',view)).row.reveal,null);
+    await act('care','ready');await act('care','ready',{},409);
+    t+=3999;
+    for(const who of ['care','user'])for(const path of [view,view+'&status=1','paired','today','twins']){
+      a.doesNotMatch(JSON.stringify(await api(who,path)),/PRIVATE|SECOND/);
+    }
+    t+=1;
+    for(const who of ['care','user']){
+      const r=(await api(who,view)).row;
+      a.equal(JSON.parse(r.david).body,'PRIVATE');a.equal(JSON.parse(r.lynn).body,'SECOND');
+      await act(who,'reply',{body:'thanks'});await act(who,'reply',{body:'again'},409);
+    }
+    const other={...invite,id:id(),opens:t+80000};
+    await api('user','paired',other);await act('care','decline',{id:other.id});await act('care','accept',{id:other.id},409);
+  }finally{Date.now=real;db.close();}
+});
 test('shared words: verified sender, retries, separate stars, reply once',async()=>{
   const {api}=setup(),word={id:id(),action:'gift',sender:'lynn',word:'attic',meaning:'阁楼',note:'<b>a</b>'};
   await api(null,'words',word,401);await api('david-words','today',null,403);

@@ -82,3 +82,19 @@ dialog.duo-sheet .duo-row{row-gap:8px}
 .shell .word-face button.cx-flag{right:10px}
 button[data-gift]:before{content:"";display:inline-block;vertical-align:-2px;width:16px;height:16px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C3 8 4 2 7 2Q10 2 12 8C21 8 20 2 17 2Q14 2 12 8Z'/%3E%3C/svg%3E") center/contain no-repeat}
 @media(max-width:460px){dialog.duo-sheet{max-height:calc(100dvh - 32px);padding-bottom:16px}dialog.duo-sheet header strong{font-size:18px}}
+
+.duo-sheet .paired{overflow-wrap:anywhere}
+.paired select{font:inherit;color:inherit;background:inherit;min-height:46px;border-radius:12px;padding:8px}
+.paired img{width:100%;border-radius:12px;max-height:38vh;object-fit:contain}
+.paired .glass-stage{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1.8;border-radius:21px;color:white;background:radial-gradient(ellipse at 48% 36%,#8563aa,#412f68 51%,#211934)}
+.paired .glass-stage[data-theme=sea]{background:radial-gradient(ellipse at 48% 36%,#599ca6,#274568 60%,#18263c)}
+.paired .glass-stage[data-theme=dusk]{background:radial-gradient(ellipse at 48% 36%,#dc947b,#944e61 56%,#482441)}
+.glass-stage canvas{display:block;width:100%;height:auto;touch-action:pan-y;cursor:grab}
+.glass-stage span{position:absolute;inset:auto 0 5%;text-align:center;font-size:14px;pointer-events:none;text-shadow:0 1px 4px #151025}
+.paired output{font-variant-numeric:tabular-nums;text-align:center;font-weight:600}
+.paired :is(input,textarea,select,button){min-width:0;max-width:100%;min-height:44px}
+.paired img[hidden],.paired button[hidden]{display:none}
+.paired .duo-pair section{min-width:0}
+.paired .duo-pair section[data-author=david]{background:#e7f3ff;color:#243c61}
+.paired .duo-pair section[data-author=lynn]{background:#f0e6ff;color:#492973}
+@media(max-width:480px){.paired .duo-pair{grid-template-columns:1fr}.paired .glass-stage{aspect-ratio:1.62}}

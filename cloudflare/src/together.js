@@ -1,3 +1,4 @@
+import {paired} from './paired.js';
 // Only deliberate two-person actions. Never infer a role from a request field.
 const hour=3600000, day=24*hour;
 const validId=v=>typeof v==='string'&&/^[a-f0-9-]{36}$/.test(v);
@@ -47,8 +48,17 @@ export async function together(req,db,url,role,reply){
   const page=pageOf(url);
   const ok=(o={})=>reply({ok:true,...o,now,who});
   const list=(r,extra={})=>ok({rows:r.results.slice(0,16),page,more:r.results.length>16,...extra});
+  if(view==='paired')return paired(req,db,url,who,now,page,ok,fail);
   if(req.method==='GET'){
-    if(view==='today')return ok(await moments(db,now));
+    if(view==='today'){
+      const result=await moments(db,now);
+      const glass=await db.prepare(`SELECT created,opens,david_seal,lynn_seal,reveal,theme FROM paired_capsules
+        WHERE (david_seal IS NOT NULL OR lynn_seal IS NOT NULL)
+        AND (opens>? OR (david_seal IS NOT NULL AND lynn_seal IS NOT NULL))
+        ORDER BY created DESC,id LIMIT 1`).bind(now).first();
+      if(glass){result.souvenirs.twins=1;result.souvenirs.glass={...glass,now};}
+      return ok(result);
+    }
     if(view==='star'){
       const star=await db.prepare(`WITH latest AS (
         SELECT id,opens,created FROM twin_letters WHERE joined IS NOT NULL AND opens<=?

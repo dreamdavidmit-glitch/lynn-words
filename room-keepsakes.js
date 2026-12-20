@@ -1,3 +1,5 @@
+import {glass} from './capsule-glass.js';
+const shelfLight=new WeakMap();
 import * as T from './vendor/three/three.module.min.js';
 
 import {mergeGeometries} from './vendor/three/addons/utils/BufferGeometryUtils.js';
@@ -271,7 +273,12 @@ export function keepsakeShelf(room,side,z,items){
   consoleTable(w,470*slots.length+142);
   slots.forEach(([key,draw,angle,width,depth],i)=>{
     const x=(i-(slots.length-1)/2)*470;
-    w.move(x,30,key==='meal'?40:0,0,angle,0,()=>draw(w));w.flush(key);
+    if(key==='twins'&&items.glass){
+      const brighten=glass(g,items.glass,x,30,angle);
+      const started=performance.now();
+      shelfLight.set(g,()=>brighten(items.glass.now+(performance.now()-started)));
+    }
+    else {w.move(x,30,key==='meal'?40:0,0,angle,0,()=>draw(w));w.flush(key);}
     centres.push([x,width,depth]);
   });
   contact(g,centres);
@@ -288,7 +295,7 @@ export function weatherMood(code){
 // At eye height the shelf is seen from underneath. Inspect the same meshes in
 // soft light, without moving the player, changing the save or loading a model.
 const titles={book:['星纹书脊','你们送给彼此的词'],photo:['雪山落日','把回忆挂上墙的那天'],
-  meal:['一碗热面','有人为你留了一餐'],twins:['双星仪','两封信终于一起打开']};
+  meal:['一碗热面','有人为你留了一餐'],twins:['双人时间胶囊','蓝色是 David，紫色是 Lynn']};
 function inspectShelf(source,keys,index,onClose){
   const dialog=document.createElement('dialog');dialog.className='duo-sheet keepsake-view';
   dialog.setAttribute('aria-label','近看纪念物');
@@ -437,7 +444,11 @@ export function mountSkylight({request,rooms,panel,manual,hallZ,role,clock,apply
     else{prefs.auto=true;save();sync();update();}
   };
   manual.addEventListener('click',cancel);
-  const tick=()=>{if(!document.hidden&&prefs.auto&&Date.now()>=next)update();};
+  const tick=()=>{
+    if(document.hidden)return;
+    shelfLight.get(shelves[0])?.(); // Both rooms share the star material.
+    if(prefs.auto&&Date.now()>=next)update();
+  };
   const timer=setInterval(tick,30000);document.addEventListener('visibilitychange',tick);
   sync();inventory();tick();
   const stop=()=>{gone=true;seq++;closeViewer?.();clearInterval(timer);document.removeEventListener('visibilitychange',tick);manual.removeEventListener('click',cancel);};

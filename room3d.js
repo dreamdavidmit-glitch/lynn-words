@@ -1,4 +1,4 @@
-import {mountSkylight} from './room-keepsakes.js';
+import {mountSkylight} from './room-keepsakes.js?v=glass1';
 import {dressWindows} from './room-weather.js';
 import {mountProjector} from './room-projector.js?v=sky21';
 import {lunarDisc} from './room-eyepiece.js';

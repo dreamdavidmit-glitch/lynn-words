@@ -248,7 +248,7 @@
       document.head.appendChild(script);
     }));
     room3DLoader = /^https?:$/.test(root.location?.protocol)
-      ? import('./room3d.js?v=pair1').then(engine => (root.LynnRoom3D = engine)).catch(bundled)
+      ? import('./room3d.js?v=glass1').then(engine => (root.LynnRoom3D = engine)).catch(bundled)
       : bundled();
     room3DLoader = room3DLoader.catch(error => { room3DLoader = null; throw error; });
     return room3DLoader;
