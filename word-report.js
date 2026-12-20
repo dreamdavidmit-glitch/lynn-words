@@ -77,7 +77,7 @@
        const key=r.playback.match(/ · ([0-9a-f]{32}\.mp3)$/)?.[1];
        if(key)return 'https://lynn-listening-audio.lynn-words-work.workers.dev/assets/listening-public/lynn-cixu-a-v1/'+key;
      }
-     if(['词序阅读','词序听力'].includes(r.book)&&/^[a-z0-9_-]+$/i.test(r.ref))return 'https://david-cixu.pages.dev/audio/'+r.ref+'.mp3';
+     if(['词序阅读','词序听力'].includes(r.book)&&/^[a-z0-9_-]+$/i.test(r.ref))return 'https://david-cixu.pages.dev/audio/'+(r.book==='词序阅读'&&r.playback==='本站录音 · Emma1'?'emma/':'')+r.ref+'.mp3';
      throw Error('旧反馈没有可定位的录音，仍可选择本机文件。');
    }
    async function load(closed,page=0){
