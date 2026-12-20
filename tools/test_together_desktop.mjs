@@ -5,7 +5,6 @@ import {runInNewContext} from 'node:vm';
 import {createRequire} from 'node:module';
 import {Group,Box3} from '../vendor/three/three.module.min.js';
 import {keepsakeShelf,weatherMood} from '../room-keepsakes.js';
-import {hallZ} from '../room-suite.js';
 const require=createRequire(import.meta.url);
 const curve=readFileSync(new URL('../curve.js',import.meta.url),'utf8');
 const today='2026-12-17',yesterday='2026-12-16',now=new Date(today+'T12:00:00').getTime();
@@ -41,14 +40,17 @@ test('independent recall adjusts only when enabled; no credit for rehearsal',()=
   a.equal(listen(m,true,'recall',now-1000),listen(m,false,'recall',now-1000));
   delete globalThis.DuoCurve;
 });
-test('no empty display case; both doorway shelves stay above head height, away from passage',()=>{
+test('no empty display case; both shelves face into the room below eye level, clear of furniture and walking space',()=>{
   for(const side of [-1,1]){
-    const room=new Group();a.equal(keepsakeShelf(room,side,hallZ,{}),null);
-    const shelf=keepsakeShelf(room,side,hallZ,{book:1,photo:1,meal:1,twins:1});
+    const room=new Group();a.equal(keepsakeShelf(room,side,{}),null);
+    const shelf=keepsakeShelf(room,side,{book:1,photo:1,meal:1,twins:1});
     const bounds=new Box3().setFromObject(shelf);
-    a.ok(bounds.min.y>3.32);a.ok(bounds.max.y<4.1);
-    a.ok(Math.max(Math.abs(bounds.min.x),Math.abs(bounds.max.x))<=6.9);
-    a.ok(Math.min(Math.abs(bounds.min.x),Math.abs(bounds.max.x))>6.4);
+    a.ok(bounds.min.y>1 && bounds.max.y<1.75);
+    a.ok(bounds.min.z>=-4.55 && bounds.max.z< -4.05);
+    a.equal(Math.sign(shelf.position.x),side);
+    a.equal(shelf.rotation.y,0);
+    a.ok(Math.max(Math.abs(bounds.min.x),Math.abs(bounds.max.x))<=6.87);
+    a.ok(Math.min(Math.abs(bounds.min.x),Math.abs(bounds.max.x))>4.82);
     a.ok(shelf.children.length>10);
   }
   a.deepEqual([0,2,3,45,51,61,71,85,95].map(weatherMood),['晴','多云','阴','雾','雨','雨','雪','雪','雨']);

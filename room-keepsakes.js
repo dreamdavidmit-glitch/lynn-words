@@ -261,10 +261,13 @@ function contact(g,centres){
   const shade=new T.Mesh(mergeGeometries(shapes),new T.MeshBasicMaterial({transparent:true,depthWrite:false,vertexColors:true}));
   shade.name='keepsake:contact';g.add(shade);shapes.forEach(s=>s.dispose());
 }
-function placeShelf(g,room,side,z){
-  g.position.set(side*6.73,3.46,z);g.rotation.y=-side*PI/2;room.add(g);return g;
+function placeShelf(g,room,side){
+  // Back wall beside the entrance, clear of the table, bookcase and walking strip.
+  g.position.set(side*5.84,1.18,-4.39);
+  room.add(g);
+  return g;
 }
-export function keepsakeShelf(room,side,z,items){
+export function keepsakeShelf(room,side,items){
   const slots=[['book',library,-.09,198,127],['photo',alpenglow,.085,181,80],
     ['meal',broth,-.11,142,123],['twins',stargazer,.12,159,126]].filter(([key])=>items[key]);
   if(!slots.length)return null;
@@ -282,7 +285,7 @@ export function keepsakeShelf(room,side,z,items){
     centres.push([x,width,depth]);
   });
   contact(g,centres);
-  return placeShelf(g,room,side,z);
+  return placeShelf(g,room,side);
 }
 
 export function weatherMood(code){
@@ -292,7 +295,7 @@ export function weatherMood(code){
   return code<=1?'晴':code===2?'多云':'阴';
 }
 
-// At eye height the shelf is seen from underneath. Inspect the same meshes in
+// Inspect the same meshes in
 // soft light, without moving the player, changing the save or loading a model.
 const titles={book:['星纹书脊','你们送给彼此的词'],photo:['雪山落日','把回忆挂上墙的那天'],
   meal:['一碗热面','有人为你留了一餐'],twins:['双人时间胶囊','蓝色是 David，紫色是 Lynn']};
@@ -379,7 +382,7 @@ function inspectShelf(source,keys,index,onClose){
   return ()=>{dialog.close();end();};
 }
 
-export function mountSkylight({request,rooms,panel,manual,hallZ,role,clock,apply}){
+export function mountSkylight({request,rooms,panel,manual,role,clock,apply}){
   if(!request)return ()=>{};
   let gone=false,seq=0,shelves=[],next=0;
   const key='duo:sky:'+role;
@@ -406,7 +409,7 @@ export function mountSkylight({request,rooms,panel,manual,hallZ,role,clock,apply
   function sync(){
     auto.textContent=prefs.auto?'北京天气 · 跟随中':'跟随北京天气';
     auto.setAttribute('aria-pressed',String(!!prefs.auto));
-    shelf.textContent=shelf.disabled?'纪念架 · 等待第一件':prefs.hide?'显示门上纪念架':'收起门上纪念架';
+    shelf.textContent=shelf.disabled?'纪念架 · 等待第一件':prefs.hide?'显示门旁纪念架':'收起门旁纪念架';
     shelf.setAttribute('aria-pressed',String(!prefs.hide));
     for(const g of shelves)g.visible=!prefs.hide;
   }
@@ -416,10 +419,10 @@ export function mountSkylight({request,rooms,panel,manual,hallZ,role,clock,apply
       if(gone)return;clock?.setServerTime(now);
       shelf.onclick=show;
       keys=Object.keys(titles).filter(k=>souvenirs[k]);
-      const original=keepsakeShelf(rooms[0],-1,hallZ,souvenirs);
+      const original=keepsakeShelf(rooms[0],-1,souvenirs);
       look.hidden=!original;
       // Mirrored installations share geometries and finishes and are disposed with the room.
-      shelves=original?[original,...rooms.slice(1).map(room=>placeShelf(original.clone(),room,1,hallZ))]:[];
+      shelves=original?[original,...rooms.slice(1).map(room=>placeShelf(original.clone(),room,1))]:[];
       shelf.title=shelves.length?'纪念你们的送词、上墙、留餐和双人胶囊':'送出第一张词卡后，纪念架会出现';
       if(!shelves.length){shelf.textContent='纪念架 · 等待第一件';shelf.disabled=true;}
       else sync();

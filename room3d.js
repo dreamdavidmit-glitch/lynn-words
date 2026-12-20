@@ -1,4 +1,4 @@
-import {mountSkylight} from './room-keepsakes.js?v=glass1';
+import {mountSkylight} from './room-keepsakes.js?v=shelf1';
 import {dressWindows} from './room-weather.js';
 import {mountProjector} from './room-projector.js?v=sky21';
 import {lunarDisc} from './room-eyepiece.js';
@@ -1807,7 +1807,7 @@ export function mountRoom3D(stage, options = {}) {
   rain.onclick=()=>applyWeather(wet?'手动':'雨');
   moonPanel.append(rain,moonLinks);
   const closeSky=mountSkylight({
-    request:options.together,rooms:[room,davidRoom],panel:moonPanel,manual:rain,hallZ,
+    request:options.together,rooms:[room,davidRoom],panel:moonPanel,manual:rain,
     role:options.role||'lynn',clock:dusk,apply:applyWeather
   });
   function onMoonlight(event){
