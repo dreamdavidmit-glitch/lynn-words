@@ -298,3 +298,22 @@ dialog.formula{position:fixed;inset:0;margin:auto;width:min(760px,96vw);max-widt
 .formula .fm-pad button{padding-inline:0}
 .formula .fm-preview+input:focus-visible{outline-offset:-2px}
 .formula .fm-session small[role=status]{overflow-wrap:anywhere}
+
+.formula .fm-preview.fm-stacked{display:block;border-radius:16px;padding:12px 10px 4px;margin-bottom:10px}
+.formula .fm-line{display:flex;align-items:center;justify-content:center;gap:6px;overflow-x:auto;padding:3px}
+.formula .fm-stack{width:min(100%,340px);min-width:50%}
+.formula .fm-stack input{margin:0;border:1px dashed #c1addf;background:#ffffffbd;text-align:center;height:46px;border-radius:10px;padding:4px 8px;font:24px Georgia,serif}
+.formula .fm-stack input::placeholder{font:15px system-ui;color:#78668e}
+.formula .fm-stack input:focus{outline:2px solid #845acc;outline-offset:0;border-color:transparent;background:white}
+.formula .fm-rule{height:2px;background:#422875;margin:8px -2px;border-radius:1px}
+.formula .fm-switch{display:flex;justify-content:space-between;gap:4px}
+.formula .fm-switch button{padding:5px 6px;background:transparent;font-size:13px;min-height:40px}
+.formula .fm-switch button:first-child{color:#705e80;font-weight:450}
+@media(max-width:600px){
+  .formula .fm-session:has(.fm-stacked){padding-block:10px}
+  .formula .fm-session:has(.fm-stacked) .fm-audio{margin:4px 0}
+  .formula .fm-session:has(.fm-stacked) h3{margin:6px 0}
+  .formula .fm-session:has(.fm-stacked) .fm-pad{gap:4px}
+  .formula .fm-session:has(.fm-stacked) details{margin:0}
+  .formula .fm-preview.fm-stacked{margin:6px 0;padding-top:6px}
+}

@@ -73,22 +73,92 @@ export function formula(raw){
 export function templates(input,button,preview){
   const bar=document.createElement('div');
   bar.className='fm-templates';
+  // The two fields are editable; the original input remains the grading source.
+  let active=input,advance;
+  function place(field){
+    field.focus();
+    const slot=field.value.indexOf('□');
+    if(slot>=0)field.setSelectionRange(slot,slot+1);
+  }
+  function fraction(){
+    if(active!==input){place(active);return;}
+    const old=input.value;
+    let a=input.selectionStart,b=input.selectionEnd;
+    if(a===b&&old[a]==='□')b++;
+    if(a===b&&a&&!/[+−*/^(\-]$/.test(old.slice(0,a)))a=0;
+    const before=old.slice(0,a),after=old.slice(b);
+    const stack=document.createElement('div'),line=document.createElement('div');
+    stack.className='fm-stack';line.className='fm-line';
+    const top=input.cloneNode(false),bottom=input.cloneNode(false);
+    const symbol=s=>/^(?:[a-zπ□]|\d+)$/i.test(s)?s:'('+s+')';
+    const expr=()=>symbol(top.value.trim()||'□')+'/('+(bottom.value.trim()||'□')+')';
+    function update(){
+      input.value=before+expr()+after;
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    function leave(cancel=false){
+      const end=cancel?b:before.length+expr().length;
+      if(cancel)input.value=old;
+      active=input;input.hidden=false;preview.classList.remove('fm-stacked');
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      input.focus();input.setSelectionRange(cancel?a:end,end);
+    }
+    for(const [part,name] of [[top,'分子'],[bottom,'分母']]){
+      part.removeAttribute('id');
+      part.value=part===top?old.slice(a,b).replace(/^□$/,''):'';
+      part.setAttribute('aria-label',name);part.placeholder=name;
+      part.enterKeyHint=part===top?'next':'done';
+      part.onfocus=()=>{active=part;refresh();};
+      part.oninput=update;
+      part.onkeydown=e=>{
+        if(e.isComposing)return;
+        if(e.key==='Escape'){e.preventDefault();leave(true);return;}
+        if(e.key==='ArrowUp'&&part===bottom){e.preventDefault();place(top);return;}
+        if(e.key==='ArrowDown'&&part===top){e.preventDefault();place(bottom);return;}
+        if(e.key==='Tab'&&!e.shiftKey&&part.value.indexOf('□',part.selectionEnd)>=0){
+          e.preventDefault();next();return;
+        }
+        if(e.key==='Enter'){
+          e.preventDefault();
+          if(part===top)place(bottom);else input.onkeydown(e);
+        }
+      };
+    }
+    const rule=document.createElement('div');rule.className='fm-rule';
+    stack.append(top,rule,bottom);
+    if(before)line.append(formula(before));
+    line.append(stack);
+    if(after)line.append(formula(after));
+    const controls=document.createElement('div');controls.className='fm-switch';
+    controls.append(button('撤销分数',()=>leave(true)),button('继续在分数后写 →',()=>leave()));
+    preview.classList.add('fm-stacked');preview.replaceChildren(line,controls);
+    advance=()=>active===top?place(bottom):leave();
+    input.hidden=true;active=top;update();
+    place(top.value&&!top.value.includes('□')?bottom:top);
+  }
+  function focusBlank(){
+    if(active===input){place(input);return;}
+    const parts=[...preview.querySelectorAll('input')];
+    place(parts.find(p=>!p.value.trim()||p.value.includes('□')||/\(\s*\)/.test(p.value))||active);
+  }
   function select(at){
-    input.focus();input.setSelectionRange(at,at+1);
+    active.focus();active.setSelectionRange(at,at+1);
   }
   function next(){
-    const at=input.value.indexOf('□',input.selectionEnd);
-    const slot=at<0?input.value.indexOf('□'):at;
+    const at=active.value.indexOf('□',active.selectionEnd);
+    const slot=at<0?active.value.indexOf('□'):at;
     if(slot>=0)select(slot);
     else{
-      const close=input.value.indexOf(')',input.selectionEnd);
-      const end=close<0?input.value.length:close+1;
-      input.focus();input.setSelectionRange(end,end);
+      const close=active.value.indexOf(')',active.selectionEnd);
+      if(active!==input&&close<0){advance();return;}
+      const end=close<0?active.value.length:close+1;
+      active.focus();active.setSelectionRange(end,end);refresh();
     }
   }
   function insert(kind){
-    let a=input.selectionStart,b=input.selectionEnd;
-    const text=input.value;
+    if(kind==='fraction'&&active===input){fraction();return;}
+    let a=active.selectionStart,b=active.selectionEnd;
+    const text=active.value;
     if(a===b&&text[a]==='□')b++;
     if(a===b&&kind!=='root'){
       // Take a preceding complete expression for the numerator; a single base for powers.
@@ -103,29 +173,32 @@ export function templates(input,button,preview){
     const arg=text.slice(a,b)||'□';
     const base=/^(?:\d+|[a-zπ□])$/i.test(arg)?arg:'('+arg+')';
     const part=kind==='fraction'?base+'/(□)':kind==='power'?base+'^(□)':'√('+arg+')';
-    if(text.length-b+a+part.length>input.maxLength)return;
-    input.setRangeText(part,a,b,'end');
+    if(text.length-b+a+part.length>active.maxLength)return;
+    active.setRangeText(part,a,b,'end');
     const at=part.indexOf('□');
-    if(at>=0)select(a+at);else input.focus();
-    input.dispatchEvent(new Event('input',{bubbles:true}));
+    if(at>=0)select(a+at);else active.focus();
+    active.dispatchEvent(new Event('input',{bubbles:true}));
   }
   for(const [kind,label,expr] of [['fraction','分数','a/b'],['power','指数','x^n'],['root','根号','√x'],['next','下一格','→']]){
     const key=button(label,()=>kind==='next'?next():insert(kind));
     key.prepend(formula(expr));key.onmousedown=e=>e.preventDefault();
     key.setAttribute('aria-label',label);bar.append(key);
   }
-  input.addEventListener('input',()=>{
-    preview.replaceChildren(input.value.trim()?formula(input.value):'输入后，这里会显示公式');
-    const more=input.value.includes('□'),key=bar.lastChild;
-    const label=more||!input.value.includes(')')?'下一格':'跳出';
+  function refresh(){
+    if(active===input)preview.replaceChildren(input.value.trim()?formula(input.value):'输入后，这里会显示公式');
+    const more=active.value.includes('□'),key=bar.lastChild;
+    const first=active===preview.querySelector('input');
+    const hasClose=active.value.slice(active.selectionEnd).includes(')');
+    const label=more||(first&&!hasClose)||active===input&&!input.value.includes(')')?'下一格':'跳出';
     key.lastChild.textContent=label;key.setAttribute('aria-label',label);
-    key.disabled=!more&&!input.value.includes(')');
-  });
+    key.disabled=active===input&&!more&&!input.value.includes(')');
+  }
+  input.addEventListener('input',refresh);
   input.addEventListener('keydown',e=>{
     if(!e.isComposing&&e.key==='Tab'&&!e.shiftKey&&input.value.indexOf('□',input.selectionEnd)>=0){
       e.preventDefault();next();
     }
   });
   input.dispatchEvent(new Event('input'));
-  return bar;
+  return {bar,focusBlank,field:()=>active,fraction};
 }

@@ -2,7 +2,7 @@ import {gradeItem,plan,due,when} from './schedule.js';
 import {question,hint,speak,stopAudio} from './coach.js?v=ap7';
 import {units} from './ap7.js';
 import {cards,daily,specials,bj} from './daily-formulas.js';
-import {formula,templates} from './notation.js?v=1';
+import {formula,templates} from './notation.js?v=stack1';
 import {matches} from './check.js';
 import {publish} from './share.js?v=12';
 const storage='lynn:david:math:v1';
@@ -249,12 +249,14 @@ function review(){
     }
   }
 }
-function keyboard(root,input){
+function keyboard(root,editor){
   const pad=el('div',null,'fm-pad'),edit=el('details'),extra=el('input');
   function render(){
     pad.replaceChildren();
     for(const k of state.keys){
       const b=button(k,()=>{
+        const input=editor.field();
+        if(k==='/'&&!input.closest('.fm-stack'))return editor.fraction();
         if(input.value.length-input.selectionEnd+input.selectionStart+k.length>input.maxLength)return;
         input.setRangeText(k,input.selectionStart,input.selectionEnd,'end');
         input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();
@@ -297,23 +299,25 @@ function dictate(root,card,r){
   const repeat=button('▶ 重听',play);
   audio.append(repeat,show,mode);
   const preview=el('div',null,'fm-preview');
-  const tools=templates(input,button,preview);
+  const editor=templates(input,button,preview),tools=editor.bar;
   input.placeholder='写下答案，或点下方符号';
   root.append(audio,note,prompt,preview,input,tools);
   input.addEventListener('input',()=>{feedback.textContent='';});
-  configure();keyboard(root,input);
+  configure();keyboard(root,editor);
   root.append(feedback,actions,status);
   let graded=false;
   function grade(reveal){
     if(graded||!auth())return;
     if(!reveal&&!input.value.trim()){input.focus();feedback.textContent='先写下答案，再核对。';return;}
+    if(!reveal&&input.value.length>input.maxLength){feedback.textContent='公式过长，请精简后再核对。';return;}
     if(!reveal&&/\(\s*\)/.test(input.value)){
       feedback.textContent='括号里还是空的，请填完再核对。';
+      if(input.hidden){editor.focusBlank();return;}
       const pos=input.value.search(/\(\s*\)/)+1;input.focus();input.setSelectionRange(pos,pos);return;
     }
     if(!reveal&&input.value.includes('□')){
       feedback.textContent='还有空格没填。点「下一格」继续。';
-      const slot=input.value.indexOf('□');input.focus();input.setSelectionRange(slot,slot+1);return;
+      editor.focusBlank();return;
     }
     graded=true;input.remove();preview.remove();tools.remove();
     stopAudio();audio.remove();note.remove();prompt.hidden=false;
