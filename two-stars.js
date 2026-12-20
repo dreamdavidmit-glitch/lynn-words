@@ -24,7 +24,7 @@
     if(!Number.isInteger(focus?.page)||!focus?.id)focus=null;
     const root=modal('双人时间胶囊');
     function edit(invitation,now,page){
-      const id=invitation?.id||crypto.randomUUID(),body=field('留给未来的我们，最多 2000 字',2000),hint=status();
+      const id=invitation?.id||crypto.randomUUID(),body=field('留给未来的我们'),hint=status();
       const date=node('input');date.type='datetime-local';date.setAttribute('aria-label','北京时间开启');
       date.min=local(now+120000);date.value=local(now+86400000);
       const card=node('article');
@@ -280,8 +280,8 @@
     dialog.addEventListener('close',clear,{once:true});
     const row=(...children)=>{const n=node('div',null,'duo-row');n.append(...children);return n;};
     const back=()=>button('‹ 全部胶囊',()=>list());
-    function input(title,max){
-      const el=node('input');el.placeholder=title;el.maxLength=max;el.setAttribute('aria-label',title);return el;
+    function input(title){
+      const el=node('input');el.placeholder=title;el.setAttribute('aria-label',title);return el;
     }
     function list(page=0){
       clear();
@@ -300,7 +300,7 @@
     }
     function invite(data){
       clear();
-      const title=input('胶囊名称',60),note=field('邀请语（对方现在就能看到）',300),date=input('北京时间开启',24),hint=status(),id=crypto.randomUUID();
+      const title=input('胶囊名称'),note=field('邀请语（对方现在就能看到）'),date=input('北京时间开启',24),hint=status(),id=crypto.randomUUID();
       date.type='datetime-local';date.min=local(data.now+120000);date.value=local(data.now+86400000);
       const theme=node('select');theme.setAttribute('aria-label','玻璃背景');
       for(const [v,l] of [['iris','鸢尾星夜'],['sea','深海月光'],['dusk','日落蜜桃']])theme.add(new Option(l,v));
@@ -315,7 +315,7 @@
     }
     function write(r){
       clear();
-      const saved=JSON.parse(r.draft||'{}'),body=field('写给未来的我们',2000,saved.body||''),mood=input('今天的心情（可选）',48);
+      const saved=JSON.parse(r.draft||'{}'),body=field('写给未来的我们',undefined,saved.body||''),mood=input('今天的心情（可选）');
       mood.value=saved.mood||'';body.rows=7;
       let photo=saved.photo||'',rev=r.rev;
       const file=input('附一张照片',200);file.type='file';file.accept='image/*';
@@ -354,7 +354,7 @@
       root.append(pair);
       for(const key of ['david','lynn'])if(r[key+'_reply'])root.append(node('blockquote',name(key)+' · '+r[key+'_reply']));
       if(!r[who+'_reply']){
-        const box=field('读完后的回信（可写一次）',500),hint=status();
+        const box=field('读完后的回信（可写一次）'),hint=status();
         const send=action('留下回信',hint,async()=>{
           await api('paired',{id:r.id,action:'reply',body:box.value});
           if(send.isConnected)detail(r.id);

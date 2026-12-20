@@ -84,6 +84,7 @@ export function edit(ctx,kind,original=null,seed={}){
   let preview=null,alive=true,working=false,op=uid(),dirty=false,pending=[],undo=[],redo=[],frame=0,source='';
   const form=section.querySelector('form'),el=k=>form.elements.namedItem(k);
   if(doc.capsule){
+    for(const key of ['name','text'])el(key).removeAttribute('maxlength');
     section.closest('#panel').classList.add('sealed-letter');
     const files=form.querySelector('.media-edit');
     el('text').closest('label').after(files);

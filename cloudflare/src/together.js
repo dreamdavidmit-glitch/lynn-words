@@ -90,8 +90,8 @@ export async function together(req,db,url,role,reply,configured=false){
   if(req.method!=='POST')return fail('不支持此操作。',405);
   let d;
   try{
-    if(Number(req.headers.get('Content-Length'))>18000)return fail('内容太长。');
-    const raw=await req.text();if(raw.length>8000)return fail('内容太长。');
+    if(Number(req.headers.get('Content-Length'))>(view==='twins'?900000:18000))return fail('内容超过存储容量。',413);
+    const raw=await req.text();if(view==='twins'?new TextEncoder().encode(raw).length>900000:raw.length>8000)return fail('内容太长。');
     d=JSON.parse(raw);
   }catch{return fail('请检查内容。');}
   if(!validId(d?.id))return fail('请重新打开。');
@@ -114,7 +114,7 @@ export async function together(req,db,url,role,reply,configured=false){
       return r.meta.changes?ok():conflict();
     }
   }
-  if(view==='twins'&&text(d.body,2000)){
+  if(view==='twins'&&typeof d.body==='string'&&d.body.trim()){
     if(d.action==='seal'&&Number.isSafeInteger(d.opens)){
       if(d.opens<now+60000||d.opens>now+3653*day)return fail('请选一分钟后、十年以内的北京时间。');
       const r=await db.prepare(`INSERT OR IGNORE INTO twin_letters(id,sender,created,opens,first_letter)

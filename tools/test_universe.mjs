@@ -3,6 +3,16 @@ import assert from 'node:assert/strict';
 import {fixture} from './universe_fixture.mjs';
 import {historical,day,matches} from '../universe/world.js';
 const uid=()=>crypto.randomUUID();
+test('scheduled time capsule long title and body stay private until delivery',async()=>{
+  const {make,save,get}=session(),real=Date.now;let t=real();Date.now=()=>t;
+  try{
+    const name='很久以后的我们'.repeat(50),text='写给未来的你🌙'.repeat(5000);
+    const letter=make('comet',{mode:'date',capsule:true,name,delivery:t+86400000,detail:{text,files:[]}});
+    await save(letter);await get(letter,'care',404);t+=86400001;
+    const r=await get(letter,'care');assert.equal(r.name,name);assert.equal(r.detail.text,text);
+  }finally{Date.now=real;}
+});
+
 function session(){
   const {db,call}=fixture();
   async function api(role,path,method,data,status=200){

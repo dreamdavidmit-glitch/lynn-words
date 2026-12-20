@@ -21,13 +21,16 @@ const day = ms => new Date(ms + 28800000).toISOString().slice(0,10);
 const validDay = s => typeof s==='string' && /^[1-9]\d{3}-\d\d-\d\d$/.test(s) &&
   Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10)===s;
 const unique = a => [...new Set(a)];
-async function body(request,limit=45000) {
-  if (Number(request.headers.get('content-length'))>limit) fail('内容过大。',413);
+async function body(request,limit=45000,allowCapsule=false) {
+  const maxBytes=allowCapsule?900000:limit;
+  if (Number(request.headers.get('content-length'))>maxBytes) fail('内容过大。',413);
   const raw=await request.text();
-  if(raw.length>limit) fail('内容过大。',413);
+  const bytes=new TextEncoder().encode(raw).length;
+  if(bytes>maxBytes) fail('内容过大。',413);
   let value;
   try { value=JSON.parse(raw); } catch { fail('无效的请求。'); }
   if(!value || typeof value!=='object' || Array.isArray(value)) fail('格式有误。');
+  if(bytes>limit&&!(allowCapsule&&value.kind==='comet'&&value.capsule===true&&value.mode==='date'))fail('内容过大。',413);
   return value;
 }
 function appearance(a={},kind) {
@@ -61,7 +64,7 @@ function appearance(a={},kind) {
   if(idOK(a.link))style.link=a.link;
   return Object.assign(style,extraStyle(a,kind,{fail,num,pick,color,idOK,text}));
 }
-function detailData(d={}) {
+function detailData(d={},capsule=false) {
   const href=text(d?.url,1500);
   if(href) {
     let u;
@@ -69,7 +72,7 @@ function detailData(d={}) {
     if(u.protocol!=='https:'||u.username||u.password)fail('请使用 HTTPS 网页链接。');
   }
   if(!Array.isArray(d?.files||[]) || (d.files||[]).length>8 || !(d.files||[]).every(idOK))fail('每条最多附 8 份媒体。');
-  return {text:text(d?.text,9000),url:href,files:unique(d?.files||[])};
+  return {text:text(d?.text,capsule?Infinity:9000),url:href,files:unique(d?.files||[])};
 }
 // Expressions use only a verified, closed role and the server clock. Parent checks
 // apply to stories, media, the atlas, subscriptions and time travel alike.
@@ -257,7 +260,7 @@ export async function universeRoute(request,env,url,who,{reply,fileReply,learnin
       if(!row)missing();
       return reply(project(row,new Set((await visibleRows()).map(r=>r.id))));
     }
-    const d=await body(request);
+    const d=await body(request,45000,method==='PUT');
     if(method==='PATCH'){
       if(d.action==='agree'){
         const result=await db.prepare(`UPDATE universe_items SET agreed=1,version=version+1,updated=?
@@ -295,9 +298,10 @@ export async function universeRoute(request,env,url,who,{reply,fileReply,learnin
     if(mail&&prior)fail('已寄出的内容不可改写，可以撤回后重新发送。');
     const audience=kind==='settings'?'private':mail?other:d.audience;
     if(!['private',other,'shared'].includes(audience))fail('请选择可见范围。');
-    const name=text(d.name,72);
+    const capsule=kind==='comet'&&d.capsule===true;
+    const name=text(d.name,capsule?Infinity:72);
     if(!name||!validDay(d.event))fail('请填写名称和有效日期。');
-    const style=appearance(d.style,kind),detail=detailData(d.detail);
+    const style=appearance(d.style,kind),detail=detailData(d.detail,capsule);
     let parent=null,delivery=0,agreed=1;
     if(kind==='entry'){
       if(!idOK(d.parent)||(prior&&prior.parent!==d.parent))missing();

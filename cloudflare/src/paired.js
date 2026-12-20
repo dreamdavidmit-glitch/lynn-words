@@ -4,7 +4,7 @@ export async function paired(req,db,url,who,now,page,ok,fail){
   const other=who==='lynn'?'david':'lynn';
   const meta='id,sender,title,invitation,theme,created,opens,accepted,declined,david_seal,lynn_seal,david_ready,lynn_ready,reveal';
   const valid=id=>typeof id==='string'&&/^[a-f0-9-]{36}$/.test(id);
-  const text=(v,n)=>typeof v==='string'&&v.length<=n;
+  const text=v=>typeof v==='string';
   const conflict=()=>fail('状态已变化，请返回胶囊重新查看。',409);
   if(req.method==='GET'){
     const id=url.searchParams.get('id');
@@ -35,16 +35,16 @@ export async function paired(req,db,url,who,now,page,ok,fail){
   if(req.method!=='POST')return fail('操作不支持。',405);
   let d;
   try{
-    if(Number(req.headers.get('content-length'))>220000)return fail('图片太大。',413);
+    if(Number(req.headers.get('content-length'))>390000)return fail('整份内容超过存储容量，请先复制保存文字，或移除照片再试。',413);
     const raw=await req.text();
-    if(raw.length>195000)return fail('图片太大。',413);
+    if(new TextEncoder().encode(raw).byteLength>390000)return fail('整份内容超过存储容量，请先复制保存文字，或移除照片再试。',413);
     d=JSON.parse(raw);
   }catch{return fail('请检查输入。');}
   if(!valid(d?.id))return fail('请重新打开胶囊。');
   const run=async(sql,...args)=>(await db.prepare(sql).bind(...args).run()).meta.changes?ok():conflict();
   const id=d.id;
   if(d.action==='invite'){
-    if(!text(d.title,60)||!d.title.trim()||!text(d.note,300)||!['iris','dusk','sea'].includes(d.theme))return fail('请检查标题和邀请语。');
+    if(!text(d.title)||!d.title.trim()||!text(d.note)||!['iris','dusk','sea'].includes(d.theme))return fail('请检查标题和邀请语。');
     if(!Number.isSafeInteger(d.opens)||d.opens<now+60000||d.opens>now+3653*86400000)return fail('请选一分钟后、十年内的北京时间。');
     return run(`INSERT OR IGNORE INTO paired_capsules(id,sender,title,invitation,theme,created,opens)
       SELECT ?,?,?,?,?,?,? WHERE (SELECT count(*) FROM paired_capsules WHERE sender=? AND created>?)<20`,
@@ -54,9 +54,9 @@ export async function paired(req,db,url,who,now,page,ok,fail){
     return run(`UPDATE paired_capsules SET ${d.action==='accept'?'accepted':'declined'}=? WHERE id=? AND sender<>? AND opens>? AND accepted IS NULL AND declined IS NULL`,now,id,who,now);
   if(d.action==='draft'||d.action==='seal'){
     const {body,mood,photo}=d;
-    if(!text(body,2000)||!text(mood,48)||!text(photo,180000)||!Number.isSafeInteger(d.rev)||
+    if(!text(body)||!text(mood)||!text(photo)||photo.length>180000||!Number.isSafeInteger(d.rev)||
       (photo&&!/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]*={0,2}$/.test(photo))||
-      (d.action==='seal'&&!body.trim()))return fail('请填写信件，并检查照片和字数。');
+      (d.action==='seal'&&!body.trim()))return fail('请填写信件，并检查照片格式和大小。');
     return run(`UPDATE paired_capsules SET ${who}_letter=?,${who}_rev=${who}_rev+1,${who}_seal=?
       WHERE id=? AND accepted IS NOT NULL AND ${who}_rev=? AND ${who}_seal IS NULL AND opens>?`,
       JSON.stringify({body,mood,photo}),d.action==='seal'?now:null,id,d.rev,now);
@@ -68,7 +68,7 @@ export async function paired(req,db,url,who,now,page,ok,fail){
       WHERE id=? AND opens<=? AND david_seal IS NOT NULL AND lynn_seal IS NOT NULL AND reveal IS NULL`,
       now+60000,now,now+4000,id,now);
   }
-  if(d.action==='reply'&&text(d.body,500)&&d.body.trim())
+  if(d.action==='reply'&&text(d.body)&&d.body.trim())
     return run(`UPDATE paired_capsules SET ${who}_reply=? WHERE id=? AND reveal<=? AND ${who}_reply IS NULL`,d.body,id,now);
   return fail('请检查内容。');
 }

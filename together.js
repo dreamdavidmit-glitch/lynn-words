@@ -16,7 +16,7 @@
     document.body.append(d);d.showModal();return body;
   }
   function field(label,limit,value=''){
-    const input=node('textarea');input.maxLength=limit;input.value=value;input.placeholder=label;
+    const input=node('textarea');if(limit!==undefined)input.maxLength=limit;input.value=value;input.placeholder=label;
     input.setAttribute('aria-label',label);input.rows=2;return input;
   }
   const status=()=>{const n=node('small');n.role='status';return n;};

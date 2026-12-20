@@ -4,6 +4,34 @@ import {readFileSync} from 'node:fs';
 import {fixture} from './universe_fixture.mjs';
 import {beijingWeather} from '../cloudflare/src/together.js';
 const id=()=>crypto.randomUUID();
+test('long capsule fields survive invitation, draft, seal, reveal, replies and legacy letters',async()=>{
+  const {api}=setup(),real=Date.now;let t=real();Date.now=()=>t;
+  try{
+    const key=id(),view='paired&id='+key,opens=t+120000;
+    const title='未来🌙'.repeat(100),note='邀请'.repeat(600),mood='好多话'.repeat(180);
+    const body='长信🌙\n'.repeat(24000)+'末尾';
+    const act=(role,action,extra={})=>api(role,'paired',{id:key,action,...extra});
+    await act('user','invite',{title,note,theme:'iris',opens});
+    const invitation=(await api('care',view)).row;
+    a.equal(invitation.title,title);a.equal(invitation.invitation,note);
+    await act('care','accept');
+    const msg={body,mood,photo:'',rev:0};
+    await act('user','draft',msg);
+    a.equal(JSON.parse((await api('user',view)).row.draft).body,body);
+    a.equal((await api('care',view)).row.draft,null);
+    await act('user','seal',{...msg,rev:1});await act('care','seal',msg);
+    const old=id();
+    await api('care','twins',{id:old,action:'seal',opens,body});
+    await api('user','twins',{id:old,action:'join',body});
+    t+=120001;await act('user','ready');await act('care','ready');t+=4001;
+    const r=(await api('user',view)).row;
+    a.equal(JSON.parse(r.david).mood,mood);a.equal(JSON.parse(r.lynn).body,body);
+    await act('care','reply',{body});a.equal((await api('user',view)).row.david_reply,body);
+    const [legacy]=(await api('user','twins')).rows;
+    a.equal(legacy.first_letter,body);a.equal(legacy.second_letter,body);
+  }finally{Date.now=real;}
+});
+
 function setup(){
   const {db,call}=fixture();
   for(const file of ['0034_room_kitchen_mail','0037_word_reports_days','0038_together','0039_paired_capsules']){
