@@ -1,6 +1,7 @@
 import {gradeItem,plan,due,when} from './schedule.js';
-import {hint,speak,stopAudio} from './coach.js?v=ap7';
-import {cards,units} from './ap7.js';
+import {question,hint,speak,stopAudio} from './coach.js?v=ap7';
+import {units} from './ap7.js';
+import {cards,daily,specials,bj} from './daily-formulas.js';
 import {matches} from './check.js';
 import {publish} from './share.js?v=12';
 const storage='lynn:david:math:v1';
@@ -77,23 +78,33 @@ const batch=3;
 function home(){
   const root=page('AP CALCULUS BC'),hero=el('div',null,'fm-hero'),t=today();
   const {ready,fresh,upcoming}=plan(cards,state.items,Date.now());
-  fresh.sort((a,b)=>Number(b.unit===7)-Number(a.unit===7));
   const misses=cards.filter(c=>stat(c).tries&&!stat(c).streak);
-  const resume=state.round;
-  const list=(ready.length?ready:fresh).slice(0,batch);
-  const title=resume?'接着上次学':ready.length?'复习时间到了':fresh.length?list[0].unit===7?'第 7 单元 · 微分方程':'今天，记一点数学':'这一轮都练过了';
-  const detail=resume?(resume.phase==='learn'?'带背':'听写')+' · '+resume.ids.map(byId)[resume.index].group:
-    ready.length?'有 '+ready.length+' 题到期，先试着回忆。':fresh.length?'先带背 '+list.length+' 题，再听写。':'下次复习 · '+when(due(stat(upcoming[0])));
-  hero.append(el('small','DAVID   /   AP BC · 学到 U7'),el('h2',title),el('p',detail),
-    button(resume?'继续学习':ready.length?'开始复习':fresh.length?'开始带背':'自由听写',
-      ()=>resume?run():ready.length?start(list,false):fresh.length?start(list):start(upcoming.slice(0,batch),false),'fm-main'));
+  const resume=state.round,limit=state.dailyLimit===1?1:2;
+  const task=daily(state.items,limit,Date.now());
+  const reviewFirst=task.review.length>0;
+  const list=reviewFirst?task.review:task.fresh;
+  const pair=list[0]?.pair;
+  const title=resume?'Continue':reviewFirst?(task.catchUp?'Catch up':'Yesterday’s review'):!list.length?'All done for today':pair?.en||'Today’s formulas';
+  const detail=resume?'继续上次的'+(resume.phase==='learn'?'带背':'听写')+' · '+byId(resume.ids[resume.index]).group:
+    reviewFirst?(task.catchUp?'补背之前漏掉的 ':'先默写昨天新学的 ')+list.length+' 条，再学今天的。':
+    list.length?'今天新学 '+list.length+' 条 · 先跟读，再遮住答案默写。':'今天的任务完成了。明天先复习，再学新的。';
+  hero.append(el('small','DAVID   /   DAILY RECALL'),el('h2',title),el('p',detail));
+  if(resume||list.length)hero.append(button(resume?'继续学习':reviewFirst?(task.catchUp?'补一次复习':'复习昨天'):'开始带背',
+    ()=>resume?run():start(list,!reviewFirst),'fm-main'));
+  const picks=el('div',null,'fm-actions');
+  for(const n of [1,2]){
+    const opt=button('每天 '+n+' 条',()=>{state.dailyLimit=n;persist();home();},limit===n?'fm-main':'');
+    opt.setAttribute('aria-pressed',String(limit===n));picks.append(opt);
+  }
+  const priority=button('Special derivatives & integrals · '+specials.filter(mastered).length+' / '+specials.length,
+    ()=>topic('特殊导数与积分',specials));
   const counts=el('div',null,'fm-stats');
   for(const [label,value] of [['今日答对',t.right+' / '+t.tries],['待复习',String(ready.length)],['已掌握',cards.filter(mastered).length+' / '+cards.length]]){
     const item=el('div');item.append(el('strong',value),el('small',label));counts.append(item);
   }
   const schedule=el('details',null,'fm-notes');
   schedule.append(el('summary','复习安排'+(upcoming.length?'　·　下次 '+when(due(stat(upcoming[0]))):'')),
-    el('p','首次答对后，隔 10 分钟、1 天、3 天、7 天、14 天、30 天复习。到期答对才延长间隔，写错或看答案后改为 10 分钟。连续独立答对两次计为掌握。时间按北京时间显示。'));
+    el('p','每天先复习前一天新学的公式。其他旧题可在这里加练。首次答对后，隔 10 分钟、1 天、3 天、7 天、14 天、30 天复习。到期答对才延长间隔，写错或看答案后改为 10 分钟。连续独立答对两次计为掌握。时间按北京时间显示。'));
   if(ready.length)schedule.append(button('复习到期题',()=>start(ready.slice(0,batch),false),'fm-main'));
   for(const c of [...ready,...upcoming]){
     const row=button(c.question,()=>start([c],false),'fm-due');
@@ -112,16 +123,16 @@ function home(){
   lessons.append(el('h3','按单元学习'),button('公式速览',review));
   const shortcuts=el('div',null,'fm-actions');
   if(misses.length)shortcuts.append(button('错题重练 · '+misses.length,()=>start(misses,false)));
-  shortcuts.append(button('直接听写',()=>start([...ready,...fresh,...upcoming].slice(0,5),false)));
+  shortcuts.append(button('自由听写',()=>start([...new Set([...task.review,...ready,...task.fresh,...fresh,...upcoming])].slice(0,5),false)));
   const later=el('details',null,'fm-notes');
   later.append(el('summary','还没学到 · 暂不出题'),el('p','U8 积分应用与体积 · U9 参数、极坐标与向量 · U10 无穷级数与泰勒展开。老师表中的这些内容不计入当前进度。'));
-  root.append(hero,counts,schedule,shortcuts,lessons,grid,later,el('p','自动分享开启时，Lynn 可在关心面板和「David 的数学手记」看到本机统计。作答内容不会上传。'),toggle,status);
+  root.append(hero,picks,priority,counts,schedule,shortcuts,lessons,grid,later,el('p','自动分享开启时，Lynn 可在关心面板和「David 的数学手记」看到本机统计。作答内容不会上传。'),toggle,status);
   if(!state.autoOff)root.append(button('重新同步',()=>sync()));
   // A due time may pass while the home screen is open.
-  if(upcoming.length){
+  {
     const refresh=setInterval(()=>{
       if(!root.isConnected){clearInterval(refresh);return;}
-      if(due(stat(upcoming[0]))<=Date.now()&&!schedule.open&&!document.hidden){
+      if((t.date!==day()||(upcoming.length&&due(stat(upcoming[0]))<=Date.now()))&&!schedule.open&&!later.open&&!document.hidden){
         clearInterval(refresh);home();
       }
     },15000);
@@ -137,7 +148,7 @@ function topic(group,list){
     heading.append(el('h3',group),button('练这 '+part.length+' 题',()=>start(part)));
     root.append(heading);
     for(const c of part){
-    const b=button(c.question,()=>start([c]),'fm-due');
+    const b=button(c.pair?question(c):c.question,()=>start([c]),'fm-due');
     b.append(el('small',stat(c).tries?when(due(stat(c)))+' 复习':'未练习'));root.append(b);
     }
   }
@@ -148,6 +159,26 @@ function start(list,learn=true){
   state.round={ids:learn?ids.slice(0,batch):ids,rest:learn?ids.slice(batch):[],index:0,
     phase:learn?'learn':'dictate',right:0,retry:[]};
   run();
+}
+function bilingual(c,onTranslate){
+  const block=el('div'),en=el('h3',question(c)),zh=el('p');
+  en.lang='en';block.style.overflowWrap='anywhere';
+  const integral=c.question.startsWith('∫');
+  zh.textContent=integral?'求不定积分：'+c.question+'，记得写积分常数。':
+    c.question.startsWith('d/dx')?'对 x 求导：'+c.question.slice(4).trim():c.question;
+  if(c.pair){
+    const terms={atan:'反正切',asin:'反正弦',acos:'反余弦',tan:'正切',sec:'正割',cot:'余切',csc:'余割',sin:'正弦',cos:'余弦',ln:'自然对数',expa:'指数'};
+    if(terms[c.id])zh.textContent='求'+terms[c.id]+'函数 '+c.question.slice(4).trim()+' 对 x 的导数。';
+    if(integral)zh.textContent=c.pair.zh+' · '+zh.textContent;
+  }
+  zh.hidden=true;
+  const translate=button('查看中文',()=>{
+    zh.hidden=!zh.hidden;translate.textContent=zh.hidden?'查看中文':'收起中文';
+    translate.setAttribute('aria-expanded',String(!zh.hidden));onTranslate?.(!zh.hidden);
+  });
+  translate.setAttribute('aria-expanded','false');
+  block.append(en,translate,zh);
+  return block;
 }
 function run(){
   const r=state.round,c=byId(r.ids[r.index]);
@@ -165,10 +196,17 @@ function run(){
     const hide=!answer.hidden;
     answer.hidden=cue.hidden=hide;
     recall.textContent=hide?'对照答案':'遮住答案，试着背';
-    lead.textContent=hide?'想一想，刚才的式子怎么写？':'记住这一点';
+    lead.textContent=hide?'Recall it from memory.':c.pair?'Memory cue':'记住这一点';
   });
-  const lead=el('strong','记住这一点');
-  paper.append(el('h3',c.question),answer,lead,cue,recall);
+  const lead=el('strong',c.pair?'Memory cue':'记住这一点');
+  const line=el('div',c.question),audioHint=el('small');
+  line.style.overflowWrap=answer.style.overflowWrap='anywhere';
+  if(c.pair)cue.textContent=c.pair.cue+(c.question.startsWith('∫')?' Add + C.':'');
+  const bilingualCard=bilingual(c,translated=>{
+    if(c.pair)cue.textContent=translated?c.pair.tip:c.pair.cue+(c.question.startsWith('∫')?' Add + C.':'');
+  });
+  paper.append(bilingualCard,button('▶ 跟读英文题目',()=>speak(c,()=>audioHint.textContent='设备暂时无法朗读，请看英文题目。')),
+    audioHint,line,answer,lead,cue,recall);
   const last=r.index===r.ids.length-1;
   const forward=button(last?'背好了，开始听写':'记住了，下一题',()=>{
     if(last){
@@ -194,7 +232,7 @@ function review(){
     section.append(el('summary',group+'　·　'+list.length+' 题'));
     for(const card of list){
       const row=el('div');
-      row.append(el('small',card.question),el('strong',card.answer),el('small',hint(card)+' · '+source(card)));
+      row.append(bilingual(card),el('small',card.question),el('strong',card.answer),el('small',hint(card)+' · '+source(card)));
       if(card.id==='dc')row.append(el('small','也等于 1 − 2sin²x 或 2cos²x − 1'));
       section.append(row);
     }
@@ -232,7 +270,7 @@ function dictate(root,card,r){
   const input=el('input'),feedback=el('div',null,'fm-result'),actions=el('div',null,'fm-actions');
   feedback.role='status';input.maxLength=128;input.spellcheck=false;input.autocapitalize='off';input.autocomplete='off';
   input.placeholder='写下答案';input.setAttribute('aria-label','默写答案');
-  const prompt=el('h2',card.question),audio=el('div',null,'fm-audio'),note=el('small');
+  const prompt=bilingual(card),audio=el('div',null,'fm-audio'),note=el('small');
   const show=button('看题',()=>{prompt.hidden=!prompt.hidden;show.textContent=prompt.hidden?'看题':'隐藏题目';});
   function play(){
     note.textContent='';
@@ -261,7 +299,9 @@ function dictate(root,card,r){
     stopAudio();audio.remove();note.remove();prompt.hidden=false;
     root.querySelectorAll('.fm-pad,details').forEach(n=>n.remove());
     const ok=!reveal&&matches(card,input.value);
-    state.items[card.id]=gradeItem(stat(card),ok,Date.now());
+    const before=stat(card),now=Date.now();
+    state.items[card.id]={...gradeItem(before,ok,now),first:before.first??(before.tries?before.last:now)};
+    if(before.first!=null&&bj(before.first)<bj(now)-1&&bj(before.last)===bj(before.first))state.items[card.id].catchUp=bj(now);
     state.today=today();state.today.tries++;
     if(ok){r.right++;state.today.right++;}else r.retry.push(card.id);
     const last=++r.index===r.ids.length;
@@ -285,6 +325,10 @@ function finish(r){
   hero.append(el('small','听写完成'),el('h2','答对 '+r.right+' / '+r.ids.length),
     el('p',r.retry.length?'没记牢的题，10 分钟后再复习。':'下一次复习已排好。'));
   root.append(hero);
+  const next=daily(state.items,state.dailyLimit===1?1:2,Date.now());
+  if(next.review.length)root.append(button(next.catchUp?'补一次复习':'继续复习昨天',()=>start(next.review,false)));
+  else if(next.fresh.length)root.append(button('带我学新公式 · '+next.fresh.length+' 条',()=>start(next.fresh),'fm-main'));
+  else root.append(el('p','今天的新公式已经练过了，明天再来默写一次。'));
   if(r.retry.length)root.append(button('带我再背错题',()=>start(r.retry.map(byId)),'fm-main'));
   if(r.rest.length)root.append(button('继续下一组',()=>start(r.rest.map(byId)),'fm-main'));
   root.append(button('回首页',home),el('h3','下次复习'));

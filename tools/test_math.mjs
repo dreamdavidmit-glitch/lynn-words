@@ -4,6 +4,27 @@ import {fixture} from './universe_fixture.mjs';
 import {matches} from '../math/check.js';
 import {cards} from '../math/cards.js';
 import {cards as deck} from '../math/ap7.js';
+import {daily,specials,cards as all} from '../math/daily-formulas.js';
+test('daily formulas: paired specials, bilingual cues, Beijing midnight and missed days',()=>{
+  assert.equal(new Set(all.map(c=>c.id)).size,113);
+  assert.equal(new Set(specials.map(c=>c.id)).size,28);
+  for(const c of specials){
+    assert.ok(question(c).length>10&&hint(c).length>6&&c.pair.zh);
+    assert.ok(matches(c,c.answer));
+  }
+  const t=Date.UTC(2026,11,21,15,59),next=t+60000;
+  const ids=list=>list.map(c=>c.id);
+  assert.deepEqual(ids(daily({},2,t).fresh),['atan','bc-itan']);
+  const s={atan:{tries:1,first:t,last:t,due:t+600000}};
+  assert.equal(daily(s,1,t).fresh.length,0);
+  assert.deepEqual(ids(daily(s,2,t).fresh),['bc-itan']);
+  assert.deepEqual(ids(daily(s,1,next).review),['atan']);
+  assert.equal(daily(s,1,next+86400000).catchUp,true);
+  s.atan.last=next;
+  assert.equal(daily(s,1,next).review.length,0);
+  assert.equal(daily(s,1,next+86400000).review.length,0);
+  assert.deepEqual(ids(daily({sin:{tries:1,last:t}},1,next).review),['sin']);
+});
 
 test('AP through U7: original ids, source references, audible prompts and numerical examples',()=>{
   assert.equal(new Set(deck.map(c=>c.id)).size,deck.length);
