@@ -34,9 +34,9 @@ export function edit(ctx,kind,original=null,seed={}){
   const audience={private:'仅自己可见',[other]:'指定给 '+names[other],shared:'双方共享'};
   const tags=style.tags||[];
   const addon=journal(ctx,kind,style,doc,id);
-  const section=show(original?'编辑'+kinds[kind]:entry?'写下我的视角':mail?kind==='signal'?'送一束星光':'寄一封彗星信':kind==='personal'?'我的星球':'创建'+kinds[kind],
+  const section=show(original?'编辑'+kinds[kind]:entry?'写下我的视角':mail?kind==='signal'?'送一束星光':doc.capsule?'封存时间胶囊':'寄一封彗星信':kind==='personal'?'我的星球':'创建'+kinds[kind],
     titleMap[kind]||'Universe Builder',`<form class="stack" id="construct">
-    ${visual.includes(kind)&&ctx.scene?'<div class="preview"><canvas aria-label="实时 3D 预览"></canvas><small>LIVE · 实时预览</small></div>':''}
+    ${!doc.capsule&&visual.includes(kind)&&ctx.scene?'<div class="preview"><canvas aria-label="实时 3D 预览"></canvas><small>LIVE · 实时预览</small></div>':''}
     ${planet?'<div class="row halos">'+b('rollRing','生成星环','sky')+b('clearRing','移除星环')+'</div>':''}
     ${constel?`<div class="stack lines-editor">${note('在星图中依次点两颗自建恒星即可连线，也可以在下方选择。')}
       <div class="row">${select('起点','from',starOptions())}${select('终点','to',starOptions())}</div>
@@ -47,13 +47,13 @@ export function edit(ctx,kind,original=null,seed={}){
       ${options.length&&!original?b('suggest','取名灵感','star'):''}
     </div>
     ${!mail?row(field('纪念日期','event',doc.event,'date','required'),select('可见范围','audience',audience,doc.audience)):''}
-    ${kind==='comet'?select('投递方式 · 北京时间','mode',{now:'现在送达',date:'指定日期',holiday:'节日送达',agreement:'两人约定日期'})+
+    ${kind==='comet'?select('投递方式 · 北京时间','mode',doc.capsule?{date:'到时开启'}:{now:'现在送达',date:'指定日期',holiday:'节日送达',agreement:'两人约定日期'})+
       '<div id="schedule" hidden>'+select('选择节日','festival',{'12-25':'圣诞节','01-01':'元旦','12-24':'平安夜','10-01':'国庆节','custom':'其他日期'})+
       field('到达时间 · 北京','deliver',stamp(now()+86400000).replace(' ','T'),'datetime-local')+
-      note('选择约定日期时，对方只会收到日期邀请。双方同意且到达约定时间后才会开放信件。')+'</div>':''}
+      note(doc.capsule?'对方只能看到开启时间，正文和照片到时才可读取。寄出后可在信箱撤回。':'选择约定日期时，对方只会收到日期邀请。双方同意且到达约定时间后才会开放信件。')+'</div>':''}
     ${!mail&&!entry&&!['vessel','creature','landmark'].includes(kind)&&!directors.includes(kind)?row(select('所属星域','region',regions,style.region),select('类别','category',kind==='wish'?events:categories,style.category)):''}
     ${addon.html}
-    ${area(entry?'从我的角度':kind==='personal'?'星球介绍':mail?'留言':kind==='wish'?'我的愿望':constel?'星座介绍':'故事','text',doc.detail.text)}
+    ${area(entry?'从我的角度':kind==='personal'?'星球介绍':mail?doc.capsule?'信件正文':'留言':kind==='wish'?'我的愿望':constel?'星座介绍':'故事','text',doc.detail.text)}
     ${star||entry?toggle('双方同意后，将我的文字并列为共同回忆','join',style.join):''}
     ${mail?select('附上已开放的恒星','link',{'':'不附加',...Object.fromEntries(stars().filter(i=>i.audience!=='private').map(i=>[i.id,i.name]))},style.link):''}
     ${kind==='signal'?row(select('划过方式','motion',{arc:'弧线',rain:'星雨',spiral:'旋舞'},style.motion),
@@ -80,9 +80,21 @@ export function edit(ctx,kind,original=null,seed={}){
       <small>最多 8 份。照片自动压缩，影音每份不超过 6 MB。</small></div>
     <div class="row">${b('undo','撤销')+b('redo','重做')+b('reset','还原外观')}</div>
     <div id="formError" role="alert"></div><div class="save-row">
-    ${b('cancel','取消')}<button class="primary" type="submit">${original?'保存修改':mail?'确认寄出':entry?'保存视角':'确认创建'}</button></div></form>`,'editing');
+    ${b('cancel','取消')}<button class="primary" type="submit">${original?'保存修改':mail?doc.capsule?'封存并寄出':'确认寄出':entry?'保存视角':'确认创建'}</button></div></form>`,'editing');
   let preview=null,alive=true,working=false,op=uid(),dirty=false,pending=[],undo=[],redo=[],frame=0,source='';
   const form=section.querySelector('form'),el=k=>form.elements.namedItem(k);
+  if(doc.capsule){
+    section.closest('#panel').classList.add('sealed-letter');
+    const files=form.querySelector('.media-edit');
+    el('text').closest('label').after(files);
+    el('text').placeholder='写给未来某一天的你…';
+    files.querySelector('b').textContent='放入照片或一段声音';
+    el('link').closest('label').hidden=true;
+    el('url').closest('label').hidden=true;
+    el('mode').closest('label').hidden=true;
+    form.querySelectorAll('details').forEach(n=>n.hidden=true);
+    form.querySelector('[data-u=undo]')?.closest('.row')?.setAttribute('hidden','');
+  }
   if(star){
     form.classList.add('memory-form');
     const name=el('name'),story=el('text').closest('label'),files=form.querySelector('.media-edit');
@@ -182,7 +194,7 @@ export function edit(ctx,kind,original=null,seed={}){
     setPreview();
   }).catch(()=>{if(alive)notify('设备未能打开 3D 预览，仍可编辑保存。');});
   }
-  if(visual.includes(kind)&&ctx.scene){
+  if(!doc.capsule&&visual.includes(kind)&&ctx.scene){
     const collapsed=form.querySelector('.preview')?.closest('details');
     if(collapsed)collapsed.addEventListener('toggle',()=>{if(collapsed.open)mountPreview();},{once:true});
     else mountPreview();

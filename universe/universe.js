@@ -3,13 +3,13 @@ import {names,kinds,defaults,sceneData,day,stamp,historical,uid,escape as E} fro
 import {top,button as b,note} from './components.js?v=quiet1';
 import {connect} from './api.js';
 import {soundscape} from './audio.js';
-import {edit} from './editor.js?v=hands7';
+import {edit} from './editor.js?v=days1';
 import {inspect} from './details.js?v=hands7';
 import * as panels from './panels.js?v=sky13';
 import {journeys} from './journeys.js?v=hands7';
 import {extended} from './coordinates.js?v=sky5';
 import {completed,introduction} from './first-visit.js?v=hands7';
-import {everyday,welcome,mapBodies} from './everyday.js?v=hands7';
+import {everyday,welcome,mapBodies} from './everyday.js?v=days1';
 const loadScene=()=>import('./scene.js?v=sky13');
 const payload=(o)=>o.key||o.id;
 const wait=n=>new Promise(resolve=>setTimeout(resolve,n));
@@ -21,7 +21,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
   dialog.append(shell);document.body.append(dialog);
   const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./universe.css?v=quiet1',import.meta.url);
   const ready=new Promise(done=>{css.onload=done;css.onerror=done;});
-  const basic=document.createElement('link');basic.rel='stylesheet';basic.href=new URL('./daily.css?v=hands7',import.meta.url);
+  const basic=document.createElement('link');basic.rel='stylesheet';basic.href=new URL('./daily.css?v=days1',import.meta.url);
   const basicReady=new Promise(done=>{basic.onload=done;basic.onerror=done;});
   root.append(css,basic);
   const el=document.createElement('main');el.innerHTML=top+welcome;el.className='simple';root.append(el);
@@ -82,7 +82,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
     return !c.editor?.dirty||confirm('当前修改还没有保存。放弃这些修改？');
   }
   function closePanel(){
-    trips.beforeClose();notice.hidden=true;
+    c.dayDispose?.();c.dayDispose=null;trips.beforeClose();notice.hidden=true;
     c.scene?.dates();clearMedia();c.viewing=null;c.panelUpdate=null;
     get('#content').replaceChildren();panel.hidden=true;
     el.classList.remove('open','folded');panel.className='';
@@ -394,7 +394,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
     alive=false;
     if(c.joined&&api.checked())api.json('/camera',{action:'leave',nonce:c.joined}).catch(()=>{});
     trips.destroy();abort.abort();clearTimeout(timer);clearTimeout(closeTimer);clearInterval(coTimer);clearInterval(c.timer);
-    c.editor?.dispose();c.scene?.destroy();audio.close();clearMedia();
+    c.dayDispose?.();c.editor?.dispose();c.scene?.destroy();audio.close();clearMedia();
     entries=[];c.recent=[];dialog.close();dialog.remove();
     document.documentElement.classList.remove('in-universe');
     window.dispatchEvent(new Event('lynn-universe-closed'));

@@ -45,7 +45,7 @@
         if(path&&options.accent!=='en-GB'){
           player=warmAudio(word)||new Audio('audio/'+path);player.setAttribute('playsinline','');player.preload='auto';player.playbackRate=options.rate||1;
           try{player.currentTime=0;}catch(_){}
-          await player.play();return;
+          await player.play();window.WordReport?.heard(word,'本地录音 · '+path.split('/').pop());return;
         }
       }catch(e){if(token!==seq)return;}
       if(token!==seq)return;
@@ -53,7 +53,7 @@
       const u=new SpeechSynthesisUtterance(spokenWord(word));u.lang=options.accent||'en-US';u.rate=options.rate||1;
       const voices=api.voices();
       u.voice=window.VocabUsage?.voice(voices,u.lang,options.voiceURI)||voices.find(v=>v.voiceURI===options.voiceURI)||voices.find(v=>v.lang===u.lang)||null;
-      window.speechSynthesis.speak(u);
+      u.onstart=()=>window.WordReport?.heard(word,'系统语音 · '+u.lang);window.speechSynthesis.speak(u);
     }
   };
   window.Pronunciation=api;

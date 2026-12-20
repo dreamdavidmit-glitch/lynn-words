@@ -305,9 +305,11 @@ export async function universeRoute(request,env,url,who,{reply,fileReply,learnin
       if(!host||!bodies.includes(host.kind))missing();
       parent=host.id;
     }
+    if(d.capsule===true&&(kind!=='comet'||d.mode!=='date'))fail('时间胶囊必须指定未来的开启时间。');
     if(kind==='comet'&&d.mode!=='now'){
       if(!['date','holiday','agreement'].includes(d.mode)||!Number.isSafeInteger(d.delivery)||
         d.delivery<=now||d.delivery>253402271999000)fail('请指定一个未来的北京时间。');
+      if(d.capsule===true)style.capsule=true;
       delivery=d.delivery;
       agreed=Number(d.mode!=='agreement');
     }

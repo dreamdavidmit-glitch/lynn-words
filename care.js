@@ -11,7 +11,7 @@
 
   const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
   const token = () => { try { return sessionStorage.getItem(TOKEN_KEY) || ''; } catch (_) { return ''; } };
-  const setToken = value => { try { value ? sessionStorage.setItem(TOKEN_KEY, value) : sessionStorage.removeItem(TOKEN_KEY); } catch (_) {} };
+  const setToken = value => { if(!value)document.querySelector('dialog[aria-label="词卡纠错"]')?.close();try { value ? sessionStorage.setItem(TOKEN_KEY, value) : sessionStorage.removeItem(TOKEN_KEY); } catch (_) {} };
   const pad = value => String(value).padStart(2, '0');
   const day = value => `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
   const addDays = (key, amount) => { const value = new Date(`${key}T12:00:00`); value.setDate(value.getDate() + amount); return day(value); };
@@ -100,6 +100,16 @@
         <button type="button" data-restore hidden></button>
         <small role="status">通过留言发送给 Lynn，连网后自动更新。已学新词会保留。</small>`;
       (app.querySelector('.dual-study-rings')||app.querySelector('.presence-card')).after(form);
+      const reports=document.createElement('button');
+      reports.type='button';reports.className='secondary';reports.textContent='词卡纠错 · 查看反馈';
+      reports.onclick=()=>{const session=token();window.WordReport.manage(async(q,body)=>{
+        if(!session||session!==token())throw Error();
+        const res=await fetch(ENDPOINT+'/word-reports'+q,{method:body?'POST':'GET',cache:'no-store',
+          headers:{Authorization:'Bearer '+session,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+        if(!res.ok||session!==token())throw Error();
+        return res.json();
+      });};
+      form.after(reports);
       const count=form.elements.count,scope=form.elements.scope,info=form.querySelector('small'),submit=form.querySelector('[type=submit]');
       const restore=form.querySelector('[data-restore]'),preview=form.querySelector('output');
       function edit(){

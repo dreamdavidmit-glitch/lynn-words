@@ -1,3 +1,4 @@
+import {dayShelf,capsules} from './little-days.js?v=1';
 import {tutorials} from './tutorial.js?v=hands7';
 import {button as b,field,select,note,group} from './components.js?v=quiet1';
 import {escape as E,names,categories} from './world.js?v=sky5';
@@ -24,6 +25,7 @@ export const welcome=`
 export function memories(c){
   const f=c.memoryFilter??={q:'',sort:'recent',category:''};
   const root=c.show('看看回忆','Memories',`<div class="stack">
+    ${c.api?.json?'<div class="grid">'+b('days','每日星球','sky')+b('capsules','时间胶囊','time')+'</div>':''}
     ${b('new','写一段回忆','add','star','primary')}
     ${field('','q',f.q,'search','placeholder="搜索回忆、标签或日期" aria-label="搜索回忆"')}
     <div class="filters">${select('排序与收藏','sort',{recent:'最近添加',date:'按纪念日',pinned:'我的收藏'},f.sort)}
@@ -51,6 +53,7 @@ export function memories(c){
 
 export function more(c){
   c.show('更多','Our Little Universe',`<div class="stack menus">
+    ${c.api?.json?'<div class="grid">'+b('days','每日星球','sky')+b('capsules','时间胶囊','time')+'</div>':''}
     ${b('mail','收到的星光与信件','mail')}
     <div class="grid">${b('new','许个愿','star','wish')+b('new','写彗星信','edit','comet')+
       b('mood','心情日历','time')+b('knowledge','学习足迹','atlas')+
@@ -150,6 +153,9 @@ export function everyday(c,el,opts){
     if(['memories','personal','more','mail','settings','atlas','photo','mood','knowledge','new','edit','perspective','mine','realize'].includes(a)){
       track(a,id);
     }
+    if(a==='days'){if(here?.[0]!=='days')track(a,id);else here=[a,id];dayShelf(c,id);return true;}
+    if(a==='capsules'){track(a);capsules(c);return true;}
+    if(a==='seal'){track(a);c.create('comet',{capsule:true,mode:'date',name:'给未来的你'});return true;}
     if(a==='more'){more(c);return true;}
     if(a==='memories'){memories(c);hint('shelf','点开一段回忆，就能读到它的故事。');return true;}
     return false;

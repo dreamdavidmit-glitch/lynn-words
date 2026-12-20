@@ -1,4 +1,5 @@
 import {ingestDraft, draftInbox} from './ai-drafts.js';
+import {littleDays} from './little-days.js';
 import {universeRoute} from './universe.js';
 import {kitchenMail} from './kitchen-sharing.js';
 import {lynnListeningState,lynnListeningCatalog,listeningCareTrack,cet4CareTrack,listeningPack} from './listening-progress.js';
@@ -84,7 +85,7 @@ async function verifyToken(secret, token) {
 function allowedOrigin(request, env) {
   const origin = request.headers.get('Origin') || '';
   if (origin === env.ALLOWED_ORIGIN || /^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?$/.test(origin)) return origin;
-  if (origin && origin===env.DAVID_WORDS_ORIGIN && ['/david/word-session','/david/word-state','/david/word-presence'].includes(new URL(request.url).pathname)) return origin;
+  if (origin && origin===env.DAVID_WORDS_ORIGIN && ['/david/word-session','/david/word-state','/david/word-presence','/word-reports'].includes(new URL(request.url).pathname)) return origin;
   return env.ALLOWED_ORIGIN;
 }
 
@@ -1822,6 +1823,10 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, {status: 204, headers: headers(request, env)});
     const url = new URL(request.url);
     try {
+      if (url.pathname==='/word-reports'||url.pathname==='/universe/days'){
+        const role=(await verifyToken(env.SESSION_SECRET,bearer(request)))?.role==='david-words'?'words':await roomPhotoOwner(request,env);
+        return await littleDays(request,env.DB,url,role,(data,status)=>json(request,env,data,status),(id,date)=>universeLearning(env,id,date));
+      }
       if (url.pathname.startsWith('/universe/')) {
         return await universeRoute(request,env,url,await roomPhotoOwner(request,env),{
           reply:(data,status)=>json(request,env,data,status),

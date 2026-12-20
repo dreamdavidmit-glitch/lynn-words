@@ -48,6 +48,7 @@ main:not(.simple) .panel-home,.simple.open .sky-label{display:none!important}
 #content summary:before{content:"›";font:20px Georgia;color:#cfb9f0}
 #content details[open]>summary:before{transform:rotate(90deg)}
 #content summary::-webkit-details-marker{display:none}
+main.simple #panel.sealed-letter,main #panel.sealed-letter{background:#191830}
 #content .filters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #shelf .memory-item{display:flex;width:100%;align-items:center;justify-content:flex-start;text-align:left;gap:15px;padding:15px 5px;border:0;border-bottom:1px solid var(--edge);border-radius:0;background:transparent;color:#f8dab5}
 #shelf .memory-item:hover{background:#ffffff09}

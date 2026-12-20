@@ -208,7 +208,12 @@
     return r.daysUntil === 1 ? '明天复习' : `${r.daysUntil} 天后复习 · ${r.due.slice(5).replace('-', '/')}`;
   }
   const phonetic = w => w.phonetic ? `<span class="phonetic">/${esc(w.phonetic.replace(/^\/|\/$/g, ''))}/</span>` : '';
-  const playBtn = (id, label = '读音') => `<button type="button" class="play-chip" data-action="speak" data-id="${esc(id)}" aria-label="播放读音">${icon('sound')}<span>${label}</span></button>`;
+  function reportButton(id,side=''){
+    const w=byId.get(id);if(!w||!window.WordReport)return '';
+    const ref=side?id+'-'+side:id;
+    return window.WordReport.button('小窝听力',ref,side?w.pair[side].word:w.word);
+  }
+  const playBtn = (id, label = '读音') => `<button type="button" class="play-chip" data-action="speak" data-id="${esc(id)}" aria-label="播放读音">${icon('sound')}<span>${label}</span></button>${reportButton(id)}`;
   const pageHead = (title, sub, eyebrow, aside = '') => `<header class="page-head"><div><span class="eyebrow">${eyebrow}</span><h1 class="page-title">${title}</h1>${sub ? `<p class="subtitle">${sub}</p>` : ''}</div>${aside}</header>`;
   function notify(message) {
     let t = document.getElementById('toast');
@@ -316,6 +321,7 @@
     for (const src of sources) {
       try {
         const a = new Audio(src); a.playbackRate = rate; audio = a;
+        a.addEventListener('playing',()=>{if(token===audioToken)window.WordReport?.heard(part?id+'-'+part:id,'本站录音 · '+LISTEN_AUDIO_V);},{once:true});
         const ended = new Promise(res => {
           const finish = ok => { if (token === audioToken) document.documentElement.classList.remove('is-playing'); res(ok); };
           a.onended = () => { heard(); finish(true); };
@@ -340,6 +346,7 @@
       const run = forBilingual ? bilingual : null;
       const finish = ok => { if (run) run.cancelSpeech = null; res(ok); };
       if (run) run.cancelSpeech = () => finish(false);
+      u.onstart=()=>window.WordReport?.heard(part?id+'-'+part:id,'系统语音 · '+u.lang);
       u.onend = () => { heard(); finish(true); };
       u.onerror = () => { if (token === audioToken && !forBilingual) notify('朗读未成功，请检查设备声音设置。'); finish(false); };
       try { speechSynthesis.speak(u); } catch (_) { finish(false); }
