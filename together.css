@@ -60,5 +60,25 @@ dialog.duo-sheet.keepsake-view{width:min(470px,calc(100% - 24px));text-align:cen
   .duo-orbit i{animation:duo-gleam 5.2s ease-in-out infinite}
   @keyframes duo-gleam{0%,60%,100%{opacity:.18;transform:translate(-50%,-50%) scale(.55)}80%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}}
 }
-@media(prefers-color-scheme:dark){.duo-sheet .duo-kept{background:linear-gradient(130deg,#483755,#342a42)}}
-@media(prefers-color-scheme:dark){dialog.duo-sheet{background:#2b2337;color:#faf2ff}.duo-sheet article{background:#3b3049}.duo-sheet small{color:#d5c4df}.duo-bar,.duo-sheet{--duo-tint:#423450;--duo-ink:#f4eaff;--duo-line:#71568b}}
+/* Shared stationery dialogs and study tools */
+dialog.duo-sheet{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;border-color:var(--duo-line,#e3d7f1);padding-inline:clamp(14px,4vw,24px)}
+dialog.duo-sheet::backdrop{background:#24143166;backdrop-filter:blur(4px)}
+dialog.duo-sheet header{border-bottom:1px solid var(--duo-line,#e9dff3);padding-block:12px;margin-bottom:16px}
+dialog.duo-sheet header strong{display:flex;align-items:center;gap:9px}
+dialog.duo-sheet header strong:before{content:"✦";color:#b58042;font:20px Georgia}
+dialog.duo-sheet header button{border:0;border-radius:50%;height:44px;flex:none}
+dialog.duo-sheet .duo-body>small:first-child{line-height:1.6;text-wrap:pretty}
+dialog.duo-sheet .duo-body>p:only-of-type{line-height:1.8;text-wrap:pretty}
+dialog.duo-sheet[aria-label="今天的小事"] .duo-body>p{padding:24px 10px;text-align:center;border-radius:16px;background:var(--duo-tint,#f7f3ff)}
+dialog.duo-sheet[aria-label="今天的小事"] article{display:flex;align-items:baseline;gap:12px}
+dialog.duo-sheet[aria-label="今天的小事"] article small{font-variant-numeric:tabular-nums;flex:none}
+dialog.duo-sheet[aria-label="今天的小事"] article p{font-size:15px;overflow-wrap:anywhere}
+dialog.duo-sheet :is(input,textarea){font-size:16px;padding:12px;line-height:1.6}
+dialog.duo-sheet button.duo-primary{background:#6e44ac;box-shadow:0 4px 12px #7343ae21}
+dialog.duo-sheet button:active:not(:disabled){filter:brightness(.92)}
+dialog.duo-sheet .duo-row{row-gap:8px}
+.shell .word-face :is(button[data-gift],button.cx-flag){display:inline-flex;align-items:center;justify-content:center;gap:6px;top:9px;border:1px solid #ffffff42;border-radius:14px;background:#24134138;color:white;min-height:44px;font:600 14px/1.35 system-ui;padding:7px 12px}
+.shell .word-face button[data-gift]{left:10px}
+.shell .word-face button.cx-flag{right:10px}
+button[data-gift]:before{content:"";display:inline-block;vertical-align:-2px;width:16px;height:16px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C3 8 4 2 7 2Q10 2 12 8C21 8 20 2 17 2Q14 2 12 8Z'/%3E%3C/svg%3E") center/contain no-repeat}
+@media(max-width:460px){dialog.duo-sheet{max-height:calc(100dvh - 32px);padding-bottom:16px}dialog.duo-sheet header strong{font-size:18px}}

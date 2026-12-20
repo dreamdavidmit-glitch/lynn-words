@@ -5,7 +5,7 @@ body:not(.festival-active,.christmas-active):has(.shell,.care-page,.login-paper)
  background-attachment:fixed
 }
 #care-app .care-page .view-picker,.shell .main .view-picker{
- padding:5px;border-radius:18px;border:1px solid #e7ddf4;background:#f1ecf9f7;box-shadow:inset 0 2px 5px #3b216009;gap:3px
+ padding:5px;border-radius:18px;border:1px solid #e7ddf4;background:#f1ecf9;box-shadow:inset 0 2px 5px #3b216009;gap:3px
 }
 #care-app .care-page .view-picker button,.shell .main .view-picker button{
  min-height:42px;font-weight:600;font-size:14px;border-radius:13px;color:#665579;padding-inline:6px
@@ -131,4 +131,139 @@ dialog.cx-report::backdrop{background:#1d113c8c;backdrop-filter:blur(5px)}
  #care-app .care-page .care-portals .words-entry-copy strong{white-space:nowrap;font-size:17px}
  #care-app .care-page .care-portals .words-entry-copy>span{font-size:13px}
  #care-app .care-page .care-portals .learn-actions>*{padding-inline:8px;font-size:14px}
+}
+
+/* Care shares the light paper palette even when the OS prefers dark mode. */
+:is(#care-app,.shell) .care-shortcuts{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;align-items:stretch;
+ padding:6px;margin:18px 0;border:1px solid #e8def2;border-radius:22px;
+ background:linear-gradient(108deg,#fffdfb,#fefbff 60%,#fffdfb);
+ box-shadow:0 6px 18px -12px #50346d36
+}
+:is(#care-app,.shell) .care-shortcuts button{
+ position:relative;display:flex;justify-content:flex-start;align-items:center;text-align:left;
+ margin:0;padding:16px clamp(12px,1.45vw,22px);gap:13px;border:0;border-radius:16px;
+ background:transparent;color:#412f59;box-shadow:none;filter:none;min-width:0;
+ font:inherit;cursor:pointer
+}
+:is(#care-app,.shell) .care-shortcuts button:before{content:none}
+:is(#care-app,.shell) .care-shortcuts button:not(:first-child):before{
+ content:"";position:absolute;left:0;top:23%;bottom:23%;width:1px;background:#eadff0
+}
+:is(#care-app,.shell) .care-shortcuts button:after{
+ content:"";flex:none;width:7px;height:7px;border:solid #9985ad;border-width:1.6px 1.6px 0 0;
+ transform:rotate(45deg);margin-left:auto
+}
+:is(#care-app,.shell) .care-sketch{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:17px;
+ color:var(--accent);background:var(--tint)}
+:is(#care-app,.shell) .care-sketch svg{width:80%;height:80%}
+:is(#care-app,.shell) .care-shortcuts strong{display:block;font:650 16px/1.4 "PingFang SC","Microsoft YaHei",sans-serif}
+:is(#care-app,.shell) .care-shortcuts small{display:block;margin-top:4px;font:400 13px/1.4 "PingFang SC","Microsoft YaHei",sans-serif;color:#756482}
+:is(#care-app,.shell) .care-shortcuts button:focus-visible{outline:3px solid #865abd;outline-offset:-2px}
+@media(hover:hover){
+ :is(#care-app,.shell) .care-shortcuts button:hover{background:#f5effc}
+ :is(#care-app,.shell) .care-shortcuts button:hover:after{border-color:#634584}
+}
+:is(#care-app,.shell) .care-shortcuts button:active{background:#eee5f7}
+@media(prefers-reduced-motion:no-preference){
+ :is(#care-app,.shell) .care-shortcuts button{transition:background-color .18s}
+ :is(#care-app,.shell) .care-sketch{transition:transform .18s}
+ :is(#care-app,.shell) .care-shortcuts button:hover .care-sketch{transform:translateY(-2px) rotate(-4deg)}
+}
+@media(max-width:960px){
+ :is(#care-app,.shell) .care-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
+ :is(#care-app,.shell) .care-shortcuts button:nth-child(3):before{content:none}
+ :is(#care-app,.shell) .care-shortcuts button{padding:12px;gap:10px}
+ :is(#care-app,.shell) .care-sketch{width:44px;height:44px;border-radius:14px}
+}
+@media(max-width:540px){
+ :is(#care-app,.shell) .care-shortcuts{padding:5px;border-radius:18px}
+ :is(#care-app,.shell) .care-shortcuts button{padding:10px 8px;gap:8px;border-radius:13px}
+ :is(#care-app,.shell) .care-sketch{width:36px;height:36px;border-radius:12px}
+ :is(#care-app,.shell) .care-shortcuts strong{font-size:14px}
+ :is(#care-app,.shell) .care-shortcuts small,:is(#care-app,.shell) .care-shortcuts button:after{display:none}
+}
+@media(max-width:360px){
+ :is(#care-app,.shell) .care-shortcuts button{padding:10px 5px;gap:5px}
+ :is(#care-app,.shell) .care-sketch{width:32px;height:32px}
+}
+/* Reading, Care and listening: stationery controls */
+:is(.shell,#care-app) :is(button,a,input,textarea,select,summary):focus-visible,
+dialog.cx-report :focus-visible{outline:3px solid #9063d0;outline-offset:3px;scroll-margin-block:88px}
+.shell .main :is(.help,.field,.check,.muted,.empty p),#care-app .today-strip :is(span,em){font-size:14px;line-height:1.6}
+.shell .main :is(.help,.empty p),#care-app .today-strip em{color:#726184;text-wrap:pretty}
+.shell .main :is(.toolbar,.card-actions){gap:10px}
+.shell .main .panel h2,#care-app .paper-panel h2{line-height:1.4;text-wrap:balance}
+.shell .main .panel .btn,.shell .main .toolbar .btn{min-height:44px;border-radius:13px}
+.shell .main .settings-grid .field{color:#543a72;font-weight:600;gap:7px}
+.shell #settings-form :is(input[type=number],select),#care-app .goal-controls :is(input,select){
+ font-size:16px;font-weight:500;box-sizing:border-box;color:#412c63;
+ border:1px solid #dfd5ee;background:#fbf9ff;border-radius:12px;min-height:46px
+}
+.shell #settings-form :is(.check,.help label){cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px}
+.shell #settings-form input[type=checkbox]{accent-color:#7545b8;width:20px;height:20px;flex:none;margin:0}
+.shell .main footer,#care-app .care-content>footer{font-size:13px;line-height:1.65}
+.shell .nav button{min-height:46px}
+.shell .main .word-face:has(.cx-flag){padding-top:64px}
+:is(.shell,#care-app) :is(.view-picker,.nav) button{touch-action:manipulation}
+#care-app .care-page .view-picker,.shell .main .view-picker{box-shadow:0 4px 14px -8px #48296d59}
+:is(.shell,#care-app) :is(.care-shortcuts,.paper-panel,.care-word-goal,.daily-card){scroll-margin-top:125px}
+#care-app .care-content :is(.paper-panel,.daily-card) :is(input:not([type=radio],[type=checkbox],[type=file],[type=range]),textarea,select){font-size:16px;line-height:1.5}
+#care-app .care-content :is(.paper-panel,.daily-card) summary{cursor:pointer;line-height:1.55}
+dialog.cx-report .cx-heading{padding-bottom:10px;border-bottom:1px solid var(--folio-rule)}
+dialog.cx-report .cx-close{width:44px;height:44px;border-radius:50%}
+dialog.cx-report .cx-tabs{padding:4px;border-radius:14px;background:#f3edfb;gap:3px}
+dialog.cx-report .cx-tabs button:not([aria-pressed=true]){background:transparent;color:#624c7a;border-color:transparent}
+dialog.cx-report .cx-tabs button[aria-pressed=true]{color:#5c3697;background:white;box-shadow:0 2px 6px #40206014}
+dialog.cx-report .cx-ticket{padding-inline:4px;gap:10px}
+dialog.cx-report .cx-ticket summary{line-height:1.6;padding-block:8px;overflow-wrap:anywhere}
+dialog.cx-report .cx-ticket input[type=file]{max-width:100%}
+dialog.cx-report .cx-ticket input::file-selector-button{background:#f5effd;border:1px solid #e6d8f8;padding:9px 12px;color:#613c93;border-radius:12px;cursor:pointer}
+@media(max-width:380px){dialog.cx-report .cx-tabs button{font-size:13px;padding-inline:2px}}
+.shell .nav button.active .nav-icon svg{stroke-width:2.1}
+@media(min-width:961px){
+ .shell .sidebar .nav button{border-radius:14px;font-size:15px}
+ .shell .sidebar .nav button:not(.active) .nav-icon{color:#8061a5}
+ .shell .sidebar .nav .nav-icon{display:grid;place-items:center;width:28px;height:28px}
+ .shell .sidebar .nav .active .nav-icon{background:#ffffff20;border-radius:9px}
+}
+#care-app .care-word-goal strong{font-size:18px}
+#care-app .care-word-goal p{font-size:14px;font-variant-numeric:tabular-nums}
+#care-app .goal-steps:not([hidden]) button{min-height:44px;font-weight:600;color:#5c3894}
+#care-app .care-word-goal [type=submit]{box-shadow:0 3px 9px #6039a51a;min-height:46px}
+#care-app .today-strip strong{font-variant-numeric:tabular-nums;line-height:1.25}
+#care-app .today-strip small{font:500 14px/1.4 system-ui;margin-left:4px}
+#care-app .today-strip em{font-size:13px}
+#care-app .care-word-goal small{color:#726184}
+#care-app .care-word-goal :is(button,select){cursor:pointer}
+@media(min-width:961px){
+ #care-app .care-page[data-view=overview] .care-word-goal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:center;padding:22px 26px}
+ #care-app .care-word-goal .goal-controls{margin:0}
+ #care-app .care-word-goal .goal-steps{grid-column:2;grid-row:2;justify-self:end;max-width:none}
+ #care-app .care-word-goal small{grid-column:1;grid-row:2;margin:0;max-width:31em}
+ #care-app .care-word-goal output:not(:empty){grid-column:1/-1;margin:0}
+ #care-app .care-word-goal output:empty{display:none}
+}
+@media(max-width:600px){
+ #care-app .care-word-goal{padding:16px}
+ #care-app .goal-controls{display:grid;grid-template-columns:1.2fr 1fr;gap:10px 8px}
+ #care-app .goal-controls label{display:flex;flex-wrap:nowrap;gap:5px;font-size:14px}
+ #care-app .goal-controls input{min-width:0;width:0;flex:1;padding:0 3px}
+ #care-app .goal-controls select{min-width:0;width:100%;padding:0 4px}
+ #care-app .goal-controls [type=submit]{grid-column:1/-1}
+ #care-app .goal-steps:not([hidden]){max-width:none}
+ .shell .main .panel h2{font-size:19px}
+ .shell .main .toolbar .btn{padding-inline:12px;font-size:14px}
+ .shell .main .nav button .nav-short{font-size:13px}
+ .shell .main :is(textarea,input:not([type=checkbox],[type=radio]),select),#care-app :is(textarea,input:not([type=checkbox],[type=radio]),select){font-size:16px}
+}
+[data-listening-module] .dictation .dictation-audio button{border-radius:16px;font-weight:600;min-height:48px}
+[data-listening-module] .dictation-audio button.play-big{box-shadow:0 5px 12px -6px #51307190}
+[data-listening-module] .dictation .spell-form .spell-input{font-size:18px;letter-spacing:.02em;border-radius:14px;background:#fcfaff;color:#392254;border:1px solid #cebce8}
+[data-listening-module] .spell-form .spell-input:focus-visible{outline-offset:2px;outline:3px solid #a884d4}
+@media(hover:hover){
+ #care-app .goal-controls button:enabled:hover,.shell .main .btn.primary:enabled:hover{filter:brightness(1.06)}
+}
+@media(prefers-reduced-motion:reduce){
+ :is(.shell,#care-app,dialog.duo-sheet) :is(button,a,.care-sketch){transition:none!important;animation:none!important}
 }

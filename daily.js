@@ -486,6 +486,37 @@
       if(force||(!mode&&month&&!document.hidden&&section.isConnected))load(month===today.slice(0,7)||!month?'current':month,{quiet:!force});
     },suspend(){++monthGeneration;++dayGeneration;mode=null;}};
   }
+  // Reuse the original controls (and their handlers), including the report manager.
+  const shortcuts={
+    '复习节奏':['调整记忆间隔','#bc8037','#fff0d6','<circle cx="24" cy="24" r="16" fill="white"/><path d="M24 13v12l8 4M15 4l-9 8M33 4l9 8M14 37l-4 5M34 37l4 5"/>'],
+    '今天的小事':['一起留下的片段','#9363ca','#efe3fc',
+      '<g transform="rotate(-9 24 24)"><rect x="10" y="10" width="26" height="31" rx="5" fill="#c0a0ed"/><rect x="13" y="7" width="25" height="31" rx="4" fill="white"/><path d="M18 7v31M23 28h10m-10 4h6"/><path fill="#ffce69" stroke="#d79543" d="m28 12 2 4 4 1-3 3 .6 4-3.6-2-4 2 .8-4-3-3 4-1Z"/></g>'],
+    '词汇收藏夹':['重温彼此的词卡','#348c89','#dcf4ef',
+      '<rect x="12" y="9" width="26" height="31" rx="4" transform="rotate(12 25 24)" fill="#93d8ca"/><g transform="rotate(-7 21 24)"><rect x="8" y="7" width="26" height="32" rx="4" fill="white"/><path d="M14 26h14m-14 5h9"/><path d="M15 21l3.5-8 3.5 8m-5.5-3h4"/><path d="M25 7v12l3.5-3 3.5 3V7Z" fill="#75ccbc"/></g>'],
+    '双人胶囊':['写给未来的我们','#cc668e','#fce4ee',
+      '<g transform="rotate(-9 24 24)"><rect x="6" y="14" width="35" height="24" rx="5" fill="white"/><path d="m7 35 13-11h7l13 11" fill="#ffe9ee"/><path d="m7 16 16 12 17-12" fill="#ffcedf"/><path d="M24 31c-12-7-3-12 0-8 4-4 11 1 0 8Z" fill="#ee8cab"/></g><path d="m34 3 1.7 4.3L40 9l-4.3 1.7L34 15l-1.7-4.3L28 9l4.3-1.7Z" fill="#ffd47d" stroke="#db9f4b"/>'],
+    '词卡纠错 · 查看反馈':['查看发音反馈','#bc8037','#fff0d6',
+      '<rect x="8" y="8" width="25" height="32" rx="4" fill="white"/><path d="M14 15h13m-13 6h8m-8 12h4"/><path d="m21 33 2-7 15-16q2-2 4 0l2 2q2 2 0 4L28 32Z" fill="#ffcf77"/><path d="m35 13 6 6M23 26l5 6M21 33l3-1-2-2Z"/>']
+  };
+  function decorateShortcuts(bar,reports){
+    if(!bar)return;
+    bar.classList.add('care-shortcuts');
+    bar.setAttribute('role','group');
+    bar.setAttribute('aria-label','快捷入口');
+    for(const btn of bar.children){
+      const label=btn.textContent,meta=shortcuts[label];
+      if(!meta)continue;
+      const [hint,ink,tint,art]=meta;
+      btn.style.setProperty('--accent',ink);
+      btn.style.setProperty('--tint',tint);
+      const icon=node('span'),copy=node('span'),sub=node('small',hint);
+      icon.className='care-sketch';icon.setAttribute('aria-hidden','true');
+      icon.innerHTML='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+art+'</svg>';
+      sub.setAttribute('aria-hidden','true');
+      copy.append(node('strong',btn===reports?'词卡纠错':label),sub);
+      btn.replaceChildren(icon,copy);
+    }
+  }
   if (care) {
     let davidCalendar;
     let davidPanel,davidAuth,davidDay='',davidSaved=null,lastTouch=-Infinity,beatBusy=false;
@@ -697,9 +728,15 @@
     }
     window.addEventListener('lynn-care-rendered',mountCare);
     function addShelf(){
-      const after=document.querySelector('.care-content .review-reports')||document.querySelector('.care-content .care-portals');
-      if(!after||!window.Duo||after.parentNode.querySelector('.duo-bar'))return;
-      after.after(Duo.mount(after.parentNode));
+      const host=document.querySelector('.care-content');
+      if(!host||!window.Duo||host.querySelector('.duo-bar'))return;
+      const reports=host.querySelector('.review-reports');
+      const anchor=reports||host.querySelector('.care-portals');
+      if(!anchor)return;
+      const bar=Duo.mount(host);
+      anchor.after(bar);
+      if(reports)bar.append(reports);
+      decorateShortcuts(bar,reports);
     }
     window.addEventListener('lynn-care-rendered',addShelf);addShelf();
     // The overview may already be present on a fast response before this deferred file runs.
@@ -792,7 +829,7 @@
       finally{loading=false;}
     };
     detail.addEventListener('toggle',()=>{if(detail.open)void box.updateWords(true);});
-    box.append(study,davidCareComposer());window.Duo?.mount(box);
+    box.append(study,davidCareComposer());decorateShortcuts(window.Duo?.mount(box));
     return box;
   }
   function showDavidPresence(card,info){

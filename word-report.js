@@ -83,7 +83,16 @@
    async function load(closed,page=0){
      const n=++serial;clearPlayers();rows.textContent='正在读取…';
      stopCurrent();batch.replaceChildren();
-     tabs.replaceChildren(...Object.entries(modes).map(([key,s])=>btn((key===stage?'● ':'')+s,()=>{stage=key;load(key==='done');})));
+     if(!tabs.childElementCount){
+       tabs.setAttribute('role','group');
+       tabs.setAttribute('aria-label','反馈状态');
+       for(const [key,label] of Object.entries(modes)){
+         const tab=btn(label,()=>{stage=key;load(key==='done');});
+         tab.dataset.stage=key;
+         tabs.append(tab);
+       }
+     }
+     for(const tab of tabs.children)tab.setAttribute('aria-pressed',String(tab.dataset.stage===stage));
      try{
        const data=await request('?page='+page+'&closed='+Number(closed)+'&stage='+stage);
        if(!root.isConnected||n!==serial)return;
