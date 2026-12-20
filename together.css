@@ -102,4 +102,10 @@ button[data-gift]:before{content:"";display:inline-block;vertical-align:-2px;wid
 .glass-alert button{min-height:44px;min-width:44px;border:0;background:transparent;color:#513976;font-family:inherit;font-size:15px;font-weight:600;line-height:1.5;cursor:pointer;border-radius:12px}
 .glass-alert button:first-child{flex:1;text-align:left;padding:8px 10px;white-space:normal}
 .glass-alert button:last-child{font-size:21px}
+.diary-card,.duo-body .diary-page{background:linear-gradient(120deg,#fff5e8,#f2eaff);color:#483362;border:1px solid #e6d8ed;border-radius:22px;padding:20px;margin:12px 0;min-width:0;overflow-wrap:anywhere}
+.diary-card strong,.diary-page strong{display:block;font-size:clamp(18px,3vw,24px);margin:10px 0}
+.diary-card button{color:#583878;background:#ffffffbc;border:0;padding:10px 14px;min-height:44px;border-radius:16px;font:inherit;cursor:pointer}
+.diary-card button:first-child{float:right;min-width:44px}
+.diary-card small,.duo-body .diary-page small{color:#725686}
+.duo-body .diary-page p{white-space:pre-line;color:#483362;line-height:1.9}
 .glass-alert button:is(:hover,:focus-visible){background:#784bb316}

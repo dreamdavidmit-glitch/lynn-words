@@ -67,8 +67,71 @@
     }
     load(root,'twins',show,focus?.page||0);
   }
+  function diary(initial){
+    const root=modal('我们的今天'),dialog=root.closest('dialog');
+    let seq=0;
+    async function show(day,body){
+      const turn=++seq;
+      root.replaceChildren(node('small','正在翻开日记…'));
+      let data;
+      try{data=await Duo.request('/together?view=diary'+(day?'&day='+encodeURIComponent(day):''),body);}
+      catch{
+        if(seq===turn)root.replaceChildren(node('p','日记暂时没有连上，请重新查看设置。'),button('重新加载',()=>show(day)));
+        return;
+      }
+      if(seq!==turn||!dialog.open)return;
+      const d=data.day;
+      dialog.scrollTop=0;root.replaceChildren(node('small',d+' · 北京时间'));
+      if(data.story){
+        const card=node('article',null,'diary-page');
+        const [head,...lines]=data.story.split('\n');
+        card.append(node('strong',head),node('p',lines.join('\n').trim()),node('small','DeepSeek 根据当天心情整理 · 仅你们可见'));
+        root.append(card);
+      }else root.append(node('p',data.pending?'这一天的日记暂未生成成功。':'这一天没有日记。没有写下心情的日子，就留白吧。'));
+      const nav=node('div',null,'duo-row');
+      if(data.prev)nav.append(button('‹ 上一篇',()=>show(data.prev)));
+      if(data.next)nav.append(button('下一篇 ›',()=>show(data.next)));
+      const date=node('input');date.type='date';date.max=new Date(Date.parse(data.today)-86400000).toISOString().slice(0,10);
+      date.value=d;date.setAttribute('aria-label','查看往日的日记');
+      date.onchange=()=>{if(date.value&&date.validity.valid)show(date.value);};
+      root.append(nav,date,node('strong','自动写日记'),node('small',!data.configured?'服务还未配置，暂不生成。':data.both?'双方已开启 · 每天 00:05 整理前一天':data.mine?'你已同意，等待对方开启。':'尚未同意 · 默认关闭'));
+      root.append(node('p','双方都开启后，才把此后写下的心情与文字发给 DeepSeek。Lynn 取当天最近 6 条，David 取当日记录，每条最多 1200 字。只有一人写也会生成，日记保存在小窝，双方都能读。不开启聊天、照片或胶囊内容的读取。'));
+      if(data.mine)root.append(button('停止后续生成',()=>show(d,{allow:false})),node('small','停止后保留已写好的日记。'));
+      else if(data.configured)root.append(button('同意并开启我的心情总结',()=>show(d,{allow:true}),true));
+    }
+    show(initial);
+  }
+  let lastCheck=0,dates,loading=false,slot;
+  function memory(host){
+    slot=host;
+    if(!host?.isConnected||document.hidden)return;
+    if(!loading&&Date.now()-lastCheck>300000){
+      loading=true;lastCheck=Date.now();
+      Duo.request('/together?view=diary&home=1').then(r=>{dates=r;memory(slot);})
+        .catch(()=>{lastCheck=Date.now()-240000;}).finally(()=>{loading=false;});
+    }
+    if(!dates)return;
+    const day=[dates.prior,dates.yesterday].find(d=>d&&dates.dates.includes(d));
+    const existing=host.querySelector('.diary-card');
+    if(!day){existing?.remove();return;}
+    const key='diary:'+dates.who+':'+dates.today+':'+day;
+    try{if(localStorage.getItem(key)){existing?.remove();return;}}catch{}
+    if(existing?.dataset.day===day)return;
+    existing?.remove();
+    const card=node('section',null,'diary-card'),year=day===dates.prior;
+    card.dataset.day=day;
+    const close=button('×',()=>{card.remove();try{localStorage.setItem(key,'1');}catch{}});
+    close.setAttribute('aria-label','今天不再显示日记卡片');
+    card.append(close,node('small',day+'　·　OUR LITTLE STORY'),node('strong',year?'还记得一年前的今天吗？':'昨天的故事已经写好了'),
+      button(year?'重新看看那一天 →':'翻开昨天的日记 →',()=>diary(day)));
+    host.prepend(card);
+  }
+  window.Duo.memory=memory;
+  document.addEventListener('visibilitychange',()=>memory(slot));
+  setInterval(()=>memory(slot),60000);
   function today(){
     const root=modal('今天的小事');
+    const entry=node('div',null,'duo-body');root.before(entry);entry.append(button('我们的今天 · 日记与设置',()=>{root.closest('dialog').close();diary();},true));
     function show(data){
       root.append(node('small',stamp(data.now).slice(0,5)+' · 北京时间 · 只记录你们主动分享的片段'));
       const events={word:'送来了一张词卡',invite:'封存了第一封信',joined:'补上了另一半信',meal:'留了一份餐点',photo:'把一张照片挂上墙'};

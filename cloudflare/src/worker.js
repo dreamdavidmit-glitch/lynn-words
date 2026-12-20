@@ -1,5 +1,6 @@
 import {ingestDraft, draftInbox} from './ai-drafts.js';
 import {together} from './together.js';
+import {writeDiary} from './diary.js';
 import {littleDays} from './little-days.js';
 import {universeRoute} from './universe.js';
 import {kitchenMail} from './kitchen-sharing.js';
@@ -1807,6 +1808,9 @@ async function universeLearning(env,who,today) {
 }
 
 export default {
+  async scheduled(event,env){
+    if(event.cron==='5,20,35 16 * * *')await writeDiary(env,event.scheduledTime);
+  },
   async fetch(request, env) {
     const aiURL = new URL(request.url);
     if (aiURL.pathname === '/ai/v1/drafts') {
@@ -1826,7 +1830,7 @@ export default {
     try {
       if (url.pathname==='/together'||url.pathname==='/word-reports'||url.pathname==='/universe/days'){
         const role=(await verifyToken(env.SESSION_SECRET,bearer(request)))?.role==='david-words'?'words':await roomPhotoOwner(request,env);
-        if(url.pathname==='/together')return await together(request,env.DB,url,role,(data,status)=>json(request,env,data,status));
+        if(url.pathname==='/together')return await together(request,env.DB,url,role,(data,status)=>json(request,env,data,status),!!env.DEEPSEEK_API_KEY);
         return await littleDays(request,env.DB,url,role,(data,status)=>json(request,env,data,status),(id,date)=>universeLearning(env,id,date));
       }
       if (url.pathname.startsWith('/universe/')) {

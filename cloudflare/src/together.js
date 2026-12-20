@@ -1,3 +1,4 @@
+import {diary} from './diary.js';
 import {paired} from './paired.js';
 // Only deliberate two-person actions. Never infer a role from a request field.
 const hour=3600000, day=24*hour;
@@ -40,7 +41,7 @@ async function moments(db,now){
   return {events,souvenirs:total.results[0]};
 }
 
-export async function together(req,db,url,role,reply){
+export async function together(req,db,url,role,reply,configured=false){
   const now=Date.now(),view=url.searchParams.get('view'),who=role==='words'?'david':role;
   const fail=(error,status=400)=>reply({error},status);
   if(!['lynn','david'].includes(who))return fail('请先登录。',401);
@@ -48,6 +49,7 @@ export async function together(req,db,url,role,reply){
   const page=pageOf(url);
   const ok=(o={})=>reply({ok:true,...o,now,who});
   const list=(r,extra={})=>ok({rows:r.results.slice(0,16),page,more:r.results.length>16,...extra});
+  if(view==='diary')return diary(req,db,url,who,now,ok,fail,configured);
   if(view==='paired')return paired(req,db,url,who,now,page,ok,fail);
   if(req.method==='GET'){
     if(view==='today'){

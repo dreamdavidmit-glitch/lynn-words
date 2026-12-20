@@ -44,5 +44,5 @@ export function fixture(){
     if(body!=null&&!ArrayBuffer.isView(body)){headers.set('Content-Type','application/json');body=JSON.stringify(body);}
     return worker.fetch(new Request('http://localhost/'+path,{method,headers,body}),env);
   }
-  return {db,call};
+  return {db,call,env};
 }

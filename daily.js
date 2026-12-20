@@ -733,6 +733,7 @@
       const reports=host.querySelector('.review-reports');
       const anchor=reports||host.querySelector('.care-portals');
       if(!anchor)return;
+      Duo.memory?.(host);
       const bar=Duo.mount(host);
       anchor.after(bar);
       if(reports)bar.append(reports);
@@ -1034,6 +1035,7 @@
     if (!target) return;
     panel=mount();
     if (!panel.isConnected) target.after(panel);
+    window.Duo?.memory?.(panel);
     renderData();
     if (!data && !lastError) load();
   }

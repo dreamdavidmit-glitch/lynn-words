@@ -4,6 +4,7 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-11-04",
   "workers_dev": true,
+  "triggers": {"crons":["5,20,35 16 * * *"]},
   "observability": {
     "enabled": true,
     "logs": {"enabled": true, "head_sampling_rate": 1},
