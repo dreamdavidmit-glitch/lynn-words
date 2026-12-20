@@ -2,6 +2,7 @@ import {gradeItem,plan,due,when} from './schedule.js';
 import {question,hint,speak,stopAudio} from './coach.js?v=ap7';
 import {units} from './ap7.js';
 import {cards,daily,specials,bj} from './daily-formulas.js';
+import {formula,templates} from './notation.js?v=1';
 import {matches} from './check.js';
 import {publish} from './share.js?v=12';
 const storage='lynn:david:math:v1';
@@ -12,7 +13,8 @@ const catalog=order.map(unit=>({
   list:cards.filter(c=>c.unit===unit)
 }));
 const source=c=>(c.voice?'老师公式表':'原笔记')+'第 '+c.page+' 页';
-const defaults=['−','(',')','/','^','²','√','π','sin','cos','tan','sec','csc','cot','ln','′'];
+const oldKeys='− ( ) / ^ ² √ π sin cos tan sec csc cot ln ′';
+const defaults='1 + x ² − ( ) / ^ √ sin cos tan sec csc cot ln π 2 ′'.split(' ');
 const dialog=document.createElement('dialog');
 dialog.className='formula';
 dialog.setAttribute('aria-label','背数学');
@@ -59,7 +61,12 @@ async function sync(action='auto'){
   if(busy){pending=true;return;}
   busy=true;notice='';sharing();persist();
   try{await publish(state,summary(),day(),action);}
-  catch(e){notice='同步失败 · '+e.message;}
+  catch(e){
+    if(e.status===409){
+      notice=action==='off'?'停止分享未成功。数学手记有更新，请先核对云端版本。':
+        '数学统计未同步：云端版本有变化。请回首页核对分享状态，本次作答按本机记录。';
+    }else notice='数学统计暂未同步 · '+e.message;
+  }
   finally{
     busy=false;sharing();persist();
     if(pending){pending=false;sync();}
@@ -191,7 +198,8 @@ function run(){
   root.append(meter,el('small',c.group+'　·　'+source(c)));
   persist();
   if(!learn){dictate(root,c,r);return;}
-  const paper=el('div',null,'fm-paper'),answer=el('h2',c.answer),cue=el('p',hint(c));
+  const paper=el('div',null,'fm-paper'),answer=el('h2'),cue=el('p',hint(c));
+  answer.append(formula(c.answer));
   const recall=button('遮住答案，试着背',()=>{
     const hide=!answer.hidden;
     answer.hidden=cue.hidden=hide;
@@ -232,7 +240,7 @@ function review(){
     section.append(el('summary',group+'　·　'+list.length+' 题'));
     for(const card of list){
       const row=el('div');
-      row.append(bilingual(card),el('small',card.question),el('strong',card.answer),el('small',hint(card)+' · '+source(card)));
+      row.append(bilingual(card),el('small',card.question),formula(card.answer),el('small',hint(card)+' · '+source(card)));
       if(card.id==='dc')row.append(el('small','也等于 1 − 2sin²x 或 2cos²x − 1'));
       section.append(row);
     }
@@ -249,7 +257,7 @@ function keyboard(root,input){
       const b=button(k,()=>{
         if(input.value.length-input.selectionEnd+input.selectionStart+k.length>input.maxLength)return;
         input.setRangeText(k,input.selectionStart,input.selectionEnd,'end');
-        input.focus();
+        input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();
       });
       b.onmousedown=e=>e.preventDefault();
       pad.append(b);
@@ -269,7 +277,7 @@ function keyboard(root,input){
 function dictate(root,card,r){
   const input=el('input'),feedback=el('div',null,'fm-result'),actions=el('div',null,'fm-actions');
   feedback.role='status';input.maxLength=128;input.spellcheck=false;input.autocapitalize='off';input.autocomplete='off';
-  input.placeholder='写下答案';input.setAttribute('aria-label','默写答案');
+  input.setAttribute('aria-label','默写答案');
   const prompt=bilingual(card),audio=el('div',null,'fm-audio'),note=el('small');
   const show=button('看题',()=>{prompt.hidden=!prompt.hidden;show.textContent=prompt.hidden?'看题':'隐藏题目';});
   function play(){
@@ -288,14 +296,26 @@ function dictate(root,card,r){
   }
   const repeat=button('▶ 重听',play);
   audio.append(repeat,show,mode);
-  root.append(audio,note,prompt,input);
+  const preview=el('div',null,'fm-preview');
+  const tools=templates(input,button,preview);
+  input.placeholder='写下答案，或点下方符号';
+  root.append(audio,note,prompt,preview,input,tools);
+  input.addEventListener('input',()=>{feedback.textContent='';});
   configure();keyboard(root,input);
   root.append(feedback,actions,status);
   let graded=false;
   function grade(reveal){
     if(graded||!auth())return;
     if(!reveal&&!input.value.trim()){input.focus();feedback.textContent='先写下答案，再核对。';return;}
-    graded=true;input.readOnly=true;
+    if(!reveal&&/\(\s*\)/.test(input.value)){
+      feedback.textContent='括号里还是空的，请填完再核对。';
+      const pos=input.value.search(/\(\s*\)/)+1;input.focus();input.setSelectionRange(pos,pos);return;
+    }
+    if(!reveal&&input.value.includes('□')){
+      feedback.textContent='还有空格没填。点「下一格」继续。';
+      const slot=input.value.indexOf('□');input.focus();input.setSelectionRange(slot,slot+1);return;
+    }
+    graded=true;input.remove();preview.remove();tools.remove();
     stopAudio();audio.remove();note.remove();prompt.hidden=false;
     root.querySelectorAll('.fm-pad,details').forEach(n=>n.remove());
     const ok=!reveal&&matches(card,input.value);
@@ -307,9 +327,21 @@ function dictate(root,card,r){
     const last=++r.index===r.ids.length;
     if(last)state.round=null;
     persist();sync();
-    feedback.replaceChildren(el('strong',ok?'答对了':reveal?'再记一遍':'对照一下参考式'),el('h3',card.answer));
+    const compare=el('div',null,'fm-compare');
+    function example(label,expr,correct){
+      const cell=el('div',null,correct?'fm-key':'fm-mine');
+      cell.append(el('small',label),formula(expr));compare.append(cell);
+    }
+    if(!reveal&&!ok)example('你的答案',input.value,false);
+    example(ok?'答对了 · 你的答案':'参考答案',ok?input.value:card.answer,true);
+    feedback.replaceChildren(compare);
     if(!ok){
-      feedback.append(el('p',hint(card)));
+      const parts=input.value.split(/[÷/]/);
+      const grouped=parts.length===2&&/[+−-]/.test(parts[1])&&parts[0]+'/('+parts[1]+')';
+      const near=grouped&&matches(card,grouped);
+      if(!reveal&&near){
+        feedback.append(el('strong','分母少了括号'),el('p','横线外的项不属于分母。把整个 '+parts[1]+' 放在横线下，或输入 '+grouped+'。'));
+      }else feedback.append(el('p',hint(card)));
       if(card.aliases.length)feedback.append(el('p','也接受 '+card.aliases.join(' 或 ')));
     }
     feedback.append(el('small','下次复习 · '+when(due(stat(card)))));
@@ -344,6 +376,7 @@ export function prepareMath(checked){
   if(!busy){
     try{state=JSON.parse(localStorage.getItem(storage));}catch{}
     state||={keys:[...defaults],items:{},today:{},shared:0};
+    if(state.keys?.join(' ')===oldKeys)state.keys=[...defaults];
   }
   sync();
 }
