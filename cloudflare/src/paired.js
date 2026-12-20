@@ -8,6 +8,13 @@ export async function paired(req,db,url,who,now,page,ok,fail){
   const conflict=()=>fail('状态已变化，请返回胶囊重新查看。',409);
   if(req.method==='GET'){
     const id=url.searchParams.get('id');
+    if(url.searchParams.get('alerts')==='1'){
+      const {results}=await db.prepare(`SELECT id,sender,accepted,opens,david_seal,lynn_seal
+        FROM paired_capsules WHERE declined IS NULL AND reveal IS NULL
+        AND (opens>? OR (david_seal IS NOT NULL AND lynn_seal IS NOT NULL))
+        AND (sender<>? OR accepted IS NOT NULL) ORDER BY created DESC,id`).bind(now,who).all();
+      return ok({alerts:results});
+    }
     if(!id){
       const {results}=await db.prepare('SELECT '+meta+' FROM paired_capsules ORDER BY created DESC,id LIMIT 17 OFFSET ?').bind(page*16).all();
       return ok({page,rows:results.slice(0,16),more:results.length>16});

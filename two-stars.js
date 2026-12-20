@@ -118,7 +118,91 @@
     if(!both(r))return r[who+'_seal']?'等另一封信':'轮到你写信了';
     return now>=r.opens?'到时间了，一起打开吧':'两封信已封存';
   }
-  function paired(focus){
+  // Only non-sensitive event identifiers are kept locally, separately for each account.
+  function capsuleAlerts(){
+    const care=!!document.getElementById('care-app'),who=care?'david':'lynn';
+    const other=care?'lynn':'david',key='duo:alerts:1:'+who;
+    const active=()=>{
+      try{return !!Duo.request&&(care?!!sessionStorage.getItem('lynn:careAdminToken'):!!window.LynnSync?.connected());}
+      catch{return false;}
+    };
+    const read=()=>{try{return new Set(JSON.parse(localStorage.getItem(key)||'[]'));}catch{return new Set();}};
+    const seen=read();
+    const box=node('aside',null,'glass-alert'),go=button('',()=>{}),dismiss=button('×',()=>{});
+    box.hidden=true;box.setAttribute('aria-live','polite');
+    dismiss.setAttribute('aria-label','知道了，收起这条提醒');
+    box.append(go,dismiss);document.body.append(box);
+    let rows=[],offset=0,busy=false,next=0,alarm;
+    function remember(ids){
+      for(const id of read())seen.add(id);
+      for(const id of ids)seen.add(id);
+      try{localStorage.setItem(key,JSON.stringify([...seen].slice(-800)));}catch{}
+    }
+    function render(){
+      clearTimeout(alarm);
+      if(document.hidden||!active()){
+        box.hidden=true;rows=[];next=0;return;
+      }
+      const now=Date.now()+offset,events=[];
+      let wake=Infinity;
+      for(const r of rows){
+        const due=now>=r.opens;
+        if(!due)wake=Math.min(wake,r.opens-now);
+        if(due&&!both(r))continue;
+        const ids=[],texts=[];
+        function add(kind,text){
+          const id=r.id+':'+kind;
+          if(!seen.has(id)){ids.push(id);texts.push(text);}
+        }
+        if(!r.accepted&&r.sender!==who)add('invite',name(other)+' 邀请你一起写信');
+        if(r.accepted&&r.sender===who)add('accept',name(other)+' 接受了你的邀请');
+        if(r[other+'_seal'])add('seal',name(other)+' 已封存信件');
+        if(due)add('due','到时间了，一起拆信吧');
+        if(ids.length)events.push({id:r.id,ids,text:texts.join(' · '),due});
+      }
+      if(wake<60000)alarm=setTimeout(render,Math.max(20,wake+5));
+      const item=events.find(e=>e.due)||events[0];
+      box.hidden=!item||!!document.querySelector('dialog[open],:fullscreen')||
+        !!document.activeElement?.matches('textarea,input,[contenteditable=true]');
+      if(box.hidden)return;
+      const label='双人胶囊'+(events.length>1?'（'+events.length+'）':'')+' · '+item.text+' ›';
+      if(go.textContent!==label)go.textContent=label;
+      dismiss.onclick=()=>{remember(item.ids);render();};
+      go.onclick=()=>{if(active()){paired(null,item.id);box.hidden=true;}};
+    }
+    async function poll(){
+      render();
+      if(document.hidden||!active()||busy||Date.now()<next)return;
+      busy=true;next=Date.now()+30000;
+      try{
+        const data=await Duo.request('/together?view=paired&alerts=1');
+        if(data.who!==who||!Array.isArray(data.alerts))return;
+        rows=data.alerts;offset=data.now-Date.now();render();
+      }catch{next=Date.now()+15000;}finally{busy=false;}
+    }
+    function resume(){next=0;poll();}
+    document.addEventListener('visibilitychange',resume);
+    window.addEventListener('online',resume);
+    window.addEventListener('pageshow',resume);
+    window.addEventListener('storage',e=>{if(e.key===key){for(const id of read())seen.add(id);render();}});
+    document.addEventListener('close',e=>{
+      if(e.target.querySelector?.('.paired'))next=0;
+    },true);
+    document.addEventListener('focusin',render);
+    setInterval(poll,1500);
+    return (r,now)=>{
+      const ids=[];
+      if(r.sender!==who)ids.push(r.id+':invite');
+      if(r.sender===who&&r.accepted)ids.push(r.id+':accept');
+      if(r[other+'_seal'])ids.push(r.id+':seal');
+      if(both(r)&&now>=r.opens)ids.push(r.id+':due');
+      if(!document.hidden&&ids.some(id=>!seen.has(id)))remember(ids);
+      rows=rows.filter(x=>x.id!==r.id);
+      render();
+    };
+  }
+  const acknowledge=capsuleAlerts();
+  function paired(focus,target){
     if(focus?.id)return twins(focus);
     const root=modal('双人时间胶囊'),dialog=root.closest('dialog');
     root.classList.add('paired');
@@ -222,6 +306,7 @@
       try{data=await read();}catch(e){hint.textContent=e.message;return;}
       if(seq!==generation)return;
       const {row:r,who,now}=data,other=who==='lynn'?'david':'lynn';
+      acknowledge(r,now);
       const offset=now-Date.now(),stage=node('div',null,'glass-stage'),clock=node('output');
       stage.dataset.theme=r.theme;
       const note=node('span',label(r,who,now));stage.append(note);
@@ -271,7 +356,7 @@
       next=now+(due?1000:Math.min(12000,r.opens-now));
       timer=setInterval(tick,250);tick();
     }
-    list();
+    if(target)detail(target);else list();
   }
   Object.assign(window.Duo,{twins:paired,today});
 })();

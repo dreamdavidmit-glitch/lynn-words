@@ -24,6 +24,10 @@ test('paired: private drafts, both seals, concurrent readiness lease and server 
     const act=(role,action,extra={},status=200)=>api(role,'paired',{id:key,action,...extra},status);
     await api(null,'paired',null,401);await api('david-words','paired',null,403);
     await api('care','paired',invite);
+    const alerts=async role=>(await api(role,'paired&alerts=1')).alerts;
+    a.equal((await alerts('care')).length,0);
+    a.equal((await alerts('user'))[0].id,key);
+    a.doesNotMatch(JSON.stringify(await alerts('user')),/hello|spring/);
     a.equal((await api('user',view)).row.sender,'david');
     const msg={body:'PRIVATE',photo:'',mood:'test',rev:0};
     await act('care','accept',{},409);await act('care','seal',msg,409);
@@ -35,9 +39,15 @@ test('paired: private drafts, both seals, concurrent readiness lease and server 
     a.equal((await api('user','today')).souvenirs.glass.lynn_seal,null);
     await act('user','seal',{...msg,body:'SECOND'});
     await act('care','ready',{},409);t+=71000;
+    for(const role of ['user','care']){
+      const [r]=await alerts(role);
+      a.ok(r.accepted&&r.david_seal&&r.lynn_seal&&r.opens<=t);
+      a.doesNotMatch(JSON.stringify(r),/PRIVATE|SECOND/);
+    }
     await act('care','ready');t+=61000;
     await act('user','ready');a.equal((await api('user',view)).row.reveal,null);
     await act('care','ready');await act('care','ready',{},409);
+    a.equal((await alerts('care')).length,0);
     t+=3999;
     for(const who of ['care','user'])for(const path of [view,view+'&status=1','paired','today','twins']){
       a.doesNotMatch(JSON.stringify(await api(who,path)),/PRIVATE|SECOND/);
