@@ -50,6 +50,6 @@ node tools/lynn-draft.mjs draw meteor .\meteor.json
 node tools/lynn-draft.mjs draw from .\custom.json .\drawing.json
 ```
 
-`draw` 不联网、无需密钥，只新建本机文件、不覆盖旧画稿。自定义 JSON 形如 `{"format":"lynn-board-drawing","version":1,"strokes":[{"color":0,"points":[100,100,400,400]}]}`。坐标为归一化整数 0–1023，按 x,y 排列；颜色 0 紫、1 蓝、2 玫瑰、3 绿。每幅最多八笔，只接受线段坐标，不接受 HTML、SVG 脚本或网址。
+`draw` 不联网、无需密钥，只新建本机文件、不覆盖旧画稿。自定义 JSON 形如 `{"format":"lynn-board-drawing","version":1,"strokes":[{"color":0,"points":[100,100,400,400]}]}`。坐标为归一化整数 0–1023，按 x,y 排列；颜色 0 紫、1 蓝、2 玫瑰、3 绿。每幅 1–180 笔，每笔最多 128 个坐标点，文件最多 1 MB。字母之间请抬笔分段；每段单独写成一个 stroke，不用连线凑笔数，只接受线段坐标，不接受 HTML、SVG 脚本或网址。
 
 用 David 的房间进入走廊白板，点「导入 CLI 画稿」选文件。预览只在本机白板对话框出现，关闭或取消不提交。想共享时再点「贴到共享白板」并确认；这一操作使用房间自己的已登录同步，不给 CLI 增加白板写权限。

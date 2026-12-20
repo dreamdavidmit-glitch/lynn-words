@@ -1,15 +1,15 @@
 const format='lynn-board-drawing';
-export const drawingLimit=16384;
-const maxStrokes=8, maxCoordinates=256;
+export const drawingLimit=1024*1024;
+const maxStrokes=180, maxCoordinates=256;
 const exact=(value,keys)=>value && typeof value==='object' && !Array.isArray(value) &&
   Object.keys(value).sort().join(',')===keys;
 export function parseDrawing(text){
-  if(typeof text!=='string' || new TextEncoder().encode(text).length>drawingLimit) throw new Error('画稿太大，最多 16 KB。');
+  if(typeof text!=='string' || new TextEncoder().encode(text).length>drawingLimit) throw new Error('画稿太大，最多 1 MB。');
   let value;
   try { value=JSON.parse(text); } catch { throw new Error('不是有效的白板画稿 JSON。'); }
   if(!exact(value,'format,strokes,version')||value.format!==format||value.version!==1||
     !Array.isArray(value.strokes)||!value.strokes.length||value.strokes.length>maxStrokes)
-    throw new Error('画稿需使用版本 1，且包含 1–8 笔。');
+    throw new Error('画稿需使用版本 1，且包含 1–180 笔。');
   const strokes=value.strokes.map(s=>{
     if(!exact(s,'color,points')||!Number.isInteger(s.color)||s.color<0||s.color>3||
       !Array.isArray(s.points)||s.points.length<2||s.points.length>maxCoordinates||s.points.length%2||
@@ -30,8 +30,8 @@ export function meteorDrawing(){
     {color:1,points:[727,330,749,330]}
   ]};
 }
-export function drawingPostAllowed({role,shared,ready,offline,queued,records,strokes}){
+export function drawingPostAllowed({role,shared,ready,offline,queued,records,strokes,capacity=180}){
   return role==='david' && shared===true && ready===true && !offline && queued===0 &&
     Number.isInteger(records) && records>=0 && Number.isInteger(strokes) && strokes>=1 && strokes<=maxStrokes &&
-    records+strokes<=180;
+    records+strokes<=capacity;
 }

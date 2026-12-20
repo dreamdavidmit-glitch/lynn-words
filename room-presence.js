@@ -33,14 +33,26 @@ export function createPreviewRoomExchange(role) {
       localStorage.setItem(key('glass-v1'),JSON.stringify(marks));
     }
     let board=read('hall-board-v1') || [];
+    let drawingAccepted;
+    if(body.drawing){
+      const {id,strokes}=body.drawing;
+      const seen=board.some(m=>m.author===role&&m.id===id+'-0');
+      const removed=new Set(board.filter(m=>m.kind==='erase').map(m=>typeof m.data==='string'?m.author+':'+m.data:m.data.author+':'+m.data.id));
+      drawingAccepted=seen||!board.slice(0,Math.max(0,board.length+strokes.length-360)).some(m=>m.kind!=='erase'&&!removed.has(m.author+':'+m.id));
+      if(!seen&&drawingAccepted){
+        const seq=board.at(-1)?.seq||0;
+        board=board.concat(strokes.map((data,i)=>({id:id+'-'+i,author:role,kind:'stroke',data,seq:seq+i+1}))).slice(-360);
+        localStorage.setItem(key('hall-board-v1'),JSON.stringify(board));
+      }
+    }
     const draft=body.boardWrite;
     const target=typeof draft?.data==='string'?{author:role,id:draft.data}:draft?.data;
     if(draft && !board.some(m=>m.id===draft.id && m.author===role) &&
       (draft.kind!=='erase' || board.some(m=>m.id===target?.id&&m.author===target?.author&&['note','stroke'].includes(m.kind)))){
-      board=[...board,{...draft,author:role,seq:(board.at(-1)?.seq||0)+1}].slice(-180);
+      board=[...board,{...draft,author:role,seq:(board.at(-1)?.seq||0)+1}].slice(-360);
       localStorage.setItem(key('hall-board-v1'),JSON.stringify(board));
     }
-    return {corner,board:board.filter(m=>m.seq>(body.boardSince || 0)),marks:marks.filter(m=>m.seq>(body.glassSince || 0)),seat,peer:active ? {role:peerRole,pose:other.pose,seat:other.seat,gesture:other.gesture,ink:other.ink,cues:other.cues} : null,
+    return {corner,boardCapacity:360,drawingAccepted,board:board.filter(m=>m.seq>(body.boardSince || 0)),marks:marks.filter(m=>m.seq>(body.glassSince || 0)),seat,peer:active ? {role:peerRole,pose:other.pose,seat:other.seat,gesture:other.gesture,ink:other.ink,cues:other.cues} : null,
       doors:Object.fromEntries(roomNames.map(name=>[name,Boolean(read('door:'+name))]))};
   }
   return async (body,{leave=false}={})=>{
@@ -71,14 +83,14 @@ export function mountRoomPresence(exchange,{onPeer,onDoor,onStatus,onSeat,onMark
   if(marks.length)onMarks?.(marks);reportQueue();
   const boardKey=outboxKey && outboxKey+':hall-board';
   const boardWrites=[];
-  let boardSince=0,boardSupported=null;
+  let boardSince=0,boardSupported=null,boardCapacity=0;
   if(boardKey)try{const draft=JSON.parse(sessionStorage.getItem(boardKey));if(Array.isArray(draft))boardWrites.push(...draft);}catch{}
   const saveBoard=()=>{if(boardKey)try{
     if(boardWrites.length)sessionStorage.setItem(boardKey,JSON.stringify(boardWrites));
     else sessionStorage.removeItem(boardKey);
   }catch{}};
-  const reportBoard=()=>onBoardQueue?.(boardWrites.length,failures>0||boardSupported===false,boardSupported===true);
-  if(boardWrites.length)onBoard?.(boardWrites);
+  const reportBoard=()=>onBoardQueue?.(boardWrites.length,failures>0||boardSupported===false,boardSupported===true,boardCapacity,boardWrites.find(m=>m.kind==='drawing')?.data||null);
+  if(boardWrites.length)onBoard?.(boardWrites.filter(m=>m.kind!=='drawing'));
   reportBoard();
   let announced='', left=false;
   function status(label) {
@@ -103,8 +115,9 @@ export function mountRoomPresence(exchange,{onPeer,onDoor,onStatus,onSeat,onMark
     const cornerWrite=cornerPending.values().next().value;
     const cornerRead=!!onCorner && (Date.now()>=nextCorner || !!cornerWrite);
     const requestedSeat=seat, sentMark=marks[0],sentBoard=boardWrites[0],sentSpeech=pendingSpeech;
+    const drawing=sentBoard?.kind==='drawing'?sentBoard.data:undefined;
     try {
-      const result=await exchange({visit,sequence:++sequence,pose,door,seat,glassSince,mark:sentMark,ink,boardSince:onBoard ? boardSince : undefined,boardWrite:sentBoard,cornerRead,cornerWrite,speechRead:!!onSpeech,speech:sentSpeech,cues:cues ? Object.fromEntries(Object.entries(cues).filter(([,c])=>Date.now()-c.start<600000)):null,gesture:Date.now()<gestureUntil ? gesture : null});
+      const result=await exchange({visit,sequence:++sequence,pose,door,seat,glassSince,mark:sentMark,ink,boardSince:onBoard ? boardSince : undefined,drawing,boardWrite:drawing?undefined:sentBoard,cornerRead,cornerWrite,speechRead:!!onSpeech,speech:sentSpeech,cues:cues ? Object.fromEntries(Object.entries(cues).filter(([,c])=>Date.now()-c.start<600000)):null,gesture:Date.now()<gestureUntil ? gesture : null});
       if (stopped) return;
       if (door && pending.get(door.room)===door) pending.delete(door.room);
       if (Array.isArray(result.marks)) {
@@ -121,6 +134,8 @@ export function mountRoomPresence(exchange,{onPeer,onDoor,onStatus,onSeat,onMark
       if(onBoard){
         boardSupported=Array.isArray(result.board);
         if(boardSupported){
+          boardCapacity=result.boardCapacity||180;
+          if(drawing)onBoard([],drawing,result.drawingAccepted===true);
           if(result.board.length){onBoard(result.board);boardSince=Math.max(boardSince,...result.board.map(m=>m.seq));}
           if(sentBoard&&boardWrites[0]===sentBoard){boardWrites.shift();saveBoard();}
         }
@@ -177,6 +192,7 @@ export function mountRoomPresence(exchange,{onPeer,onDoor,onStatus,onSeat,onMark
     previewInk(value){ink=value;},
     setCues(value){cues=value;refresh();},
     setCorner(value){cornerPending.set(value.kind,value);saveCorners();refresh();},
+    retryBoard:reconnect,
     addBoard(value){boardWrites.push(value);saveBoard();reportBoard();refresh();},
     addMark(value){marks.push(value);saveOutbox();reportQueue();refresh();},
     setSeat(value){seat=value;refresh();},

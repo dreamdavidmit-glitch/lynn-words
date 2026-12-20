@@ -1553,7 +1553,12 @@ async function roomLive(request, env, role) {
   const allowed = role==='david' ? await careAuthorized(request,env) : await userAuthorized(request,env);
   if (!allowed) return json(request,env,{error:'请登录后再进入双人房间。'},401);
   let body;
-  try { body=await bodyJSON(request); } catch (_) { return json(request,env,{error:'房间数据无效。'},400); }
+  try {
+    const bytes=Number(request.headers.get('Content-Length')||0);
+    if(bytes>300000)throw Error();
+    body=await request.json();
+    if(bytes>4096&&!body?.drawing)throw Error();
+  } catch (_) { return json(request,env,{error:'房间数据无效。'},400); }
   const {visit,sequence,pose,door,seat,gesture,glassSince,mark,ink,boardSince,boardWrite,cornerRead,cornerWrite,cues,speech,speechRead}=body || {};
   if (typeof visit!=='string' || !/^[A-Za-z0-9-]{12,72}$/.test(visit)) {
     return json(request,env,{error:'无效的房间会话。'},400);
@@ -1570,6 +1575,13 @@ async function roomLive(request, env, role) {
     return json(request,env,{error:'请写 1–90 字的房间气泡。'},400);
   const validMark=m=>['lynn','david'].includes(m?.room) && validId(m.id) && Array.isArray(m.points) &&
     m.points.length<=256 && m.points.length%2===0 && m.points.every(n=>Number.isInteger(n)&&n>=0&&n<=1023);
+  const drawing=body.drawing;
+  if(drawing!=null && (role!=='david'||boardWrite!=null||boardSince==null||
+      !validId(drawing.id)||drawing.id.length>60||!Array.isArray(drawing.strokes)||
+      drawing.strokes.length<1||drawing.strokes.length>180||
+      !drawing.strokes.every(s=>Number.isInteger(s?.color)&&s.color>=0&&s.color<4&&
+        validMark({id:drawing.id,room:'lynn',points:s.points})&&s.points.length>0)))
+    return json(request,env,{error:'无效的白板画稿。'},400);
   const data=boardWrite?.data;
   const boardKind=boardWrite?.kind;
   const eraseTarget=typeof data==='string'?{author:role,id:data}:
@@ -1630,6 +1642,25 @@ async function roomLive(request, env, role) {
     statements.push(env.DB.prepare('INSERT OR IGNORE INTO room_glass_marks(room,mark,points) VALUES(?,?,?)').bind(mark.room,mark.id,JSON.stringify(mark.points)));
     statements.push(env.DB.prepare('DELETE FROM room_glass_marks WHERE room=? AND seq < (SELECT seq FROM room_glass_marks WHERE room=? ORDER BY seq DESC LIMIT 1 OFFSET 47)').bind(mark.room,mark.room));
   }
+  let drawingIndex=-1;
+  if(drawing){
+    // Only authenticated David can submit a drawing. One statement keeps the
+    // board intact if a concurrent post would displace any visible item.
+    const strokes=drawing.strokes.map(({color,points})=>({color,points}));
+    statements.push(env.DB.prepare(`INSERT INTO room_hall_board(client_id,author,kind,data)
+      SELECT ?1 || '-' || j.key,'david','stroke',j.value FROM json_each(?2) j
+      WHERE NOT EXISTS (SELECT 1 FROM room_hall_board WHERE author='david' AND client_id=?1||'-0')
+      AND NOT EXISTS (
+        SELECT 1 FROM (SELECT * FROM room_hall_board ORDER BY seq DESC LIMIT -1 OFFSET ?3) old
+        WHERE old.kind<>'erase' AND NOT EXISTS (
+          SELECT 1 FROM room_hall_board e WHERE e.kind='erase' AND e.seq>old.seq
+          AND coalesce(json_extract(e.data,'$.author'),e.author)=old.author
+          AND coalesce(json_extract(e.data,'$.id'),json_extract(e.data,'$'))=old.client_id
+        )
+      ) ORDER BY j.key`).bind(drawing.id,JSON.stringify(strokes),360-strokes.length));
+    drawingIndex=statements.length;
+    statements.push(env.DB.prepare("SELECT client_id FROM room_hall_board WHERE author='david' AND client_id=?").bind(drawing.id+'-0'));
+  }
   if(boardWrite){
     const stored=JSON.stringify(boardKind==='note'?data.trim():boardKind==='stroke'?{color:data.color,points:data.points}:data);
     if(boardKind==='erase')statements.push(env.DB.prepare(`INSERT OR IGNORE INTO room_hall_board(client_id,author,kind,data)
@@ -1637,8 +1668,10 @@ async function roomLive(request, env, role) {
       .bind(boardWrite.id,role,boardKind,stored,eraseTarget.id,eraseTarget.author));
     else statements.push(env.DB.prepare('INSERT OR IGNORE INTO room_hall_board(client_id,author,kind,data) VALUES(?,?,?,?)')
       .bind(boardWrite.id,role,boardKind,stored));
+  }
+  if(boardWrite||drawing){
     // Keep only the most recent board events. A removed event is always newer than its target.
-    statements.push(env.DB.prepare('DELETE FROM room_hall_board WHERE seq < (SELECT seq FROM room_hall_board ORDER BY seq DESC LIMIT 1 OFFSET 179)'));
+    statements.push(env.DB.prepare('DELETE FROM room_hall_board WHERE seq < (SELECT seq FROM room_hall_board ORDER BY seq DESC LIMIT 1 OFFSET 359)'));
   }
   if(cornerWrite?.kind==='note')statements.push(env.DB.prepare(`INSERT INTO room_corners(author,private_note) VALUES(?,?)
     ON CONFLICT(author) DO UPDATE SET private_note=excluded.private_note`).bind(role,cornerWrite.text));
@@ -1693,7 +1726,7 @@ async function roomLive(request, env, role) {
   const heard=peer&&speechZone(JSON.parse(peer.pose)[0])===speechZone(pose[0])?
     said.find(r=>r.role===peer.role&&r.visit===peer.visit&&r.text):null;
   const bubble=r=>({id:r.id,text:r.text,ttl:Math.max(0,r.sent_at+6000-now)});
-  return json(request,env,{marks,board,corner,speechAck:ack?bubble(ack):undefined,peer:peer ? {
+  return json(request,env,{marks,board,boardCapacity:360,drawingAccepted:drawingIndex<0?undefined:!!results[drawingIndex].results.length,corner,speechAck:ack?bubble(ack):undefined,peer:peer ? {
     role:peer.role,pose:JSON.parse(peer.pose),...(peer.seat ? {seat:peer.seat} : {}),
     ...(peerGesture.kind ? {gesture:peerGesture} : {}),...(peerInk ? {ink:peerInk} : {}),...(peerCues?.dusk ? {cues:{dusk:peerCues.dusk}} : {}),...(heard?{speech:bubble(heard)}:{})
   } : null,doors,seat:own?.seat || null});

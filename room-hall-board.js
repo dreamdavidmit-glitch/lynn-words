@@ -1,6 +1,6 @@
 import * as T from './vendor/three/three.module.min.js';
 import {davidRoomX,hallZ,suiteZone} from './room-suite.js';
-import {parseDrawing,drawingPostAllowed,drawingLimit} from './board-drawing.mjs?v=boarddraw1';
+import {parseDrawing,drawingPostAllowed,drawingLimit} from './board-drawing.mjs?v=boarddraw2';
 
 const centerX=davidRoomX/2, wallZ=hallZ-1.02+.024;
 const colors=['#57416e','#243951','#a7566b','#387963'];
@@ -8,7 +8,7 @@ const label=role=>role==='david'?'David':'Lynn';
 const uid=()=>globalThis.crypto?.randomUUID?.() || 'board-'+Date.now()+'-'+Math.random().toString(36).slice(2);
 const compare=(a,b)=>(a.seq??Infinity)===(b.seq??Infinity)?0:(a.seq??Infinity)-(b.seq??Infinity);
 
-export function mountHallBoard({scene,stage,hud,camera,canvas,box,role,shared,previewOnly=false,send}){
+export function mountHallBoard({scene,stage,hud,camera,canvas,box,role,shared,previewOnly=false,send,retry=()=>{}}){
   const group=new T.Group();group.position.set(centerX,1.64,wallZ);group.scale.set(.88,.88,1);scene.add(group);
   const birch=new T.MeshStandardMaterial({color:0xa17d5e,roughness:.52});
   const trim=new T.MeshStandardMaterial({color:0x5b4e64,roughness:.52});
@@ -28,15 +28,27 @@ export function mountHallBoard({scene,stage,hud,camera,canvas,box,role,shared,pr
   const ink=drawLayer.getContext('2d');
   const records=new Map(), key=(author,id)=>author+':'+id;
   let nearby=false,dialog=null,area=null,notes=null,form=null,undo=null,stat=null,color=0,pointer=null,stroke=null,qty=0,offline=false,ready=false;
+  let pendingDrawing=null,capacity=180,sending=0,receipt="",importError="";
   let layoutFrame=0,draftText='',eraseMode=false,drawingPreview=null,updateDrawing=()=>{};
   const ray=new T.Raycaster(), aim=new T.Vector2();
   function path(ctx,data,w,h){
     if(!data?.points?.length)return;
     const p=data.points,x=i=>p[i]*w/1023,y=i=>p[i]*h/1023;
-    ctx.strokeStyle=ctx.fillStyle=colors[data.color];ctx.lineWidth=3.8;ctx.lineCap=ctx.lineJoin='round';
+    ctx.strokeStyle=ctx.fillStyle=colors[data.color];ctx.lineWidth=3.3;ctx.lineCap=ctx.lineJoin='round';
     ctx.beginPath();
     if(p.length===2){ctx.arc(x(0),y(1),1.9,0,Math.PI*2);ctx.fill();return;}
-    ctx.moveTo(x(0),y(1));for(let i=2;i<p.length;i+=2)ctx.lineTo(x(i),y(i+1));ctx.stroke();
+    ctx.moveTo(x(0),y(1));
+    // Round corners locally, never join separate pen lifts or shift long lines.
+    for(let i=2;i<p.length-2;i+=2){
+      const cx=x(i),cy=y(i+1);
+      const ax=x(i-2)-cx,ay=y(i-1)-cy,bx=x(i+2)-cx,by=y(i+3)-cy;
+      const u=Math.hypot(ax,ay),v=Math.hypot(bx,by);
+      if(!u||!v)continue;
+      const radius=Math.min(6,u*.47,v*.47)*(ax*bx+ay*by>0 ? .42 : 1);
+      ctx.lineTo(cx+ax*radius/u,cy+ay*radius/u);
+      ctx.quadraticCurveTo(cx,cy,cx+bx*radius/v,cy+by*radius/v);
+    }
+    ctx.lineTo(x(p.length-2),y(p.length-1));ctx.stroke();
   }
   function entries(kind){
     const removed=new Set([...records.values()].filter(v=>v.kind==='erase').map(v=>typeof v.data==='string'?key(v.author,v.data):key(v.data?.author,v.data?.id)));
@@ -81,7 +93,8 @@ export function mountHallBoard({scene,stage,hud,camera,canvas,box,role,shared,pr
     }else paper.drawImage(drawLayer,343,186,652,397);
     texture.needsUpdate=true;
     if(area){const c=area.getContext('2d');c.clearRect(0,0,664,390);c.drawImage(drawLayer,0,0);if(stroke)path(c,stroke,664,390);
-      if(drawingPreview){c.save();c.globalAlpha=.63;for(const inkStroke of drawingPreview.strokes)path(c,inkStroke,664,390);c.restore();}
+      const visible=drawingPreview||pendingDrawing;
+      if(visible){c.save();c.globalAlpha=.78;for(const inkStroke of visible.strokes)path(c,inkStroke,664,390);c.restore();}
     }
   }
   function schedulePaint(){if(!layoutFrame)layoutFrame=requestAnimationFrame(paint);}
@@ -101,14 +114,21 @@ export function mountHallBoard({scene,stage,hud,camera,canvas,box,role,shared,pr
     }
     if(undo)undo.disabled=!entries('stroke').some(s=>s.author===role);
   }
-  function accept(incoming){
+  function accept(incoming,drawing,accepted){
+    if(drawing){
+      pendingDrawing=null;
+      if(!accepted)drawingPreview=drawing;
+      receipt=accepted?'已贴好 '+drawing.strokes.length+' 笔。':'白板空间已变化，画稿已退回预览。';
+      updateDrawing();schedulePaint();
+    }
     if(!incoming.length)return;
     for(const v of incoming)records.set(key(v.author??role,v.id),{...v,author:v.author??role});
-    const ordered=[...records.values()].sort(compare).slice(-180);
+    const ordered=[...records.values()].sort(compare).slice(-360);
     records.clear();for(const v of ordered)records.set(key(v.author,v.id),v);
     rebuildInk();schedulePaint();renderNotes();updateDrawing();
   }
-  function queue(count,disconnected,loaded){
+  function queue(count,disconnected,loaded,limit=180,pending=null){
+    capacity=limit;pendingDrawing=pending;sending=pending?.strokes?.length||0;
     qty=count;offline=disconnected;ready=loaded;
     if(!stat)return;
     const t=!shared?'只在当前房间可见':qty?(offline?'已暂存在这个标签页，联网后补传':'正在同步…'):offline?'白板暂未连接':ready?'白板已同步':'正在读取白板…';
@@ -149,6 +169,17 @@ export function mountHallBoard({scene,stage,hud,camera,canvas,box,role,shared,pr
     .room-board-dialog form{display:grid;gap:6px}.room-board-dialog form button{justify-self:end}
     .room-board-notes{max-height:24vh;overflow:auto}.room-board-notes article{padding:9px;margin:6px 0;background:#f9edcf;border-radius:8px}
     .room-board-notes article p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
+    .room-board-grid>section{min-width:0}.room-board-ink{box-sizing:border-box}
+    .room-board-dialog button{min-height:40px;white-space:nowrap;font:600 14px system-ui}
+    .room-board-dialog button:disabled{cursor:default;opacity:.55}
+    .room-board-tools{justify-content:flex-start;gap:5px}
+    .room-board-tools button:nth-child(-n+4){border-radius:20px;padding:6px 8px}
+    .room-board-tools button:nth-child(-n+4)::before{display:inline-block;content:'';width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:5px}
+    .room-board-tools button[aria-pressed=true]{background:#f3edff;outline-offset:0}
+    .room-board-import{background:#f2ecf8;border-radius:14px;padding:12px;gap:8px}
+    .room-board-import .board-post{background:#684995;color:white;border-color:transparent}
+    .room-board-import p{font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+    .room-board-dialog [data-board-status]{font-size:13px;color:#665379}
     @media(max-width:600px){.room-board-grid{grid-template-columns:1fr;gap:8px}}
   `;stage.append(style);
   const trigger=document.createElement('button');trigger.type='button';trigger.className='room-light-trigger room-hall-board-action';trigger.hidden=true;trigger.textContent='查看走廊白板';hud.append(trigger);
@@ -179,38 +210,58 @@ export function mountHallBoard({scene,stage,hud,camera,canvas,box,role,shared,pr
       const button=(text,callback)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=callback;return b;};
       const choose=button('导入 CLI 画稿',()=>input.click());
       const status=document.createElement('p');status.setAttribute('role','status');
-      const cancel=button('取消预览',()=>{revision++;drawingPreview=null;updateDrawing();schedulePaint();});
-      const canPost=()=>drawingPostAllowed({role,shared,ready,offline,queued:qty,records:records.size,strokes:drawingPreview?.strokes.length});
+      const cancel=button('取消预览',()=>{revision++;importError=receipt='';drawingPreview=null;updateDrawing();schedulePaint();});
+
       let revision=0;
       const share=button(previewOnly?'贴到本地测试白板':'贴到共享白板',()=>{
-        if(!drawingPreview||!canPost())return;
+        updateDrawing();if(!drawingPreview||share.disabled)return;
         const confirmed=drawingPreview.strokes;
         if(!confirm(previewOnly?'把画稿贴到本地测试白板？不会发送。':'把这 '+confirmed.length+' 笔贴到共享白板？Lynn 会看到。'))return;
-        drawingPreview=null;
-        for(const staged of confirmed)commit('stroke',staged);
-        updateDrawing();schedulePaint();status.textContent=previewOnly?'已贴到本地测试白板。':'已提交这些笔画，进度见白板同步状态。';
+        const data={id:uid(),strokes:confirmed};
+        receipt='';importError='';drawingPreview=null;
+        pendingDrawing=data;send({kind:'drawing',data});
+        updateDrawing();schedulePaint();
       });
-      updateDrawing=()=>{
-        cancel.hidden=share.hidden=!drawingPreview;
-        share.disabled=!canPost();
-        if(previewOnly){status.textContent=drawingPreview?'本地测试预览，不会发送。':'';return;}
-        status.textContent=drawingPreview ? (share.disabled?'仅你可见的预览。需连接同步并确认白板还有空间。':'仅你可见的预览。贴到共享白板后，Lynn 才能看到。') : '';
-      };
+      const retryButton=button('重新连接',()=>{retryButton.textContent='正在重连…';retry();});
+      share.className='board-post';
+      function updateDrawingPanel(){
+        const strokes=drawingPreview?.strokes.length||0;
+        cancel.hidden=share.hidden=!strokes;
+        choose.disabled=!!sending;
+        retryButton.hidden=!offline||!shared;
+        if(!offline)retryButton.textContent='重新连接';
+        const live=new Set([...entries('stroke'),...entries('note')]);
+        const ordered=[...records.values()],first=ordered.findIndex(m=>live.has(m));
+        const used=first<0?0:ordered.length-first;
+        const available=Math.max(0,capacity-used);
+        const capacityText='白板余量 '+available+' 笔';
+        const reason=!shared?'当前房间未开启同步。':offline?'连接中断，联网后会自动重试。':
+          !ready?'正在读取共享白板…':capacity!==360?'请刷新房间以连接新版白板。':
+          sending?'正在同步，请留在当前页面。':qty?'还有 '+qty+' 条操作待同步。':
+          strokes>available?'还差 '+(strokes-available)+' 个位置。请先取消预览，整理最早的内容，或减少画稿笔数。':'';
+        share.disabled=!!importError||!!reason||!drawingPostAllowed({role,shared,ready,offline,queued:qty,records:used,strokes,capacity});
+        const prefix=sending?'待确认 · '+sending+' 笔':strokes?'仅你可见 · '+strokes+' 笔':'单次最多 180 笔 · JSON';
+        const text=importError||[prefix,ready&&capacity===360?capacityText:'',reason||receipt||
+          (previewOnly?'本地测试，不会发送。':strokes?'确认后 Lynn 才能看到。':'')].filter(Boolean).join(' · ');
+        if(status.textContent!==text)status.textContent=text;
+      }
+      updateDrawing=updateDrawingPanel;
       input.onchange=async()=>{
         const file=input.files?.[0],current=++revision;
         input.value='';
         if(!file)return;
+        importError='正在检查画稿…';receipt='';updateDrawing();
         try{
-          if(file.size>drawingLimit)throw new Error('画稿太大，最多 16 KB。');
+          if(file.size>drawingLimit)throw new Error('画稿太大，最多 1 MB。');
           const prepared=parseDrawing(await file.text());
           if(revision!==current||!panel.isConnected)return;
           if(pointer!==null)throw new Error('请先结束正在画的这一笔，再导入。');
-          drawingPreview=prepared;updateDrawing();schedulePaint();
-        }catch(error){if(revision===current&&panel.isConnected)status.textContent=error.message;}
+          importError='';drawingPreview=prepared;updateDrawing();schedulePaint();
+        }catch(error){if(revision===current&&panel.isConnected){importError=error.message;updateDrawing();}}
       };
-      panel.append(input,choose,cancel,share,status);tools.after(panel);updateDrawing();
+      panel.append(input,choose,cancel,share,retryButton,status);tools.after(panel);updateDrawing();
     }
-    undo=document.createElement('button');undo.type='button';undo.textContent='撤回我上一笔';
+    undo=document.createElement('button');undo.type='button';undo.textContent='撤回一笔';undo.title='撤回我上一笔';
     undo.onclick=()=>{const mine=entries('stroke').findLast(v=>v.author===role);if(mine)commit('erase',mine.id);};tools.append(undo);
     function sample(e){
       const bounds=area.getBoundingClientRect(),q=n=>Math.round(Math.max(0,Math.min(1,n))*1023);
@@ -219,12 +270,12 @@ export function mountHallBoard({scene,stage,hud,camera,canvas,box,role,shared,pr
       if(p.length>=256)stroke.points=p.filter((_,i)=>i%4<2);
       stroke.points.push(x,y);schedulePaint();
     }
-    area.onpointerdown=e=>{if(pointer!==null||e.button!==0||drawingPreview)return;if(eraseMode){eraseStroke(e);return;}pointer=e.pointerId;stroke={color,points:[]};area.setPointerCapture(pointer);sample(e);};
+    area.onpointerdown=e=>{if(pointer!==null||e.button!==0||drawingPreview||sending)return;if(eraseMode){eraseStroke(e);return;}pointer=e.pointerId;stroke={color,points:[]};area.setPointerCapture(pointer);sample(e);};
     area.onpointermove=e=>{if(e.pointerId===pointer)sample(e);};
     area.onpointerup=area.onpointercancel=area.onlostpointercapture=e=>{if(e.pointerId!==pointer)return;if(e.type==='pointerup')sample(e);finish();};
     dialog.querySelector('[data-board-close]').onclick=()=>dialog.close();
     dialog.onclose=()=>{finish();eraseMode=false;drawingPreview=null;updateDrawing=()=>{};dialog.remove();dialog=area=notes=form=undo=stat=null;canvas.focus({preventScroll:true});};
-    stage.append(dialog);dialog.showModal();queue(qty,offline,ready);renderNotes();paint();return true;
+    stage.append(dialog);dialog.showModal();queue(qty,offline,ready,capacity,pendingDrawing);renderNotes();paint();return true;
   }
   trigger.onclick=open;
   function aimed(x,y){

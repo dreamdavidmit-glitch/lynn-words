@@ -25,13 +25,13 @@ import { buildReadingCart } from './room-reading-corner.js';
 import { bindRoomPlayer, playerEyeHeight, playerLookDown, playerSeatDrop, seatedFacing, stepLength } from './room-player.js';
 import { davidRoomX, hallZ, suiteZone, canWalkSuite, doorLeft, doorRight, buildBedroomBed, buildConnectedStructure, buildDavidFurniture, addLoungeCushions, dressDavidCoffeeTable } from './room-suite.js?v=sky20';
 import { mountRoomCorners } from './room-corners.js?v=sky20';
-import { mountHallBoard } from './room-hall-board.js?v=boarddraw1';
+import { mountHallBoard } from './room-hall-board.js?v=boarddraw2';
 import { mountThreshold } from './room-threshold.js';
-import { mountRoomPresence } from './room-presence.js?v=sharedboard1';
+import { mountRoomPresence } from './room-presence.js?v=sharedboard2';
 import { mountRoomSpeech } from './room-speech.js';
 import { mountRoomKitchen } from './room-kitchen.js';
 import { buildLynnMealPendant, deliveryBounds } from './room-kitchen-delivery.js';
-export { createPreviewRoomExchange } from './room-presence.js?v=sharedboard1';
+export { createPreviewRoomExchange } from './room-presence.js?v=sharedboard2';
 
 RectAreaLightUniformsLib.init();
 if (window.LynnRoomLocalAssets) {
@@ -2048,7 +2048,7 @@ export function mountRoom3D(stage, options = {}) {
     gesture:g=>presence?.sendGesture(g),previewInk:m=>presence?.previewInk(m),
     send:m=>presence?.addMark(m),shadow:()=>{renderer.shadowMap.needsUpdate=true;}
   });
-  const board=mountHallBoard({scene,stage,hud,camera,canvas,box,role:options.role||'lynn',shared:!!options.exchange,previewOnly:options.localPreview===true,send:op=>presence?.addBoard(op)});
+  const board=mountHallBoard({scene,stage,hud,camera,canvas,box,role:options.role||'lynn',shared:!!options.exchange,previewOnly:options.localPreview===true,send:op=>presence?.addBoard(op),retry:()=>presence?.retryBoard()});
   const projector=mountProjector({rooms:[room,davidRoom],hud,panel:moonPanel,festive:snowNight,
     shared:!!options.exchange,role:options.role||'lynn',reduced:reducedMotion,
     publish:cue=>{if(cue)corners.stopDusk();presence?.setCues(cue);},closePanel:()=>{keys.clear();resetStick();pointers.clear();dragging=false;setPanel(false);dusk?.close();}});
