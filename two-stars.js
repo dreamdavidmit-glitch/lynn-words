@@ -85,7 +85,7 @@
       if(data.story){
         const card=node('article',null,'diary-page');
         const [head,...lines]=data.story.split('\n');
-        card.append(node('strong',head),node('p',lines.join('\n').trim()),node('small','DeepSeek 根据当天心情整理 · 仅你们可见'));
+        card.append(node('strong',head),node('p',lines.join('\n').trim()),node('small','由 David 的小助理 Claudy 整理 · 仅你们可见'));
         root.append(card);
       }else root.append(node('p',data.pending?'这一天的日记暂未生成成功。':'这一天没有日记。没有写下心情的日子，就留白吧。'));
       const nav=node('div',null,'duo-row');
@@ -95,7 +95,10 @@
       date.value=d;date.setAttribute('aria-label','查看往日的日记');
       date.onchange=()=>{if(date.value&&date.validity.valid)show(date.value);};
       root.append(nav,date,node('strong','自动写日记'),node('small',!data.configured?'服务还未配置，暂不生成。':data.both?'双方已开启 · 每天 00:05 整理前一天':data.mine?'你已同意，等待对方开启。':'尚未同意 · 默认关闭'));
-      root.append(node('p','双方都开启后，才把此后写下的心情与文字发给 DeepSeek。Lynn 取当天最近 6 条，David 取当日记录，每条最多 1200 字。只有一人写也会生成，日记保存在小窝，双方都能读。不开启聊天、照片或胶囊内容的读取。'));
+      root.append(node('p','双方都同意后，David 的小助理 Claudy 会通过第三方 AI 服务，把你们新写的心情整理成日记。哪怕只有一个人写，也能留下一页。'));
+      const privacy=document.createElement('details');
+      privacy.append(node('summary','哪些内容会发给 AI？'),node('p','双方开启后，新写的心情和文字会发送给 DeepSeek 生成日记。Lynn 取当天最近 6 条，David 取当天记录，每条最多 1200 字。不发送聊天、照片或胶囊内容。日记保存在小窝里，你们两人都能读。'));
+      root.append(privacy);
       if(data.mine)root.append(button('停止后续生成',()=>show(d,{allow:false})),node('small','停止后保留已写好的日记。'));
       else if(data.configured)root.append(button('同意并开启我的心情总结',()=>show(d,{allow:true}),true));
     }
