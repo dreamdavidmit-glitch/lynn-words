@@ -26,7 +26,7 @@ test('independent opt in, gated reads, scoped prompts, concurrent delivery and a
   const enable=role=>call(role,url,'POST',{allow:true,actor:'lynn'});
   a.equal((await (await enable('care')).json()).both,false);
   let calls=0;
-  const mock=async(_,opts)=>{calls++;const data=JSON.parse(opts.body).messages[1].content;
+  const mock=async(_,opts)=>{a.equal(opts.redirect,'manual');calls++;const data=JSON.parse(opts.body).messages[1].content;
     a.match(data,/虚构A/);a.match(data,/虚构B/);a.doesNotMatch(data,/earlier|hidden|mock/);return answer();};
   const run=()=>writeDiary(env,Date.parse('2026-12-20T16:05:00Z'),mock);
   a.equal(await run(),'disabled');
