@@ -391,3 +391,61 @@ footer p, footer small { font-size: 9px; }
 #set-today output,.care-word-goal output{display:block;color:#64489a;font-weight:600;font-size:13px;line-height:1.55}
 [data-auto-goal],[data-restore]{padding:6px 12px}
 .care-word-goal output:not(:empty){margin:10px 0 4px}.care-word-goal small{display:block;margin-top:9px}.goal-controls select{max-width:100%}
+
+/* David's seasonal stationery: keep contrast on the status, never cover controls. */
+body[data-care-season] {
+  --care-night:#302052; --care-dusk:#945880; --care-mist:#f6e6f1;
+  --care-land:url("assets/iris-valley.svg");
+  --care-scene:linear-gradient(100deg,var(--care-night) 2%,color-mix(in srgb,var(--care-night) 77%,transparent) 43%,transparent 84%),var(--care-land) center/100% 100% no-repeat,var(--care-dusk);
+}
+body[data-care-season]:is([data-care-season=spring],[data-care-season=lantern],[data-care-season=national]){
+  --care-night:#501933;--care-dusk:#ba5351;--care-mist:#ffe4d6
+}
+body[data-care-season]:is([data-care-season=dragonboat],[data-care-season=qingming]){
+  --care-night:#123d46;--care-dusk:#4c8e81;--care-mist:#d9f3e6
+}
+body[data-care-season]:is([data-care-season=christmas],[data-care-season=dongzhi],[data-care-season=lidong],[data-care-season=newyear]){
+  --care-night:#242044;--care-dusk:#665794;--care-mist:#e3e8ff;--care-land:url("assets/christmas/winter-hill.svg")
+}
+body[data-care-season]:has(#care-app) {
+  background:radial-gradient(ellipse at 86% 0,var(--care-mist),transparent 64%),linear-gradient(130deg,#fff8f1,#f7f4ff) fixed;
+}
+body[data-care-season] #care-app .care-page .presence-card {
+  background:var(--care-scene);overflow:hidden;position:relative
+}
+body[data-care-season] #care-app .presence-card .presence-copy {position:relative;z-index:1}
+body[data-care-season] #care-app .season-note {
+  font:600 15px/1.45 system-ui;color:#ffe3ab;letter-spacing:.045em;margin-bottom:10px
+}
+body[data-care-season] .season-note::before {content:"✦";margin-right:8px}
+body[data-care-season] #care-app .presence-separated-rings .presence-friend {align-self:stretch;height:100%}
+body[data-care-season] #care-app .presence-card .presence-friend img {
+  width:min(30%,200px);max-height:84%;object-fit:contain;right:7%;bottom:4%
+}
+body[data-care-season] #care-app .login-paper .login-friend {
+  background:var(--care-land) center/cover no-repeat,var(--care-night)
+}
+body[data-care-season] #care-app .login-paper .paper-label {color:var(--care-night)}
+body[data-care-season] #care-app .care-header .brand small {color:var(--care-night);letter-spacing:.06em;font-size:11px}
+body[data-care-season] #care-app .care-content .port-ring {--wash:var(--care-mist);border-color:var(--care-mist)}
+body[data-care-season] #care-app .port-ring svg {filter:drop-shadow(0 2px 5px #dcad5247)}
+body[data-care-season=christmas] #care-app .room-poster::after {
+  content:"";position:absolute;pointer-events:none;right:2%;bottom:0;width:30%;height:82%;
+  background:url("assets/christmas/christmas-tree.png") center bottom/contain no-repeat
+}
+body[data-care-season=christmas] #care-app .care-page .presence-card::after {
+  display:block;content:"";pointer-events:none;position:absolute;inset:0 0 0 48%;
+  background:radial-gradient(circle,#fff9 1px,transparent 1.6px) 0 0/67px 83px,
+             radial-gradient(circle,#fffc 1.3px,transparent 2px) 0 0/101px 83px;
+}
+@media(prefers-reduced-motion:no-preference){
+  body[data-care-season=christmas] #care-app .presence-card::after{animation:care-snow 17s linear infinite}
+}
+@keyframes care-snow {to{background-position:67px 83px,0 166px}}
+@media(max-width:760px){
+  body[data-care-season] #care-app .care-page .presence-card.presence-separated-rings{
+    grid-template-columns:minmax(0,1fr) 29%;gap:4px;padding:20px 16px
+  }
+  body[data-care-season] #care-app .presence-card .presence-friend img {right:1%;bottom:10%;width:31%}
+  body[data-care-season] #care-app .season-note {font-size:13px;letter-spacing:0}
+}

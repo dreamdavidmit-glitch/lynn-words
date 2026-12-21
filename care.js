@@ -4,6 +4,48 @@
   const ENDPOINT = 'https://lynn-words-sync.lynn-words-work.workers.dev';
   const TOKEN_KEY = 'lynn:careAdminToken';
   const app = document.getElementById('care-app');
+  // Only the calendar is shared. Never invoke Lynn's rewards, music or dialogs.
+  function decorateCare() {
+    const winter = window.LynnChristmas?.info?.();
+    const event = winter || window.LynnFestivals?.info?.();
+    const slug = winter ? 'christmas' : event?.slug;
+    const greeting = event ? event.salutation + '，David' : '';
+    if (slug) document.body.dataset.careSeason = slug;
+    else delete document.body.dataset.careSeason;
+    const label = app.querySelector('.login-copy .paper-label');
+    if (label) label.textContent = event?.label || '只给你看的私人入口';
+    const heading = app.querySelector('.login-copy h1');
+    if (heading) heading.textContent = greeting || '欢迎回来，David';
+    const brand = app.querySelector('.care-header .brand small');
+    if (brand) brand.textContent = event?.label || 'WORDS & LITTLE MONSTERS';
+    const copy = app.querySelector('.presence-copy');
+    if (!copy) return;
+    let note = copy.querySelector('.season-note');
+    if (event) {
+      if (!note) {
+        note = document.createElement('div');
+        note.className = 'season-note';
+        copy.prepend(note);
+      }
+      note.textContent = greeting;
+    } else note?.remove();
+    const mascot = app.querySelector('.presence-friend img');
+    if (mascot) {
+      mascot.alt = event ? event.label + '的小紫怪' : '抱着单词本的小紫怪';
+      const src = event?.mascot || 'mascot-room-3d-v1.webp';
+      if (mascot.getAttribute('src') !== src) mascot.src = src;
+    }
+  }
+  let midnight;
+  function scheduleSeason() {
+    clearTimeout(midnight);
+    decorateCare();
+    const dayMs = 86400000;
+    midnight = setTimeout(scheduleSeason, dayMs - (Date.now() + 28800000) % dayMs + 100);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleSeason(); });
+  scheduleSeason();
+
   let overview = null;
   let busy = false;
   let error = '';
@@ -61,6 +103,7 @@
 
   function renderLogin() {
     app.innerHTML = `<main class="login-wrap"><section class="login-paper"><div class="login-brand"><div class="brand-mark">L</div><div><strong>Lynn的小词窝</strong><small>PRIVATE CARE NOTE</small></div></div><div class="login-copy"><span class="paper-label">只给你看的私人入口</span><h1>欢迎回来，David</h1><p>看看彼此的心情，留下一句话。这里可以查看学习进度和网站状态，具体答题内容会保密。</p><form id="login-form"><label class="field">进入密码<input name="password" type="password" maxlength="128" autocomplete="current-password" required autofocus></label>${error ? `<div class="error" role="alert">${escape(error)}</div>` : ''}<button class="primary" type="submit" ${busy ? 'disabled' : ''}>${busy ? '小紫怪正在开门…' : '进入关心面板'}<span>→</span></button></form><small class="privacy-note">第一次可由管理员进入并设置独立密码；设置完成后只接受这里自己的密码。</small></div><div class="login-friend" aria-hidden="true"></div></section></main>`;
+    decorateCare();
   }
 
   function presenceView() {
@@ -214,6 +257,7 @@
       const notice = next.content.querySelector('.page-error');
       if (notice) app.querySelector('.care-header').after(notice);
     } else app.innerHTML = pageHTML;
+    decorateCare();
     app.querySelector('.dual-study-rings')?.remove();
     if (overview.studyTracks?.cet4 && overview.studyTracks?.listening) {
       const presenceCard=app.querySelector('.presence-card');
