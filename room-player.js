@@ -88,7 +88,7 @@ export function bindRoomPlayer(model,firstPerson=true) {
 
   return {
     root,
-    update(camera, yaw, phase, weight, seat, forward, now, lie=0, sideways=0, seatFacing=seatedFacing, gesture=null) {
+    update(camera, yaw, phase, weight, seat, forward, now, lie=0, sideways=0, seatFacing=seatedFacing, gesture=null, bite=0) {
       const dt=Math.min(.12,(now-lastUpdate)/1000);
       // The torso and knees stay aligned with the seat during the transition.
       // Looking at the other person only turns the head and upper chest.
@@ -125,9 +125,9 @@ export function bindRoomPlayer(model,firstPerson=true) {
         knee(1.28*seat+.61*flex+.065*walking+.84*fold+.10*lie);
         foot(-.10*step*forward-.22*flex-.14*seat-.14*fold-.08*lie,0,.10*step*sideways);
         const signal=i && wave ? envelope : 0;
-        arm(.24*step*forward-.26*seat-.24*fold-.80*signal,0,.07*step*sideways-.35*signal);
+        arm(.24*step*forward-.26*seat-.24*fold-.80*signal-(i ? .43*bite : 0),0,.07*step*sideways-.35*signal);
         const elbowRest=-.62*seat-.10*walking-.12*Math.max(0,-step*forward)-.28*fold-.12*lie;
-        elbow(THREE.MathUtils.lerp(elbowRest,-1.65,signal),0,i ? handMotion*.30 : 0);
+        elbow(THREE.MathUtils.lerp(elbowRest,-1.65,signal)-(i?1.38*bite:0),0,i ? handMotion*.30 : 0);
       });
       const relaxed=.75*seat+.30*walking;
       if (direction && pointId!==gesture.id) {
@@ -146,7 +146,7 @@ export function bindRoomPlayer(model,firstPerson=true) {
       const moved = root.position.distanceToSquared(lastShadow) > .000016 ||
         Math.abs(root.rotation.y-lastFacing) > .015 || Math.abs(swing-lastStep) > .045 ||
         Math.abs(seat-lastSeat) > .02 || Math.abs(lie-lastLie) > .012 ||
-        envelope>0 || lastArm>0 || (swing===0 && lastStep!==0);
+        bite>0 || envelope>0 || lastArm>0 || (swing===0 && lastStep!==0);
       if (!moved) return false;
       lastRefresh=now;
       lastShadow.copy(root.position);
@@ -154,7 +154,7 @@ export function bindRoomPlayer(model,firstPerson=true) {
       lastStep=swing;
       lastSeat=seat;
       lastLie=lie;
-      lastArm=envelope;
+      lastArm=Math.max(bite,envelope);
       return true;
     }
   };

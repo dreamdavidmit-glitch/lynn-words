@@ -4,7 +4,7 @@ import {phaseName} from './kitchen-food.js';
 import * as T from './vendor/three/three.module.min.js';
 import {davidRoomX,hallZ,suiteZone} from './room-suite.js';
 import {buildKitchenScene} from './room-kitchen-model.js';
-import {mountRoomDelivery} from './room-kitchen-delivery.js';
+import {mountRoomDelivery} from './room-kitchen-delivery.js?v=dine1';
 import {eatIngredient,snackFoods,labels,ingredients,tools,seasonings,nameDish,mealDetails,mealFoodIds,mealVisual,canUseKnife,freshKitchen,restoreKitchen,canPick,dropTargets,kitchenAction,canServe,dishType,dishName,boardParts,floorParts,
   freeCut,undoCut,shakeSalt,pourOil,addSeasoning,recordMix} from './kitchen-core.js';
 import {cutBoard,simmer,MAX_POINTS,fillState,moveSpoon,releaseSpoon,stepWater,floorLanding} from './kitchen-physics.js';
@@ -107,7 +107,7 @@ const css=`
 }
 `;
 
-export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box,disposeScene,windowTexture,role='lynn',api,sharedRequest,reducedMotion,onToggle}) {
+export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box,disposeScene,windowTexture,role='lynn',api,sharedRequest,reducedMotion,onToggle,dinner}) {
   let active=false,model=null,selected=null,heldOnReturn=null,mealId=null,pointer=null,shareId=null,note='',remote={},netBusy=false,dead=false;
   let state=freshKitchen(),flow=fillState(),notice='',until=0,jugTask=null,deskNote='',deskRoom=role,servedAt=0;
   let yaw=0,pitch=-.075,aspect=1,aimedItem=null,aimAfter=0,walkCycle=0,eyeSway=0;
@@ -243,7 +243,7 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
   const other=role==='lynn'?'david':'lynn';
   const delivery=mountRoomDelivery(scene,roomCamera,box,disposeScene,role,reducedMotion);
   const deliveryUI=make('div',null,'kitchen-ui kitchen-delivery');stage.append(deliveryUI);
-  deliveryUI.innerHTML='<p class="kitchen-hint" data-eat-hint role="status" hidden></p><p class="kitchen-hint" data-carry-hint hidden></p><button type="button" data-delivery-open hidden></button><aside class="kitchen-table" aria-label="房间餐桌" hidden><h3 data-desk-heading></h3><p data-desk-meals></p><div class="kitchen-table-actions"><button type="button" data-desk-set hidden>放到桌上</button><button type="button" data-desk-send hidden>留给对方</button><button type="button" data-desk-take hidden>收下这份菜</button><button type="button" data-desk-eat hidden>吃自己的菜</button><button type="button" data-gift-eat hidden>吃对方做的菜</button><button type="button" data-desk-pick hidden>重新端起</button><button type="button" data-desk-clear hidden>收碗，开新一锅</button><button type="button" data-desk-close>关闭</button></div><p data-desk-status role="status"></p></aside>';
+  deliveryUI.innerHTML='<p class="kitchen-hint" data-eat-hint role="status" hidden></p><p class="kitchen-hint" data-carry-hint hidden></p><button type="button" data-delivery-open hidden></button><aside class="kitchen-table" aria-label="房间餐桌" hidden><h3 data-desk-heading></h3><p data-desk-meals></p><div class="kitchen-table-actions"><button type="button" data-desk-set hidden>放到桌上</button><button type="button" data-desk-send hidden>留给对方</button><button type="button" data-desk-take hidden>收下这份菜</button><button type="button" data-desk-eat hidden>吃自己的菜</button><button type="button" data-gift-eat hidden>吃对方做的菜</button><button type="button" data-desk-pick hidden>重新端起</button><button type="button" data-desk-clear hidden>收碗，开新一锅</button><button type="button" data-dine hidden>坐下吃面</button><button type="button" data-memory hidden>晚餐纪念卡</button><button type="button" data-desk-close>关闭</button></div><p data-desk-status role="status"></p></aside>';
   const dfind=s=>deliveryUI.querySelector(s),deliveryPanel=dfind('aside'),deliveryOpen=dfind('[data-delivery-open]');
   const carryHint=dfind('[data-carry-hint]');
   const journal=mountTastingJournal({stage,role,api,dishName,canvas}); journal.attach(table);journal.attach(deliveryPanel);
@@ -257,7 +257,7 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
   let bite=null;
   function readyGift(m,place){return m?.destination===place&&!m.eatenAt?m:null;}
   const openCard=z=>remote.cards?.[z]?.note;
-  const atWork=zone=>!!zone&&(carrying()||onDeskAt(zone)||openCard(zone)||(zone===role?remote.incoming?.destination==='room':remote.mine?.destination==='room'));
+  const atWork=zone=>!!zone&&((zone==='lynn'&&dinner)||carrying()||onDeskAt(zone)||openCard(zone)||(zone===role?remote.incoming?.destination==='room':remote.mine?.destination==='room'));
   function plate(){
     if(cachedState!==state){cachedState=state;cachedMeal=state.served?{dish:dishType(state),food:mealFoodIds(state),visual:mealVisual(state)}:null;}
     return cachedMeal;
@@ -275,6 +275,10 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
     const outgoing=own?null:roomServing(remote.mine);
     dfind('[data-desk-heading]').textContent=names[tableZone]+' 的桌上';
     const lines=[];
+    const dining=tableZone==='lynn'&&dinner;
+    dfind('[data-dine]').hidden=!dining||carried;
+    dfind('[data-memory]').hidden=!dining||!dinner?.state.card;
+    if(dining&&!carried)lines.push(dinner.state.count===4?'你的面吃完啦，还可以坐下陪对方。':'两碗热面已经摆好。坐在桌边，等对方一起开动。');
     if(carried)lines.push('手里端着'+roomDish()+'。');
     if(onDesk)lines.push('放在桌上：'+roomDish());
     if(carried)lines.push(full?'桌上没有空位，菜先留在手里。':'有一个空位。放到桌上只在本机显示，不会发给对方。');
@@ -320,6 +324,11 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
     if(!openDelivery(nearDesk))return;
     if(carrying()&&!occupied(nearDesk))placeAtDesk();
   };
+  dfind('[data-dine]').onclick=()=>{
+    if(tableZone!=='lynn'||carrying()||!dinner||bite)return;
+    closeDelivery();dinner.join();
+  };
+  dfind('[data-memory]').onclick=()=>dinner?.read();
   dfind('[data-desk-close]').onclick=()=>closeDelivery();
   dfind('[data-desk-set]').onclick=placeAtDesk;
   dfind('[data-desk-pick]').onclick=()=>{
@@ -932,7 +941,7 @@ export function mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera,box
   return {
     get active(){return active;},
     draw,tryEnter,keyAction,pointerDown,pointerMove,pointerUp,cancelPointer,
-    interactRoom,closeRoomCard:()=>{if(deliveryPanel.hidden)return false;closeDelivery();return true;},
+    dinnerSteam:delivery.dinnerSteam,interactRoom,closeRoomCard:()=>{if(deliveryPanel.hidden)return false;closeDelivery();return true;},
     updateHall(free,now){
       entry.hidden=!nearHall(free);updateDelivery(free,now);
     },

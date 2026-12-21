@@ -88,23 +88,6 @@ function workshop(parent){
 }
 
 // Rounded cherry moulding, gold bead and a recessed velvet runner.
-function consoleTable(w,width){
-  const {ledge,needle,oval,pipe,flush}=w;
-  const wood=(c,x,y,z)=>c.set(0xa26040).multiplyScalar(.9+.085*Math.sin(.17*y+z*.08+x*.025)+.08*Math.cos(.27*y+x*.04));
-  ledge(-20,width-42,18,259,42,0x743c32,'silk',4);
-  ledge(-10,width-20,8,274,42,bronze,'alloy',2);
-  ledge(3,width,24,300,46,wood,'silk',6);
-  ledge(17,width-6,5,298,43,gold,'alloy',1.6);
-  ledge(23,width-10,8,292,43,0xc4835d,'silk',2);
-  ledge(28,width-48,4,263,37,0x57314b,'silk',1.5);
-  for(const side of [-1,1]){
-    const x=side*(width/2-92);
-    needle([x,-25,-96],[x,-109,-96],14,bronze,'alloy',9);
-    pipe([[x,-96,-96],[x,-86,-44],[x,-49,19],[x,-25,72]],8,gold);
-    oval(x,-98,-88,13,16,15,light,'alloy');
-  }
-  flush('walnut');
-}
 function library(w){
   const {move,ledge,needle,oval,gem,relief,pipe}=w;
   // Two standing, leather-bound journals and a slim volume leaning on them.
@@ -169,7 +152,7 @@ function alpenglow(w){
     gem(0,19,51,11);
   });
 }
-function broth(w){
+function broth(w,served=false){
   const {move,turn,oval,pipe,needle,band,ledge}=w;
   const jade=0x267263;
   turn([[0,0],[74,0],[76,12],[72,22],[101,31],[129,53],[148,78],[161,107],[171,143],[172,156],[169,160],[161,155],[158,141],[154,126],[0,118]],0xfff3dc);
@@ -184,6 +167,7 @@ function broth(w){
     });
     oval(0,138,170,4,4,3,0x374b7f,'glaze',8);
   });
+  if(served)w.flush('porcelain');
   // A small nest of continuous golden noodles, soft yolks and spring onions.
   oval(0,137,0,161,12,161,0xb8541d,'glaze',36);
   for(let i=0;i<9;i++){
@@ -207,6 +191,7 @@ function broth(w){
     move(32+Math.sin(a)*r,177-i*.55,35+Math.cos(a)*r,.24*Math.cos(a),a,.5+Math.sin(a)*.4,
       ()=>band(0,0,0,9,3,i%3?jade:0x99be52,'glaze',10));
   }
+  if(served)return;
   for(const s of [-1,1]){
     move(70+s*17,173,-23,-.2,0,-.47-s*.07,()=>{
       needle([0,-51,0],[0,198,0],4.8,0x752e25,'silk',8.8);
@@ -251,41 +236,34 @@ function stargazer(w){
     }
   });
 }
-function contact(g,centres){
-  // Soft contact only on the velvet. No shadow pass or extra room light.
-  const shapes=centres.map(([x,width,depth])=>{
-    const geo=new T.CircleGeometry(1,32).rotateX(-PI/2).scale(width,1,depth).translate(x,30.6,0);
-    const c=new Float32Array(geo.attributes.position.count*4);c[3]=.75;
-    geo.setAttribute('color',new T.BufferAttribute(c,4));return geo;
-  });
-  const shade=new T.Mesh(mergeGeometries(shapes),new T.MeshBasicMaterial({transparent:true,depthWrite:false,vertexColors:true}));
-  shade.name='keepsake:contact';g.add(shade);shapes.forEach(s=>s.dispose());
-}
-function placeShelf(g,room,side){
-  // Back wall beside the entrance, clear of the table, bookcase and walking strip.
-  g.position.set(side*5.84,1.18,-4.39);
-  room.add(g);
-  return g;
-}
-export function keepsakeShelf(room,side,items){
-  const slots=[['book',library,-.09,198,127],['photo',alpenglow,.085,181,80],
-    ['meal',broth,-.11,142,123],['twins',stargazer,.12,159,126]].filter(([key])=>items[key]);
-  if(!slots.length)return null;
-  const g=new T.Group();g.name='keepsakes';g.scale.setScalar(.001);
-  const w=workshop(g),centres=[];
-  consoleTable(w,470*slots.length+142);
-  slots.forEach(([key,draw,angle,width,depth],i)=>{
-    const x=(i-(slots.length-1)/2)*470;
+// Model coordinates are millimetres. Each piece now rests on existing furniture.
+export function placeMemories(rooms,items){
+  const pieces=[];
+  for(const [key,draw,room,x,y,z,size,angle] of [
+    ['book',library,1,3.69,1.209,-3.91,.00083,0],
+    ['photo',alpenglow,1,2.46,.875,3.02,.00086,Math.PI-.23],
+    ['twins',stargazer,0,2.84,.628,-3.485,.00048,.12],
+    ['meal',broth,0,0,0,0,.001,0]
+  ]){
+    if(!items[key])continue;
+    const g=new T.Group();g.name='memory:'+key;
+    const w=workshop(g);
     if(key==='twins'&&items.glass){
-      const brighten=glass(g,items.glass,x,30,angle);
-      const started=performance.now();
-      shelfLight.set(g,()=>brighten(items.glass.now+(performance.now()-started)));
-    }
-    else {w.move(x,30,key==='meal'?40:0,0,angle,0,()=>draw(w));w.flush(key);}
-    centres.push([x,width,depth]);
-  });
-  contact(g,centres);
-  return placeShelf(g,room,side);
+      const brighten=glass(g,items.glass),started=performance.now();
+      shelfLight.set(g,()=>brighten(items.glass.now+performance.now()-started));
+    }else{draw(w);w.flush(key);}
+    // The meal is represented by the two real bowls at the table. Keep its
+    // original model available in the close-up gallery without a third bowl.
+    g.position.set(x,y,z);g.scale.setScalar(size);g.rotation.y=angle;
+    if(key==='meal')g.visible=false;
+    rooms[room].add(g);pieces.push(g);
+  }
+  return pieces;
+}
+
+export function noodleBowl(){
+  const g=new T.Group(),w=workshop(g);broth(w,true);w.flush('noodles');
+  g.scale.setScalar(.00072);return g;
 }
 
 export function weatherMood(code){
@@ -302,7 +280,7 @@ const titles={book:['星纹书脊','你们送给彼此的词'],photo:['雪山落
 function inspectShelf(source,keys,index,onClose){
   const dialog=document.createElement('dialog');dialog.className='duo-sheet keepsake-view';
   dialog.setAttribute('aria-label','近看纪念物');
-  dialog.innerHTML='<header><strong>门上的纪念物</strong><button type="button" aria-label="关闭">×</button></header>'+
+  dialog.innerHTML='<header><strong>我们的纪念物</strong><button type="button" aria-label="关闭">×</button></header>'+
     '<div class="keepsake-studio"></div><div class="keepsake-pages"><button type="button" aria-label="上一件">‹</button>'+
     '<div aria-live="polite"><strong></strong><small></small></div><button type="button" aria-label="下一件">›</button></div>'+
     '<small>拖动转一转 · 双击回正</small>';
@@ -344,7 +322,7 @@ function inspectShelf(source,keys,index,onClose){
   function show(step){
     clear();pivot.rotation.set(0,0,0);index=(index+step+keys.length)%keys.length;
     const key=keys[index],title=titles[key];
-    for(const m of source.children)if(m.name.startsWith('keepsake:'+key+':')){
+    for(const piece of source)for(const m of piece.children)if(m.name.startsWith('keepsake:'+key+':')){
       pivot.add(new T.Mesh(m.geometry.clone(),m.material.clone()));
     }
     const box=new T.Box3().setFromObject(pivot),centre=box.getCenter(new V());
@@ -398,8 +376,8 @@ export function mountSkylight({request,rooms,panel,manual,role,clock,apply}){
   look.textContent='近看纪念物';look.hidden=true;
   function inspect(i){
     if(!shelves.length||closeViewer||gone)return;
-    try{closeViewer=inspectShelf(shelves[0],keys,i,()=>{closeViewer=null;});}
-    catch{status.textContent='当前设备暂时无法打开近景，门上的纪念物仍然保留。';}
+    try{closeViewer=inspectShelf(shelves,keys,i,()=>{closeViewer=null;});}
+    catch{status.textContent='当前设备暂时无法打开近景，纪念物仍然保留。';}
   }
   look.onclick=()=>inspect(0);
   status.setAttribute('role','status');status.style.lineHeight='1.5';
@@ -409,9 +387,9 @@ export function mountSkylight({request,rooms,panel,manual,role,clock,apply}){
   function sync(){
     auto.textContent=prefs.auto?'北京天气 · 跟随中':'跟随北京天气';
     auto.setAttribute('aria-pressed',String(!!prefs.auto));
-    shelf.textContent=shelf.disabled?'纪念架 · 等待第一件':prefs.hide?'显示门旁纪念架':'收起门旁纪念架';
+    shelf.textContent=shelf.disabled?'纪念物 · 等待第一件':prefs.hide?'显示房间纪念物':'收起房间纪念物';
     shelf.setAttribute('aria-pressed',String(!prefs.hide));
-    for(const g of shelves)g.visible=!prefs.hide;
+    for(const g of shelves)g.visible=g.name!=='memory:meal'&&!prefs.hide;
   }
   async function inventory(){
     try{
@@ -419,14 +397,12 @@ export function mountSkylight({request,rooms,panel,manual,role,clock,apply}){
       if(gone)return;clock?.setServerTime(now);
       shelf.onclick=show;
       keys=Object.keys(titles).filter(k=>souvenirs[k]);
-      const original=keepsakeShelf(rooms[0],-1,souvenirs);
-      look.hidden=!original;
-      // Mirrored installations share geometries and finishes and are disposed with the room.
-      shelves=original?[original,...rooms.slice(1).map(room=>placeShelf(original.clone(),room,1))]:[];
-      shelf.title=shelves.length?'纪念你们的送词、上墙、留餐和双人胶囊':'送出第一张词卡后，纪念架会出现';
-      if(!shelves.length){shelf.textContent='纪念架 · 等待第一件';shelf.disabled=true;}
+      shelves=placeMemories(rooms,souvenirs);
+      look.hidden=!shelves.length;
+      shelf.title=shelves.length?'纪念你们的送词、上墙、留餐和双人胶囊':'送出第一张词卡后，纪念物会出现';
+      if(!shelves.length){shelf.textContent='纪念物 · 等待第一件';shelf.disabled=true;}
       else sync();
-    }catch{if(!gone){shelf.textContent='纪念架 · 重试';shelf.onclick=inventory;}}
+    }catch{if(!gone){shelf.textContent='纪念物 · 重试';shelf.onclick=inventory;}}
   }
   function show(){prefs.hide=!prefs.hide;sync();save();}
   shelf.onclick=show;
@@ -449,7 +425,7 @@ export function mountSkylight({request,rooms,panel,manual,role,clock,apply}){
   manual.addEventListener('click',cancel);
   const tick=()=>{
     if(document.hidden)return;
-    shelfLight.get(shelves[0])?.(); // Both rooms share the star material.
+    for(const g of shelves)shelfLight.get(g)?.();
     if(prefs.auto&&Date.now()>=next)update();
   };
   const timer=setInterval(tick,30000);document.addEventListener('visibilitychange',tick);
@@ -457,16 +433,13 @@ export function mountSkylight({request,rooms,panel,manual,role,clock,apply}){
   const stop=()=>{gone=true;seq++;closeViewer?.();clearInterval(timer);document.removeEventListener('visibilitychange',tick);manual.removeEventListener('click',cancel);};
   stop.viewing=()=>!!closeViewer;
   stop.inspect=(raycaster,zone)=>{
-    const g=shelves[zone==='lynn'?0:zone==='david'?1:-1];
-    if(!g?.visible||closeViewer)return false;
-    // Front of the display only: never hit a shelf through a wall or from the hall.
-    const ray=raycaster.ray.clone().applyMatrix4(g.matrixWorld.clone().invert());
-    if(ray.direction.z>=0||ray.origin.z<150)return false;
-    const depth=-ray.origin.z/ray.direction.z;
-    if(depth>6700)return false;
-    const pt=ray.at(depth,new V());
-    if(pt.y<0||pt.y>510||Math.abs(pt.x)>keys.length*235)return false;
-    inspect(Math.min(keys.length-1,Math.floor(pt.x/470+keys.length/2)));
+    if(closeViewer||zone==='hall')return false;
+    const room=rooms[zone==='lynn'?0:1];
+    const hit=raycaster.intersectObjects(shelves.filter(g=>g.visible&&g.parent===room),true)[0];
+    if(!hit||hit.distance>4)return false;
+    const index=keys.indexOf(hit.object.name.split(':')[1]);
+    if(index<0)return false;
+    inspect(index);
     return true;
   };
   return stop;

@@ -45,9 +45,9 @@ export function mountRoomDelivery(scene,camera,box,dispose,role,reducedMotion=fa
     leg.rotation.set(-Math.sign(dz)*.07,0,Math.sign(dx)*.085);
     leg.castShadow=leg.receiveShadow=true;furniture.add(leg);
   }
-  slab(.37,.27,.035,.004,linen,deskX+.31,.867,deskZ-.055,-.12);
+  slab(.37,.27,.035,.004,linen,deskX+.31,.867,deskZ-.184,-.06);
   const roomSpots={
-    lynn:{own:new T.Vector3(deskX-.18,.867,deskZ+.020),gift:new T.Vector3(deskX+.31,.872,deskZ-.055)},
+    lynn:{own:new T.Vector3(deskX-.32,.867,deskZ-.184),gift:new T.Vector3(deskX+.31,.872,deskZ-.184)},
     david:{own:new T.Vector3(davidRoomX+2.25,.879,2.465),gift:new T.Vector3(davidRoomX+2.78,.879,2.46)}
   };
   const mat=new T.MeshStandardMaterial({color:0x887297,roughness:.91});
@@ -157,9 +157,17 @@ export function mountRoomDelivery(scene,camera,box,dispose,role,reducedMotion=fa
     taster.rotation.set(T.MathUtils.clamp(facing.x*.22,-.13,.13)+tilt*u,facing.y,0,'YXZ');
     taster.scale.setScalar(.86);
   }
-  return {sync,near,roomSpots,steamInKitchen,taste,endTaste,destroy(){
+  let leftSteam,rightSteam;
+  const hot=[new T.Vector3(),new T.Vector3()];
+  function dinnerSteam(left,right,a,b,now){
+    if(a)leftSteam||=plume(scene);
+    if(b)rightSteam||=plume(scene);
+    updatePlume(leftSteam,a?left.getWorldPosition(hot[0]):null,now,1.65);
+    updatePlume(rightSteam,b?right.getWorldPosition(hot[1]):null,now,1.65);
+  }
+  return {sync,near,roomSpots,steamInKitchen,dinnerSteam,taste,endTaste,destroy(){
     endTaste();
-    for(const group of [roomSteam,kitchenSteam])if(group){
+    for(const group of [roomSteam,kitchenSteam,leftSteam,rightSteam])if(group){
       group.removeFromParent();for(const puff of group.children)puff.material.dispose();
     }
     vapour?.dispose();

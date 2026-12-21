@@ -1,4 +1,5 @@
-import {mountSkylight} from './room-keepsakes.js?v=shelf1';
+import {mountSkylight} from './room-keepsakes.js?v=dine1';
+import {mountDinner,dinnerSeat} from './room-dinner.js?v=dine1';
 import {dressWindows} from './room-weather.js';
 import {mountProjector} from './room-projector.js?v=sky21';
 import {lunarDisc} from './room-eyepiece.js';
@@ -22,15 +23,15 @@ import { buildWindowBench, handGlaze, roomFinishes, windowBenchBounds } from './
 import { drapeSofaThrow, furnishSideTable } from './room-lounge-details.js';
 import { buildHarborFireworks } from './room-fireworks.js';
 import { buildReadingCart } from './room-reading-corner.js';
-import { bindRoomPlayer, playerEyeHeight, playerLookDown, playerSeatDrop, seatedFacing, stepLength } from './room-player.js';
+import { bindRoomPlayer, playerEyeHeight, playerLookDown, playerSeatDrop, seatedFacing, stepLength } from './room-player.js?v=dine1';
 import { davidRoomX, hallZ, suiteZone, canWalkSuite, doorLeft, doorRight, buildBedroomBed, buildConnectedStructure, buildDavidFurniture, addLoungeCushions, dressDavidCoffeeTable } from './room-suite.js?v=sky20';
 import { mountRoomCorners } from './room-corners.js?v=sky20';
 import { mountHallBoard } from './room-hall-board.js?v=boarddraw2';
 import { mountThreshold } from './room-threshold.js';
 import { mountRoomPresence } from './room-presence.js?v=sharedboard2';
 import { mountRoomSpeech } from './room-speech.js';
-import { mountRoomKitchen } from './room-kitchen.js';
-import { buildLynnMealPendant, deliveryBounds } from './room-kitchen-delivery.js';
+import { mountRoomKitchen } from './room-kitchen.js?v=dine1';
+import { buildLynnMealPendant, deliveryBounds } from './room-kitchen-delivery.js?v=dine1';
 export { createPreviewRoomExchange } from './room-presence.js?v=sharedboard2';
 
 RectAreaLightUniformsLib.init();
@@ -1875,10 +1876,10 @@ export function mountRoom3D(stage, options = {}) {
   const updateSeatControls = () => {
     hud.classList.toggle('is-seated', seated);
     seatButton.textContent = seated ? '起身' : camera.position.z>4.93?'坐上阳台长椅':'坐上沙发';
-    canvas.setAttribute('aria-label', seated ? (activeSeat?.terrace?'坐在阳台长椅上。拖动环顾，按 E 起身。':'坐在沙发上。拖动环顾，按 E 起身。') : '3D 照片房间。点击后使用 W A S D 移动，拖动查看四周，按 E 查看照片或坐上沙发。');
+    canvas.setAttribute('aria-label', seated && activeSeat?.dinner?'坐在餐桌旁。按 E 起身。':seated ? (activeSeat?.terrace?'坐在阳台长椅上。拖动环顾，按 E 起身。':'坐在沙发上。拖动环顾，按 E 起身。') : '3D 照片房间。点击后使用 W A S D 移动，拖动查看四周，按 E 查看照片或坐上沙发。');
   };
   const saveSeat=()=>{
-    if (!activeSeat) return;
+    if (!activeSeat || activeSeat.dinner) return;
     if (seated) seatView={yaw:yaw%(Math.PI*2),pitch,fov:fovTarget};
     preferences.seat={view:seatView,seated,slot:activeSeat.id};
     storeRoomPreferences(options.theme,preferences,'seat');
@@ -1913,6 +1914,7 @@ export function mountRoom3D(stage, options = {}) {
       if (!useSaved) seatView=null;
       yaw=seatView?.yaw ?? (item.terrace?Math.PI:item.room==='david' ? Math.PI-.45 : Math.PI+.32);
       pitch=seatView?.pitch ?? -.045;
+      if(item.dinner){yaw=item.facing;pitch=-.32;}
       fovTarget=seatView?.fov ?? roomFov;
     }
     const destination=sit ? item.eye : item.exit;
@@ -1953,7 +1955,7 @@ export function mountRoom3D(stage, options = {}) {
       presence.setSeat(null);
       return;
     }
-    if (seated && id===null) {
+    if (seated && !activeSeat?.dinner && id===null) {
       seatMotion=null;
       moveToSeat(activeSeat,false);
     }
@@ -2056,10 +2058,14 @@ export function mountRoom3D(stage, options = {}) {
     shared:!!options.exchange,onPhoto:options.onPhoto,dusk,send:op=>presence?.setCorner(op),publish:cues=>{if(cues)projector.cancel();presence?.setCues(cues);}});
   const speech=options.exchange&&options.liveSpeech!==false?mountRoomSpeech({stage,hud,tools:sceneTools,send:text=>presence?.sendSpeech(text),retry:()=>presence?.retrySpeech()}):null;
   const speechPoint=new THREE.Vector3();
+  const myChair=dinnerSeat(options.role||'lynn');
+  const theirChair=dinnerSeat(options.role==='david'?'lynn':'david');
+  let dinner=null,biteLift=[0,0];
   const presence=options.exchange ? mountRoomPresence(options.exchange,{
     onPeer(peer) {
       latestPeer=peer;speech?.receive(peer?.speech);const cue=peer?.cues?.dusk;
-      projector.peer(cue);corners.peer(cue?.id?.startsWith('stars-')?null:peer?.cues);thresholds.receiveInk(peer?.ink || null);
+      dinner?.receive(peer);
+      projector.peer(cue);corners.peer(/^(stars|dinner)-/.test(cue?.id)?null:peer?.cues);thresholds.receiveInk(peer?.ink || null);
       if (!peer) incomingGesture=null;
       if (peer?.gesture && peer.gesture.id!==lastGestureId) {
         lastGestureId=peer.gesture.id;
@@ -2076,7 +2082,7 @@ export function mountRoom3D(stage, options = {}) {
     onMarks:thresholds.accept,onInkQueue:thresholds.queue,onBoard:board.accept,onBoardQueue:board.queue,onCorner:corners.state,outboxKey:options.outboxKey,
     onSpeech:speech?.own,onSpeechState:speech?.state,
     onSeat:settleSeat,
-    onStatus(label){peerBadge.textContent=label;}
+    onStatus(label){peerBadge.textContent=label;if(label.includes('连不上')) dinner?.receive(null);}
   }) : null;
 
   const peerActions=document.createElement('div');
@@ -2168,7 +2174,7 @@ export function mountRoom3D(stage, options = {}) {
     remote.root.visible=true;
     remoteTag.position.set(0,1.89-.33*peerPose[7],.48*peerPose[7]);
     if(remote.update(remoteView,peerPose[3],peerPose[4],peerPose[5],peerPose[6],forward,now,peerPose[7],sideways,
-      sofaSeats.find(item=>item.id===latestPeer.seat)?.facing,incomingGesture)) {
+      dinner?.state.otherSeated?theirChair.facing:sofaSeats.find(item=>item.id===latestPeer.seat)?.facing,incomingGesture,biteLift[1])) {
       renderer.shadowMap.needsUpdate=true;
     }
   }
@@ -2212,7 +2218,17 @@ export function mountRoom3D(stage, options = {}) {
     camera.updateProjectionMatrix();
   };
 
-  const kitchen=(options.kitchenEnabled||options.kitchenApi)?mountRoomKitchen({scene,stage,hud,canvas,renderer,roomCamera:camera,box,disposeScene:disposeObject,
+  const hasKitchen=options.kitchenEnabled||options.kitchenApi;
+  if(hasKitchen&&presence){
+    dinner=mountDinner({scene,hud,role:options.role||'lynn',festival:options.theme==='christmas',
+      reduced:reducedMotion,send:value=>presence.setCues(value),steam:(...args)=>kitchen.dinnerSteam(...args)});
+    dinner.join=()=>{
+      if(!canEnterKitchen()||suiteZone(camera.position.x)!=='lynn')return;
+      projector.cancel();corners.stopDusk();moveToSeat(myChair,true);
+    };
+    obstacles.push([-5.39,-4.83,-3.78,-3.16],[-3.45,-2.89,-3.78,-3.16]);
+  }
+  const kitchen=hasKitchen?mountRoomKitchen({dinner,scene,stage,hud,canvas,renderer,roomCamera:camera,box,disposeScene:disposeObject,
     get windowTexture(){return valley.uniforms.valleyPreview.value;},
     role:options.role||'lynn',api:options.kitchenApi,sharedRequest:options.kitchenMail,reducedMotion,onToggle(open){
       keys.clear();resetStick();pointers.clear();dragging=false;canvas.classList.remove('is-dragging');
@@ -2288,7 +2304,9 @@ export function mountRoom3D(stage, options = {}) {
     const seatWeight = seatMotion
       ? THREE.MathUtils.clamp((playerEyeHeight-camera.position.y)/playerSeatDrop,0,1)
       : Number(seated);
-    if (player?.update(camera,yaw,gaitPhase,gaitWeight,seatWeight,walkForward,now,lieWeight,walkSideways,activeSeat?.facing,outgoingGesture)) {
+    if(dinner)biteLift=dinner.update(now,seated&&activeSeat===myChair&&!seatMotion,
+      Math.abs(camera.position.x+4.14)<5&&camera.position.z<1);
+    if (player?.update(camera,yaw,gaitPhase,gaitWeight,seatWeight,walkForward,now,lieWeight,walkSideways,activeSeat?.facing,outgoingGesture,biteLift[0])) {
       renderer.shadowMap.needsUpdate=true;
     }
     if (clockCandle && lightState['new-year-candle'] && !reducedMotion) {
@@ -2641,7 +2659,7 @@ export function mountRoom3D(stage, options = {}) {
   return {
     destroy() {
       saveViewIfSeated();
-      closeSky();projector.destroy();dusk?.destroy();
+      dinner?.destroy();closeSky();projector.destroy();dusk?.destroy();
       ambience?.destroy();
       destroyed = true;
       thresholds.destroy();board.destroy();corners.destroy();kitchen?.destroy();
