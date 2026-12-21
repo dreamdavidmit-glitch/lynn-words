@@ -23,7 +23,7 @@ import { buildWindowBench, handGlaze, roomFinishes, windowBenchBounds } from './
 import { drapeSofaThrow, furnishSideTable } from './room-lounge-details.js';
 import { buildHarborFireworks } from './room-fireworks.js';
 import { buildReadingCart } from './room-reading-corner.js';
-import { bindRoomPlayer, playerEyeHeight, playerLookDown, playerSeatDrop, seatedFacing, stepLength } from './room-player.js?v=dine1';
+import { bindRoomPlayer, playerEyeHeight, playerLookDown, playerSeatDrop, seatedFacing, stepLength } from './room-player.js?v=sprite1';
 import { davidRoomX, hallZ, suiteZone, canWalkSuite, doorLeft, doorRight, buildBedroomBed, buildConnectedStructure, buildDavidFurniture, addLoungeCushions, dressDavidCoffeeTable } from './room-suite.js?v=sky20';
 import { mountRoomCorners } from './room-corners.js?v=sky20';
 import { mountHallBoard } from './room-hall-board.js?v=boarddraw2';
@@ -94,7 +94,7 @@ const box = (group, size, mat, position, rotation, scale) => addMesh(group, new 
 const sphere = (group, radius, mat, position, scale = [1, 1, 1]) => addMesh(group, new THREE.SphereGeometry(radius, 24, 18), mat, position, [0, 0, 0], scale);
 const cylinder = (group, radiusTop, radiusBottom, height, mat, position, radial = 24, rotation = [0, 0, 0]) => addMesh(group, new THREE.CylinderGeometry(radiusTop, radiusBottom, height, radial), mat, position, rotation);
 const gltfLoader = new GLTFLoader();
-const characterAsset='assets/models/room-character/room-character.glb';
+const characterAsset = role => 'assets/models/room-character/' + (role === 'david' ? 'Rex' : 'Ellie') + '.glb';
 
 // The sofa atlas packs dark neutral upholstery and reddish timber together.
 // Re-dye the weave in sRGB while keeping the grain and the tuft shadows.
@@ -1620,7 +1620,7 @@ export function mountRoom3D(stage, options = {}) {
     placeModel('assets/models/antique_ceramic_vase_01/antique_ceramic_vase_01_1k.gltf',{name:'real-vase',targetHeight:.38,position:[-4.25,.53,2.45],rotationY:.35});
   }
   let player = null;
-  placeModel(characterAsset,{
+  placeModel(characterAsset(options.role),{
     name:'room-character',targetHeight:1.68,preciseBounds:true,
     canAttach:()=>!destroyed && stage.isConnected
   }).then(model=>{
@@ -1661,6 +1661,10 @@ export function mountRoom3D(stage, options = {}) {
   const clockCandle = lightChannels['new-year-candle'];
   const lightTrigger=hud.querySelector('[data-room-light-trigger]');
   const lightPanel=hud.querySelector('[data-room-light-panel]');
+  const credits=document.createElement('details');
+  credits.style.cssText='font:12px/1.5 system-ui;white-space:normal;overflow-wrap:anywhere';
+  credits.innerHTML='<summary>角色与授权</summary>Ellie Rig (CC-BY) Blender Foundation | studio.blender.org<br>Rex Rig (CC-BY) Blender Foundation | studio.blender.org<br>网格、材质及骨架经适配 · <a style="color:inherit" target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>';
+  lightPanel.append(credits);
   const dimmer=lightPanel.querySelector('[data-room-dimmer]');
   const groupSwitch=document.createElement('input');
   groupSwitch.type='checkbox';
@@ -2131,7 +2135,7 @@ export function mountRoom3D(stage, options = {}) {
     if (!remote) {
       if (peerLoad || now<retryPeerAfter) return;
       const name=latestPeer.role==='david' ? 'David' : 'Lynn';
-      peerLoad=loadRealModel(scene,characterAsset,{
+      peerLoad=loadRealModel(scene,characterAsset(options.role==='david'?'lynn':'david'),{
         name:'remote-character',targetHeight:1.68,preciseBounds:true,
         canAttach:()=>!destroyed && stage.isConnected && !!latestPeer
       }).then(model=>{

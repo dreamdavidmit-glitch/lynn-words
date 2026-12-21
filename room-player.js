@@ -13,6 +13,7 @@ function hideFaceFromPlayer(model) {
   model.traverse(mesh => {
     if (!mesh.isMesh) return;
     const { material, geometry } = mesh;
+    if (material.name==='Face') { mesh.visible=false; return; }
     // Keep the complete head in the shadow pass without drawing it into the
     // first-person camera, which can pass through the brow when looking up.
     if (['Chestnut hair', 'Brow hairs', 'Brown iris'].includes(material.name)) {
@@ -64,6 +65,14 @@ export function bindRoomPlayer(model,firstPerson=true) {
       if (yaw) bone.quaternion.multiply(rotation.setFromAxisAngle(axes[1],yaw));
       if (roll) bone.quaternion.multiply(rotation.setFromAxisAngle(axes[2],roll));
     };
+  }
+  // Sprite Fright exports have a horizontal bind pose. Lower the arms
+  // before deriving the elbow, finger and pointing axes in room space.
+  if (bones.has('base')) {
+    for (const side of ['L','R']) {
+      joint('upperarm01.'+side)(0,0,(side==='L'?-1:1)*1.38);
+    }
+    root.updateMatrixWorld(true);
   }
   const legs = ['L','R'].map(side => ({
     hip:joint('upperleg01.'+side), knee:joint('lowerleg01.'+side), foot:joint('foot.'+side),
