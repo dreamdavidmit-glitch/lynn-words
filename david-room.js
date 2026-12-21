@@ -6,12 +6,12 @@
   const preview=params.get('local-room')==='1' && (location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname));
   document.title=document.querySelector('[data-david-title]').textContent='David 的 3D 房间';
   stage.classList.add('is-loading');
-  if(!window.LynnRoom3D&&/^https?:$/.test(location.protocol)){
-    window.LynnRoom3D=await import('./room3d.js?v=hair1').catch(()=>null);
-  }
   if(!window.LynnRoom3D)await new Promise((resolve,reject)=>{
-    const script=document.createElement('script');script.src='room3d.bundle.js?v=hair1';
+    const script=document.createElement('script');script.src='room3d.bundle.js?v=roomfast1';
     script.onload=resolve;script.onerror=()=>reject(Error('房间的 3D 资源暂时没读到。'));document.head.append(script);
+  }).catch(async error=>{
+    if(!/^https?:$/.test(location.protocol))throw error;
+    window.LynnRoom3D=await import('./room3d.js?v=roomfast1');
   });
   const engine=window.LynnRoom3D;
   if (!engine?.supportsRoom3D()) {

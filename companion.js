@@ -236,20 +236,20 @@
       pack.onerror = () => reject(new Error('请先生成本地房间素材包，或从本地预览网址打开'));
       document.head.appendChild(pack);
     }) : Promise.resolve();
-    // The web room and the universe share one cached Three.js module. Keep the
-    // self-contained build for file previews and interrupted module downloads.
+    // One compressed request on the critical path; modules remain a fallback.
     const bundled = () => localAssets.then(() => new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'room3d.bundle.js?v=hair1';
+      script.src = 'room3d.bundle.js?v=roomfast1';
       script.async = true;
       script.dataset.room3dEngine = 'true';
       script.onload = () => root.LynnRoom3D ? resolve(root.LynnRoom3D) : reject(new Error('3D engine did not initialize'));
       script.onerror = () => reject(new Error('3D engine could not be loaded'));
       document.head.appendChild(script);
     }));
-    room3DLoader = /^https?:$/.test(root.location?.protocol)
-      ? import('./room3d.js?v=hair1').then(engine => (root.LynnRoom3D = engine)).catch(bundled)
-      : bundled();
+    room3DLoader = bundled().catch(error=>{
+      if(!/^https?:$/.test(root.location?.protocol))throw error;
+      return import('./room3d.js?v=roomfast1').then(engine => (root.LynnRoom3D = engine));
+    });
     room3DLoader = room3DLoader.catch(error => { room3DLoader = null; throw error; });
     return room3DLoader;
   }

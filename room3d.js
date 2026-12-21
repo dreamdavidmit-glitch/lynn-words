@@ -748,17 +748,18 @@ function buildEverydayRug(parent) {
   addRugName(group,'Lynn','#fff0e6',.041);
 }
 
-function buildRug(parent, finish, owner='Lynn') {
+function buildRug(parent, finish, owner='Lynn', light=false) {
   const group = new THREE.Group();
   group.name = 'rug';
   group.position.set(0, .016, -.18);
   parent.add(group);
   const loader = new THREE.TextureLoader();
   const diffuse = loader.load('assets/textures/poly_wool_herringbone/poly_wool_herringbone_diff_1k.jpg');
-  const normal = loader.load('assets/textures/poly_wool_herringbone/poly_wool_herringbone_nor_gl_1k.jpg');
-  const arm = loader.load('assets/textures/poly_wool_herringbone/poly_wool_herringbone_arm_1k.jpg');
+  const normal = light ? null : loader.load('assets/textures/poly_wool_herringbone/poly_wool_herringbone_nor_gl_1k.jpg');
+  const arm = light ? null : loader.load('assets/textures/poly_wool_herringbone/poly_wool_herringbone_arm_1k.jpg');
   diffuse.colorSpace=THREE.SRGBColorSpace;
   for (const texture of [diffuse,normal,arm]) {
+    if(!texture)continue;
     texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
     texture.repeat.set(4.5,2.4);
     texture.anisotropy=8;
@@ -1230,8 +1231,9 @@ export function mountRoom3D(stage, options = {}) {
   hud.appendChild(sceneTools);
   const splash = document.createElement('div');
   splash.className = 'room-backdrop-loading';
-  splash.innerHTML = '<section aria-label="窗景加载"><p role="status">正在加载窗外风景…</p><progress aria-label="窗景加载进度" max="100"></progress><button type="button" hidden>重试窗景</button></section>';
+  splash.innerHTML = '<section aria-label="房间加载"><div class="arrival-title">欢迎回家</div><div class="arrival-step"><p role="status">正在准备窗景</p><span aria-hidden="true"></span></div><progress aria-label="窗景加载进度" max="100"></progress><button type="button" hidden>重试窗景</button></section>';
   const backdropBar=splash.querySelector('progress');
+  const percent=splash.querySelector('span');
   const backdropMessage=splash.querySelector('p');
   const backdropRetry=splash.querySelector('button');
   stage.dataset.roomBackdrop='loading';
@@ -1353,7 +1355,7 @@ export function mountRoom3D(stage, options = {}) {
   key.position.x+=davidRoomX/2;
   scene.add(key.target);
   key.castShadow = true;
-  const shadowSize = mobile ? 1536 : Math.min(3072,renderer.capabilities.maxTextureSize);
+  const shadowSize = mobile ? 1024 : Math.min(3072,renderer.capabilities.maxTextureSize);
   key.shadow.mapSize.set(shadowSize, shadowSize);
   key.shadow.camera.left = -20;
   key.shadow.camera.right = 20;
@@ -1454,8 +1456,9 @@ export function mountRoom3D(stage, options = {}) {
       backdropBar.hidden=state==='error';
       if (fraction===null) backdropBar.removeAttribute('value');
       else backdropBar.value=Math.floor(fraction*100);
+      percent.textContent=state==='loading'&&fraction!=null ? backdropBar.value+'%' : '';
       const title=state==='error' ? '窗外风景暂时没加载成功。'
-        : state==='loading' ? '正在加载窗外风景…' : '正在绘制窗景…';
+        : state==='loading' ? '正在准备窗景' : '正在点亮房间';
       if (backdropMessage.textContent!==title) backdropMessage.textContent=title;
       if (state==='ready') start();
     },
@@ -1559,8 +1562,8 @@ export function mountRoom3D(stage, options = {}) {
   const shadow=roomTools.shadow=contactShadows(roomTools);
   const finish=roomFinishes[options.theme] || roomFinishes.everyday;
   const windowBench=buildWindowBench(room,options.theme || 'everyday',roomTools);
-  if(options.theme) buildRug(room,finish); else buildEverydayRug(room);
-  buildRug(davidRoom,{rug:0x8c9e95,trim:0x3a5851},'David');
+  if(options.theme) buildRug(room,finish,'Lynn',mobile); else buildEverydayRug(room);
+  buildRug(davidRoom,{rug:0x8c9e95,trim:0x3a5851},'David',mobile);
   const lynnBed=buildBedroomBed(room,4.6,-2.53,{fabric:0xba9bb7,runner:0x976184,quilt:0xd6bdcf,thread:'#a58397'},roomTools);
   const {lamp:davidDeskLamp,obstacles:davidObstacles}=buildDavidFurniture(davidRoom,roomTools);
   const davidBed=buildBedroomBed(davidRoom,1.08,-2.61,{fabric:0x637f79,runner:0x466961,quilt:0xa8b7a9,thread:'#778d84'},roomTools);
@@ -1609,7 +1612,8 @@ export function mountRoom3D(stage, options = {}) {
     placeModel('assets/models/throw_pillows_01/throw_pillows_01_1k.gltf',{name:'real-pillows',targetWidth:1.05,position:[-5.18,.449,.545],rotationY:0,tint:0xffdbbd,dye:true,roughness:.92});
   }
   const floorLamp=owned.has('lamp') ? buildLamp(room, scene) : null;
-  if (owned.has('plant')) placeModel('assets/models/potted_plant_01/potted_plant_01_1k.gltf',{name:'real-plant',targetHeight:1.9,position:[5.12,.02,2.25],rotationY:-.35},() => buildPlant(room));
+  if (mobile && owned.has('plant')) buildPlant(room);
+  else if (owned.has('plant')) placeModel('assets/models/potted_plant_01/potted_plant_01_1k.gltf',{name:'real-plant',targetHeight:1.9,position:[5.12,.02,2.25],rotationY:-.35},() => buildPlant(room));
   if (owned.has('outfit')) {
     placeModel('assets/models/modern_coffee_table_01/modern_coffee_table_01_1k.gltf',{name:'real-coffee-table',targetWidth:1.55,position:[-4.25,.02,2.45],rotationY:0})
       .then(table => {
@@ -2196,7 +2200,9 @@ export function mountRoom3D(stage, options = {}) {
     return Math.hypot(camera.position.x-x,camera.position.z-z);
   };
 
+  let lastDensity;
   const resize = () => {
+    lastDensity=devicePixelRatio;
     const rect = stage.getBoundingClientRect();
     const nextWidth = Math.max(1, Math.round(rect.width));
     const nextHeight = Math.max(1, Math.round(rect.height));
@@ -2204,7 +2210,7 @@ export function mountRoom3D(stage, options = {}) {
     const pixelBudget = fullQuality ? 3840 * 2160 : mobile || !windowQuality.hd ? 1_650_000 : 4_150_000;
     const density = devicePixelRatio || 1;
     const renderDensity = fullQuality && windowQuality.tiles ? Math.max(density,1.30) : density;
-    const ratio = Math.min(fullQuality ? renderDensity : Math.min(density,mobile ? 1.55 : windowQuality.hd ? 2.25 : 1.85),
+    const ratio = Math.min(fullQuality ? renderDensity : Math.min(density,mobile ? 1.35 : windowQuality.hd ? 2.25 : 1.85),
       Math.sqrt(pixelBudget / (nextWidth * nextHeight)));
     if (nextWidth === width && nextHeight === height && renderer.getPixelRatio() === ratio) return;
     width = nextWidth; height = nextHeight;
@@ -2244,7 +2250,8 @@ export function mountRoom3D(stage, options = {}) {
   const draw = now => {
     if (destroyed || !visible || !valley.ready || document.hidden || document.documentElement.classList.contains('in-universe') || document.body.classList.contains('message-open')) { frame = 0; return; }
     if(closeSky.viewing?.()){lastFrame=now;frame=requestAnimationFrame(draw);return;}
-    resize();
+    // ResizeObserver handles geometry; only recheck screen density changes here.
+    if(lastDensity!==devicePixelRatio)resize();
     const elapsed = Math.max(0, (now - lastFrame) / 1000);
     const delta = Math.min(.05,elapsed);
     lastFrame = now;
