@@ -23,7 +23,7 @@ import { buildWindowBench, handGlaze, roomFinishes, windowBenchBounds } from './
 import { drapeSofaThrow, furnishSideTable } from './room-lounge-details.js';
 import { buildHarborFireworks } from './room-fireworks.js';
 import { buildReadingCart } from './room-reading-corner.js';
-import { bindRoomPlayer, playerEyeHeight, playerLookDown, playerSeatDrop, seatedFacing, stepLength } from './room-player.js?v=sprite1';
+import { bindRoomPlayer, playerEyeHeight, playerLookDown, playerSeatDrop, seatedFacing, stepLength } from './room-player.js?v=hair1';
 import { davidRoomX, hallZ, suiteZone, canWalkSuite, doorLeft, doorRight, buildBedroomBed, buildConnectedStructure, buildDavidFurniture, addLoungeCushions, dressDavidCoffeeTable } from './room-suite.js?v=sky20';
 import { mountRoomCorners } from './room-corners.js?v=sky20';
 import { mountHallBoard } from './room-hall-board.js?v=boarddraw2';
@@ -94,7 +94,7 @@ const box = (group, size, mat, position, rotation, scale) => addMesh(group, new 
 const sphere = (group, radius, mat, position, scale = [1, 1, 1]) => addMesh(group, new THREE.SphereGeometry(radius, 24, 18), mat, position, [0, 0, 0], scale);
 const cylinder = (group, radiusTop, radiusBottom, height, mat, position, radial = 24, rotation = [0, 0, 0]) => addMesh(group, new THREE.CylinderGeometry(radiusTop, radiusBottom, height, radial), mat, position, rotation);
 const gltfLoader = new GLTFLoader();
-const characterAsset = role => 'assets/models/room-character/' + (role === 'david' ? 'Rex' : 'Ellie') + '.glb';
+const characterAsset = role => 'assets/models/room-character/' + (role === 'david' ? 'Rex' : 'Ellie') + '.glb?v=hair1';
 
 // The sofa atlas packs dark neutral upholstery and reddish timber together.
 // Re-dye the weave in sRGB while keeping the grain and the tuft shadows.
@@ -2140,7 +2140,7 @@ export function mountRoom3D(stage, options = {}) {
         canAttach:()=>!destroyed && stage.isConnected && !!latestPeer
       }).then(model=>{
         if (!model) return;
-        remote=bindRoomPlayer(model,false);
+        remote=bindRoomPlayer(model,false,reducedMotion);
         remoteTag=new THREE.Sprite(new THREE.SpriteMaterial({
           map:canvasTexture(320,82,(ctx,w,h)=>{
             ctx.fillStyle='#342a42dd';ctx.beginPath();ctx.roundRect(4,4,w-8,h-8,36);ctx.fill();

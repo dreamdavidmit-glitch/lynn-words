@@ -41,7 +41,7 @@ function hideFaceFromPlayer(model) {
   });
 }
 
-export function bindRoomPlayer(model,firstPerson=true) {
+export function bindRoomPlayer(model,firstPerson=true,reducedMotion=false) {
   if(firstPerson) hideFaceFromPlayer(model);
   const root = new THREE.Group();
   root.name = firstPerson ? 'first-person-player' : 'room-peer';
@@ -73,6 +73,45 @@ export function bindRoomPlayer(model,firstPerson=true) {
       joint('upperarm01.'+side)(0,0,(side==='L'?-1:1)*1.38);
     }
     root.updateMatrixWorld(true);
+  }
+  // The ponytail follows in three damped sections; the quiff has one stiff tip.
+  // All state is local to this avatar. Never integrate a background-tab gap.
+  const strands=[];
+  if(!firstPerson && !reducedMotion) {
+    for(let i=0;bones.has('sway'+i);i++)
+      strands.push({pose:joint('sway'+i),x:0,y:0,vx:0,vy:0});
+  }
+  let prevYaw=null,prevWalk=0,prevSeat=0;
+  function hair(dt,heading,walk,phase,seat,lie) {
+    if(!strands.length)return;
+    const reset=prevYaw===null || dt>=.12 || lie>.9;
+    const rate=reset?0:1/Math.max(dt,.008);
+    const clamp=THREE.MathUtils.clamp;
+    const turn=clamp(wrap(heading-prevYaw)*rate,-5,5);
+    const stop=clamp((walk-prevWalk)*rate,-6,6);
+    const sit=clamp((seat-prevSeat)*rate,-4,4);
+    prevYaw=heading;prevWalk=walk;prevSeat=seat;
+    const long=strands.length>1;
+    const count=Math.max(1,Math.ceil(dt*120)),h=dt/count;
+    const driveX=(1-lie)*(.063*walk*Math.sin(phase*2-.4)+.011*stop-.024*sit);
+    const driveY=(1-lie)*(.042*walk*Math.sin(phase)-.029*turn);
+    for(let step=0;step<count;step++){
+      let x=driveX,y=driveY;
+      for(let i=0;i<strands.length;i++){
+        const a=strands[i],freq=long?23-i*3:32;
+        if(reset)a.x=a.y=a.vx=a.vy=0;
+        else {
+          a.vx+=h*freq*(freq*(x-a.x)-1.32*a.vx);
+          a.vy+=h*freq*(freq*(y-a.y)-1.32*a.vy);
+          a.x+=h*a.vx;a.y+=h*a.vy;
+        }
+        x=a.x*.82;y=a.y*.82;
+      }
+    }
+    for(const a of strands) {
+      if(long)a.pose(a.x*.4,a.y,a.x);
+      else a.pose(a.x*.85,a.y*.35,-a.y*.52);
+    }
   }
   const legs = ['L','R'].map(side => ({
     hip:joint('upperleg01.'+side), knee:joint('lowerleg01.'+side), foot:joint('foot.'+side),
@@ -124,6 +163,7 @@ export function bindRoomPlayer(model,firstPerson=true) {
       const handMotion=wave ? Math.sin(age*15)*.24*envelope : 0;
       const torsoTurn=seat*neckTurn*(.28+(direction ? .16*envelope : 0));
       chest(.06*walking+.13*fold,-.062*Math.sin(phase)*walking+torsoTurn,sideways*.028*walking);
+      hair(dt,bodyYaw+torsoTurn+neckTurn*.78,walking,phase,seat,lie);
       neck(-.04*walking-.09*fold,neckTurn*.78,-.016*sideways*walking);
       legs.forEach(({hip,knee,foot,arm,elbow},i) => {
         const sign=i ? -1 : 1;
