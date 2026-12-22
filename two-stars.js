@@ -380,7 +380,7 @@
       if(r.invitation)root.append(node('blockquote',r.invitation));
       if(r.accepted)root.append(node('small',['david','lynn'].map(k=>name(k)+(r[k+'_seal']?' · 已封存':' · 未封存')).join('　　 ')));
       hint.textContent='';root.append(hint);
-      import('./capsule-glass.js').then(m=>{
+      (r.theme==='sea' ? import('./sea-capsule.js?v=moon1') : import('./capsule-glass.js')).then(m=>{
         if(seq===generation){view=m.display(stage,{...r,now});}
       }).catch(()=>{note.textContent+=' · 当前设备使用文字视图';});
       function act(title,kind,primary){
