@@ -1,0 +1,388 @@
+/* Care • blue hour. One navigation row on wide screens, a real dock on mobile. */
+html[data-valley=care] body::before,html[data-valley=care] .ambient {display:none}
+#care-app .care-page {--care-width:min(1200px,calc(100% - 56px));--care-header-height:94px;position:relative}
+#care-app .care-header,#care-app .care-content {width:var(--care-width);margin-inline:auto}
+#care-app .care-page .care-header {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap;
+  position:static;min-height:var(--care-header-height);height:auto;padding-block:12px;
+}
+#care-app .care-header .brand {gap:10px;min-width:0}
+#care-app .care-header .brand strong {color:var(--v-ink);font-size:19px;letter-spacing:.005em;line-height:1.4}
+#care-app .care-header .brand small {font-size:11px;letter-spacing:.075em;font-weight:550;color:#6a577c;line-height:1.3;margin-top:3px}
+#care-app .care-page .header-actions {display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+#care-app .header-actions .cloud-note {font-size:12px;background:none;padding:0 6px;border:0;color:var(--v-muted)}
+#care-app .care-header .header-actions :is(.round-button,.text-button,button.universe-room) {
+  border:1px solid #e3deef;background:#ffffffc7;color:#4b396b;
+  border-radius:14px;min-height:44px;font-size:14px;box-shadow:none;text-decoration:none;justify-content:center;
+}
+#care-app .care-page .care-header .header-actions .round-button {font:23px/1 system-ui;width:44px;flex-shrink:0}
+#care-app .care-header .header-actions button[data-action=logout] {padding:9px 13px}
+#care-app .care-page>.view-picker {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:448px;max-width:var(--care-width);
+  margin:0 auto var(--v-gap);position:static;padding:5px;border:1px solid #e9e3f1;
+  border-radius:19px;background:#ffffffbf;box-shadow:var(--v-shadow);
+}
+#care-app .care-page>.view-picker button {
+  display:flex;align-items:center;justify-content:center;gap:9px;border:0;min-height:44px;
+  color:#665b77;font:600 15px/1.3 var(--v-text);
+}
+#care-app .care-page>.view-picker [aria-pressed=true] {background:var(--v-primary);color:white;box-shadow:var(--v-pop)}
+#care-app .care-page>.view-picker svg {flex:none;pointer-events:none}
+#care-app .care-header :is([data-action=logout],[data-action=refresh]) {display:inline-flex;align-items:center}
+#care-app .care-page:not([data-view=overview]) .cloud-note {display:none}
+#care-app .care-page .care-content {padding:0 0 20px;box-sizing:border-box}
+#care-app .care-content>footer {color:var(--v-muted);line-height:1.65;padding-inline:0}
+#care-app .care-content>footer p {font-size:13px}
+#care-app #ai-draft-inbox {width:var(--care-width,min(1200px,calc(100% - 32px)));max-width:100%;box-sizing:border-box;margin:0 auto 32px;padding:10px 16px;border-top:1px solid var(--v-line);color:var(--v-muted)}
+#care-app #ai-draft-inbox summary {font-size:14px;line-height:44px}
+@media(min-width:1140px) {
+  #care-app .care-page>.view-picker {position:absolute;inset:calc((var(--care-header-height) - 56px)/2) 0 auto;z-index:4}
+}
+@media(max-width:1139px) {
+  #care-app .care-page {
+    --care-header-height:76px;--care-width:min(100% - 40px,960px);
+    padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);
+  }
+  #care-app .care-page .care-header {padding-top:max(12px,env(safe-area-inset-top))}
+}
+@media(max-width:800px) {
+  html[data-valley=care] {scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  #care-app:has(.care-page) {padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+  #care-app .care-page {--care-header-height:76px;--care-width:calc(100% - 28px)}
+  #care-app .care-page>.view-picker {
+    position:fixed;inset:auto 0 0;z-index:60;width:100%;max-width:none;margin:0;border-radius:0;
+    padding:6px max(10px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+    background:#fffefd;border:0;border-top:1px solid var(--v-line);box-shadow:0 -6px 22px #3823510a;
+  }
+  #care-app .care-page>.view-picker button {
+    flex-direction:column;min-height:51px;gap:4px;font-size:13px;font-weight:550;line-height:1.2;padding:4px;
+  }
+  #care-app .care-page>.view-picker button[aria-pressed=true] {background:#efe7fa;color:#583489;box-shadow:none;font-weight:700}
+  #care-app .care-page>.view-picker button svg {width:20px;height:20px}
+  #care-app .care-header .brand strong {font-size:17px}
+  #care-app .care-header .brand small {font-size:11px}
+  #care-app .care-header .cloud-note {display:none}
+  #care-app .care-page .header-actions {gap:5px}
+  #care-app .care-header .header-actions button[data-action=logout] {padding-inline:10px}
+}
+@media(max-width:580px) {
+  #care-app .care-header .header-actions :is(button.universe-room,a.care-room-link) {
+    padding:0;font-size:0;width:44px;min-width:44px;align-items:center;gap:0;
+  }
+  #care-app .care-header .header-actions button.universe-room::before {content:"✧";font-size:27px}
+  #care-app .care-header .header-actions a.care-room-link::before {content:"3D";font:650 15px/1 var(--v-text)}
+  #care-app .care-header .brand {gap:7px}
+}
+@media(max-width:385px) {
+  #care-app .care-header .header-actions :is(button.universe-room,a.care-room-link) {min-width:40px;width:40px}
+  #care-app .care-header .header-actions :is(button.round-button,button[data-action=logout]) {width:40px;min-width:40px;padding:0}
+  #care-app .care-header .brand strong {font-size:15px}
+  #care-app .care-page:not([data-view=overview]) .brand .brand-mark {display:none}
+  #care-app .care-header .brand small {font-size:10px;letter-spacing:.01em}
+  #care-app .care-page .header-actions {gap:3px}
+}
+@media(hover:hover) {
+  #care-app .care-header .header-actions :is(button,a):hover,
+  #care-app .care-page>.view-picker [aria-pressed=false]:hover {background:var(--v-lilac);color:var(--v-plum)}
+}
+
+/* In short landscape, don't cover the first row of the chart or the message composer. */
+@media(max-width:800px) and (max-height:480px) and (orientation:landscape) {
+  html[data-valley=care] {scroll-padding-bottom:env(safe-area-inset-bottom)}
+  #care-app:has(.care-page) {padding-bottom:env(safe-area-inset-bottom)}
+  #care-app .care-page>.view-picker {
+    position:static;width:var(--care-width);margin:0 auto 12px;padding:4px;border:1px solid var(--v-line);
+    border-radius:16px;box-shadow:var(--v-shadow);
+  }
+  #care-app .care-page>.view-picker button {flex-direction:row;gap:6px;min-height:44px;font-size:14px}
+}
+
+/* Both progress rings stay independent; old responses keep the original in-card target. */
+#care-app .care-page[data-view=overview] .care-content {
+  display:grid;gap:var(--v-gap);grid-template-columns:minmax(0,1.83fr) minmax(345px,1fr);
+}
+#care-app .care-page[data-view=overview] .care-content>* {grid-column:1/-1;min-width:0;margin-block:0}
+#care-app .care-page[data-view=overview] .care-content>.presence-separated-rings {grid-column:1}
+#care-app .care-page[data-view=overview] .care-content>.dual-study-rings {grid-column:2}
+html[data-valley] body #care-app .care-page .care-content>.presence-card {
+  --tint:linear-gradient(90deg,#17193bf2 1%,#1b215bbc 30%,#2927614d 56%,transparent 84%);
+  background:var(--tint),#191e49 url("assets/valley-dusk.webp") 66% center/cover no-repeat;
+  color:#fff;border:0;border-radius:calc(var(--v-radius) + 3px);min-height:280px;gap:14px;
+  padding:clamp(22px,2.2vw,34px);box-shadow:0 10px 26px -10px #18275238;
+}
+html[data-valley=care] body #care-app .care-page .care-content>.presence-card.presence-separated-rings {grid-template-columns:minmax(0,1fr);isolation:isolate}
+#care-app .care-page .presence-separated-rings .presence-friend {align-self:stretch;height:100%}
+#care-app .presence-separated-rings .presence-copy {width:min(65%,410px);max-width:none}
+#care-app .care-content .presence-card .presence-copy {z-index:1;min-width:0}
+#care-app .care-content .presence-copy .season-note {color:#ffdcac;font-size:14px;letter-spacing:.03em;margin:0 0 12px}
+#care-app .care-content .presence-copy .presence-kicker {color:#e4e4ff;font-size:11px;letter-spacing:.15em;font-weight:620;gap:10px}
+#care-app .care-content .presence-copy h1 {color:#fff;font:720 clamp(28px,2.35vw,38px)/1.3 var(--v-text);margin:12px 0 7px;letter-spacing:.005em;text-wrap:pretty}
+#care-app .care-content .presence-copy p {font-size:15px;color:#eeecff;line-height:1.65;margin:0;text-shadow:0 1px 3px #100e3355}
+#care-app .care-content .presence-copy .last-seen {
+  margin-top:17px;color:#fff9f3;border-radius:10px;border:1px solid #ffffff45;
+  background:#2e285778;font-size:13px;padding:7px 12px;font-weight:550;line-height:1.5;
+}
+html[data-valley] body #care-app .care-content .presence-friend img {
+  width:17%;height:45%;position:absolute;inset:auto 26% 3% auto;object-fit:contain;object-position:bottom;
+  filter:drop-shadow(0 6px 8px #25183d50);transform:none;
+}
+#care-app .care-content .dual-study-rings {
+  border:1px solid var(--v-line);border-radius:var(--v-radius);
+  background:linear-gradient(160deg,#fffefa,#fffeff 50%,#f8f6ff);
+  box-shadow:var(--v-shadow);grid-template-columns:repeat(2,minmax(0,1fr));
+  align-content:center;align-items:center;gap:14px 0;padding:22px 10px;
+}
+#care-app .care-content .dual-study-rings::before {
+  content:"Lynn 的今日进度";font:660 17px/1.5 var(--v-text);color:var(--v-ink);
+  grid-column:1/-1;text-align:center;letter-spacing:.035em;
+}
+html[data-valley=care] #care-app .care-content .dual-study-rings .port-ring {
+  --ring:#7650ba;--wash:#eee6fc;background:none;box-shadow:none;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;
+  border-radius:0;border:0;text-align:center;padding:0 8px;min-width:0;
+}
+html[data-valley=care] #care-app .care-content .dual-study-rings [data-track=listening] {--ring:#b34665;--wash:#fbe5ec}
+#care-app .port-ring .track-meter {position:relative;display:grid;place-items:center;flex:none;width:clamp(96px,8.3vw,126px);aspect-ratio:1}
+#care-app .port-ring .track-meter svg {width:100%;height:100%;filter:none;stroke-width:3.4px;grid-area:1/1;margin:0}
+#care-app .port-ring .track-meter>span {grid-area:1/1;color:var(--ring);font:680 21px/1 var(--v-text);letter-spacing:-.035em}
+#care-app .care-page .care-content .dual-study-rings .port-ring>div {min-width:0;display:block;flex:none}
+#care-app .care-content .port-ring h3 {font:650 15px/1.45 var(--v-text);color:var(--v-ink)}
+#care-app .care-content .port-ring b {font:650 25px/1.2 var(--v-text);letter-spacing:-.035em;color:#312445;margin:4px 0}
+#care-app .care-content .port-ring small {font-size:13px;line-height:1.5;color:var(--v-muted)}
+@media(max-width:1000px) {
+  #care-app .care-page[data-view=overview] .care-content {grid-template-columns:minmax(0,1fr)}
+  #care-app .care-page[data-view=overview] .care-content>.dual-study-rings {grid-column:1;padding:17px 9px}
+  #care-app .care-content .dual-study-rings::before {display:none}
+  html[data-valley=care] #care-app .care-content .dual-study-rings .port-ring {flex-direction:row;text-align:left;gap:clamp(8px,2vw,22px)}
+  #care-app .port-ring .track-meter {width:76px}
+  #care-app .port-ring .track-meter>span {font-size:17px}
+  html[data-valley] body #care-app .care-page .care-content>.presence-card {min-height:240px}
+}
+@media(max-width:600px) {
+  html[data-valley] body #care-app .care-page .care-content>.presence-card {
+    --tint:linear-gradient(90deg,#171835ef,#212053bb 40%,#181b462b 76%);padding:20px 17px;min-height:209px;
+    background-position:70% 50%;border-radius:20px;
+  }
+  #care-app .presence-separated-rings .presence-copy {width:70%}
+  #care-app .care-content .presence-copy .season-note {font-size:13px;margin-bottom:9px}
+  #care-app .care-content .presence-copy h1 {font-size:clamp(21px,5.7vw,26px);line-height:1.4;margin:8px 0 6px}
+  #care-app .care-content .presence-copy p {font-size:14px;line-height:1.6}
+  #care-app .care-content .presence-copy .last-seen {margin-top:13px;padding:5px 9px;font-size:12px}
+  html[data-valley] body #care-app .care-content .presence-friend img {width:24%;height:42%;right:4%;bottom:3%}
+  #care-app .care-page[data-view=overview] .care-content>.dual-study-rings {padding:15px 4px}
+  html[data-valley=care] #care-app .care-content .dual-study-rings .port-ring {padding:0 6px;gap:9px}
+  html[data-valley=care] #care-app .care-content .dual-study-rings .port-ring+.port-ring {border-left:1px solid var(--v-line)}
+  #care-app .port-ring .track-meter {width:clamp(56px,17vw,75px)}
+  #care-app .port-ring .track-meter>span {font-size:14px}
+  #care-app .care-content .port-ring h3 {font-size:14px}
+  #care-app .care-content .port-ring b {font-size:20px;margin:3px 0}
+  #care-app .care-content .port-ring small {font-size:12px}
+}
+@media(max-width:355px) {
+  html[data-valley=care] #care-app .care-content .dual-study-rings .port-ring {gap:5px;padding:0 3px}
+  #care-app .port-ring .track-meter {width:52px}
+  #care-app .port-ring .track-meter>span {font-size:12px}
+  #care-app .care-content .port-ring b {font-size:18px}
+  #care-app .presence-separated-rings .presence-copy {width:76%}
+  #care-app .care-content .presence-copy h1 {font-size:20px}
+}
+
+/* A short, wide phone still has room for both totals beside the scene.
+   Keep the legacy, single-card response full width. */
+@media (orientation:landscape) and (min-width:540px) and (max-width:1139px) and (max-height:480px) {
+  #care-app .care-page {--care-header-height:58px}
+  #care-app .care-page .care-header {padding-block:max(6px,env(safe-area-inset-top)) 6px}
+  #care-app .care-page>.view-picker {margin-bottom:8px}
+  #care-app .care-page[data-view=overview] .care-content:has(>.dual-study-rings) {
+    grid-template-columns:minmax(0,1fr) clamp(166px,31vw,262px);column-gap:12px;
+  }
+  #care-app .care-page[data-view=overview] .care-content>.dual-study-rings {
+    grid-column:2;grid-template-columns:minmax(0,1fr);gap:8px;padding:8px 4px;
+  }
+  #care-app .care-content .dual-study-rings::before {display:none}
+  html[data-valley=care] #care-app .care-content .dual-study-rings .port-ring {
+    flex-direction:row;gap:10px;padding:0 4px;text-align:left;
+  }
+  html[data-valley=care] #care-app .care-content .dual-study-rings .port-ring+.port-ring {border-left:0}
+  #care-app .care-page .care-content .dual-study-rings .port-ring>div {
+    min-width:72px;max-width:calc(100% - clamp(60px,10vw,74px) - 10px);overflow-wrap:anywhere;
+  }
+  #care-app .port-ring .track-meter {width:clamp(60px,10vw,74px)}
+  #care-app .port-ring .track-meter>span {font-size:15px}
+  #care-app .care-content .port-ring h3 {font-size:14px}
+  #care-app .care-content .port-ring b {font-size:20px;margin-block:2px}
+  #care-app .care-content .port-ring small {font-size:12px}
+  html[data-valley] body #care-app .care-page .care-content>.presence-separated-rings {
+    --tint:linear-gradient(90deg,#131633ed,#1a225aba 48%,#181a4866 69%,transparent 87%);
+    min-height:clamp(182px,54vh,228px);padding:12px 16px;background-position:68% 50%;
+  }
+  #care-app .presence-separated-rings .presence-copy {width:67%}
+  #care-app .care-content .presence-copy .season-note {font-size:13px;margin-bottom:4px}
+  #care-app .care-content .presence-copy h1 {font-size:clamp(21px,3.2vw,26px);line-height:1.3;margin:5px 0}
+  #care-app .care-content .presence-copy p {font-size:14px;line-height:1.5}
+  #care-app .care-content .presence-copy .last-seen {margin-top:7px;padding:4px 9px}
+  html[data-valley] body #care-app .care-content .presence-friend img {width:20%;right:4%}
+}
+
+/* Quick study, targets and weekly notes. Color belongs to the action, not its container. */
+#care-app .care-page[data-view=overview] .care-portals {gap:var(--v-gap);align-items:stretch}
+#care-app .care-page .care-content .care-portals .words-entry {
+  border-radius:var(--v-radius);border:1px solid #e4dfef;
+  padding:clamp(16px,1.6vw,23px);gap:15px;align-content:center;
+  background:radial-gradient(85% 125% at 90% 0,#f0ebff,#fffefd);
+  box-shadow:var(--v-shadow);color:var(--v-ink);
+}
+#care-app .words-entry .words-entry-copy strong {color:var(--v-ink);font-size:20px}
+#care-app .care-portals .words-entry-copy :is(span,small) {color:var(--v-muted)}
+#care-app .care-page .care-content .words-entry .learn-actions {gap:9px;align-self:end}
+#care-app .care-page .care-portals .learn-actions .words-entry-action {
+  min-height:46px;padding:9px 12px;color:var(--v-plum);background:#f2ebfd;border:1px solid #e4d9f6;
+  border-radius:13px;font-size:15px;line-height:1.4;
+}
+#care-app .care-page .care-portals .learn-actions [data-my-words].words-entry-action {
+  color:#fff;background:var(--v-primary);box-shadow:var(--v-pop);border:none;
+}
+#care-app .care-content :is(.care-word-goal,.today-strip,.paper-panel,.daily-card) {
+  background:var(--v-paper);border:1px solid var(--v-line);border-radius:var(--v-radius);box-shadow:var(--v-shadow);
+}
+#care-app .care-page .care-content .care-word-goal {padding:var(--v-edge);color:var(--v-ink)}
+#care-app .care-word-goal :is(p,small,output) {font-size:14px;line-height:1.6}
+#care-app .care-word-goal :is(small,p) {color:var(--v-muted)}
+#care-app .care-word-goal :is(input,select,button) {border-radius:12px;min-height:44px;font-size:15px}
+#care-app .care-word-goal .goal-controls :is(input,select) {border-color:#ded5e6;background:#fdfbff;color:var(--v-ink);font-size:16px}
+#care-app .care-word-goal .goal-controls button:not(:disabled) {background:var(--v-primary);box-shadow:var(--v-pop);color:#fff}
+#care-app .care-word-goal .goal-steps button {font-size:14px;background:var(--v-wash);border-color:var(--v-line)}
+#care-app .care-content .today-strip article {padding:20px var(--v-edge);border-color:var(--v-line)}
+#care-app .care-content .today-strip article :is(span,em,small) {color:var(--v-muted);font-size:13px;line-height:1.5}
+#care-app .care-content .today-strip article>span {font-size:14px;font-weight:600}
+#care-app .care-content .today-strip strong {color:var(--v-ink);font:660 30px/1.3 var(--v-book);margin:5px 0 2px}
+#care-app .care-content .dashboard-grid {gap:var(--v-gap)}
+#care-app .care-content .paper-panel {padding:var(--v-edge);min-width:0}
+#care-app .paper-panel :is(h2,.panel-heading h2,.owner-chat-heading h2) {
+  color:var(--v-ink);font:720 clamp(20px,1.8vw,26px)/1.4 var(--v-text);letter-spacing:.005em;
+}
+#care-app .care-content .paper-panel h2::before {display:none}
+#care-app .paper-panel :is(.panel-heading,.owner-chat-heading) >div>span:not([class]) {font-size:11px;color:#725385;letter-spacing:.13em}
+#care-app .care-content .paper-panel :is(.daily-eyebrow,.eyebrow) {font-size:11px;color:#705486}
+#care-app .care-content .paper-panel :is(p,li) {line-height:1.7}
+#care-app .care-content .paper-panel details {line-height:1.7}
+#care-app .care-content .paper-panel details>summary {color:var(--v-plum);font-weight:630;font-size:15px;padding-block:10px;min-height:44px}
+#care-app .care-content .paper-panel details>summary::marker {color:#9878be}
+#care-app .care-content .paper-panel details[open]>summary {margin-bottom:10px}
+#care-app .care-content .paper-panel details>summary:focus-visible {border-radius:8px}
+#care-app .care-page:is([data-view=mood],[data-view=letters],[data-view=manage]) .care-content {gap:var(--v-gap)}
+#care-app .care-page:is([data-view=mood],[data-view=letters],[data-view=manage]) .care-content>.paper-panel {margin:0;width:100%}
+#care-app .care-page .care-content>.paper-panel :is(.daily-status,[role=status]) {font-size:13px;line-height:1.6}
+#care-app .care-content .paper-panel :is(.care-soft-form,.daily-actions,.owner-chat-form) button:not(:disabled,[aria-pressed],.mood-cal-grid button) {
+  color:white;background:var(--v-primary);border-radius:12px;box-shadow:var(--v-pop);min-height:45px;
+  padding-inline:17px;font-size:15px;line-height:1.4;font-weight:620;
+}
+#care-app .care-content .paper-panel .care-soft-form :is(label,legend) {font-size:15px;font-weight:600;color:var(--v-ink)}
+#care-app .care-content :is(.daily-care,.care-companion-panel) :is(.mood-orbit,.care-mood,.care-milestones) {background:var(--v-wash);border-color:var(--v-line)}
+#care-app .care-content .care-soft-form .mood-orbit small {font-size:13px;color:var(--v-muted)}
+#care-app .care-page[data-view=mood] .daily-care:has(.david-mood-picker)>p {font-size:14px;color:var(--v-muted)}
+#care-app .care-page[data-view=mood] .daily-care .mood-calendar {margin-top:22px}
+#care-app .daily-care .care-soft-form .david-mood-options {gap:9px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#care-app .daily-care .david-mood-options label>span {
+  display:flex;align-items:center;justify-content:center;min-height:66px;border:1px solid #ece4f3;
+  background:#fbf9fd;color:var(--v-ink);border-radius:15px;font-size:14px;gap:7px;
+}
+#care-app .daily-care .david-mood-options label>span i {font-size:22px}
+#care-app .daily-care .david-mood-options input:checked+span {background:var(--v-lilac);color:var(--v-plum);border-color:#9465c5;box-shadow:inset 0 0 0 1px #9369c4}
+#care-app .care-page .daily-care .mood-calendar .mood-cal-grid {gap:5px}
+#care-app .care-content .daily-care .mood-calendar .mood-cal-grid button {font-size:15px}
+@media(min-width:970px) {
+  #care-app .care-page[data-view=mood] .care-content>.daily-care:has(.david-mood-picker) {
+    display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto 1fr;align-items:start;column-gap:36px;
+    background:var(--v-paper);
+  }
+  #care-app .care-page[data-view=mood] .daily-care:has(.david-mood-picker)>* {grid-column:1;min-width:0}
+  #care-app .care-page[data-view=mood] .care-content>.daily-care .mood-calendar {
+    grid-column:2;grid-row:1/6;margin:0;box-shadow:none;background:#fbfaff;
+  }
+  #care-app .mood-calendar .mood-cal-grid button:not([aria-pressed=true]) {background:#fff;border:1px solid var(--v-line)}
+}
+
+/* Letters have a different texture from dashboard controls. */
+#care-app .care-content .owner-chat-panel {gap:16px var(--v-edge)}
+#care-app .care-content .owner-chat-panel .owner-chat-heading {
+  border-radius:17px;display:flex;align-items:flex-start;align-self:stretch;padding:22px;
+  background:linear-gradient(104deg,#301637fa 2%,#36193ce6 46%,#32163496 65%,#220c2e0a 88%),#36193c url("assets/valley-letter.webp") 68% center/cover no-repeat;
+}
+#care-app .care-content .owner-chat-panel .owner-chat-heading>div {max-width:70%}
+@media(min-width:961px) {
+  #care-app .care-content .owner-chat-panel .owner-chat-heading {
+    grid-area:1/1/4/2;min-height:270px;padding:26px;
+    background:linear-gradient(175deg,#261135fa 0%,#36193ce0 28%,transparent 77%),#341837 url("assets/valley-letter.webp") 76% 60%/cover no-repeat;
+  }
+  #care-app .care-content .owner-chat-panel .owner-chat-heading>div {max-width:95%}
+}
+#care-app .owner-chat-panel .owner-chat-heading>i {display:none}
+#care-app .care-content .paper-panel.owner-chat-panel .owner-chat-heading>div>span:not([class]) {color:#ffdbae;font:600 11px/1.3 var(--v-text);letter-spacing:.13em}
+#care-app .care-content .owner-chat-panel .owner-chat-heading h2 {color:#fff;font-size:25px;margin:6px 0 8px}
+#care-app .care-content .owner-chat-panel .owner-chat-heading p {font-size:14px;color:#fff0fd;line-height:1.7;text-shadow:0 1px 4px #230d29}
+#care-app .care-content .owner-chat-thread {
+  min-height:178px;max-height:min(52dvh,480px);background:#faf8fc;border:1px solid var(--v-line);border-radius:16px;gap:16px;
+}
+#care-app .owner-chat-empty {max-width:22em;font:400 15px/1.7 var(--v-text);color:var(--v-muted)}
+#care-app .owner-message :is(small,span) {font-size:12px;color:var(--v-muted)}
+#care-app .owner-message p {font-size:15px;line-height:1.75}
+#care-app .owner-message.mine p {background:#7146a3;color:white}
+#care-app .owner-message.reply p {background:#eee7f5;color:var(--v-ink)}
+#care-app .owner-chat-form textarea {min-height:82px}
+#care-app .owner-chat-panel .owner-chat-hint {font-size:13px;line-height:1.6;color:var(--v-muted)}
+#care-app .care-tools-grid {gap:var(--v-gap)}
+#care-app .care-content :is(.care-tools-grid>section,.care-companion-summary article) {border-radius:16px;border-color:var(--v-line);padding:17px;min-width:0}
+#care-app .care-content :is(.care-tools-grid>section,.care-companion-summary article) :is(p,small) {font-size:13px;color:var(--v-muted)}
+#care-app .care-content .companion-toggle {min-height:44px;font-size:14px;flex-shrink:0}
+/* Administration: paired compact panels expand in place for photo / form work. */
+#care-app .care-page[data-view=manage] .care-content {display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+#care-app .care-page[data-view=manage] .care-content>* {grid-column:1/-1;min-width:0}
+#care-app .care-page[data-view=manage] .care-content>:is(.daily-care,.care-david-album) {grid-column:auto}
+#care-app .care-page[data-view=manage] .care-content:has(>.paper-panel details[open])>:is(.daily-care,.care-david-album) {grid-column:1/-1}
+#care-app .care-content .wish-admin-head {align-items:center;gap:12px}
+#care-app .care-content .wish-admin-head button {flex:none;min-width:65px;white-space:nowrap;min-height:44px;border-radius:12px;font-size:14px}
+#care-app .care-content .wish-admin-head p,#care-app .care-content :is(.site-hint,.care-david-album>details>p) {font-size:13px;color:var(--v-muted)}
+#care-app .care-page[data-view=manage] .care-content .panel-heading {gap:8px;align-items:center;flex-wrap:wrap}
+#care-app .care-page[data-view=manage] .care-content .panel-heading :is(button,a) {min-height:42px;font-size:14px;line-height:1.5;display:inline-flex;align-items:center}
+#care-app .care-content .care-david-album .panel-heading {margin:0}
+#care-app .care-content .care-david-album details {margin-top:13px;border-top:1px solid var(--v-line)}
+#care-app .care-page[data-view=manage] .care-content>.daily-care {background:linear-gradient(118deg,#fffdfc 30%,#fff6ef)}
+#care-app .care-content .care-david-album {background:linear-gradient(118deg,#fffefe 30%,#f4f1fe)}
+@media(max-width:960px) {
+  #care-app .care-page .care-content .care-portals .words-entry {padding:16px 18px}
+  #care-app .care-page .care-content .care-portals .words-entry-copy>span {font-size:14px}
+  #care-app .care-page[data-view=manage] .care-content {grid-template-columns:minmax(0,1fr)}
+  #care-app .care-content .owner-chat-panel {grid-template-columns:minmax(0,1fr);gap:14px}
+  #care-app .care-content .owner-chat-panel>* {grid-column:1;grid-row:auto}
+  #care-app .care-content .owner-chat-panel .owner-chat-heading {min-height:150px;padding:20px}
+  #care-app .daily-care .david-mood-options label>span {flex-direction:column;gap:5px}
+}
+@media(max-width:600px) {
+  #care-app .care-content .today-strip article {padding:16px}
+  #care-app .care-content .today-strip article em {font-size:12px}
+  #care-app .care-content .today-strip article>span {font-size:13px}
+  #care-app .care-content .today-strip article strong {font-size:26px}
+  #care-app .care-page .care-content .care-portals .words-entry {padding:14px;gap:12px}
+  #care-app .care-page .care-portals .learn-actions .words-entry-action {padding:10px 7px;font-size:14px}
+  #care-app .care-page .care-content .care-portals .words-entry-copy>span {font-size:13px}
+  #care-app .care-content .owner-chat-panel .owner-chat-heading {padding:17px;min-height:0;border-radius:14px}
+  #care-app .care-content .owner-chat-panel .owner-chat-heading h2 {font-size:21px}
+  #care-app .care-content .owner-chat-panel .owner-chat-heading p {font-size:13px}
+  #care-app .care-content .owner-chat-panel .owner-chat-heading>div {max-width:68%}
+  #care-app .care-content .owner-chat-thread {min-height:142px}
+  #care-app .care-content .paper-panel .care-soft-form :is(label,legend) {font-size:14px}
+  #care-app .care-content .care-soft-form .david-mood-options label>span {font-size:13px;gap:3px}
+  #care-app .care-content .paper-panel .daily-actions button {width:100%}
+  #care-app .care-content .owner-chat-form button {min-height:46px}
+  #care-app .care-content :is(.care-tools-grid>section,.care-companion-summary article) {padding:14px}
+  #care-app .care-word-goal :is(small,p) {font-size:13px}
+}
+@media(max-width:365px) {
+  #care-app .care-content .owner-chat-panel .owner-chat-heading>div {max-width:74%}
+  #care-app .care-content .paper-panel {padding:14px}
+  #care-app .care-content .paper-panel :is(h2,.panel-heading h2) {font-size:18px}
+  #care-app .care-content .companion-admin-heading {flex-wrap:wrap;gap:8px}
+  #care-app .care-content .paper-panel .care-soft-form label {font-size:14px}
+  #care-app .care-page .care-content .care-word-goal {padding:14px}
+}

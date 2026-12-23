@@ -1045,7 +1045,7 @@
       <label>Care 进入密码<input id="cloud-token" class="cloud-input" type="password" autocomplete="current-password"></label>
       <p class="cloud-state ${esc(cloud.mode)}">${esc(cloud.message)}</p>
       <div class="actions">${btn('登录同步', 'cloud-connect', '', 'secondary')}${cloud.configured ? btn('读取云端', 'cloud-recover', '', 'ghost')+btn('立即保存', 'cloud-save', '', 'secondary')+btn('断开此设备', 'cloud-disconnect', '', 'ghost') : ''}</div></div>`;
-    shell(`${pageHead('按你的节奏来。', cloud.configured ? '学习进度会同时保存在当前浏览器和 Cloudflare。' : '演示进度只保存在这个浏览器，没有连接云端。', 'PREFERENCES · 设置')}
+    shell(`${pageHead('按你的节奏来。', window.ListeningClient.demo ? '当前是听力样本，和正式词表分开。' : '听力和四级分开记录。遇到同步问题时，请在页面上方查看提示。', 'PREFERENCES · 设置')}
       <section class="card settings-card"><h2>学习计划</h2>
         ${row('学习开始日期', '用于显示「学习第几天」，不会锁定或跳过任何 list。', `<input id="start-date" type="date" value="${esc(state.startDate)}" aria-label="学习开始日期">`)}
         ${row('听力：每组穿插生词', '导入的听力生词同样穿插进听力 list 的小组里听写。', sel('mix-listening', mixOptions, st.mix.listening, '听力每组穿插生词数'))}
@@ -1065,7 +1065,7 @@
         ${row('主题', '跟随系统，或固定浅色 / 深色。', sel('theme', [['auto', '跟随系统'], ['light', '浅色'], ['dark', '深色']], st.theme, '主题'))}
       </section>
       <section class="card settings-card"><h2>备份</h2>
-        ${row('进度备份', '包含听力演示进度和生词本。更换设备或清理浏览器前，请先导出。', `<div class="actions">${btn('导出进度', 'export', '', 'secondary')}${btn('导入进度', 'import-progress', '', 'secondary')}<input type="file" id="import-file" accept="application/json,.json" hidden></div>`)}
+        ${row('进度备份', '包含这份听力练习的进度和生词本。换设备或清理浏览器前，请先导出。', `<div class="actions">${btn('导出进度', 'export', '', 'secondary')}${btn('导入进度', 'import-progress', '', 'secondary')}<input type="file" id="import-file" accept="application/json,.json" hidden></div>`)}
         ${row('重新开始', '清除本浏览器的学习记录和生词本。建议先导出备份。', btn('清空学习记录', 'reset', '', 'danger'))}
       </section>
       <details class="about card"><summary>词表与学习方式说明</summary>

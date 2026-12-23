@@ -1,0 +1,325 @@
+/* Shared materials • only the three Nest entry points load this sheet. */
+:root[data-valley] {
+  --v-ink:#30243f;
+  --v-muted:#6b6078;
+  --v-plum:#59368a;
+  --v-accent:#7044aa;
+  --v-paper:#fffefd;
+  --v-wash:#f6f2fa;
+  --v-line:#e9e2ed;
+  --v-lilac:#eee6fa;
+  --v-light:#fcf9f6;
+  --v-glow:#f8e6db;
+  --v-radius:22px;
+  --v-edge:clamp(17px,2.1vw,28px);
+  --v-gap:clamp(14px,1.45vw,22px);
+  --v-shadow:0 2px 4px #412e5b03,0 9px 24px -12px #41215c14;
+  --v-pop:0 10px 18px -10px #55257f66, inset 0 1px 0 #ffffff26;
+  --v-primary:linear-gradient(118deg,#7650b7,#593693);
+  --v-text:"Segoe UI Variable Text","PingFang SC","Microsoft YaHei UI","Noto Sans CJK SC",system-ui,sans-serif;
+  --v-book:Georgia,"Palatino Linotype","Songti SC","Noto Serif SC","STSong","Source Han Serif SC",serif;
+  --nest-ink:var(--v-ink);--nest-accent:var(--v-plum);--nest-line:var(--v-line);--nest-shadow:var(--v-shadow);
+  font-synthesis:weight style;
+}
+:root[data-valley]:not([data-listening-module]) {
+  --ink:var(--v-ink);--muted:var(--v-muted);--line:var(--v-line);
+}
+:root[data-valley=care] {--v-light:#f7f7fc;--v-glow:#e5e6fb}
+@media(max-width:600px) {
+  :root[data-valley] {--v-radius:18px;--v-edge:16px;--v-gap:14px}
+}
+html[data-valley] body:has(.shell,#care-app) {
+  background:radial-gradient(95% 460px at 14% 0,var(--v-glow),transparent 70%),
+    radial-gradient(80% 490px at 100% -140px,#ece3f9,transparent 84%),var(--v-light);
+  font-family:var(--v-text);color:var(--v-ink);-webkit-font-smoothing:antialiased;
+}
+html[data-valley] :is(button,input,textarea,select) {font-family:inherit;letter-spacing:normal}
+html[data-valley] :is(h1,h2,h3,p) {overflow-wrap:anywhere}
+html[data-valley] button {touch-action:manipulation}
+html[data-valley] :is(a,button,summary,[role=button]) { -webkit-tap-highlight-color:#8c63d326}
+html[data-valley] summary {cursor:pointer}
+html[data-valley] :is(input,textarea,select) {accent-color:var(--v-accent)}
+html[data-valley] :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select,textarea):focus {
+  outline:0;border-color:#8f65c6;box-shadow:0 0 0 3px #976ed325;
+}
+html[data-valley] :is(button,a,summary,[tabindex],[role="button"]):focus-visible {
+  outline:3px solid #8254b9;outline-offset:3px;
+}
+html[data-valley] :is(.word-face,world-portals,.listening-hero,.hero-main) :is(button,a):focus-visible {
+  outline-color:#ffde98;outline-offset:-4px;
+}
+html[data-valley=lynn] #app .main .btn:not(.choice,.secondary,.ghost,.danger,.bad,.good,.hard,.easy,.pronounce-btn,.btn-wrong,.btn-right,[disabled]),
+#care-app :is(.login-copy,.care-content) button.primary:not(:disabled),
+html[data-valley] body .sync-entry-layer .sync-required .sync-login-main:not(:disabled) {
+  background:var(--v-primary);border-color:transparent;color:white;box-shadow:var(--v-pop);
+}
+html[data-valley=lynn] #app .main .btn.secondary:not(.pronounce-btn),
+#care-app .care-content button.secondary:not(.review-reports) {
+  color:var(--v-plum);background:var(--v-wash);border:1px solid #e6ddef;box-shadow:none;
+}
+html[data-valley] #app .main .btn,
+#care-app :is(.primary,.secondary,.text-button):not(.care-room-link) {
+  border-radius:13px;font-weight:650;line-height:1.4;
+}
+html[data-valley] :is(.panel,.paper-panel,.companion-card,.care-content>.daily-card,.main>.daily-card) {
+  background:var(--v-paper);box-shadow:var(--v-shadow);border-color:var(--v-line);border-radius:var(--v-radius);
+}
+html[data-valley] :is(.footer,.care-content>footer) {color:var(--v-muted);font-size:13px}
+html[data-valley] :is(.care-content,.main) :is(.daily-eyebrow,.eyebrow,.panel-kicker) {
+  letter-spacing:.13em;font:650 11px/1.6 var(--v-text);color:#76528c;
+}
+html[data-valley] ::selection {background:#e0cdf8;color:#341f55}
+
+/* Sign-in: real labels, help and errors stay in flow even with a short keyboard viewport. */
+html[data-valley] body .sync-entry-layer,html[data-valley] #care-app .login-wrap {
+  background:radial-gradient(78% 76% at 0 0,var(--v-glow),transparent 85%),
+    radial-gradient(64% 80% at 97% 70%,#ebe2fb,transparent 88%),var(--v-light);
+  font-family:var(--v-text);
+}
+html[data-valley] body .sync-entry-layer .sync-dialog.sync-required,
+html[data-valley] #care-app .login-paper {
+  background:var(--v-paper);color:var(--v-ink);
+  border:1px solid #fff;border-radius:28px;
+  box-shadow:0 30px 80px -34px #41315a47,0 4px 20px #54325608;
+}
+html[data-valley] .sync-entry-layer .sync-required .nest-sky,
+html[data-valley] body #care-app .login-paper .login-friend {
+  background:#f1d8dc url("assets/valley-dawn.webp") 87% 55%/cover no-repeat;
+  position:relative;overflow:hidden;
+}
+html[data-valley] body #care-app .login-paper .login-friend {
+  background:#1d224b url("assets/valley-dusk.webp") 85% 52%/cover no-repeat;
+}
+html[data-valley] .sync-entry-layer .sync-required .nest-sky::before,
+html[data-valley] #care-app .login-paper .login-friend::before {display:none}
+html[data-valley] .sync-required .sync-entry-brand,
+html[data-valley] #care-app .login-brand {gap:10px;font-size:15px;font-weight:650;color:var(--v-plum);margin-bottom:22px}
+html[data-valley] .sync-entry-layer .sync-entry-brand>span {width:36px;height:36px}
+html[data-valley] #care-app .login-brand small {font-size:11px;letter-spacing:.1em;color:var(--v-muted)}
+html[data-valley] #care-app .login-copy h1,
+html[data-valley] body .sync-entry-layer .sync-required #sync-title {
+  font:700 clamp(28px,3.2vw,37px)/1.28 var(--v-book);letter-spacing:-.025em;color:var(--v-ink);
+}
+html[data-valley] #care-app .login-copy>p,html[data-valley] #sync-login-description {
+  color:var(--v-muted);font-size:15px;line-height:1.76;margin-block:10px 0;
+}
+html[data-valley] :is(#login-form,.sync-login-form) .field {font-size:15px;color:var(--v-ink);font-weight:600}
+html[data-valley] :is(#login-form,.sync-login-form) input {
+  padding:11px 15px;font-size:17px;min-height:49px;border:1px solid #dcd3e5;border-radius:13px;
+  color:var(--v-ink);background:#fcfbfe;
+}
+html[data-valley] #care-app #login-form .primary,html[data-valley] body .sync-required .sync-login-form .sync-login-main {
+  min-height:50px;font-size:16px;border-radius:13px;letter-spacing:.03em;font-weight:680;
+}
+html[data-valley] #care-app .login-copy .privacy-note,html[data-valley] .sync-entry-layer .sync-required .sync-login-status {
+  font-size:13px;line-height:1.6;color:var(--v-muted);
+}
+html[data-valley] .sync-entry-layer .sync-login-status:is(.error,.is-error),
+html[data-valley] #care-app .login-copy .error {color:#a92c53;font-size:15px}
+html[data-valley] .sync-entry-layer .sync-required .sync-login-help {
+  border-color:var(--v-line);font-size:14px;color:var(--v-plum);
+}
+@media(min-width:741px) and (min-height:620px) {
+  html[data-valley] body .sync-entry-layer .sync-dialog.sync-required,html[data-valley] #care-app .login-paper {
+    width:min(946px,100%);max-width:946px;grid-template-columns:minmax(0,1fr) minmax(386px,1fr);
+  }
+  html[data-valley] .sync-entry-layer .sync-required .nest-sky,html[data-valley] #care-app .login-paper .login-friend {min-height:536px}
+}
+@media(max-width:740px),(max-height:560px) {
+  html[data-valley] .sync-entry-layer .sync-required .nest-sky,html[data-valley] #care-app .login-paper .login-friend {
+    background-position:71% 55%;min-height:0;height:clamp(115px,24svh,195px);
+  }
+  html[data-valley] .sync-required .sync-entry-brand,html[data-valley] #care-app .login-brand {margin-bottom:16px}
+  html[data-valley] #care-app .login-copy>p,html[data-valley] #sync-login-description {font-size:14px}
+  html[data-valley] .sync-entry-layer .sync-required #sync-title,html[data-valley] #care-app .login-copy h1 {font-size:28px}
+}
+@media(max-height:640px) and (max-width:740px),(max-height:560px) {
+  html[data-valley] .sync-entry-layer .sync-required .nest-sky,html[data-valley] #care-app .login-paper .login-friend {height:64px}
+  html[data-valley] .sync-required .sync-entry-brand,html[data-valley] #care-app .login-brand {margin-block:16px 12px}
+}
+@media(max-height:480px) {
+  html[data-valley] .sync-entry-layer .sync-required .nest-sky,html[data-valley] #care-app .login-paper .login-friend {display:none}
+}
+
+/* Illustrated room entrances. Narrow cards keep both memory actions as independent targets. */
+html[data-valley] #app .study-desk>world-portals,
+html[data-valley] #care-app .care-portals world-portals {
+  --height:clamp(142px,13vw,178px);--inset:clamp(18px,1.55vw,24px);--foot:17px;--enter:104px;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;gap:var(--v-gap);margin:0;
+}
+#app .study-desk>world-portals {grid-column:1/-1}
+html[data-valley] world-portals :is(.sky-poster,.room-poster) {border-radius:var(--v-radius);box-shadow:var(--v-shadow)}
+html[data-valley] body world-portals .room-poster::before {
+  background:linear-gradient(90deg,#281531c9,transparent 72%),url("assets/valley-room.webp") 74% center/cover no-repeat;
+}
+html[data-valley] world-portals .portal-title strong {
+  font-size:clamp(21px,1.85vw,28px);letter-spacing:.02em;line-height:1.28;
+}
+html[data-valley] world-portals .portal-title small {font-size:10px;letter-spacing:.14em;font-weight:600}
+html[data-valley] world-portals .portal-go {border-radius:13px}
+html[data-valley] world-portals .quick-trips button {border-radius:12px;background:#160e2a99;font-size:13px}
+@media(max-width:680px) {
+  html[data-valley] #app .study-desk>world-portals,
+  html[data-valley] #care-app .care-portals world-portals {--height:134px;--foot:12px;--inset:13px;gap:10px}
+}
+@container (max-width:310px) {
+  html[data-valley] world-portals .portal-title strong {font-size:20px}
+  html[data-valley] world-portals .portal-title small {font-size:10px;letter-spacing:.07em}
+  html[data-valley] world-portals .portal-title small::before {display:none}
+  html[data-valley] world-portals .sky-portal {padding-bottom:66px;align-content:start}
+  html[data-valley] world-portals .sky-portal .portal-go {display:none}
+  html[data-valley] world-portals .quick-trips {left:9px;right:9px;gap:3px;bottom:9px;justify-content:start}
+  html[data-valley] world-portals .quick-trips button {
+    padding:0 6px;flex:1 1 auto;border:1px solid #ffffff36;line-height:1.25;min-height:44px;
+    font-size:13px;font-weight:650;background:#2b1b44bf;white-space:normal;
+  }
+  html[data-valley] world-portals .quick-trips svg {display:none}
+  html[data-valley] world-portals .room-poster .portal-go {width:auto;height:39px;padding:0 11px;font-size:13px}
+  html[data-valley] world-portals .sky-portal .portal-title strong::after {content:" ↗";font-size:15px;color:#f1d8ff}
+}
+@container (max-width:170px) {
+  html[data-valley] world-portals .portal-title strong {font-size:18px}
+  html[data-valley] world-portals .portal-title small {font-size:9px;letter-spacing:0}
+  html[data-valley] world-portals .quick-trips button {font-size:12px;padding-inline:3px}
+  html[data-valley] world-portals .quick-trips {left:7px;right:7px}
+}
+
+/* One language for letters, calendars and shared actions. */
+html[data-valley] :is(#app,#care-app) .duo-bar.care-shortcuts {
+  border-color:var(--v-line);padding:6px;background:var(--v-paper);border-radius:var(--v-radius);box-shadow:var(--v-shadow);
+}
+html[data-valley] :is(#app,#care-app) .duo-bar.care-shortcuts>button {
+  border-radius:calc(var(--v-radius) - 5px);color:var(--v-ink);font-size:15px;line-height:1.4;
+}
+html[data-valley] :is(#app,#care-app) .duo-bar.care-shortcuts>button small {color:var(--v-muted);font-size:13px}
+html[data-valley] :is(#app,#care-app) .mood-calendar {
+  background:var(--v-paper);border:1px solid var(--v-line);border-radius:var(--v-radius);padding:var(--v-edge);
+  box-shadow:var(--v-shadow);
+}
+html[data-valley] :is(#app,#care-app) .mood-calendar .mood-cal-head strong {font-size:18px;color:var(--v-ink)}
+html[data-valley] :is(#app,#care-app) .mood-cal-grid button[aria-pressed=true] {background:var(--v-plum);color:#fff}
+html[data-valley] :is(.david-mood-options,.mood-options) :is(button,label) {border-radius:14px;min-width:0}
+html[data-valley] :is(#app,#care-app) :is(.daily-card,.mood-card,.paper-panel) :is(input:not([type=checkbox],[type=radio],[type=file]),select,textarea) {
+  border-radius:12px;border-color:#dcd3e6;background:#fffeff;color:var(--v-ink);font-size:16px;
+}
+html[data-valley] :is(#app,#care-app) :is(.daily-card,.mood-card,.paper-panel) textarea {padding:13px 14px;line-height:1.7}
+html[data-valley] dialog:is(.duo-sheet,.cx-report) {
+  max-width:calc(100vw - 24px);max-height:calc(100dvh - 32px);border-radius:24px;
+  border:1px solid #efe7f3;background:var(--v-paper);color:var(--v-ink);
+  box-shadow:0 26px 80px #1d103748;overscroll-behavior:contain;
+}
+html[data-valley] dialog:is(.duo-sheet,.cx-report)::backdrop,
+html[data-valley] body .daily-welcome {background:#21123270;backdrop-filter:blur(6px)}
+html[data-valley] dialog.duo-sheet header {border-color:var(--v-line)}
+html[data-valley] dialog.duo-sheet .duo-body {line-height:1.65}
+html[data-valley] .daily-welcome .daily-welcome__paper {border-radius:24px;background:var(--v-paper)}
+html[data-valley] .daily-welcome .daily-welcome__copy {color:var(--v-ink)}
+html[data-valley] .daily-welcome .daily-welcome__copy h1 {font-family:var(--v-book);line-height:1.35}
+html[data-valley] .daily-welcome .daily-welcome__message {color:var(--v-muted);font-size:15px}
+html[data-valley] .daily-welcome .daily-welcome__side {background:#f6e9ed linear-gradient(165deg,#ffecd8,#ede2fa)}
+html[data-valley] .daily-welcome :is([data-release-close],[data-welcome-close]) {background:var(--v-primary);border-radius:14px;color:#fff}
+@media(max-width:600px) {
+  html[data-valley] .daily-welcome .daily-welcome__copy h1 {font-size:26px}
+  html[data-valley] .daily-welcome .daily-welcome__copy {padding:18px}
+  html[data-valley] :is(#app,#care-app) .duo-bar.care-shortcuts>button {font-size:14px}
+  html[data-valley] :is(#app,#care-app) .mood-calendar {padding:14px}
+  html[data-valley] :is(#app,#care-app) .mood-cal-grid {gap:4px}
+  html[data-valley] :is(#app,#care-app) .mood-cal-grid button {padding-inline:1px;border-radius:11px}
+}
+@media(hover:hover) {
+  html[data-valley] :is(button:not(:disabled),summary,a):hover {text-underline-offset:4px}
+  html[data-valley] :is(#app,#care-app) :is(.duo-bar.care-shortcuts,.david-mood-options) button:not(:disabled):hover {
+    background:var(--v-lilac);color:var(--v-plum)
+  }
+  html[data-valley] :is(#app,#care-app,.sync-entry-layer) :is(.btn,.sync-login-main,.primary,.words-entry-action):not(:disabled):hover {filter:brightness(1.07)}
+}
+@media(prefers-reduced-motion:no-preference) {
+  html[data-valley] :is(.btn,.view-picker button,.nav button,.words-entry-action,.plan-option,.port-ring,.primary,.secondary) {
+    transition:background-color .16s,color .16s,box-shadow .16s,border-color .16s,filter .16s,transform .16s;
+  }
+  html[data-valley] :is(.btn,.primary,.secondary,.view-picker button,.nav button,.words-entry-action):not(:disabled):active {transform:scale(.98)}
+}
+@media(prefers-reduced-motion:reduce) {
+  html[data-valley] {scroll-behavior:auto}
+  html[data-valley] :is(.daily-welcome,.view-picker,.sidebar,.care-header,.care-content,.study-desk,.word-card,world-portals,.sync-entry-layer,dialog.duo-sheet),
+  html[data-valley] :is(.daily-welcome,.view-picker,.sidebar,.care-header,.care-content,.study-desk,.word-card,world-portals,.sync-entry-layer,dialog.duo-sheet) :is(*,::before,::after) {
+    animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:0s!important;
+  }
+}
+
+/* Inbox stationery. The composer stays in flow when the viewport shrinks. */
+html[data-valley=lynn] body.message-open .message-modal {
+  background:#21123370;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);padding:16px;
+}
+html[data-valley=lynn] .message-modal .message-dialog {
+  background:var(--v-paper);color:var(--v-ink);padding:0;
+  width:min(610px,100%);max-height:calc(100vh - 32px);max-height:min(750px,100dvh - 32px);
+  border-radius:23px;box-shadow:0 24px 80px #170d3138;border:1px solid #ffffff54;
+}
+html[data-valley=lynn] .message-dialog header {
+  box-sizing:border-box;padding:26px var(--v-edge);align-items:center;min-height:122px;
+  background:linear-gradient(90deg,#251736ec,#3e1d42a8 48%,#35163422),#392247 url("assets/valley-letter.webp") center 53%/cover;
+}
+html[data-valley=lynn] .message-dialog header h2 {font:700 clamp(21px,5vw,29px)/1.3 var(--v-text);color:white;margin-top:5px}
+html[data-valley=lynn] .message-dialog header span {font-size:11px;color:#f1c7b4;letter-spacing:.13em}
+html[data-valley=lynn] .message-dialog header button {
+  align-self:flex-start;min-width:44px;min-height:44px;background:#23143770;color:white;
+  border:1px solid #ffffff70;font-size:24px;
+}
+html[data-valley=lynn] .message-dialog header button:focus-visible {outline-color:#ffdfab}
+html[data-valley=lynn] .message-dialog .message-thread {
+  width:auto;min-height:130px;max-height:400px;max-height:min(400px,44dvh);
+  margin:0;padding:var(--v-edge);border:none;border-radius:0;
+  background:#faf8fc;overscroll-behavior:contain;gap:18px;overflow-y:auto;
+}
+html[data-valley=lynn] .message-dialog .message-empty {padding:14px 0;color:var(--v-muted)}
+html[data-valley=lynn] .message-dialog .message-empty strong {font-size:16px;color:var(--v-ink)}
+html[data-valley=lynn] .message-dialog .message-empty p {font-size:14px}
+html[data-valley=lynn] .message-dialog .message-bubble>span {font-size:12px;color:var(--v-muted)}
+html[data-valley=lynn] .message-dialog .message-bubble p {
+  font-size:15px;line-height:1.65;background:white;color:var(--v-ink);border:1px solid var(--v-line);
+  box-shadow:var(--v-shadow);max-width:100%;margin:0;
+}
+html[data-valley=lynn] .message-dialog .message-bubble.mine p {background:#ece3fa;color:#39245a;border-color:#e1d3f4}
+html[data-valley=lynn] .message-dialog .message-compose {
+  padding:14px var(--v-edge) 0;grid-template-columns:minmax(0,1fr) auto;
+  gap:10px;margin:0;border-top:1px solid var(--v-line);align-items:end;
+}
+html[data-valley=lynn] .message-dialog .message-compose textarea {
+  width:100%;min-width:0;border:1px solid #d8cbe4;border-radius:14px;min-height:54px;
+  padding:12px;line-height:1.5;font-size:16px;max-height:8rem;background:white;color:var(--v-ink);
+}
+html[data-valley=lynn] .message-dialog .message-compose button {background:var(--v-primary);min-width:75px;min-height:52px;font-size:15px;box-shadow:var(--v-pop);border-radius:14px}
+html[data-valley=lynn] .message-dialog .message-privacy {font-size:12px;line-height:1.65;color:var(--v-muted);padding:8px var(--v-edge) 16px;margin:0}
+html[data-valley=lynn] .message-dialog .message-error {padding:12px var(--v-edge);color:#943544;font-size:14px;background:#fff0ef}
+@media(max-width:510px) {
+  html[data-valley=lynn] body.message-open .message-modal {padding:9px}
+  html[data-valley=lynn] .message-modal .message-dialog {max-height:calc(100dvh - 18px)}
+  html[data-valley=lynn] .message-dialog header {padding:18px 16px;min-height:96px;gap:8px}
+  html[data-valley=lynn] .message-dialog .message-compose {padding:12px 12px 0;gap:8px}
+  html[data-valley=lynn] .message-dialog .message-compose button {min-width:62px}
+  html[data-valley=lynn] .message-dialog .message-compose button span {display:none}
+  html[data-valley=lynn] .message-dialog .message-privacy {padding-inline:12px}
+}
+@media(max-height:540px) {
+  html[data-valley=lynn] .message-modal .message-dialog {overflow-y:auto;overscroll-behavior:contain}
+  html[data-valley=lynn] .message-dialog header {padding:8px 16px;min-height:60px}
+  html[data-valley=lynn] .message-dialog header span {display:none}
+  html[data-valley=lynn] .message-dialog header h2 {margin:0;font-size:19px}
+  html[data-valley=lynn] .message-dialog .message-thread {min-height:68px;max-height:32dvh;padding:10px}
+  html[data-valley=lynn] .message-dialog .message-compose textarea {max-height:64px;padding:8px}
+  html[data-valley=lynn] .message-dialog .message-privacy {padding-block:6px}
+}
+/* Honor explicit control state even where presentation uses grid or inline-flex. */
+html[data-valley] :is(#app,#care-app,.message-modal) :is(a,button,input,summary,form,textarea,select)[hidden]:not([hidden=until-found]) {display:none!important}
+
+/* Local draft state is a separate status sibling of the composer. */
+html[data-valley=lynn] .message-dialog .letter-draft-note:not([hidden]) {
+  padding-inline:var(--v-edge);margin:6px 0 0;line-height:1.5;text-align:left;
+  font:550 12px/1.5 var(--v-text);color:var(--v-plum);
+}
+html[data-valley=lynn] .message-dialog .letter-draft-note:not([hidden])+.message-privacy {padding-top:2px}
+@media(max-height:410px) {
+  html[data-valley=lynn] .message-dialog .message-thread {max-height:25dvh}
+  html[data-valley=lynn] .message-dialog .message-compose {padding-top:10px}
+}
