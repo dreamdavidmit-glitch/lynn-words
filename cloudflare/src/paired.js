@@ -2,7 +2,16 @@
 export async function paired(req,db,url,who,now,page,ok,fail){
   if(!['lynn','david'].includes(who))return fail('请先登录。',401);
   const other=who==='lynn'?'david':'lynn';
-  const meta='id,sender,title,invitation,theme,created,opens,accepted,declined,david_seal,lynn_seal,david_ready,lynn_ready,reveal';
+  // Only a server-issued window pinned to the caller's exact original seal can
+  // allow an edit. The partner resealing must not consume the caller's turn.
+  const windowEnd=`(SELECT min(w.ends_at, paired_capsules.opens)
+    FROM paired_rewrite_windows w
+    WHERE w.capsule_id=paired_capsules.id AND w.author='${who}'
+      AND w.sealed_at=paired_capsules.${who}_seal AND w.sealed_rev=paired_capsules.${who}_rev
+      AND paired_capsules.accepted IS NOT NULL AND paired_capsules.declined IS NULL
+      AND paired_capsules.reveal IS NULL AND paired_capsules.${other}_seal IS NOT NULL
+      AND w.starts_at<=? AND min(w.ends_at,paired_capsules.opens)>max(?,unixepoch()*1000))`;
+  const meta=`id,sender,title,invitation,theme,created,opens,accepted,declined,david_seal,lynn_seal,david_ready,lynn_ready,reveal,${windowEnd} AS edit_until`;
   const valid=id=>typeof id==='string'&&/^[a-f0-9-]{36}$/.test(id);
   const text=v=>typeof v==='string';
   const conflict=()=>fail('状态已变化，请返回胶囊重新查看。',409);
@@ -16,20 +25,26 @@ export async function paired(req,db,url,who,now,page,ok,fail){
       return ok({alerts:results});
     }
     if(!id){
-      const {results}=await db.prepare('SELECT '+meta+' FROM paired_capsules ORDER BY created DESC,id LIMIT 17 OFFSET ?').bind(page*16).all();
+      const {results}=await db.prepare('SELECT '+meta+' FROM paired_capsules ORDER BY created DESC,id LIMIT 17 OFFSET ?').bind(now,now,page*16).all();
       return ok({page,rows:results.slice(0,16),more:results.length>16});
     }
     if(!valid(id))return fail('胶囊编号不正确。');
     if(url.searchParams.get('status')==='1'){
-      const row=await db.prepare('SELECT '+meta+' FROM paired_capsules WHERE id=?').bind(id).first();
+      const row=await db.prepare('SELECT '+meta+' FROM paired_capsules WHERE id=?').bind(now,now,id).first();
       return row?ok({row}):fail('未找到这颗胶囊。',404);
     }
-    // Never return sealed letters (even the author's) before the common deadline.
+    // No letter in list/status/ordinary detail. Only an explicit, authenticated
+    // edit request can retrieve the caller's own copy before joint opening.
+    if(url.searchParams.get('edit')==='1'){
+      const row=await db.prepare(`SELECT id,${who}_rev AS rev,${who}_letter AS draft,${windowEnd} AS edit_until
+        FROM paired_capsules WHERE id=? AND ${windowEnd} IS NOT NULL`).bind(now,now,id,now,now).first();
+      return row?ok({row}):conflict();
+    }
     const row=await db.prepare(`SELECT ${meta},${who}_rev AS rev,
       CASE WHEN ${who}_seal IS NULL THEN ${who}_letter END AS draft,
       CASE WHEN reveal<=? THEN david_letter END AS david,
       CASE WHEN reveal<=? THEN lynn_letter END AS lynn,david_reply,lynn_reply
-      FROM paired_capsules WHERE id=?`).bind(now,now,id).first();
+      FROM paired_capsules WHERE id=?`).bind(now,now,now,now,id).first();
     return row?ok({row}):fail('未找到这颗胶囊。',404);
   }
   if(req.method!=='POST')return fail('操作不支持。',405);
@@ -52,11 +67,20 @@ export async function paired(req,db,url,who,now,page,ok,fail){
   }
   if(d.action==='accept'||d.action==='decline')
     return run(`UPDATE paired_capsules SET ${d.action==='accept'?'accepted':'declined'}=? WHERE id=? AND sender<>? AND opens>? AND accepted IS NULL AND declined IS NULL`,now,id,who,now);
-  if(d.action==='draft'||d.action==='seal'){
+  if(d.action==='draft'||d.action==='seal'||d.action==='reseal'){
     const {body,mood,photo}=d;
     if(!text(body)||!text(mood)||!text(photo)||photo.length>180000||!Number.isSafeInteger(d.rev)||
       (photo&&!/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]*={0,2}$/.test(photo))||
-      (d.action==='seal'&&!body.trim()))return fail('请填写信件，并检查照片格式和大小。');
+      (d.action!=='draft'&&!body.trim()))return fail('请填写信件，并检查照片格式和大小。');
+    if(d.action==='reseal'){
+      // Bind to the editor's original session identity too, never use it to
+      // choose a column. Recheck the clock after reading a possibly slow body.
+      if(d.author!==who)return conflict();
+      const at=Date.now();
+      return run(`UPDATE paired_capsules SET ${who}_letter=?,${who}_rev=${who}_rev+1,${who}_seal=?
+        WHERE id=? AND ${who}_rev=? AND ${windowEnd} IS NOT NULL`,
+        JSON.stringify({body,mood,photo}),at,id,d.rev,at,at);
+    }
     return run(`UPDATE paired_capsules SET ${who}_letter=?,${who}_rev=${who}_rev+1,${who}_seal=?
       WHERE id=? AND accepted IS NOT NULL AND ${who}_rev=? AND ${who}_seal IS NULL AND opens>?`,
       JSON.stringify({body,mood,photo}),d.action==='seal'?now:null,id,d.rev,now);

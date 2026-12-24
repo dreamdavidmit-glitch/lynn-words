@@ -176,9 +176,11 @@
   }
   const both=r=>r.david_seal&&r.lynn_seal;
   const moment=t=>local(t).replace('T',' ');
+  const deadline=t=>moment(t).endsWith(' 00:00')?moment(t-1).slice(0,10)+' 24:00':moment(t);
   function label(r,who,now){
     if(r.declined)return '这次先不约';
     if(r.reveal)return now>=r.reveal?'一起打开过的信':'即将开启';
+    if(r.edit_until>now)return '我的信可改写一次';
     if(!both(r)&&now>=r.opens)return '已到期，未共同封存';
     if(!r.accepted)return r.sender===who?'等对方接受':'邀请你一起写';
     if(!both(r))return r[who+'_seal']?'等另一封信':'轮到你写信了';
@@ -272,9 +274,10 @@
     if(focus?.id)return twins(focus);
     const root=modal('双人时间胶囊'),dialog=root.closest('dialog');
     root.classList.add('paired');
-    let generation=0,view,timer;
+    let generation=0,view,timer,forgetEditor;
     function clear(){
       generation++;clearInterval(timer);view?.dispose();view=null;
+      forgetEditor?.();forgetEditor=null;
       root.replaceChildren();dialog.scrollTop=0;
     }
     dialog.addEventListener('close',clear,{once:true});
@@ -292,7 +295,7 @@
         for(const r of data.rows){
           const card=node('article');
           card.append(node('strong',r.title),node('small',name(r.sender)+' 发起 · '+moment(r.opens)+' 北京时间'),
-            button(label(r,data.who,data.now),()=>detail(r.id)));
+            button(label(r,data.who,data.now),()=>detail(r.id),r.edit_until>data.now));
           root.append(card);
         }
         // Duo.load appends pagination controls; keep the selected page on refresh.
@@ -313,8 +316,9 @@
         node('small','请在约定时间前完成邀请和两封信。未共同封存的胶囊不会公开信件。'),send,hint);
       title.focus();
     }
-    function write(r){
+    function write(r,edit=null){
       clear();
+      const seq=generation;
       const saved=JSON.parse(r.draft||'{}'),body=field('写给未来的我们',undefined,saved.body||''),mood=input('今天的心情（可选）');
       mood.value=saved.mood||'';body.rows=7;
       let photo=saved.photo||'',rev=r.rev;
@@ -322,18 +326,20 @@
       const img=node('img'),hint=status(),remove=button('取下照片',()=>{photo='';file.value='';preview();});
       function preview(){remove.hidden=img.hidden=!photo;if(photo)img.src=photo;else img.removeAttribute('src');}
       function lock(v){for(const el of [body,mood,file,save,seal,remove])el.disabled=v;}
+      let submitting=false;
       async function store(kind){
-        if(kind==='seal'&&!body.value.trim())throw Error('还没写信呢。');
-        if(kind==='seal'&&!confirm('封存后直到一起打开前，自己也不能查看或改写。确定封存吗？'))return '';
-        lock(true);
+        if(kind!=='draft'&&!body.value.trim())throw Error('还没写信呢。');
+        const prompt=edit?'用现在的内容替换原信？重新封存后，这次改写机会就用完了。对方仍需等到约定时间，和你一起开信。':'封存后直到一起打开前，自己也不能查看或改写。确定封存吗？';
+        if(kind!=='draft'&&!confirm(prompt)){seal.disabled=false;return '';}
+        submitting=true;lock(true);
         try{
-          await api('paired',{action:kind,id:r.id,rev,body:body.value,mood:mood.value,photo});
+          await api('paired',{action:kind,id:r.id,rev,body:body.value,mood:mood.value,photo,...(edit?{author:edit.who}:{})});
           rev++;
-          if(kind==='seal'&&body.isConnected)detail(r.id);
-          return '草稿已保存，只有你能看到。';
-        }finally{lock(false);}
+          if(kind==='draft')return '草稿已保存，只有你能看到。';
+          if(body.isConnected)detail(r.id,edit?'已重新封存。你的信已锁定，开信时间不变。':'');
+        }finally{submitting=false;lock(false);}
       }
-      const save=action('保存草稿',hint,()=>store('draft')),seal=action('封存我的信',hint,()=>store('seal'),true);
+      const save=action('保存草稿',hint,()=>store('draft')),seal=action(edit?'重新封存我的信':'封存我的信',hint,()=>store(edit?'reseal':'seal'),true);
       file.onchange=async()=>{
         if(!file.files.length)return;
         lock(true);hint.textContent='正在处理照片…';
@@ -341,7 +347,51 @@
         catch(e){hint.textContent=e.message;file.value='';}finally{lock(false);}
       };
       preview();
-      root.append(button('‹ 返回胶囊',()=>detail(r.id)),node('strong',r.title),node('small','离开前请保存草稿。封存后不再预览。'),mood,body,file,img,remove,row(save,seal),hint);
+      if(!edit){
+        root.append(button('‹ 返回胶囊',()=>detail(r.id)),node('strong',r.title),node('small','离开前请保存草稿。封存后不再预览。'),mood,body,file,img,remove,row(save,seal),hint);
+        return;
+      }
+      // The rewrite lives only in this dialog: never use draft storage or the ordinary seal route.
+      for(const el of [mood,body]){el.autocomplete='off';el.spellcheck=false;}
+      const dirty=()=>body.value!==saved.body||mood.value!==saved.mood||photo!==saved.photo;
+      const leave=()=>!submitting&&(!dirty()||confirm('放弃这次修改？原信仍然封存，截止前还可以回来改写。'));
+      const backBtn=button('‹ 返回胶囊',()=>{if(leave())detail(r.id);});
+      const guard=e=>{if(!leave()){e.preventDefault();e.stopImmediatePropagation();}};
+      const beforeUnload=e=>{if(dirty()||submitting){e.preventDefault();e.returnValue=true;}};
+      const close=dialog.querySelector('header button');
+      const hide=()=>{if(seq===generation){clear();dialog.close();}};
+      root.append(backBtn,node('strong','改写我的信 · '+name(edit.who)),node('small',r.title),
+        node('small','北京时间 '+deadline(r.edit_until)+' 前可重新封存一次。只改你自己的信，不会提前开信。'),
+        node('small','本页不保存草稿。退出或超时未封存，会保留原信。'),mood,body,file,img,remove,seal,hint);
+      const end=()=>{if(seq===generation)detail(r.id,'改写窗口已关闭。信件仍按约定时间开启。');};
+      let checking=false;
+      async function check(){
+        if(checking||submitting||document.hidden||seq!==generation)return;
+        checking=true;
+        try{
+          const data=await Duo.request('/together?view=paired&status=1&id='+encodeURIComponent(r.id));
+          if(seq!==generation||submitting)return;
+          if(data.who!==edit.who||data.row.edit_until!==r.edit_until||data.now>=r.edit_until)end();
+        }catch{
+          if(seq===generation&&!submitting)hint.textContent='暂时无法确认状态，请检查网络或登录状态。';
+        }finally{checking=false;}
+      }
+      const expiry=setTimeout(end,Math.max(0,r.edit_until-edit.now));
+      timer=setInterval(check,12000);
+      document.addEventListener('visibilitychange',check);
+      window.addEventListener('pagehide',hide);
+      window.addEventListener('beforeunload',beforeUnload);
+      dialog.addEventListener('cancel',guard);
+      close.addEventListener('click',guard,true);
+      forgetEditor=()=>{
+        clearTimeout(expiry);
+        document.removeEventListener('visibilitychange',check);
+        window.removeEventListener('pagehide',hide);
+        window.removeEventListener('beforeunload',beforeUnload);
+        dialog.removeEventListener('cancel',guard);
+        close.removeEventListener('click',guard,true);
+        body.value=mood.value=file.value=photo='';img.removeAttribute('src');
+      };
     }
     function opened(r,who){
       const pair=node('div',null,'duo-pair');
@@ -362,7 +412,7 @@
         root.append(box,send,hint);
       }
     }
-    async function detail(id){
+    async function detail(id,notice=''){
       clear();
       const seq=generation;
       const read=()=>Duo.request('/together?view=paired&id='+encodeURIComponent(id));
@@ -379,7 +429,18 @@
       root.append(node('strong',r.title),node('small',name(r.sender)+' 发起 · '+moment(r.opens)+' 北京时间'),stage,clock);
       if(r.invitation)root.append(node('blockquote',r.invitation));
       if(r.accepted)root.append(node('small',['david','lynn'].map(k=>name(k)+(r[k+'_seal']?' · 已封存':' · 未封存')).join('　　 ')));
-      hint.textContent='';root.append(hint);
+      hint.textContent=notice;root.append(hint);
+      if(r.edit_until>now){
+        const change=action('改写我的信',hint,async()=>{
+          const own=await Duo.request('/together?view=paired&edit=1&id='+encodeURIComponent(id));
+          if(seq!==generation)return;
+          if(own.who!==who||own.row.id!==id||!own.row.draft||!(own.row.edit_until>own.now)){
+            throw Error('改写状态已变化，请刷新胶囊。');
+          }
+          write({...own.row,title:r.title},{who,now:own.now});
+        },true);
+        root.append(change,node('small','仅本人可见 · 北京时间 '+deadline(r.edit_until)+' 截止。重新封存后就不能再改了。'));
+      }
       (r.theme==='sea' ? import('./sea-capsule.js?v=moon1') : import('./capsule-glass.js')).then(m=>{
         if(seq===generation){view=m.display(stage,{...r,now});}
       }).catch(()=>{note.textContent+=' · 当前设备使用文字视图';});
@@ -413,7 +474,7 @@
         try{
           const fresh=await Duo.request('/together?view=paired&status=1&id='+encodeURIComponent(id));
           if(seq!==generation)return;
-          if(['accepted','declined','david_seal','lynn_seal','reveal','david_ready','lynn_ready'].some(k=>r[k]!==fresh.row[k])||
+          if(['accepted','declined','david_seal','lynn_seal','reveal','david_ready','lynn_ready','edit_until'].some(k=>r[k]!==fresh.row[k])||
             (!due&&fresh.now>=r.opens)||(r.reveal&&fresh.now>=r.reveal)||
             (r[who+'_ready']>now&&fresh.now>=r[who+'_ready']))detail(id);
         }catch{hint.textContent='连接暂时中断，正在重试。';next=t+4500;}

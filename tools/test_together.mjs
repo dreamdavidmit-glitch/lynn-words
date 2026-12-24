@@ -34,7 +34,7 @@ test('long capsule fields survive invitation, draft, seal, reveal, replies and l
 
 function setup(){
   const {db,call}=fixture();
-  for(const file of ['0034_room_kitchen_mail','0037_word_reports_days','0038_together','0039_paired_capsules']){
+  for(const file of ['0034_room_kitchen_mail','0037_word_reports_days','0038_together','0039_paired_capsules','0041_paired_rewrite_windows']){
     const sql=readFileSync(new URL('../cloudflare/migrations/'+file+'.sql',import.meta.url),'utf8');db.exec(sql);db.exec(sql);
   }
   const api=async(role,view,body,status=200)=>{
@@ -42,7 +42,7 @@ function setup(){
     a.equal(res.headers.get('cache-control'),'no-store');const data=await res.json();
     a.equal(res.status,status,JSON.stringify(data));return data;
   };
-  return {api,db};
+  return {api,db,call};
 }
 test('paired: private drafts, both seals, concurrent readiness lease and server countdown',async()=>{
   const {api,db}=setup(),real=Date.now;
@@ -90,6 +90,101 @@ test('paired: private drafts, both seals, concurrent readiness lease and server 
     await api('user','paired',other);await act('care','decline',{id:other.id});await act('care','accept',{id:other.id},409);
   }finally{Date.now=real;db.close();}
 });
+test('rewrite: explicit owner read only; one atomic reseal per original revision, then joint reveal',async()=>{
+  const {db,api,call:session}=setup(),real=Date.now;
+  let t=real()+86400000;Date.now=()=>t;
+  try{
+    const key=id(),end=t+60000,opens=t+180000,view='paired&id='+key;
+    const edit=view+'&edit=1',photo='data:image/jpeg;base64,/9j/AAAA';
+    const act=(role,action,extra={},status=200)=>api(role,'paired',{id:key,action,...extra},status);
+    const old=(body)=>({body,mood:body+' mood',photo:'',rev:0});
+    const invite={title:'test',note:'visible',theme:'sea',opens};
+    await act('care','invite',invite);await act('user','accept');
+    await act('care','seal',{...old('davidPrivate'),photo});await act('user','seal',old('lynnPrivate'));
+    const before=db.prepare('SELECT * FROM paired_capsules WHERE id=?').get(key);
+    const change=(author,body)=>({author,body,mood:'edited',photo:'',rev:1});
+    const david=change('david','newDavid'),lynn=change('lynn','newLynn');
+    await api('user',edit,null,409);await act('care','reseal',david,409);
+    // This insert is an operator action, never accessible from the API.
+    const grant=db.prepare('INSERT INTO paired_rewrite_windows VALUES(?,?,?,?,?,?)');
+    grant.run(key,'david',before.david_seal,1,t+1,end);
+    grant.run(key,'lynn',before.lynn_seal,1,t+1,end);
+    await api('care',edit,null,409);t+=2;
+    const another=id();await act('user','invite',{...invite,id:another});
+    await act('care','accept',{id:another});
+    await act('user','seal',{...old('anotherLynn'),id:another});await act('care','seal',{...old('anotherDavid'),id:another});
+    await api('care','paired&id='+another+'&edit=1',null,409);
+    await act('care','reseal',{...david,id:another},409);
+    await api(null,edit,null,401);await api('david-words',edit,null,403);
+    await act(null,'reseal',david,401);await act('david-words','reseal',david,403);
+    for(const role of ['user','care']){
+      for(const path of ['paired','paired&alerts=1',view,view+'&status=1&edit=1','today']){
+        const out=await api(role,path);
+        a.doesNotMatch(JSON.stringify(out),/davidPrivate|lynnPrivate|anotherLynn|anotherDavid|image\/jpeg/);
+      }
+      a.equal((await api(role,view)).row.edit_until,end);
+      const own=await api(role,edit+'&author='+(role==='user'?'david':'lynn'));
+      a.equal(JSON.parse(own.row.draft).body,role==='user'?'lynnPrivate':'davidPrivate');
+      a.equal(JSON.parse(own.row.draft).photo,role==='user'?'':photo);
+      a.doesNotMatch(JSON.stringify(own),role==='user'?/davidPrivate|image\/jpeg/:/lynnPrivate/);
+    }
+    await act('user','reseal',david,409);
+    await act('care','reseal',{...david,rev:0},409);
+    await act('care','reseal',{...david,body:' '},400);
+    await act('user','seal',lynn,409);await act('care','draft',david,409);
+    await act('user','ready',{},409);
+    a.deepEqual(db.prepare('SELECT * FROM paired_capsules WHERE id=?').get(key),before);
+    const race=await Promise.all([0,1].map(()=>setupCall('care',david)));
+    async function setupCall(role,changes){
+      const res=await session(role,'together?view=paired','POST',{id:key,action:'reseal',...changes});
+      return res.status;
+    }
+    a.deepEqual(race.sort(),[200,409]);
+    await api('care',edit,null,409);await act('care','reseal',{...david,rev:2},409);
+    a.equal((await api('care',view)).row.edit_until,null);
+    a.equal((await api('user',view)).row.edit_until,end);
+    a.doesNotMatch(JSON.stringify(await api('user',edit)),/newDavid/);
+    a.equal(db.prepare('SELECT lynn_letter FROM paired_capsules WHERE id=?').get(key).lynn_letter,before.lynn_letter);
+    await act('user','reseal',lynn);await api('user',edit,null,409);
+    for(const role of ['user','care']){
+      const row=(await api(role,view)).row;
+      a.equal(row.opens,opens);a.equal(row.reveal,null);a.equal(row.draft,null);
+      a.doesNotMatch(JSON.stringify(row),/newDavid|newLynn/);
+    }
+    t=opens;await act('user','ready');await act('care','ready');t+=4000;
+    const opened=(await api('user',view)).row;
+    a.equal(JSON.parse(opened.david).body,david.body);
+    a.equal(JSON.parse(opened.lynn).body,lynn.body);
+  }finally{Date.now=real;db.close();}
+});
+
+test('rewrite: deadline, opening time and mismatched grants fail closed, preserving original contents',async()=>{
+  const {db,api}=setup(),real=Date.now;
+  let t=real()+86400000;Date.now=()=>t;
+  try{
+    const start=t,opens=t+90000,key=id(),view='paired&id='+key,edit=view+'&edit=1';
+    const act=(role,action,extra={},status=200)=>api(role,'paired',{id:key,action,...extra},status);
+    const msg={body:'still sealed',mood:'',photo:'',rev:0};
+    await act('user','invite',{title:'test',note:'',theme:'iris',opens});await act('care','accept');
+    await act('user','seal',msg);await act('care','seal',msg);
+    const original=db.prepare('SELECT * FROM paired_capsules WHERE id=?').get(key);
+    const grant=db.prepare('INSERT INTO paired_rewrite_windows VALUES(?,?,?,?,?,?)');
+    grant.run(key,'lynn',t,1,t,t+1000);grant.run(key,'david',t,1,t,t+120000);
+    const post={...msg,rev:1,body:'not saved',author:'lynn'};
+    t+=999;a.equal((await api('user',edit)).row.edit_until,start+1000);
+    a.equal((await api('care',edit)).row.edit_until,opens);
+    t++;await api('user',edit,null,409);await act('user','reseal',post,409);
+    a.equal((await api('user',view)).row.edit_until,null);
+    db.exec("UPDATE paired_rewrite_windows SET sealed_rev=2 WHERE author='david'");
+    await api('care',edit,null,409);
+    db.exec("UPDATE paired_rewrite_windows SET sealed_rev=1,sealed_at=sealed_at-1 WHERE author='david'");
+    await api('care',edit,null,409);
+    db.exec("UPDATE paired_rewrite_windows SET sealed_at=sealed_at+1 WHERE author='david'");
+    t=opens;await api('care',edit,null,409);await act('care','reseal',{...post,author:'david'},409);
+    a.deepEqual(db.prepare('SELECT * FROM paired_capsules WHERE id=?').get(key),original);
+  }finally{Date.now=real;db.close();}
+});
+
 test('shared words: verified sender, retries, separate stars, reply once',async()=>{
   const {api}=setup(),word={id:id(),action:'gift',sender:'lynn',word:'attic',meaning:'阁楼',note:'<b>a</b>'};
   await api(null,'words',word,401);await api('david-words','today',null,403);
