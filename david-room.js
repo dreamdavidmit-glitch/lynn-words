@@ -6,12 +6,19 @@
   const preview=params.get('local-room')==='1' && (location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname));
   document.title=document.querySelector('[data-david-title]').textContent='David 的 3D 房间';
   stage.classList.add('is-loading');
+  const endpoint='https://lynn-words-sync.lynn-words-work.workers.dev';
+  const adminToken=()=>{try {return sessionStorage.getItem('lynn:careAdminToken');} catch (_) {return null;}};
+  // Fetch only the authorised catalogue while the engine is downloading.
+  // No photo bodies, no persistent cache, no change to the kitchen access check.
+  const session=!preview && adminToken();
+  const catalogue=session ? api('/room/photos',{signal:AbortSignal.timeout(20000),cache:'no-store'})
+    .then(response=>response.json()).catch(()=>null) : null;
   if(!window.LynnRoom3D)await new Promise((resolve,reject)=>{
-    const script=document.createElement('script');script.src='room3d.bundle.js?v=roomfast1';
+    const script=document.createElement('script');script.src='room3d.bundle.js?v=hearth1';
     script.onload=resolve;script.onerror=()=>reject(Error('房间的 3D 资源暂时没读到。'));document.head.append(script);
   }).catch(async error=>{
     if(!/^https?:$/.test(location.protocol))throw error;
-    window.LynnRoom3D=await import('./room3d.js?v=roomfast1');
+    window.LynnRoom3D=await import('./room3d.js?v=hearth1');
   });
   const engine=window.LynnRoom3D;
   if (!engine?.supportsRoom3D()) {
@@ -20,8 +27,6 @@
     message.hidden=false;
     return;
   }
-  const endpoint='https://lynn-words-sync.lynn-words-work.workers.dev';
-  const adminToken=()=>{try {return sessionStorage.getItem('lynn:careAdminToken');} catch (_) {return null;}};
   async function api(path,options={}) {
     const credential=adminToken();
     if (!credential) throw Error('请登录关心面板。');
@@ -57,12 +62,13 @@
     return response.json();
   };
   let photos=[], davidPhotos=[], kitchenAuthorized=false;
-  if (preview || adminToken()) {
+  if (preview || session) {
     try {
       if (preview) {
         photos=await LynnPreviewPhotos.list();
       } else {
-        const result=await (await api('/room/photos',{signal:AbortSignal.timeout(20000),cache:'no-store'})).json();
+        const result=await catalogue;
+        if(!result || session!==adminToken()) throw Error('请重新载入房间。');
         photos=result.photos || [];
         davidPhotos=result.davidPhotos || [];
         kitchenAuthorized=Array.isArray(result.davidPhotos);

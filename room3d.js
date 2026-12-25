@@ -11,13 +11,15 @@ import { furnitureFinishes, satinFinish } from './room-finishes.js?v=sky20';
 import { frameValley } from './room-valley-forest.js';
 import { flutedPanel, contactShadows, readingNook } from './room-bedside.js';
 import * as THREE from './vendor/three/three.module.min.js';
+import {prepareRoomLighting} from './room-light-program.js';
+import {arrangeRoomControls} from './room-controls.js';
 import { GLTFLoader } from './vendor/three/addons/loaders/GLTFLoader.js';
 import { RectAreaLightUniformsLib } from './vendor/three/addons/lights/RectAreaLightUniformsLib.js';
 
 import { buildSeason } from './room-season-models.js?v=snow19';
 import { sunlightAboveRidge, duskSun, mountDuskControl, standingEye, captureX, valleyTerrain, valleyProjection } from './room-dusk.js?v=sky20';
 import {balconyLights} from './room-christmas.js?v=snow19';
-import { makeValleyTiles, valleyTilesShader } from './room-valley-tiles.js';
+import { makeValleyTiles, valleyTilesShader } from './room-valley-tiles.js?v=hearth1';
 import { mountRoomAmbience } from './room-ambient.js';
 import { buildWindowBench, handGlaze, roomFinishes, windowBenchBounds } from './room-occasion-details.js';
 import { drapeSofaThrow, furnishSideTable } from './room-lounge-details.js';
@@ -171,6 +173,7 @@ function loadRealModel(parent, url, options = {}) {
       const center = box.getCenter(new THREE.Vector3());
       const [x,y,z] = options.position || [0,0,0];
       root.position.set(x-center.x,y-box.min.y,z-center.z);
+      prepareRoomLighting(root);
       parent.add(root);
       resolve(root);
     }, undefined, reject);
@@ -683,11 +686,28 @@ function buildWindow(parent) {
 
 function addRugName(rug,name,ink,height) {
   const lettering=canvasTexture(1024,384,(ctx,w,h)=>{
-    ctx.font='italic 600 258px Georgia, serif';
+    // Embroider the existing name texture — no extra planes or render passes.
+    ctx.font='italic 600 '+(name==='David'?205:221)+'px Georgia, serif';
     ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.lineWidth=4;ctx.strokeStyle='#392931';
-    ctx.strokeText(name,w/2+3,h*.51+4);
-    ctx.fillStyle=ink;ctx.fillText(name,w/2,h*.51);
+    ctx.lineJoin='round';
+    const center=h*.49;
+    ctx.lineWidth=8;ctx.strokeStyle='rgba(48,31,42,.34)';
+    ctx.strokeText(name,w/2+3,center+6);
+    ctx.fillStyle=ink;ctx.globalAlpha=.9;
+    ctx.fillText(name,w/2,center);
+    ctx.globalAlpha=.56;ctx.lineWidth=3;ctx.strokeStyle=ink;ctx.setLineDash([6,7]);
+    ctx.strokeText(name,w/2,center);
+    const gap=Math.min(w*.35,ctx.measureText(name).width/2+40);
+    for(const side of [-1,1]){
+      ctx.save();
+      ctx.translate(w/2,center+3);ctx.scale(side,1);ctx.lineCap='round';
+      ctx.globalAlpha=.7;ctx.strokeStyle=ink;ctx.lineWidth=5;ctx.setLineDash([11,12]);
+      ctx.beginPath();ctx.moveTo(gap,0);ctx.lineTo(w*.414,0);ctx.stroke();
+      ctx.translate(w*.45,0);ctx.beginPath();ctx.moveTo(0,-44);
+      ctx.quadraticCurveTo(4,-5,29,0);ctx.quadraticCurveTo(4,5,0,44);
+      ctx.quadraticCurveTo(-4,5,-29,0);ctx.quadraticCurveTo(-4,-5,0,-44);
+      ctx.closePath();ctx.fill();ctx.restore();
+    }
   });
   const fabric=new THREE.MeshStandardMaterial({
     map:lettering,transparent:true,alphaTest:.07,depthWrite:false,roughness:.99,
@@ -1028,6 +1048,40 @@ function frameMoulding(width, height, rail) {
   return new THREE.ExtrudeGeometry(shape,{depth:.062,bevelEnabled:true,bevelThickness:.014,bevelSize:.014,bevelSegments:3});
 }
 
+// Pressed-paper inlay for vacant frames only. One shared map per gallery;
+// the photo plane and its original aspect ratio stay completely untouched.
+function paperInlay(owner) {
+  return canvasTexture(512,400,(ctx,w,h)=>{
+    const lavender=owner!=='david';
+    const paper=ctx.createLinearGradient(0,0,w,h);
+    paper.addColorStop(0,lavender?'#fff8fc':'#fff8ea');
+    paper.addColorStop(.65,lavender?'#e7dbea':'#e2e5dc');
+    paper.addColorStop(1,lavender?'#cfbed4':'#becfc9');
+    ctx.fillStyle=paper;ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle='#fffdf8';ctx.lineWidth=3;ctx.strokeRect(30,29,w-60,h-58);
+    const ink=lavender?'#987894':'#657e78';
+    ctx.strokeStyle=ink;ctx.globalAlpha=.48;ctx.strokeRect(28,27,w-56,h-54);
+    ctx.lineWidth=2;
+    for (const sign of [-1,1]) {
+      ctx.save();ctx.translate(w/2,h/2);ctx.scale(sign,sign);
+      ctx.beginPath();ctx.moveTo(-29,-53);ctx.bezierCurveTo(-137,-22,-75,84,20,46);
+      ctx.stroke();ctx.restore();
+    }
+    function star(x,y,r) {
+      ctx.beginPath();ctx.moveTo(x,y-r);
+      for(let i=0;i<4;i++){
+        const a=(i-1)*Math.PI/2,b=a+Math.PI/2;
+        ctx.bezierCurveTo(x+.2*r*Math.cos(a),y+.2*r*Math.sin(a),
+          x+.2*r*Math.cos(b),y+.2*r*Math.sin(b),x+r*Math.cos(b),y+r*Math.sin(b));
+      }
+      ctx.fill();
+    }
+    ctx.fillStyle=ink;ctx.globalAlpha=.74;
+    star(256,200,39);star(285,161,10);star(216,224,8);
+    ctx.globalAlpha=1;ctx.fillStyle='#fff9df';star(256,200,21);
+  });
+}
+
 function buildGallery(parent, photos, textures, owner, loadPhotoURL) {
   const targets = [];
   const placements = owner==='david' ? [
@@ -1056,6 +1110,8 @@ function buildGallery(parent, photos, textures, owner, loadPhotoURL) {
     black:{outer:material(0x18171c,{roughness:.28,metalness:.24}),edge:material(0x6e6677,{roughness:.24,metalness:.38}),plaque:0x25222b}
   };
   const channels={};
+  const inlay=items.some(item=>!item.photo) ? paperInlay(owner) : null;
+  if (inlay) textures.push(inlay);
   const pool=canvasTexture(256,256,(ctx,w,h)=>{
     ctx.fillStyle='#050403';ctx.fillRect(0,0,w,h);
     ctx.save();ctx.translate(w*.5,-h*.06);ctx.scale(w*.73,h*1.18);
@@ -1086,7 +1142,7 @@ function buildGallery(parent, photos, textures, owner, loadPhotoURL) {
     hardware(group,cube,style.outer,[0,0,-.012],[1.89,1.50,.085]);
     hardware(group,railGeometry,style.outer,[0,0,.045]);
     hardware(group,lipGeometry,style.edge,[0,0,.032]);
-    const matBoard=material(0xeee7d9,{roughness:.97});
+    const matBoard=material(item.photo?0xeee7d9:0xffffff,{roughness:.97,map:item.photo?null:inlay});
     matBoard.lightMap=pool;
     addMesh(group,new THREE.PlaneGeometry(1.755,1.37),matBoard,[0,0,.057]);
     const wash=[matBoard];
@@ -1204,7 +1260,7 @@ export function mountRoom3D(stage, options = {}) {
   stage.removeAttribute('aria-hidden');
   const hud = document.createElement('div');
   hud.className = 'room-3d-hud';
-  hud.innerHTML = '<i aria-hidden="true"></i><p>点击房间后用 <kbd>WASD</kbd> 移动 · 拖动环顾 · 滚轮缩放</p><small>点击照片查看 · 走近也可按 E</small><div class="room-light-controls"><button type="button" class="room-light-trigger" data-room-light-trigger aria-expanded="false">灯光</button><div class="room-light-panel" data-room-light-panel><strong>房间灯光</strong><section data-room-main-lights></section><details><summary>相框画灯</summary><section data-room-picture-lights></section></details><label class="room-dimmer">亮度 <output>100%</output><input type="range" min="10" max="100" step="5" value="100" aria-label="灯光亮度" data-room-dimmer></label><div><button type="button" data-room-light-scene="sunset">只留夕阳</button><button type="button" data-room-light-scene="cozy">暖灯</button><button type="button" data-room-light-scene="all">全部点亮</button></div></div></div><button type="button" class="room-joystick" aria-label="移动摇杆，拖动来走路"><span aria-hidden="true"></span></button>';
+  hud.innerHTML = '<i aria-hidden="true"></i><small>点击照片查看 · 走近也可按 E</small><div class="room-light-controls"><button type="button" class="room-light-trigger" data-room-light-trigger aria-expanded="false">灯光</button><div class="room-light-panel" data-room-light-panel><strong>房间灯光</strong><section data-room-main-lights></section><details><summary>相框画灯</summary><section data-room-picture-lights></section></details><label class="room-dimmer">亮度 <output>100%</output><input type="range" min="10" max="100" step="5" value="100" aria-label="灯光亮度" data-room-dimmer></label><div><button type="button" data-room-light-scene="sunset">只留夕阳</button><button type="button" data-room-light-scene="cozy">暖灯</button><button type="button" data-room-light-scene="all">全部点亮</button></div></div></div><button type="button" class="room-joystick" aria-label="移动摇杆，拖动来走路"><span aria-hidden="true"></span></button>';
   const naturalPreset=hud.querySelector('[data-room-light-scene="sunset"]');
   naturalPreset.textContent='只留'+daylightLabel;
   const seatButton = document.createElement('button');
@@ -1232,6 +1288,7 @@ export function mountRoom3D(stage, options = {}) {
   const splash = document.createElement('div');
   splash.className = 'room-backdrop-loading';
   splash.innerHTML = '<section aria-label="房间加载"><div class="arrival-title">欢迎回家</div><div class="arrival-step"><p role="status">正在准备窗景</p><span aria-hidden="true"></span></div><progress aria-label="窗景加载进度" max="100"></progress><button type="button" hidden>重试窗景</button></section>';
+  splash.querySelector('.arrival-title').textContent=options.role==='david'?'欢迎回家，David':'欢迎回家，Lynn';
   const backdropBar=splash.querySelector('progress');
   const percent=splash.querySelector('span');
   const backdropMessage=splash.querySelector('p');
@@ -1278,6 +1335,9 @@ export function mountRoom3D(stage, options = {}) {
   camera.position.set(1.3, standingEye, -2.05);
   camera.rotation.order = 'YXZ';
   const initialLook=options.startAt || new URLSearchParams(location.search).get('room-look');
+  // Compose once, before the first frame. Never turn the camera under a
+  // seated visitor, on orientation change, or when an on-screen keyboard opens.
+  const portrait=mobile && (stage.clientWidth || innerWidth)<(stage.clientHeight || innerHeight);
   let yaw = initialLook === 'gallery' ? 0 : initialLook === 'sofa' ? Math.PI / 2 : initialLook === 'window' ? Math.PI : 3.28, pitch = -.055;
   if(initialLook==='kitchen-door'&&(options.kitchenEnabled||options.kitchenApi)) {
     camera.position.set(davidRoomX/2,playerEyeHeight,hallZ-.40);yaw=Math.PI;pitch=0;
@@ -1296,8 +1356,13 @@ export function mountRoom3D(stage, options = {}) {
   } else if(initialLook==='entry'){
     camera.position.set(-8.2,1.56,hallZ);yaw=-Math.PI/2;pitch=0;
   } else if (initialLook === 'david') {
-    camera.position.set(davidRoomX-.86,playerEyeHeight,-2.94);
-    yaw=2.98; pitch=-.095;
+    if (portrait) {
+      camera.position.set(davidRoomX-1.58,playerEyeHeight,-3.12);
+      yaw=3.53; pitch=-.086;
+    } else {
+      camera.position.set(davidRoomX-.86,playerEyeHeight,-2.94);
+      yaw=2.98; pitch=-.095;
+    }
   } else if (initialLook==='david-sofa' || initialLook==='lynn-sofa') {
     const david=initialLook==='david-sofa';
     camera.position.set(david ? davidRoomX-3.44 : -3.90,playerEyeHeight,david ? .63 : 1.76);
@@ -1340,9 +1405,10 @@ export function mountRoom3D(stage, options = {}) {
     yaw=tree ? 2.731 : 2.76;
     pitch=tree ? -.061 : -.19;
   } else if (!initialLook || initialLook === 'character') {
-    camera.position.set(mobile ? -.35 : .65, standingEye, -2.87);
-    yaw = 3.18;
-    pitch = initialLook === 'character' ? playerLookDown : -.055;
+    const frameTree = portrait && !initialLook && options.theme==='christmas';
+    camera.position.set(frameTree ? .52 : portrait && !initialLook ? .08 : mobile ? -.35 : .65, standingEye, portrait && !initialLook ? -3.45 : -2.87);
+    yaw = frameTree ? 2.99 : portrait && !initialLook ? 3.12 : 3.18;
+    pitch = initialLook === 'character' ? playerLookDown : portrait ? -.094 : -.055;
   }
 
   camera.position.y = playerEyeHeight;
@@ -1454,11 +1520,14 @@ export function mountRoom3D(stage, options = {}) {
       stage.dataset.roomBackdrop=state==='ready' ? 'decoded' : state;
       backdropRetry.hidden=state!=='error';
       backdropBar.hidden=state==='error';
-      if (fraction===null) backdropBar.removeAttribute('value');
-      else backdropBar.value=Math.floor(fraction*100);
-      percent.textContent=state==='loading'&&fraction!=null ? backdropBar.value+'%' : '';
-      const title=state==='error' ? '窗外风景暂时没加载成功。'
-        : state==='loading' ? '正在准备窗景' : '正在点亮房间';
+      const downloading=state==='loading' && Number.isFinite(fraction);
+      // Only the window download has a byte total. Do not leave a 100% bar
+      // on screen while textures decode or the GPU prepares the first frame.
+      if (downloading) backdropBar.value=Math.floor(fraction*100);
+      else backdropBar.removeAttribute('value');
+      percent.textContent=downloading ? backdropBar.value+'%' : '';
+      const title=state==='error' ? '窗景没有加载好，请检查网络再试。'
+        : state==='loading' ? '正在载入窗景' : state==='decoding' ? '正在铺开窗外的风景' : '正在点亮房间';
       if (backdropMessage.textContent!==title) backdropMessage.textContent=title;
       if (state==='ready') start();
     },
@@ -1636,6 +1705,12 @@ export function mountRoom3D(stage, options = {}) {
     if (destroyed || !stage.isConnected) return;
     addFloorContacts(room);
     addFloorContacts(davidRoom);
+    prepareRoomLighting(scene);
+    if (preparing && renderer.extensions.has('KHR_parallel_shader_compile')) {
+      // Furniture often loads while the first batch compiles. Warm newly
+      // visible materials in parallel, without waiting for them at the door.
+      renderer.compileAsync(scene,camera).catch(()=>{});
+    }
     stage.dataset.roomAssets=results.every(result=>result.status==='fulfilled') ? 'ready' : 'partial';
     renderer.shadowMap.needsUpdate=true;
   });
@@ -1861,7 +1936,7 @@ export function mountRoom3D(stage, options = {}) {
   const bedrooms=[[0,lynnBed],[davidRoomX,davidBed]].map(([offset,[left,right,back,front]])=>{
     const x=offset+(left+right)/2,z=(back+front)/2;
     return {
-      entry:new THREE.Vector3(offset+left-.28,playerEyeHeight,z+.46),
+      x,z,entry:new THREE.Vector3(offset+left-.28,playerEyeHeight,z+.46),
       pillow:new THREE.Vector3(x+.51,1.13,z-.90)
     };
   });
@@ -1878,6 +1953,8 @@ export function mountRoom3D(stage, options = {}) {
   const pointer = new THREE.Vector2();
   const move = new THREE.Vector3();
   const hint = hud.querySelector('small');
+  const directions=mobile ? '摇杆移动 · 拖动环顾' : 'WASD 移动 · 拖动环顾 · 滚轮缩放 · E 互动';
+  let knowsMovement=false;
   const locationBadge=document.createElement('span');
   locationBadge.className='room-location';
   hud.appendChild(locationBadge);
@@ -2065,6 +2142,9 @@ export function mountRoom3D(stage, options = {}) {
   const corners=mountRoomCorners({scene,stage,hud,tools:sceneTools,camera,canvas,box,role:options.role||'lynn',photos:options.photoCatalog||options.photos||[],loadPhotoURL:options.loadPhotoURL,
     shared:!!options.exchange,onPhoto:options.onPhoto,dusk,send:op=>presence?.setCorner(op),publish:cues=>{if(cues)projector.cancel();presence?.setCues(cues);}});
   const speech=options.exchange&&options.liveSpeech!==false?mountRoomSpeech({stage,hud,tools:sceneTools,send:text=>presence?.sendSpeech(text),retry:()=>presence?.retrySpeech()}):null;
+  arrangeRoomControls({hud,tools:sceneTools,location:locationBadge,peer:peerBadge,
+    lights:lightTrigger.parentElement,channels:lightChannels,owner:options.role||'lynn',
+    fullscreen:fullscreenButton,closeLights:()=>setPanel(false),dusk});
   const speechPoint=new THREE.Vector3();
   const myChair=dinnerSeat(options.role||'lynn');
   const theirChair=dinnerSeat(options.role==='david'?'lynn':'david');
@@ -2090,7 +2170,7 @@ export function mountRoom3D(stage, options = {}) {
     onMarks:thresholds.accept,onInkQueue:thresholds.queue,onBoard:board.accept,onBoardQueue:board.queue,onCorner:corners.state,outboxKey:options.outboxKey,
     onSpeech:speech?.own,onSpeechState:speech?.state,
     onSeat:settleSeat,
-    onStatus(label){peerBadge.textContent=label;if(label.includes('连不上')) dinner?.receive(null);}
+    onStatus(label){if(peerBadge.textContent!==label){peerBadge.textContent=label;peerBadge.classList.toggle('is-here',label.includes('同场'));}if(label.includes('连不上')) dinner?.receive(null);}
   }) : null;
 
   const peerActions=document.createElement('div');
@@ -2210,7 +2290,12 @@ export function mountRoom3D(stage, options = {}) {
     const pixelBudget = fullQuality ? 3840 * 2160 : mobile || !windowQuality.hd ? 1_650_000 : 4_150_000;
     const density = devicePixelRatio || 1;
     const renderDensity = fullQuality && windowQuality.tiles ? Math.max(density,1.30) : density;
-    const ratio = Math.min(fullQuality ? renderDensity : Math.min(density,mobile ? 1.35 : windowQuality.hd ? 2.25 : 1.85),
+    // Keep fine edges legible on small high-density cards, but do not raise
+    // the existing fullscreen, low-memory or data-saver budget.
+    const fineCard=mobile && density>1.35 && windowQuality.hd && document.fullscreenElement!==stage &&
+      (navigator.deviceMemory || 0)>4 && (navigator.hardwareConcurrency || 0)>4;
+    const mobileDPR=fineCard ? THREE.MathUtils.clamp(Math.sqrt(610000/(nextWidth*nextHeight)),1.35,1.8) : 1.35;
+    const ratio = Math.min(fullQuality ? renderDensity : Math.min(density,mobile ? mobileDPR : windowQuality.hd ? 2.25 : 1.85),
       Math.sqrt(pixelBudget / (nextWidth * nextHeight)));
     if (nextWidth === width && nextHeight === height && renderer.getPixelRatio() === ratio) return;
     width = nextWidth; height = nextHeight;
@@ -2247,8 +2332,32 @@ export function mountRoom3D(stage, options = {}) {
     }
   }):null;
   const canEnterKitchen=()=>!rest&&!seated&&!seatMotion&&!pendingSeat&&!thresholds.drawing();
+  // Let parallel shader compilation overlap the valley download. Keep a normal
+  // first render as fallback on browsers without parallel compilation.
+  let preparing=false,primed=false;
+  async function primeScene() {
+    preparing=true;
+    try {
+      if (renderer.extensions.has('KHR_parallel_shader_compile')) {
+        scene.updateMatrixWorld();
+        camera.updateMatrixWorld();
+        await renderer.compileAsync(scene,camera);
+      }
+    } catch (error) {
+      if (!destroyed) console.warn('[Lynn room] 使用标准首帧渲染。',error.name);
+    } finally {
+      primed=true;
+      if (!destroyed) {renderer.shadowMap.needsUpdate=true;start();}
+    }
+  }
   const draw = now => {
-    if (destroyed || !visible || !valley.ready || document.hidden || document.documentElement.classList.contains('in-universe') || document.body.classList.contains('message-open')) { frame = 0; return; }
+    if (destroyed || !visible || document.hidden || document.documentElement.classList.contains('in-universe') || document.body.classList.contains('message-open')) { frame = 0; return; }
+    if (!primed) {
+      frame=0;
+      if (!preparing) primeScene();
+      return;
+    }
+    if (!valley.ready) {frame=0;return;}
     if(closeSky.viewing?.()){lastFrame=now;frame=requestAnimationFrame(draw);return;}
     // ResizeObserver handles geometry; only recheck screen density changes here.
     if(lastDensity!==devicePixelRatio)resize();
@@ -2413,7 +2522,14 @@ export function mountRoom3D(stage, options = {}) {
       : {lynn:'Lynn 的房间',hall:'连接走廊',david:'David 的房间'}[zone];
     if(locationBadge.textContent!==locationName) locationBadge.textContent=locationName;
     nearBed=!rest && !seated && !seatMotion
-      ? bedrooms.find(bed=>camera.position.x<bed.entry.x+.22 && bed.entry.distanceTo(camera.position)<1.25)
+      ? bedrooms.find(bed=>{
+        const distance=bed.entry.distanceTo(camera.position);
+        if (camera.position.x>=bed.entry.x+.22 || distance>=1.25) return false;
+        // At arm's reach keep the button available. Further away, don't
+        // advertise a bed behind the visitor when they look out the window.
+        const dx=bed.x-camera.position.x,dz=bed.z-camera.position.z;
+        return distance<.8 || -dx*Math.sin(yaw)-dz*Math.cos(yaw)>.42*Math.hypot(dx,dz);
+      })
       : null;
     seatButton.hidden=!!rest || (!seated && !pendingSeat && !nearSofa);
     seatButton.disabled=!!(pendingSeat || seatMotion);
@@ -2427,8 +2543,14 @@ export function mountRoom3D(stage, options = {}) {
     if(bedButton.textContent!==bedLabel) bedButton.textContent=bedLabel;
     hud.classList.toggle('is-resting',!!rest);
     hud.classList.toggle('can-open', !!nearPhoto || nearSofa || !!nearBed);
-    const prompt = rest ? '拖动环顾 · 按 E 起身'
-      : nearBed ? '按 E 或点击按钮躺下'
+    const prompt = mobile && (rest || seated) ? '拖动环顾'
+      : mobile && nearPhoto ? '轻点照片，翻看回忆'
+      : mobile && nearBed ? '轻点右侧按钮躺下'
+      : mobile && !scopeButton.hidden ? '轻点望远镜，寻找回忆恒星'
+      : mobile && nearSofa ? '轻点右侧按钮坐下'
+      : mobile && nearBalcony && !balconyButton.disabled ? '轻点右侧按钮开关阳台门'
+      : rest ? '拖动环顾 · 按 E 起身'
+      : nearBed ? 'WASD 移动 · 拖动环顾 · E 躺下'
       : nearPhoto ? '按 E 或点击，查看这张照片'
       : seated ? (mobile ? '拖动环顾' : '拖动环顾 · 按 E 起身')
       : !scopeButton.hidden ? '按 E 或点击望远镜，寻找回忆恒星'
@@ -2436,8 +2558,15 @@ export function mountRoom3D(stage, options = {}) {
       : nearBalcony ? (balconyButton.disabled ? '等门口的人走开，就可以关门' : '按 E 或点击按钮操作阳台门')
       : zone==='hall' ? '沿走廊可在两间房之间通行'
       : zone==='lynn' && camera.position.x < -3.7 && camera.position.z < -.95 ? '走廊通往 David 的房间'
-      : '点击照片查看 · 走近也可按 E';
-    if (hint.textContent !== prompt) hint.textContent = prompt;
+      : directions;
+    if (!knowsMovement && gaitWeight>.28) {
+      knowsMovement=true;
+      hud.classList.add('knows-movement');
+    }
+    if (hint.textContent !== prompt) {
+      hint.textContent=prompt;
+      hint.classList.toggle('room-directions',prompt===directions);
+    }
     if(Math.floor((Date.now()+28800000)/86400000)!==lunar.date){
       Object.assign(lunar,moonlight());
       moonDirection.set(lunar.x,lunar.z);
@@ -2601,7 +2730,14 @@ export function mountRoom3D(stage, options = {}) {
   };
   const endStick=e=>{if(e.pointerId===stickPointer)resetStick();};
   const stickEvents=[['pointerdown',startStick],['pointermove',moveJoystick],['pointerup',endStick],['pointercancel',endStick],['lostpointercapture',endStick]];
-  const onVisibility = () => { if(document.hidden){resetStick();kitchen?.cancelPointer();} if (!document.hidden) { lastFrame=performance.now(); start(); } };
+  const onVisibility = () => {
+    if(document.hidden || document.body.classList.contains('message-open') || document.documentElement.classList.contains('in-universe')) {
+      if (frame) cancelAnimationFrame(frame);
+      frame=0;
+      onBlur();
+      pointers.clear();dragging=false;canvas.classList.remove('is-dragging');
+    } else start();
+  };
   const persistRoom = () => { saveViewIfSeated(); dusk?.persist(); };
   const toggleFullscreen = async () => {
     try {
@@ -2663,6 +2799,7 @@ export function mountRoom3D(stage, options = {}) {
     else if (frame) { cancelAnimationFrame(frame); frame = 0; }
   }, {rootMargin:'160px'});
   intersection.observe(stage);
+  prepareRoomLighting(scene);
   resize();
   stage.closest('.monster-room')?.classList.add('room-3d-ready');
   start();

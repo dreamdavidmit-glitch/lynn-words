@@ -67,7 +67,7 @@ export function makeValleyTiles(loader, theme, quality) {
   let dead=false, overviewReady=false, wanted=[], nextCheck=0;
   const overviewDone = {value:0}, afterDone = {value:0};
   let afterTexture = null;
-  const sampleRay=new THREE.Vector3();
+  const sampleRay=new THREE.Vector3(), lastView=new THREE.Quaternion();
   const tune = t => { t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=quality.anisotropy; return t; };
   const previewSize = quality.uhd ? 'overview' : 'preview';
   const preview = tune(new THREE.Texture());
@@ -155,8 +155,12 @@ export function makeValleyTiles(loader, theme, quality) {
     tune(loader.load(asset(entry.look,`4k-${entry.y}-${entry.x}`), tex => {
       finish();
       if (dead || !wanted.some(x => x.key===entry.key)) { tex.dispose(); return; }
-      const i=active.findIndex(s=>!s.key);
+      // Exchange one slot only after its replacement has decoded. A failed
+      // request or looking away from the window must not evict a sharp tile.
+      let i=active.findIndex(s=>!s.key);
+      if (i<0) i=active.findIndex(s=>!wanted.some(x=>x.key===s.key));
       if (i<0) { tex.dispose(); return; }
+      if (active[i].key) forget(i);
       const s=active[i];
       s.key=entry.key; s.tex=tex; s.started=performance.now();
       s.coord.set(entry.x,entry.y,0,entry.look===after ? 1 : 0);
@@ -177,6 +181,16 @@ export function makeValleyTiles(loader, theme, quality) {
       }
       if (!quality.tiles) return;
       for (const s of active) if (s.key) s.coord.z=Math.min(1,(now-s.started)/220);
+      // Keep sharp tiles until the camera settles. Sampling the direction
+      // every 180ms alone misses back-and-forth gestures and reuploads 4K
+      // textures that immediately leave the view. Still sample while walking.
+      if (Math.abs(lastView.dot(camera.quaternion))<.999998) {
+        lastView.copy(camera.quaternion);
+        if (active.every(s=>s.key)) {
+          wanted.length=0;
+          nextCheck=now+160;
+        }
+      }
       if (now<nextCheck) return;
       nextCheck=now+180;
       const halfHeight=Math.tan(camera.getEffectiveFOV()*Math.PI/360);
@@ -203,10 +217,6 @@ export function makeValleyTiles(loader, theme, quality) {
         }
       }
       wanted=[...hit.values()].filter(x=>!failed.has(x.key)).sort((a,b) => b.weight-a.weight).slice(0,slots);
-      for (let i=0;i<slots;i++) {
-        const s=active[i];
-        if (s.key && !wanted.some(x => x.key===s.key)) forget(i);
-      }
       for (const e of wanted) {
         if (pending.size>=2) break;
         if (!pending.has(e.key) && !active.some(s=>s.key===e.key)) request(e);

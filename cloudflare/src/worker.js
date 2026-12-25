@@ -272,10 +272,7 @@ async function deliverScheduledMessages(env) {
     await env.DB.prepare('INSERT INTO messages (sender, body, created_at, read_at) VALUES (?, ?, ?, NULL)').bind('owner', claimed.body, claimed.scheduled_for).run();
     delivered++;
   }
-  const reverse=await deliverDavidScheduled(env,now);
-  delivered+=reverse;
-  if (delivered) await env.DB.prepare('DELETE FROM messages WHERE id NOT IN (SELECT id FROM messages ORDER BY id DESC LIMIT 300)').run();
-  return delivered;
+  return delivered + await deliverDavidScheduled(env,now);
 }
 
 async function deliverDavidScheduled(env,now=new Date().toISOString()) {
@@ -614,15 +611,43 @@ async function careSiteStatus(request, env) {
 async function messageThread(request, env, role) {
   const authorized = role === 'owner' ? await careAuthorized(request, env) : await userAuthorized(request, env);
   if (!authorized) return json(request, env, {error: role === 'owner' ? '请重新验证进入密码。' : '请先连接云端进度。'}, 401);
-  await deliverScheduledMessages(env);
   const other = role === 'owner' ? 'lynn' : 'owner';
-  const url = new URL(request.url);
-  if (url.searchParams.get('read') === '1') {
-    await env.DB.prepare('UPDATE messages SET read_at = ? WHERE sender = ? AND read_at IS NULL AND photo_id IS NULL').bind(new Date().toISOString(), other).run();
+  const query = new URL(request.url).searchParams;
+  const cursor = key => !query.has(key) || (query.getAll(key).length === 1 &&
+    /^[1-9]\d*$/.test(query.get(key)) && Number.isSafeInteger(Number(query.get(key))));
+  if (!cursor('before') || !cursor('since') || (query.has('before') && query.has('since'))) {
+    return json(request, env, {error:'留言位置无效，请重新打开信箱。'},400);
   }
-  const rows = await env.DB.prepare('SELECT id, sender, body, created_at, read_at, photo_id FROM messages ORDER BY id DESC LIMIT 100').all();
-  const messages = (rows.results || []).reverse().map(row => ({id:Number(row.id), sender:row.sender, body:row.body, createdAt:row.created_at, readAt:row.read_at || '', ...(row.photo_id ? {photoId:Number(row.photo_id)} : {})}));
-  return json(request, env, {messages, unread:messages.filter(message => message.sender === other && !message.readAt).length});
+  const before = Number(query.get('before')), since = Number(query.get('since'));
+  // History navigation is strictly read-only, including for stale clients sending read=1.
+  if (!before) {
+    await deliverScheduledMessages(env);
+    if (query.get('read') === '1') {
+      await env.DB.prepare('UPDATE messages SET read_at = ? WHERE sender = ? AND read_at IS NULL AND photo_id IS NULL').bind(new Date().toISOString(), other).run();
+    }
+  }
+  // Row IDs, not dates or offsets: a scheduled letter can arrive with an earlier date.
+  // Polls transmit receipts but never retransmit the text of already loaded letters.
+  const pageSize = 100;
+  const statement = before
+    ? env.DB.prepare('SELECT id,sender,body,created_at,read_at,photo_id FROM messages WHERE id < ? ORDER BY id DESC LIMIT ?').bind(before,pageSize+1)
+    : env.DB.prepare(`SELECT id,sender,CASE WHEN id > ? THEN body END AS body,created_at,read_at,photo_id,
+        totals.unread, totals.photos FROM messages CROSS JOIN (
+          SELECT COUNT(*) AS unread, COUNT(photo_id) AS photos
+          FROM messages WHERE sender=? AND read_at IS NULL
+        ) AS totals ORDER BY id DESC LIMIT ?`).bind(since,other,pageSize+1);
+  const rows = (await statement.all()).results;
+  const page = rows.slice(0,pageSize).reverse();
+  const nextBefore = rows.length > pageSize ? Number(page[0].id) : null;
+  const messages = page.filter(row => row.id > since).map(row => ({
+    id:Number(row.id),sender:row.sender,body:row.body,createdAt:row.created_at,
+    readAt:row.read_at || '',...(row.photo_id ? {photoId:Number(row.photo_id)} : {})
+  }));
+  if (before) return json(request,env,{messages,nextBefore});
+  const receipts = since ? page.filter(row => row.id <= since)
+    .map(row => [Number(row.id), row.read_at || '', Number(row.photo_id) || 0]) : undefined;
+  return json(request,env,{messages,nextBefore,receipts,
+    unread:Number(rows[0]?.unread || 0),unreadPhotos:Number(rows[0]?.photos || 0)});
 }
 
 async function readPhotoNotice(request,env,id) {
@@ -641,7 +666,6 @@ async function sendMessage(request, env, sender) {
   if (!text) return json(request, env, {error:'请填写留言。'}, 400);
   const createdAt = new Date().toISOString();
   const result = await env.DB.prepare('INSERT INTO messages (sender, body, created_at, read_at) VALUES (?, ?, ?, NULL)').bind(sender, text, createdAt).run();
-  await env.DB.prepare('DELETE FROM messages WHERE id NOT IN (SELECT id FROM messages ORDER BY id DESC LIMIT 300)').run();
   return json(request, env, {ok:true, message:{id:Number(result.meta?.last_row_id) || 0, sender, body:text, createdAt, readAt:''}}, 201);
 }
 

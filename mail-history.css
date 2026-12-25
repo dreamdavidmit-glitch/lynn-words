@@ -1,0 +1,102 @@
+/* One chronological thread on both desks. The composer is outside the scrollport. */
+.mail-window {
+  display:flex;flex-direction:column;min-height:0;min-width:0;isolation:isolate;
+  --mail-edge:var(--v-line,#e7dfee);--mail-muted:var(--v-muted,#675779);
+  --mail-accent:var(--v-plum,#56347b);background:#faf8fc;
+}
+.mail-toolbar:not([hidden]) {
+  flex:none;display:flex;align-items:center;justify-content:space-between;gap:4px;
+  padding:3px 8px;border-bottom:1px solid var(--mail-edge);
+  background:linear-gradient(100deg,#fffdfc,#faf6ff);
+}
+.mail-toolbar [role=status] {
+  color:var(--mail-muted);font-size:12px;line-height:1.5;text-align:center;font-variant-numeric:tabular-nums;
+}
+:is(#care-app,.message-dialog) .mail-window :is(.mail-toolbar button,.mail-gap) {
+  min-height:40px;min-width:64px;padding:6px 10px;border:0;background:transparent;box-shadow:none;
+  color:var(--mail-accent);font:650 13px/1.5 var(--v-text,system-ui);border-radius:12px;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;
+}
+.mail-toolbar button::before {
+  content:"";display:inline-block;width:7px;height:7px;border:solid currentColor;
+  border-width:1.6px 1.6px 0 0;transform:translateY(2px) rotate(-45deg);
+}
+.mail-toolbar [data-mail-latest]::before {transform:translateY(-2px) rotate(135deg)}
+:is(#care-app,.message-dialog) .mail-window .mail-toolbar button:is(:hover,:focus-visible,.has-new),
+:is(#care-app,.message-dialog) .mail-window .mail-gap {background:#eee5f8}
+.mail-window :is(button,[tabindex]):focus-visible {outline:2px solid #9368cb;outline-offset:-3px}
+.mail-window .mail-toolbar [aria-disabled=true] {opacity:.65;cursor:progress}
+#care-app .care-content .owner-chat-panel .mail-window {
+  border:1px solid var(--mail-edge);border-radius:17px;overflow:hidden;
+}
+html[data-valley=lynn] .message-dialog .mail-window .message-thread,
+#care-app .care-content .mail-window .owner-chat-thread {
+  flex:1 1 auto;min-height:0;gap:14px;padding:16px clamp(12px,3vw,23px);
+  border:0;border-radius:0;overscroll-behavior:contain;overflow-anchor:none;
+  scrollbar-width:thin;scrollbar-color:#cbb8df transparent;
+}
+#care-app .care-content .mail-window .owner-chat-thread {height:clamp(200px,49dvh,462px)}
+.mail-window :is(article,.mail-date,.mail-gap,.message-empty,.owner-chat-empty) {flex:none}
+.mail-window .mail-date {
+  width:100%;display:flex;align-items:center;justify-content:center;gap:14px;
+  margin-block:4px;color:var(--mail-muted);font:500 12px/1.5 var(--v-text,system-ui);
+}
+.mail-date::before,.mail-date::after {content:"";width:clamp(24px,17%,100px);height:1px;background:#e6ddeb}
+.mail-window article {min-width:0}
+.mail-window article.mail-continuation {margin-top:-6px}
+.mail-window article.mail-continuation>span {display:none}
+html[data-valley=lynn] .message-dialog .mail-window .message-bubble>small,
+#care-app .mail-window .owner-message small {font-size:12px;line-height:1.5;color:var(--mail-muted);margin:4px 5px 0;font-variant-numeric:tabular-nums}
+.mail-window .daily-photo-link {min-height:40px;max-width:100%}
+html[data-valley=lynn] .message-dialog .mail-window .message-bubble p,
+#care-app .mail-window .owner-message p {text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;padding:10px 14px}
+#care-app .care-content .owner-chat-form textarea {font-size:16px;line-height:1.5;min-width:0;resize:vertical}
+#care-app .owner-chat-panel>.site-warning:not([hidden]) {grid-column:1/-1}
+#care-app .owner-chat-panel>.site-warning[hidden] {display:none}
+#care-app .owner-chat-panel .owner-chat-hint {margin:0}
+@media(min-width:961px) {
+  #care-app .owner-chat-panel .owner-chat-heading {grid-column:1;grid-row:1/span 2}
+  #care-app .owner-chat-panel :is(.mail-window,.letter-draft-note,.owner-chat-form,.owner-chat-hint) {grid-column:2}
+}
+@media(max-width:960px) {
+  #care-app .care-content .owner-chat-panel .owner-chat-form {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:9px}
+  #care-app .care-content .owner-chat-form textarea {min-height:54px;max-height:106px;padding:10px 12px}
+  #care-app .care-content .owner-chat-form button {min-width:78px;padding-inline:12px}
+}
+@media(max-width:560px) {
+  #care-app .care-header .header-actions {gap:5px;flex-shrink:0}
+  #care-app .care-header .header-actions [data-action=logout] {white-space:nowrap;min-width:44px;padding-inline:6px}
+  #care-app .care-content .owner-chat-panel {padding:12px;gap:10px}
+  #care-app .care-content .owner-chat-panel .owner-chat-heading {min-height:0;padding:14px 16px}
+  #care-app .care-content .owner-chat-panel .owner-chat-heading h2 {font-size:19px;margin:4px 0 0;line-height:1.4}
+  #care-app .care-content .owner-chat-panel .owner-chat-heading p {display:none}
+  #care-app .care-content .mail-window .owner-chat-thread {height:clamp(165px,calc(100dvh - 412px),460px);max-height:none}
+  #care-app .care-content .owner-chat-form button {font-size:14px;min-height:52px;padding-inline:10px}
+  #care-app .care-content .owner-chat-form button span {display:none}
+  .mail-window article {max-width:90%}
+  .mail-toolbar:not([hidden]) {padding:1px 5px}
+  .mail-toolbar [role=status] {font-size:11.5px}
+  :is(#care-app,.message-dialog) .mail-window .mail-toolbar button {min-height:42px;padding-inline:7px;min-width:62px}
+}
+#care-app .owner-chat-panel {scroll-margin-bottom:var(--mail-inset,0px)}
+#care-app .owner-chat-panel:focus-within {margin-block-end:var(--mail-inset,0px)}
+html[data-valley=lynn] body.message-open .message-modal[data-mail-compact] {
+  top:var(--mail-top);height:var(--mail-visible);bottom:auto;grid-template-rows:minmax(0,1fr);padding:8px
+}
+html[data-valley=lynn] .message-modal[data-mail-compact] .message-dialog {
+  max-height:100%;overflow:auto;overscroll-behavior:contain
+}
+html[data-valley=lynn] [data-mail-compact] .message-dialog header {padding:7px 14px;min-height:56px}
+html[data-valley=lynn] [data-mail-compact] .message-dialog header span {display:none}
+html[data-valley=lynn] [data-mail-compact] .message-dialog h2 {font-size:19px;margin:0}
+html[data-valley=lynn] [data-mail-compact] .message-dialog .mail-window {min-height:90px}
+html[data-valley=lynn] [data-mail-compact] .message-dialog .message-compose textarea {max-height:68px}
+html[data-valley=lynn] [data-mail-compact] .message-dialog .message-privacy {padding-block:5px}
+@media(max-height:540px) {
+  html[data-valley=lynn] .message-dialog .mail-window {min-height:108px}
+  html[data-valley=lynn] .message-dialog .mail-window .message-thread {max-height:calc(100dvh - 242px);min-height:64px}
+  html[data-valley=lynn] .message-modal .message-dialog {overflow:auto}
+}
+@media(max-width:365px) {
+  .mail-toolbar [role=status] {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}

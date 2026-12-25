@@ -1,8 +1,8 @@
 (function () {
   'use strict';
 
-  let thread = [];
-  let unread = 0;
+  const mail=LynnMailbox({mine:'lynn',earlier:before=>window.LynnSync.messages(false,{before})});
+  let unread = 0, hasLoaded = false;
   let busy = false;
   let error = '';
   let opened = false;
@@ -28,13 +28,6 @@
     return false;
   }
 
-  const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
-  const time = value => {
-    const date = new Date(value), today = new Date();
-    const sameDay = date.toDateString() === today.toDateString();
-    return sameDay ? date.toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'}) : date.toLocaleDateString('zh-CN', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'});
-  };
-
   function connected() { return !!window.LynnSync?.connected?.(); }
 
   function ensureButton() {
@@ -53,18 +46,13 @@
     return button;
   }
 
-  function messagesHTML() {
-    if (!thread.length) return '<div class="message-empty"><span>💌</span><strong>信箱还是空的</strong><p>以后收到的留言会一直保存在这里。</p></div>';
-    return thread.map(message => `<article class="message-bubble ${message.sender === 'lynn' ? 'mine' : 'theirs'}"><span>${message.sender === 'lynn' ? 'Lynn' : '给你的留言'}</span><p>${escape(message.body)}</p>${Number.isSafeInteger(message.photoId) && message.photoId>0 ? `<button type="button" class="daily-photo-link" data-memory-photo="${message.photoId}">查看记忆照片 →</button>` : ''}<small>${time(message.createdAt)}${message.sender === 'lynn' && message.readAt ? ' · 已读' : ''}</small></article>`).join('');
-  }
-
   function renderModal() {
     if (!opened) return;
     let layer = document.querySelector('.message-modal');
     if (!layer) {
       layer = document.createElement('div');
       layer.className = 'message-modal';
-      layer.innerHTML = `<section class="message-dialog" role="dialog" aria-modal="true" aria-labelledby="message-title"><header><div><span>LYNN'S LITTLE MAILBOX</span><h2 id="message-title">小词窝留言信箱</h2></div><button type="button" data-message-action="close" aria-label="关闭">×</button></header><div class="message-error" role="status" hidden></div><div class="message-thread"></div><form class="message-compose"><textarea name="body" rows="2" placeholder="写下回复…" aria-label="回复内容" required></textarea><button type="submit">回复<span>→</span></button></form><small class="message-privacy">草稿保存在此浏览器，发送后只有你们两人可见。</small></section>`;
+      layer.innerHTML = `<section class="message-dialog" role="dialog" aria-modal="true" aria-labelledby="message-title"><header><div><span>LYNN'S LITTLE MAILBOX</span><h2 id="message-title">小词窝留言信箱</h2></div><button type="button" data-message-action="close" aria-label="关闭">×</button></header><div class="message-error" role="status" hidden></div><div class="mail-window"><div class="message-thread"></div></div><form class="message-compose"><textarea name="body" rows="2" placeholder="写下回复…" aria-label="回复内容" required></textarea><button type="submit">回复<span>→</span></button></form><small class="message-privacy">草稿保存在此浏览器，发送后只有你们两人可见。</small></section>`;
       document.body.appendChild(layer);
       document.body.classList.add('message-open');
       LynnLetters.mount(layer.querySelector('form'),'reply');
@@ -77,13 +65,14 @@
     status.hidden = !status.textContent;
     layer.querySelector('button[type="submit"]').disabled = busy;
     layer.querySelector('textarea').readOnly = busy;
-    LynnLetters.updateThread(layer.querySelector('.message-thread'),messagesHTML());
+    mail.attach(layer.querySelector('.mail-window'),loading || !mail.cursor && !error && !busy && !hasLoaded);
   }
 
   function close({remember=false}={}) {
     if (!remember) rememberOpen(false);
     if (!opened) return;
     opened = false;
+    mail.detach();
     document.querySelector('.message-modal')?.remove();
     document.body.classList.remove('message-open');
     document.querySelector('.message-pill')?.focus({preventScroll:true});
@@ -102,10 +91,10 @@
     clearTimeout(poll);loading=true;
     const id = ++generation;
     try {
-      const result = await window.LynnSync.messages(markRead);
+      const result = await window.LynnSync.messages(markRead,{since:mail.cursor});
       if (id !== generation || !connected()) return;
-      thread = result.messages || [];
-      window.dispatchEvent(new CustomEvent('lynn-goal-cards',{detail:thread}));
+      mail.merge(result);hasLoaded=true;
+      window.dispatchEvent(new CustomEvent('lynn-goal-cards',{detail:mail.recent()}));
       unread = Number(result.unread) || 0;
       error = '';
     } catch (reason) { if (id === generation) error = reason.message || '暂时收不到留言。'; }
@@ -150,17 +139,18 @@
     const body = String(new FormData(form).get('body') || '').trim();
     if (!body || busy) return;
     const submittedDraft = LynnLetters.read('reply');
-    busy = true; sendError = ''; generation++; renderModal();
+    busy = true; sendError = ''; const id=++generation; renderModal();
     let sent = false;
     try {
       const result = await window.LynnSync.reply(body);
-      if (result.message) thread = [...thread.filter(m => m.id !== result.message.id),result.message];
+      if (id!==generation || !connected()) return;
+      mail.sent(result.message);
       LynnLetters.clear('reply', submittedDraft);
       const current = document.querySelector('.message-compose');
-      if (current) current.reset();
+      if (current && current.elements.body.value.trim()===body) current.reset();
       sent = true;
-    } catch (reason) { sendError = reason.message || '回复没有送出去，请再试一次。'; }
-    finally { busy = false; renderModal(); }
+    } catch (reason) { if (id===generation) sendError = reason.message || '回复没有送出去，请再试一次。'; }
+    finally { if (id===generation) {busy = false; renderModal();} }
     if (sent) await load(opened);
     else planPoll();
   });
@@ -171,7 +161,7 @@
     if (online === wasConnected) return;
     wasConnected = online;
     if (online) { ensureButton(); if (!resumeDraft()) load(opened); }
-    else { generation++;queuedRead=false;close({remember:true});thread=[];unread=0;ensureButton();planPoll(); }
+    else { generation++;queuedRead=busy=hasLoaded=false;close({remember:true});mail.reset();unread=0;error=sendError='';ensureButton();planPoll(); }
   });
   window.addEventListener('lynn-photo-notice-read',()=>load(opened));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) load(opened); else planPoll(); });

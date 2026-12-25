@@ -150,9 +150,16 @@
     return response;
   }
 
-  async function messages(markRead = false) {
+  async function messages(markRead = false, {before, since} = {}) {
     if (!token()) throw new Error('先连接云端进度，才能收取留言。');
-    const response = await api(`/messages${markRead ? '?read=1' : ''}`);
+    const params = new URLSearchParams();
+    if (before) params.set('before',before);
+    else {
+      if (markRead) params.set('read','1');
+      if (since) params.set('since',since);
+    }
+    const query = params.toString();
+    const response = await api('/messages'+(query?'?'+query:''),{signal:AbortSignal.timeout(16000)});
     if (!response.ok) throw new Error(await errorMessage(response));
     return response.json();
   }

@@ -17,8 +17,9 @@ function playerFor(file) {
 }
 
 export function mountRoomAmbience(stage, tools, theme, initial, save) {
-  const track = soundTracks[theme || 'everyday'];
-  if (!track) return null;
+  const season=['christmas','lidong'].includes(theme) ? 'dongzhi'
+    : ['spring','midautumn','qingming','dragonboat'].includes(theme) ? 'lantern' : 'everyday';
+  const track = soundTracks[theme] || soundTracks[season];
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'room-light-trigger room-ambient-toggle';
@@ -39,7 +40,7 @@ export function mountRoomAmbience(stage, tools, theme, initial, save) {
     player?.pause();
   }
   function sync() {
-    if (!wanted || !visible || leaving || document.hidden || !stage.isConnected) {
+    if (!wanted || !visible || leaving || document.hidden || !stage.isConnected || document.body.classList.contains('message-open') || document.documentElement.classList.contains('in-universe')) {
       pause();
       return;
     }
@@ -81,6 +82,8 @@ export function mountRoomAmbience(stage, tools, theme, initial, save) {
   observer.observe(stage);
   button.addEventListener('click',toggle);
   stage.addEventListener('pointerdown',retry);
+  const events=['lynn-mailbox-visibility','lynn-universe-opened','lynn-universe-closed'];
+  for(const event of events) window.addEventListener(event,sync);
   document.addEventListener('visibilitychange',sync);
   window.addEventListener('pagehide',leave);
   window.addEventListener('pageshow',returnToPage);
@@ -91,6 +94,7 @@ export function mountRoomAmbience(stage, tools, theme, initial, save) {
       observer.disconnect();
       button.removeEventListener('click',toggle);
       stage.removeEventListener('pointerdown',retry);
+      for(const event of events) window.removeEventListener(event,sync);
       document.removeEventListener('visibilitychange',sync);
       window.removeEventListener('pagehide',leave);
       window.removeEventListener('pageshow',returnToPage);
