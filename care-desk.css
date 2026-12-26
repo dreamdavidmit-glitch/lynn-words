@@ -74,12 +74,14 @@ html[data-valley=care] body::before,html[data-valley=care] .ambient {display:non
   #care-app .care-header .brand {gap:7px}
 }
 @media(max-width:385px) {
-  #care-app .care-header .header-actions :is(button.universe-room,a.care-room-link) {min-width:40px;width:40px}
-  #care-app .care-header .header-actions :is(button.round-button,button[data-action=logout]) {width:40px;min-width:40px;padding:0}
+  #care-app .care-page .care-header .header-actions :is(button,a) {width:44px;min-width:44px;padding:0}
+  #care-app .care-page .care-header {gap:5px}
+  #care-app .care-header .brand {overflow-wrap:anywhere}
   #care-app .care-header .brand strong {font-size:15px}
+  #care-app .care-page:not([data-view=overview]) .care-header .brand strong {font-size:14px;letter-spacing:0}
   #care-app .care-page:not([data-view=overview]) .brand .brand-mark {display:none}
   #care-app .care-header .brand small {font-size:10px;letter-spacing:.01em}
-  #care-app .care-page .header-actions {gap:3px}
+  #care-app .care-page .care-header .header-actions {gap:3px}
 }
 @media(hover:hover) {
   #care-app .care-header .header-actions :is(button,a):hover,
@@ -118,7 +120,9 @@ html[data-valley=care] body #care-app .care-page .care-content>.presence-card.pr
 #care-app .care-content .presence-copy .presence-kicker {color:#e4e4ff;font-size:11px;letter-spacing:.15em;font-weight:620;gap:10px}
 #care-app .care-content .presence-copy h1 {color:#fff;font:720 clamp(28px,2.35vw,38px)/1.3 var(--v-text);margin:12px 0 7px;letter-spacing:.005em;text-wrap:pretty}
 #care-app .care-content .presence-copy p {font-size:15px;color:#eeecff;line-height:1.65;margin:0;text-shadow:0 1px 3px #100e3355}
+#care-app .care-content .presence-copy .last-seen:empty {display:none}
 #care-app .care-content .presence-copy .last-seen {
+  max-width:100%;font-variant-numeric:tabular-nums;white-space:normal;
   margin-top:17px;color:#fff9f3;border-radius:10px;border:1px solid #ffffff45;
   background:#2e285778;font-size:13px;padding:7px 12px;font-weight:550;line-height:1.5;
 }

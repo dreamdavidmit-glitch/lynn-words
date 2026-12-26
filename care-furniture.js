@@ -16,6 +16,11 @@
     function show(message) { notice.textContent = message; notice.hidden = !message; }
 
     function render(data) {
+      // A partial response isn't a zero balance. Keep any pending form intact.
+      if (!Array.isArray(data?.wishes) || ![data.available, data.earned, data.spent].every(Number.isSafeInteger)) {
+        wallet.textContent = '星光暂未更新，请点刷新重试。';
+        return;
+      }
       const {wishes, earned, spent} = data;
       available = data.available;
       wallet.textContent = `可用 ${available} 点星光 · 累计获得 ${earned} · 已扣 ${spent}`;

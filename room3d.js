@@ -2,9 +2,9 @@ import {mountSkylight} from './room-keepsakes.js?v=dine1';
 import {mountDinner,dinnerSeat} from './room-dinner.js?v=dine1';
 import {dressWindows} from './room-weather.js';
 import {mountProjector} from './room-projector.js?v=sky21';
-import {lunarDisc} from './room-eyepiece.js';
+import {lunarDisc} from './room-eyepiece.js?v=oneMoon1';
 import {buildTelescope} from './room-telescope.js';
-import {observatory,starLayer} from './room-observatory.js?v=sky20';
+import {observatory,starLayer} from './room-observatory.js?v=oneMoon1';
 import {moonlight} from './universe/moonlight.js';
 import { terraceMetal, railSnow } from './room-terrace-metal.js?v=sky20';
 import { furnitureFinishes, satinFinish } from './room-finishes.js?v=sky20';
@@ -19,7 +19,7 @@ import { RectAreaLightUniformsLib } from './vendor/three/addons/lights/RectAreaL
 import { buildSeason } from './room-season-models.js?v=snow19';
 import { sunlightAboveRidge, duskSun, mountDuskControl, standingEye, captureX, valleyTerrain, valleyProjection } from './room-dusk.js?v=sky20';
 import {balconyLights} from './room-christmas.js?v=snow19';
-import { makeValleyTiles, valleyTilesShader } from './room-valley-tiles.js?v=hearth1';
+import { makeValleyTiles, valleyTilesShader } from './room-valley-tiles.js?v=oneMoon1';
 import { mountRoomAmbience } from './room-ambient.js';
 import { buildWindowBench, handGlaze, roomFinishes, windowBenchBounds } from './room-occasion-details.js';
 import { drapeSofaThrow, furnishSideTable } from './room-lounge-details.js';
@@ -293,12 +293,15 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
   const duskPhase = {value:skyLight.phase || 0};
   const valleyMask = valleyTerrain(canvasTexture);
   const initialSun = duskSun(duskPhase.value);
-  const showMoon=skyLight===exterior.sunset || (skyLight.phase||0)>=.8;
+  const {photoMoon}=valley;
+  const showMoon=!!photoMoon || skyLight===exterior.sunset || (skyLight.phase||0)>=.8;
   const lunar=moonlight();
-  const moonAngles=new THREE.Vector3(-.155,.347,skyLight===exterior.lake ? .033 : .026);
+  const moonAngles=photoMoon
+    ? new THREE.Vector3(photoMoon.azimuth,photoMoon.elevation,photoMoon.radius)
+    : new THREE.Vector3(-.155,.347,skyLight===exterior.lake ? .033 : .026);
   const moonTint=new THREE.Color(0xdfcef9);
   const moonDirection=new THREE.Vector2(lunar.x,lunar.z);
-  const moonMap=showMoon ? new THREE.CanvasTexture(lunarDisc(lunar,192)) : null;
+  const moonMap=showMoon && !photoMoon ? new THREE.CanvasTexture(lunarDisc(lunar,192)) : null;
   if (moonMap) moonMap.colorSpace=THREE.SRGBColorSpace;
   const valleySun = {value:new THREE.Vector2(initialSun.azimuth,initialSun.elevation)};
   // The sphere only supplies view directions. Sample both photographic
@@ -312,7 +315,7 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
       moonMap:{value:moonMap}, moonFixed:{value:skyLight===exterior.lake ? 1 : 0},
       moonAngles:{value:moonAngles},moonTint:{value:moonTint},moonDirection:{value:moonDirection},
       nightStars:{value:skyLight===exterior.stars ? .7 : skyLight===exterior.snow ? .34 : 0}
-    }, defines:{...(skyLight===exterior.snow || skyLight.snowCover ? {WINTER_LIGHT:1} : {}),...(harborFlashes ? {VALLEY_FLASH:1} : {}),...(valley.enabled ? {VALLEY_UHD:1} : {}),...(showMoon ? {VALLEY_MOON:1} : {})},
+    }, defines:{...(skyLight===exterior.snow || skyLight.snowCover ? {WINTER_LIGHT:1} : {}),...(harborFlashes ? {VALLEY_FLASH:1} : {}),...(valley.enabled ? {VALLEY_UHD:1} : {}),...(showMoon ? {VALLEY_MOON:1} : {}),...(photoMoon ? {VALLEY_PHOTO_MOON:1} : {})},
     side:THREE.BackSide, depthWrite:true,
     vertexShader:`varying vec3 direction;
       void main() {
@@ -396,6 +399,28 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
         #ifdef VALLEY_MOON
         vec2 m=(angles-moonAngles.xy)*vec2(cos(moonAngles.y),1.0)/moonAngles.z;
         float radius=length(m);
+        #ifdef VALLEY_PHOTO_MOON
+        // The photograph supplies both the surface and its halo. Shade the
+        // existing disc for today's phase, never add a second light source.
+        if(radius<4.2){
+          vec3 plate=sky;
+          // The halo in the photo belongs to the lit side. Let the whole
+          // glow subside at new moon instead of leaving a dark punched hole.
+          vec3 shade=vec3(.032,.061,.121)+cloudDay*vec3(.068,.080,.098);
+          float fade=(1.-smoothstep(-1.,.35,moonDirection.y))*(1.-smoothstep(1.,4.2,radius));
+          sky=mix(plate,shade,fade);
+          if(radius<1.12){
+            // The outer antialiasing band is not a second, lit rim at new moon.
+            float z=sqrt(max(.035,1.-radius*radius));
+            float lit=smoothstep(-.08,.10,dot(vec2(-m.x,z),moonDirection));
+            float crescent=smoothstep(-1.,-.94,moonDirection.y);
+            lit=mix(lit*crescent,1.,smoothstep(.85,.97,moonDirection.y));
+            float edge=1.-smoothstep(.97,1.12,radius);
+            vec3 shadow=mix(shade,shade*.87+plate*.018,crescent);
+            sky=mix(sky,mix(shadow,plate*mix(vec3(1.),moonTint,.13),lit),edge);
+          }
+        }
+        #else
         float moonLight=max(moonFixed,smoothstep(.69,.95,skyTime))*(1.0-land);
         float d=length(m+vec2(.42*moonDirection.x,0.));
         vec3 tint=mix(vec3(1.,.97,.92),moonTint,.28);
@@ -407,6 +432,7 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
           vec3 disc=sky*.86+face*tint*mix(.65,1.34,clarity);
           sky=mix(sky,disc,limb*moonLight);
         }
+        #endif
         visibility*=smoothstep(1.,2.4,radius);
         #endif
         // Project the same angular catalogue as the finder, behind the terrain.
@@ -1906,7 +1932,8 @@ export function mountRoom3D(stage, options = {}) {
     const ray=raycaster.ray.direction;
     const angle=Math.atan2(ray.x,ray.z)-moonAngles.x;
     const u=-Math.atan2(ray.x,ray.z),v=Math.asin(ray.y);
-    const lunarHit=moonMap&&duskPhase.value>=.8&&Math.hypot(angle*Math.cos(moonAngles.y),v-moonAngles.y)<=moonAngles.z*(mobile?2.2:1.45);
+    const moonVisible=valley.photoMoon ? valley.ready : moonMap && duskPhase.value>=.8;
+    const lunarHit=moonVisible&&Math.hypot(angle*Math.cos(moonAngles.y),v-moonAngles.y)<=moonAngles.z*(mobile?2.2:1.45);
     if(!lunarHit&&!finder.has(u,v))return false;
     // Occlusion check only on a tap close to the disc, never during a drag.
     for(const {object} of raycaster.intersectObjects(scene.children,true)){
@@ -2090,7 +2117,7 @@ export function mountRoom3D(stage, options = {}) {
   const obstacles = [windowBenchBounds,lynnBed,lynnNook.obstacle,...(options.kitchenEnabled||options.kitchenApi?[deliveryBounds]:[]),...davidObstacles.map(([left,right,near,far])=>[left+davidRoomX,right+davidRoomX,near,far])];
   const scopes=[buildTelescope(room),buildTelescope(davidRoom)];
   for(const dx of [0,davidRoomX])obstacles.push([dx+.15,dx+1.53,5.5,6.82]);
-  const finder=observatory(stage,moonLinks,sky.material.uniforms,options.role||'lynn',reducedMotion,snowNight);
+  const finder=observatory(stage,moonLinks,sky.material.uniforms,options.role||'lynn',reducedMotion,snowNight,valley.photoMoon);
   if (season) obstacles.push(season.obstacle);
   if (owned.has('bed')) obstacles.push([-6.19,-2.52,-.36,1.53]);
   if (owned.has('lamp')) obstacles.push([-6.35,-5.45,1.78,3.05]);

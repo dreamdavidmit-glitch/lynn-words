@@ -45,7 +45,8 @@ html[data-valley] :is(input:not([type=checkbox],[type=radio],[type=range],[type=
 html[data-valley] :is(button,a,summary,[tabindex],[role="button"]):focus-visible {
   outline:3px solid #8254b9;outline-offset:3px;
 }
-html[data-valley] :is(.word-face,world-portals,.listening-hero,.hero-main) :is(button,a):focus-visible {
+html[data-valley] :is(button,a,summary,input,select,textarea):focus-visible {scroll-margin-block:12px}
+html[data-valley] :is(.word-face,world-portals,.listening-hero,.hero-main,.owner-chat-heading) :is(button,a):focus-visible {
   outline-color:#ffde98;outline-offset:-4px;
 }
 html[data-valley=lynn] #app .main .btn:not(.choice,.secondary,.ghost,.danger,.bad,.good,.hard,.easy,.pronounce-btn,.btn-wrong,.btn-right,[disabled]),
@@ -240,10 +241,10 @@ html[data-valley] .daily-welcome :is([data-release-close],[data-welcome-close]) 
   html[data-valley] :is(.btn,.primary,.secondary,.view-picker button,.nav button,.words-entry-action):not(:disabled):active {transform:scale(.98)}
 }
 @media(prefers-reduced-motion:reduce) {
-  html[data-valley] {scroll-behavior:auto}
-  html[data-valley] :is(.daily-welcome,.view-picker,.sidebar,.care-header,.care-content,.study-desk,.word-card,world-portals,.sync-entry-layer,dialog.duo-sheet),
-  html[data-valley] :is(.daily-welcome,.view-picker,.sidebar,.care-header,.care-content,.study-desk,.word-card,world-portals,.sync-entry-layer,dialog.duo-sheet) :is(*,::before,::after) {
-    animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:0s!important;
+  html[data-valley],html[data-valley] :where(*) {scroll-behavior:auto!important}
+  html[data-valley] *,html[data-valley] *::before,html[data-valley] *::after {
+    animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;
+    transition-duration:0s!important;transition-delay:0s!important;
   }
 }
 

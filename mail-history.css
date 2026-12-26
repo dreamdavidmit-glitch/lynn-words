@@ -70,13 +70,18 @@ html[data-valley=lynn] .message-dialog .mail-window .message-bubble p,
   #care-app .care-content .owner-chat-panel .owner-chat-heading {min-height:0;padding:14px 16px}
   #care-app .care-content .owner-chat-panel .owner-chat-heading h2 {font-size:19px;margin:4px 0 0;line-height:1.4}
   #care-app .care-content .owner-chat-panel .owner-chat-heading p {display:none}
-  #care-app .care-content .mail-window .owner-chat-thread {height:clamp(165px,calc(100dvh - 412px),460px);max-height:none}
+  /* Keep a two-line draft and the privacy note above the mobile tab bar. */
+  #care-app .care-content .mail-window .owner-chat-thread {
+    height:clamp(152px,calc(100dvh - 446px - env(safe-area-inset-bottom)),460px);max-height:none;
+  }
+  #care-app .care-content .owner-chat-form textarea {padding:10px 12px;min-height:70px}
+  #care-app .care-content .owner-chat-panel .owner-chat-form {align-items:center}
   #care-app .care-content .owner-chat-form button {font-size:14px;min-height:52px;padding-inline:10px}
   #care-app .care-content .owner-chat-form button span {display:none}
   .mail-window article {max-width:90%}
   .mail-toolbar:not([hidden]) {padding:1px 5px}
-  .mail-toolbar [role=status] {font-size:11.5px}
-  :is(#care-app,.message-dialog) .mail-window .mail-toolbar button {min-height:42px;padding-inline:7px;min-width:62px}
+  .mail-toolbar [role=status] {font-size:12px;overflow-wrap:anywhere}
+  :is(#care-app,.message-dialog) .mail-window .mail-toolbar button {min-height:44px;padding-inline:7px;min-width:62px;flex:none}
 }
 #care-app .owner-chat-panel {scroll-margin-bottom:var(--mail-inset,0px)}
 #care-app .owner-chat-panel:focus-within {margin-block-end:var(--mail-inset,0px)}
@@ -98,5 +103,8 @@ html[data-valley=lynn] [data-mail-compact] .message-dialog .message-privacy {pad
   html[data-valley=lynn] .message-modal .message-dialog {overflow:auto}
 }
 @media(max-width:365px) {
-  .mail-toolbar [role=status] {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .mail-toolbar:not([hidden]) {gap:2px;padding:0 3px}
+  .mail-toolbar:has(.has-new) [role=status] {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #care-app .care-content .owner-chat-form button {min-width:0;padding-inline:10px}
+  #care-app .care-content .owner-chat-panel .owner-chat-form {gap:7px}
 }

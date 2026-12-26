@@ -431,7 +431,7 @@ body[data-care-season] #care-app .care-content .port-ring {--wash:var(--care-mis
 body[data-care-season] #care-app .port-ring svg {filter:drop-shadow(0 2px 5px #dcad5247)}
 body[data-care-season=christmas] #care-app .room-poster::after {
   content:"";position:absolute;pointer-events:none;right:2%;bottom:0;width:30%;height:82%;
-  background:url("assets/christmas/christmas-tree.png") center bottom/contain no-repeat
+  background:url("assets/christmas/christmas-tree.webp") center bottom/contain no-repeat
 }
 body[data-care-season=christmas] #care-app .care-page .presence-card::after {
   display:block;content:"";pointer-events:none;position:absolute;inset:0 0 0 48%;

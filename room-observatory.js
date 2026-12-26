@@ -1,5 +1,5 @@
 import {winterStars} from './room-weather.js';
-import {optics,reticle} from './room-eyepiece.js';
+import {optics,reticle} from './room-eyepiece.js?v=oneMoon1';
 import * as T from './vendor/three/three.module.min.js';
 import {connect} from './universe/api.js';
 import {visibleSky,nearest} from './universe/window-sky.js';
@@ -25,7 +25,7 @@ export function starLayer(){
   map.colorSpace=T.SRGBColorSpace;
   return {memorySky:{value:map},streak:{value:-1},streakColor:{value:new T.Color()}};
 }
-export function observatory(stage,links,layer,role,reduced,festive=false){
+export function observatory(stage,links,layer,role,reduced,festive=false,photoMoon=null){
   const dialog=document.createElement('dialog');dialog.className='sky-finder';
   dialog.setAttribute('aria-label','阳台望远镜');
   dialog.innerHTML=`<canvas aria-label="拖动观测，双指缩放，点月亮或亮星打开内容"></canvas>
@@ -156,7 +156,7 @@ export function observatory(stage,links,layer,role,reduced,festive=false){
   function open(){
     if(!dialog.open){
       if(paused())clear();
-      dialog.showModal();glass=optics(layer);observer.observe(canvas);x=y=0;zoom=1;render();poll();
+      dialog.showModal();glass=optics(layer,photoMoon);observer.observe(canvas);x=y=0;zoom=1;render();poll();
     }
   }
   trigger.onclick=open;find('header button').onclick=()=>dialog.close();

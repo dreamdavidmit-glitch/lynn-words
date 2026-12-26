@@ -618,7 +618,7 @@
           if (next !== getState()) await applyState(next);
         }
         reportPresence('online');
-        notify(mode === 'claim' ? '云端同步已经开启 ✓' : '密码正确，欢迎回来 ✓');
+        if (mode === 'claim') notify('云端同步已经开启 ✓');
       }).catch(error => {
         submit.disabled=false;
         if(!loginStatus){notify(error.message);submit.textContent='保存密码并同步这台设备的进度';return;}

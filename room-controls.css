@@ -173,6 +173,12 @@
   line-height:1.4;font-weight:550;text-wrap:balance;
 }
 .room-3d-stage .room-3d-hud.can-open>small {background:#fff2dc;color:#51354a;border-color:#fff5e4}
+/* The fog glass owns the single hint slot while direct drawing is possible. */
+.room-3d-hud:has(>.room-direct-ink-hint:not([hidden]))>small:first-of-type {visibility:hidden}
+.room-3d-stage .room-threshold-tools button {
+  min-height:44px;border-radius:22px;background:var(--ink-glass);color:#fffaf7;
+  font:600 14px/1.4 var(--room-face);border:1px solid var(--edge-glass);
+}
 .room-3d-stage .room-3d-hud:not(.watching-stars)>.room-seat-action:not([hidden]),
 .room-3d-stage .room-3d-hud>.room-balcony-action:not([hidden]),
 .room-3d-stage .room-3d-hud .room-peer-actions .room-light-trigger {

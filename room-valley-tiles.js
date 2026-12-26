@@ -13,6 +13,17 @@ const looks = {
   christmas:['snow',null,0,0xffffff], newyear:['night',null,.08,0xb1a6d3]
 };
 
+// The snow panorama already contains a full moon in every resolution.
+// Normalised image coordinates (top left) for the finder, projected radians
+// for the main camera and its hit test. The sky is beyond terrain parallax.
+const snowMoon = Object.freeze({
+  u:.41774, v:.28650, azimuth:.258856, elevation:.487641, radius:.022
+});
+export function valleyLook(theme) {
+  const [first, after, haze, tint] = looks[theme] || looks.everyday;
+  return {first, after, haze, tint, photoMoon:first==='snow' ? snowMoon : null};
+}
+
 const tileCount = 3;
 const slots = 4;
 const tileGutter = '.00625,.011111111';
@@ -61,7 +72,7 @@ export const valleyTilesShader = `
 `;
 
 export function makeValleyTiles(loader, theme, quality) {
-  const [first, after, haze, tint] = looks[theme] || looks.everyday;
+  const {first, after, haze, tint, photoMoon} = valleyLook(theme);
   const pending = new Set(), failed = new Set();
   const active = Array.from({length:slots}, () => ({key:null,tex:null,coord:new THREE.Vector4(-10,-10,0,0),started:0}));
   let dead=false, overviewReady=false, wanted=[], nextCheck=0;
@@ -168,7 +179,7 @@ export function makeValleyTiles(loader, theme, quality) {
     },undefined,() => { finish(); failed.add(entry.key); }));
   };
   return {
-    uniforms, enabled:quality.tiles, retry,
+    uniforms, enabled:quality.tiles, retry, photoMoon,
     get ready() { return overviewReady; },
     update(camera, phase, now) {
       if (dead || !overviewReady) return;

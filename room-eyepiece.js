@@ -81,12 +81,16 @@ export function lunarDisc(phase,w=640){
   return g.canvas;
 }
 // Reuse the loaded panorama. Feather only its sky, keeping the ridge opaque.
-function foothills(photo){
+function foothills(photo,photoMoon){
   const w=1280,h=Math.round(w*photo.height/photo.width);
   const g=tile(w);g.canvas.height=h;
   g.drawImage(photo,0,0,w,h);
   g.fillStyle='#07153173';g.fillRect(0,0,w,h);
-  const fog=g.createLinearGradient(0,0,0,h*.274);
+  // In the snow panorama the moon is part of the sky. Fade the whole sky
+  // into the eyepiece's star field, not a circular hole around that disc.
+  const fog=photoMoon
+    ? g.createLinearGradient(0,h*(photoMoon.v+.016),0,h*(photoMoon.v+.101))
+    : g.createLinearGradient(0,0,0,h*.274);
   fog.addColorStop(0,'#0000');fog.addColorStop(.42,'#0002');fog.addColorStop(1,'#000');
   const shade=g.createLinearGradient(0,h*.62,0,h);
   shade.addColorStop(0,'#05091a00');shade.addColorStop(1,'#05091a');
@@ -94,7 +98,7 @@ function foothills(photo){
   g.globalCompositeOperation='destination-in';g.fillStyle=fog;g.fillRect(0,0,w,h);
   return g.canvas;
 }
-export function optics(layer){
+export function optics(layer,photoMoon){
   let source,ridge;
   const phase=moonlight(),moon=lunarDisc(phase),sky=galaxy(),rand=random(582);
   const stars=Array.from({length:7100},()=>[rand(),rand(),rand()**6,rand()]);
@@ -118,7 +122,7 @@ export function optics(layer){
     const image=(layer?.valleyAfterReady?.value && layer.skyTime.value>.55
       ? layer.valleyAfter : layer?.valleyPreview)?.value?.image;
     if(image?.width && image.height){
-      if(source!==image){ridge=foothills(image);source=image;}
+      if(source!==image){ridge=foothills(image,photoMoon);source=image;}
       const unit=Math.min(w*.84,h*.85)*zoom;
       const width=Math.max(w*1.18,unit*2.56),height=width*ridge.height/ridge.width;
       const left=Math.min(0,Math.max(w-width,mx-width*.54));

@@ -171,12 +171,23 @@
 #app .daily-scenes .christmas-card .fir-invite {gap:10px}
 #app .daily-scenes .christmas-card h2 {font-size:19px;line-height:1.4}
 @media(min-width:1000px) {
-  #app .daily-scenes .christmas-card:has([data-dismiss-invite]) {
-    display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:20px;padding:13px var(--v-edge);
+  #app .daily-scenes .christmas-card {
+    display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:8px 20px;padding:14px var(--v-edge) 12px;
   }
   #app .daily-scenes .christmas-card .noel-meta {display:grid;justify-items:start;gap:0}
-  #app .daily-scenes .christmas-card .noel-meta button {min-height:36px;padding:0}
-  #app .daily-scenes .christmas-card .fir-invite {margin:0}
+  #app .daily-scenes .christmas-card .noel-meta button {padding:0;font-size:13px}
+  #app .daily-scenes .christmas-card .fir-invite {margin:0;min-width:0}
+  #app .daily-scenes .christmas-card .christmas-apple {grid-column:1/-1;margin:0;padding-top:8px}
+}
+@media(min-width:1190px) {
+  #app .daily-scenes .christmas-card:has(.christmas-apple) {grid-template-columns:max-content minmax(0,1fr) auto}
+  #app .daily-scenes .christmas-card .christmas-apple {
+    grid-column:3;display:grid;grid-template-columns:48px auto;gap:4px 8px;
+    border:0;border-inline-start:1px dashed #dfcdbb;padding:0 0 0 16px;
+  }
+  #app .daily-scenes .christmas-apple .noel-fruit {grid-row:span 2}
+  #app .daily-scenes .christmas-apple button[data-action] {margin:0;justify-self:start}
+  #app .daily-scenes .christmas-apple strong {font-size:13px}
 }
 @media(max-width:1080px) {
   #app .shell[data-route=home] .main .study-desk {grid-template-columns:minmax(0,1fr)}
@@ -196,9 +207,11 @@
   #app .shell .main .learning-focus .focus-actions {gap:8px;width:100%;max-width:none}
   #app .shell .main .study-desk .learning-focus .focus-actions .btn {padding:10px 12px;gap:4px;flex:1 1 auto;min-height:48px;font-size:15px}
   #app .shell .main .study-desk .learning-focus .focus-actions .focus-cta {flex-grow:2}
-  #app .daily-scenes .christmas-card {padding:9px 16px 14px}
-  #app .daily-scenes .christmas-card .fir-invite {margin-top:0}
+  #app .daily-scenes .christmas-card {padding:7px 14px 12px}
+  #app .daily-scenes .christmas-card .fir-invite {margin-top:0;gap:7px}
   #app .daily-scenes .christmas-card h2 {font-size:17px}
+  #app .daily-scenes .christmas-card .noel-meta {font-size:12px;letter-spacing:.025em}
+  #app .daily-scenes .christmas-card .christmas-apple {margin-top:8px;padding-top:7px}
 }
 @media(max-width:365px) {
   #app .shell .main .daily-scenes .learning-focus {gap:12px;padding:17px 14px 14px}
@@ -370,6 +383,9 @@
   border:1px solid #e1d8e7;font-size:16px;
 }
 #app .main :is(.settings-grid,.import-grid) label {color:#4f3e5e;font-size:15px;line-height:1.6}
+#app .main .import-grid .fields-row {grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+#app .main .import-grid .fields-row .field {min-width:0;text-wrap:pretty}
+#app .main .import-grid .fields-row input {width:100%;min-width:0}
 #app .main .import-grid .dropzone {
   border-radius:16px;border:1.5px dashed #b196cd;background:linear-gradient(123deg,#fbf7ff,#f4effa);
   padding:26px 16px;min-height:168px;color:var(--v-ink);
