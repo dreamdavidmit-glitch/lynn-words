@@ -260,13 +260,12 @@ function home(){
   const secondary=!d?B('导入 PDF','nav','data-page="import"','secondary'):session?review:t.due&&nextCount?B('先学新词','learn','','secondary'):'';
   const copy=!d?'打开内置四级词本，或导入自己的词表。':session?position:goal?'今天的新词目标已完成，可以安心休息。':t.due?(nextCount?'可以先巩固到期词，也可以先学新词。':'今天还有到期词需要复习。'):nextCount?`先认识 ${nextCount} 个新词，慢慢来。`:'这本词本暂时没有可学的新词。';
   const focus=`<section class="panel learning-focus" aria-labelledby="learning-title">
-    <div class="valley-art" aria-hidden="true"><img src="${christmas()?.mascot||'mascot-room-3d-v1.webp'}" width="760" height="760" alt=""></div>
     <div class="focus-copy">
       <div class="focus-label"><span aria-hidden="true">${navGlyph("date")}</span>${new Date().toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai",month:"long",day:"numeric",weekday:"long"})}</div>
       <h1 id="learning-title">${d?E(d.title).replace(/ · CET-4$/,' <span class="title-code">CET-4</span>'):'今天，从一小组开始'}</h1>
       <p class="focus-context">${copy}</p>
     </div>
-    ${t?`<div class="focus-progress"><div class="focus-progress-label"><span>今日新词</span><strong>${t.newToday}<span> / ${settings.dailyTarget} 词</span></strong></div><progress max="${settings.dailyTarget}" value="${Math.min(t.newToday,settings.dailyTarget)}" aria-label="今日新词目标"></progress><small>${goal?'目标达成':`还差 ${remaining} 词`}${st.count?` · 连续 ${st.count} 天`:''}</small></div>`:''}
+    ${t?`<div class="focus-progress"><div class="focus-progress-label"><span>今日新词</span><strong>${t.newToday}<span> / ${settings.dailyTarget} 词</span></strong></div><span class="focus-rail" style="--earned:${Math.min(100,t.newToday*100/Math.max(1,settings.dailyTarget))}%"><progress max="${settings.dailyTarget}" value="${Math.min(t.newToday,settings.dailyTarget)}" aria-label="今日新词目标"></progress></span><small>${goal?'目标达成':`还差 ${remaining} 词`}${st.count?` · 连续 ${st.count} 天`:''}</small></div>`:''}
     <div class="focus-actions">${primary}${secondary}</div>
   </section>`;
   const planner=plan?`<section class="panel daily-planner"><div class="planner-head"><div><h2>今天的节奏</h2><p>${E(plan.reason)}</p></div></div>
@@ -280,7 +279,7 @@ function home(){
     <div class="plan-options">${plan.plans.map(item=>`<button type="button" class="plan-option ${plan.selected===item.mode?'active':''}" data-action="daily-plan" data-mode="${item.mode}" aria-pressed="${plan.selected===item.mode}"><span>${item.name}${plan.recommended===item.mode?'<i>推荐</i>':''}</span><strong>${item.target} 个</strong><small>约 ${item.estimatedMinutes} 分钟</small></button>`).join('')}</div></section>`:'';
   const stats=t?`<div class="stats">${[['见过面的词',t.seen],['今天新认识',t.newToday],['等你复习',t.due],['长期记住',t.longTerm]].map(([a,b])=>`<div class="stat"><p>${a}</p><strong>${b}</strong><small>词</small></div>`).join('')}</div><div class="weekly-teaser"><div><span>全部词本</span><small>查看每周练习与易错词。</small></div>${B('查看本周报告','nav','data-page="report"','secondary compact')}</div>${t.nextDelayedAt?`<div class="notice">⏰ ${new Date(t.nextDelayedAt).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})} 左右，有几个词会回到「到期复习」。</div>`:''}`:'';
   const hello=`<section class="hero home-hello"><div class="hero-copy"><div class="eyebrow">小紫怪陪你背单词</div><h2>每天一点，把陌生词变成老朋友。</h2><p>${E(greeting())}</p></div><div class="mascot"><button class="mascot-btn" data-action="poke" aria-label="戳一戳小紫怪"><img src="${mascot()}" width="80" height="80" loading="lazy" decoding="async" alt="抱着单词本的小紫怪"></button><div class="bubble" id="bubble">${pokes?E(pick(POKES)):'戳戳我试试？'}</div></div></section>`;
-  shell('<div class="study-desk"><div class="daily-scenes">'+focus+deskLetters()+'</div>'+planner+(t?'<div class="study-notebook">'+recentStudy(st)+stats+'</div>':'')+'<world-portals destination="home"></world-portals></div>'+(birthday()?birthdayBanner():'')+tips(t)+hello+`<details class="how-to"><summary>第一次背词？看看练习流程</summary><div class="steps"><div class="step"><div class="num">01</div><h3>听一听，看一看</h3><p>四级词库已经备好，读音可以随时重听。</p></div><div class="step"><div class="num">02</div><h3>先想，再对答案</h3><p>选项先藏起来。看了选项才认出来，可以标记为不确定。</p></div><div class="step"><div class="num">03</div><h3>过一会儿，再见面</h3><p>旧词会混进来检查，隔天还能复习。</p></div></div></details>`);
+  shell('<div class="study-desk"><div class="daily-scenes">'+focus+`<world-portals destination="home"><span class="valley-art" aria-hidden="true"><img src="${christmas()?.mascot||'mascot-room-3d-v1.webp'}" width="760" height="760" alt=""></span></world-portals>`+deskLetters()+'</div>'+planner+(t?'<div class="study-notebook">'+recentStudy(st)+stats+'</div>':'')+'</div>'+(birthday()?birthdayBanner():'')+tips(t)+hello+`<details class="how-to"><summary>第一次背词？看看练习流程</summary><div class="steps"><div class="step"><div class="num">01</div><h3>听一听，看一看</h3><p>四级词库已经备好，读音可以随时重听。</p></div><div class="step"><div class="num">02</div><h3>先想，再对答案</h3><p>选项先藏起来。看了选项才认出来，可以标记为不确定。</p></div><div class="step"><div class="num">03</div><h3>过一会儿，再见面</h3><p>旧词会混进来检查，隔天还能复习。</p></div></div></details>`);
   if(birthday()&&!partyDone){partyDone=true;setTimeout(confetti,300);}
 }
 function library(){
@@ -580,7 +579,7 @@ A.addEventListener('click',event=>{
     A.querySelector('.view-picker [data-view="'+destination+'"]')?.click();
     const target=destination==='room'?'.room-copy h2':'.view-picker [data-view="'+destination+'"]';
     const title=A.querySelector(target);
-    const focus=title?.getClientRects().length?title:A.querySelector(destination==='today'?'.room-poster':'nav [data-space="'+destination+'"]');
+    const focus=title?.getClientRects().length?title:A.querySelector(destination==='today'?'.orbit-room':'nav [data-space="'+destination+'"]');
     focus?.focus({preventScroll:true});
     return;
   }

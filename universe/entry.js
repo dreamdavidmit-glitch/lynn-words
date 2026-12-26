@@ -1,13 +1,69 @@
 // Only load Three.js and the private client on intentional entry.
-// One accessible control for the whole panorama. Shortcuts are sibling buttons.
+// The whole planet is the universe entry. Room / memory shortcuts are separate controls.
 class WorldPortals extends HTMLElement{
   connectedCallback(){
-    if(this.childElementCount)return;
+    if(!this.querySelector('.orbit-sky'))this.build();
+    const scene=this.closest('.daily-scenes,.care-content');
+    if(!scene||!window.ResizeObserver)return;
+    // Rejoin the live study meter and the planet after a font, layout or view change.
+    this.frame=new ResizeObserver(()=>this.trace(scene));
+    for(const node of [document.documentElement,scene,this.querySelector('nest-orbit'),
+      this.querySelector('.orbit-sky'),scene.querySelector('progress'),scene.querySelector('.dual-study-rings')]){
+      if(node)this.frame.observe(node);
+    }
+  }
+  disconnectedCallback(){
+    this.frame?.disconnect();
+  }
+  trace(scene){
+    const thread=this.querySelector('.orbit-course');
+    const {x,y,width,height,bottom}=thread.getBoundingClientRect();
+    if(!width||!height)return;
+    const orb=this.querySelector('nest-orbit').getBoundingClientRect();
+    const rail=scene.querySelector('.focus-progress progress');
+    const meters=scene.querySelectorAll('.port-ring .track-meter');
+    const d=orb.width, cx=orb.left-x+d/2, cy=orb.top-y+d/2;
+    const ex=cx-.51*d, ey=cy+.302*d;
+    let curve='';
+    if(rail){
+      const r=rail.getBoundingClientRect();
+      const sx=r.right-x, sy=r.top-y+r.height/2;
+      const bend=Math.max(12,(ex-sx)*.42);
+      curve=`M${sx} ${sy} C${sx+bend} ${sy} ${ex-bend} ${ey+24} ${ex} ${ey}`;
+    }else if(meters.length===2){
+      const [a,b]=Array.from(meters,n=>n.getBoundingClientRect());
+      const ax=a.left-x+a.width/2,bx=b.left-x+b.width/2;
+      // The captions can be taller than the rings on narrow screens.
+      const [leftTrack,rightTrack]=Array.from(meters,m=>m.parentElement.getBoundingClientRect());
+      const base=Math.max(leftTrack.bottom,rightTrack.bottom)-y+7;
+      const start=-x-8;
+      curve=`M${start} ${base-26} Q${ax-a.width*.6} ${base-2} ${ax} ${base}
+        Q${(ax+bx)/2} ${base+12} ${bx} ${base}`;
+      if(b.top>=bottom){
+        // Follow the outer margin when the two meters stack below the planet.
+        const turn=width+8;
+        curve+=` C${bx+48} ${base} ${turn} ${base+7} ${turn} ${base-16}
+          C${turn} ${base-85} ${turn} ${cy+d*.24} ${cx+d*.44} ${cy+d*.05}`;
+      }else{
+        const edge=rightTrack.right-x;
+        curve+=` Q${edge} ${base+2} ${edge+8} ${base-12}
+          C${edge+25} ${base-38} ${ex-24} ${ey+20} ${ex} ${ey}`;
+      }
+    }
+    // Keep the last curve aligned as the viewport scales between observer deliveries.
+    const box=`0 0 ${width} ${height}`;
+    if(thread.getAttribute('viewBox')!==box)thread.setAttribute('viewBox',box);
+    if(thread.firstElementChild.getAttribute('d')!==curve){
+      for(const path of thread.children)path.setAttribute('d',curve);
+    }
+  }
+  build(){
+    const passenger=this.querySelector('.valley-art,.presence-friend');
     const source=this.getAttribute('destination')==='care'?'care':'home';
     const care=source==='care';
-    const arrow='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>';
+    const arrow='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>';
     const room=document.createElement(care?'a':'button');
-    room.className='room-poster';
+    room.className='orbit-room';
     if(care){
       room.href='david-room.html';
       room.classList.add('care-room-link');
@@ -17,19 +73,18 @@ class WorldPortals extends HTMLElement{
     }
     const owner=care?'David':'Lynn';
     room.setAttribute('aria-label',`进入 ${owner} 的 3D 房间`);
-    room.innerHTML=`<span class="portal-title"><small lang="en">${owner}’s Room</small><strong>3D 房间</strong></span>
-      <span class="portal-go">进入房间 ${arrow}</span>`;
-    this.innerHTML=`<div class="sky-poster">
-      <button type="button" class="sky-portal" data-universe="${source}" aria-label="进入小小宇宙">
-        <span class="portal-title"><small lang="en">Our Little Universe</small><strong>小小宇宙</strong></span>
-        <span class="portal-go">进入宇宙 ${arrow}</span>
+    room.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 9-5 9 5v10l-9 5-9-5zm0 0 9 5 9-5m-9 5v10"/></svg>3D 房间`;
+    this.innerHTML=`<button type="button" class="orbit-sky" data-universe="${source}" aria-label="进入小小宇宙">
+        <svg class="orbit-course" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path/><path/></svg>
+        <nest-orbit tone="${care?'indigo':'plum'}"></nest-orbit>
+        <span class="orbit-caption">小小宇宙 ${arrow}</span>
       </button>
-      <div class="quick-trips">
+      <div class="orbit-stops" role="group" aria-label="房间和回忆">
         <button type="button" data-universe="${source}" data-trip="memories" aria-label="看看回忆"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h6l3 2 3-2h6v14h-6l-3 2-3-2H3zM12 7v14"/></svg>看回忆</button>
         <button type="button" data-universe="${source}" data-trip="write" aria-label="写回忆"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4l4 4L8 20l-5 1zM14 6l4 4"/></svg>写回忆</button>
-      </div>
-    </div>`;
-    this.prepend(room);
+      </div>`;
+    this.querySelector('.orbit-stops').prepend(room);
+    if(passenger)this.querySelector('nest-orbit').append(passenger);
   }
 }
 customElements.define('world-portals',WorldPortals);
@@ -40,7 +95,7 @@ document.addEventListener('click',async e=>{
   opening=true;btn.setAttribute('aria-busy','true');
   try{
     if(document.fullscreenElement)await document.exitFullscreen();
-    const {openUniverse}=await import('./universe.js?v=pair1');
+    const {openUniverse}=await import('./universe.js?v=orbit1');
     const deep=btn.dataset.star||location.hash.match(/^#u=([a-z0-9-]{1,48})$/)?.[1];
     const opened=await openUniverse(btn.dataset.universe==='room',deep,btn.dataset.trip);
     if(deep&&!btn.dataset.star&&opened!==false)history.replaceState(null,'',location.pathname+location.search);

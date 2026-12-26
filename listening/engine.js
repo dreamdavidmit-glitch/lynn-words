@@ -422,7 +422,7 @@
       <section class="card"><div class="card-head"><h2>学习日历</h2><span class="muted">近 16 周</span></div>${heatmap()}</section>
       <section class="card"><div class="card-head"><h2>接下来</h2>${btn(`全部 ${icon('chevron')}`, 'nav', 'data-page="lists"', 'small ghost')}</div>${upcoming.length ? `<div class="mini-lists">${upcoming.map(miniList).join('')}</div>` : '<p class="muted">词表录入后会显示在这里。</p>'}</section>
     </div>`;
-    shell(head + `<div class="home-top">${hero}${tasks}</div>` + stats + lower + otherTrack(t));
+    shell(head + `<div class="home-top"><div class="list-orbit">${hero}<nest-orbit tone="tide"></nest-orbit></div>${tasks}</div>` + stats + lower + otherTrack(t));
   }
   function homeHero(l, s) {
     const p = listProgress(l), g = nextGroup(l), queued = state.queue[l.track].length, mix = state.settings.mix[l.track];
@@ -471,7 +471,7 @@
         <li><b>答案词</b>：跟读英音、拼写，再听写检验。听到后不能马上动笔、或拼错（含单复数和格式）的，都记为难点词汇。</li>
         <li><b>难点词汇</b>：第二天先复习，再开始新的单元。</li>
       </ul></section></div>`;
-    shell(head + `<div class="home-top">${hero}${tasks}</div>` + stats + lower + otherTrack('listening'));
+    shell(head + `<div class="home-top"><div class="list-orbit">${hero}<nest-orbit tone="tide"></nest-orbit></div>${tasks}</div>` + stats + lower + otherTrack('listening'));
   }
   function planPicker() {
     return `<section class="hero">

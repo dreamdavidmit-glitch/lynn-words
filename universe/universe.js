@@ -420,8 +420,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
     btn.onpointerdown=e=>{btn.setPointerCapture(e.pointerId);c.scene?.fly(btn.dataset.id,true);};
     btn.onlostpointercapture=()=>c.scene?.fly(btn.dataset.id,false);
   }
-  dialog.addEventListener('cancel',e=>{
-    e.preventDefault();
+  function stepBack(){
     if(el.inert){exit();return;}
     if(c.director){c.director.stop();return;}
     if(panel.hidden&&(c.scene?.helm||c.scene?.local)&&!el.classList.contains('observing')&&!c.editor){c.command('returnSky');return;}
@@ -429,7 +428,26 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
     if(el.classList.contains('folded'))return action('unfold');
     if(c.simple&&(!panel.hidden||!get('#look').hidden)){c.command('back');return;}
     if(!panel.hidden&&c.scene)dismiss();else if(c.timeline)present();else exit();
-  });
+  }
+  // A browser can stop honouring preventDefault on successive dialog cancels.
+  // Walk the nested history one keypress at a time, before native dismissal.
+  dialog.addEventListener('keydown',e=>{
+    if(e.key!=='Escape'||e.defaultPrevented||e.isComposing)return;
+    const field=e.composedPath()[0];
+    if(field?.type==='search'&&field.value)return;
+    e.preventDefault();
+    if(!e.repeat)stepBack();
+  },opts);
+  dialog.addEventListener('cancel',e=>{
+    e.preventDefault();
+    stepBack();
+  },opts);
+  dialog.addEventListener('close',()=>{
+    if(!alive||dialog.open)return;
+    // Native back may have closed the sheet despite a cancelled discard prompt.
+    if(c.editor?.dirty||c.editor?.working){dialog.showModal();return;}
+    exit();
+  },opts);
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden&&c.joined){join('leave').catch(()=>{});}
     if(!document.hidden){if(!api.checked())expire();else refresh().catch(offline);}
