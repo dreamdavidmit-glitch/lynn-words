@@ -148,10 +148,22 @@ html[data-valley=lynn] [data-mail-compact] .message-dialog .message-privacy {pad
   font:650 14px/1.5 var(--v-text,system-ui);white-space:nowrap;
 }
 .mail-find-row svg {width:19px;height:19px}
+:is(#care-app,.message-dialog) .mail-window .mail-finder [data-find-lights] {
+  margin-left:auto;display:flex;gap:3px;align-items:center;justify-content:center;
+  font-size:13px;color:#7b421d;min-height:40px;
+}
+:is(#care-app,.message-dialog) .mail-window .mail-finder [data-find-lights][aria-pressed=true] {
+  background:#fff0d4;box-shadow:inset 0 0 0 1px #b87936;
+}
+.mail-find-meta [role=status] {min-width:0;overflow-wrap:anywhere}
+@media(forced-colors:active){[data-find-lights][aria-pressed=true] {outline:2px solid Highlight}}
 :is(#care-app,.message-dialog) .mail-window .mail-finder [data-find-more] {min-height:36px;padding:4px 8px}
 :is(#care-app,.message-dialog) .mail-window .mail-finder button:is(:focus-visible,:hover):enabled {background:#ede4f7}
 :is(#care-app,.message-dialog) .mail-window .mail-finder button:disabled {opacity:.42;cursor:default}
 .mail-window article[aria-current=true] p {outline:2px solid #ab7dd7;outline-offset:2px}
+.mail-window article[data-glow][aria-current=true] p {outline:none}
+.mail-window article[data-glow][aria-current=true] {outline:2px solid #ab7dd7;outline-offset:3px}
+.mail-window .mail-finder input::placeholder {color:#74617c;opacity:1}
 .mail-window article p mark {border-radius:4px;background:#ffe5a9;color:#492f25;box-shadow:0 0 0 1px #ffe5a9}
 @media(max-width:560px){
   .mail-toolbar [data-mail-find] [role=status] {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
@@ -168,3 +180,115 @@ html[data-valley=lynn] [data-mail-compact] .message-dialog .message-privacy {pad
   .mail-window .mail-finder,.mail-window .mail-toolbar {--mail-muted:#463653;--mail-edge:#79618d}
 }
 @media(forced-colors:active){.mail-window article p mark {background:Highlight;color:HighlightText}}
+
+/* A light is part of the existing letter, not a second thread or an overlay.
+   Keep the first line selectable, searchable and readable without the image. */
+[data-glow=owner] {--window-y:0%}
+[data-glow=lynn] {--window-y:50%}
+[data-glow=both] {--window-y:100%}
+.window-valley {
+  display:block;aspect-ratio:720/232;
+  background:url("assets/windowlight.svg?v=lamp1") 50% var(--window-y) / 100% 300% no-repeat;
+}
+:is(#care-app,.message-dialog) .mail-window article[data-letter-id][data-glow] {
+  width:min(340px,91%);row-gap:0;border-radius:15px;
+}
+:is(#care-app,.message-dialog) .mail-window article[data-letter-id][data-glow]>.window-valley {
+  grid-column:1/-1;width:100%;margin:5px 0 0;border-radius:16px 16px 0 0;overflow:hidden;
+}
+:is(#care-app,.message-dialog) .mail-window article[data-letter-id][data-glow]:is(.mine,.theirs,.reply)>p {
+  width:100%;border-radius:0 0 16px 16px;padding:10px 15px 13px;color:#392147;
+  background:linear-gradient(145deg,#fff6e7,#fffcfb 64%,#f6edfc);
+  border:1px solid #ebd9d9;border-top:none;box-shadow:0 4px 12px -9px #51325080;
+}
+:is(#care-app,.message-dialog) .mail-window article[data-letter-id][data-glow]>p::first-line {
+  color:#854316;font-weight:660;line-height:1.9;font-size:15px;
+}
+:is(#care-app,.message-dialog) .mail-window article[data-glow]:focus-visible {
+  outline:2px solid #a76a37;outline-offset:3px;
+}
+html[data-valley=lynn] .message-dialog .message-privacy.window-foot,
+#care-app .owner-chat-panel .owner-chat-hint.window-foot {
+  display:flex;align-items:center;justify-content:space-between;gap:6px 12px;line-height:1.45;
+  padding-block:0;min-width:0;color:#685371;
+}
+html[data-valley=lynn] .message-dialog .message-privacy.window-foot {padding-bottom:8px}
+.window-hint {text-align:end;text-wrap:balance;min-width:0}
+:is(#care-app,.message-dialog) .window-foot .window-switch {
+  display:inline-flex;gap:5px;justify-content:center;align-items:center;flex:none;min-height:44px;
+  padding:0 7px 0 2px;background:transparent;color:#79431e;border:none;border-radius:12px;box-shadow:none;
+  font:650 14px/1.4 var(--v-text,system-ui);cursor:pointer;white-space:nowrap;
+}
+.window-switch svg {flex:none}
+:is(#care-app,.message-dialog) .window-foot .window-switch:is(:hover,:focus-visible,[aria-pressed=true]) {
+  background:#fff1da;color:#683318;
+}
+.window-switch[aria-pressed=true] svg {fill:#ffce6a;filter:drop-shadow(0 0 4px #ffac4591)}
+.window-switch:disabled {opacity:.6;cursor:wait}
+@media(max-width:420px){
+  #care-app .owner-chat-panel .window-foot .window-hint,.message-dialog .window-foot .window-hint {font-size:12px}
+}
+@media(max-height:500px){
+  html[data-valley=lynn] .message-dialog .message-privacy.window-foot {padding-bottom:0}
+}
+
+/* An illuminated stretch of the valley, printed right into the home page. */
+:is(#app .daily-scenes,#care-app .care-portals) .window-welcome {
+  --length:clamp(156px,22vw,217px);
+  grid-column:1/-1;display:grid;position:relative;align-items:center;align-self:center;justify-self:center;
+  grid-template-columns:var(--length) auto;column-gap:27px;row-gap:2px;
+  width:fit-content;max-width:100%;min-height:56px;min-width:0;text-align:start;
+  color:var(--orbit-ink,#352046);box-shadow:none;border:none;font-family:inherit;cursor:pointer;
+  background:transparent;border-radius:14px;padding:0 10px 0 0;margin:10px auto;
+}
+.window-welcome .window-stamp {
+  grid-row:1/3;position:relative;display:block;isolation:isolate;min-width:0;padding:5px;
+  filter:drop-shadow(0 3px 3px #53335f26);
+}
+.window-welcome .window-stamp::before {
+  content:"";position:absolute;inset:0;z-index:-1;background:#fffdf7;
+  mask:radial-gradient(circle at 0 50%,transparent 1.6px,#000 2px) 0 0 / 100% 8px repeat-y,
+       radial-gradient(circle at 100% 50%,transparent 1.6px,#000 2px) 100% 0 / 100% 8px repeat-y,
+       radial-gradient(circle at 50% 0,transparent 1.6px,#000 2px) 0 0 / 8px 100% repeat-x,
+       radial-gradient(circle at 50% 100%,transparent 1.6px,#000 2px) 0 100% / 8px 100% repeat-x;
+  mask-composite:intersect;
+}
+.window-welcome .window-stamp .window-valley {width:100%;border-radius:1px}
+.window-stamp .window-seal {
+  width:clamp(54px,42%,76px);height:auto;display:block;position:absolute;right:-13px;bottom:0;
+  transform:rotate(-12deg);color:#753154;opacity:.77;filter:drop-shadow(0 0 1px #ffeee8);
+}
+.window-welcome strong {align-self:end;font:650 17px/1.5 var(--v-text,system-ui);text-wrap:balance}
+.window-welcome .window-link {align-self:start;font:500 14px/1.6 var(--v-text,system-ui);color:#644083}
+.window-welcome .window-link::after {content:"→";display:inline-block;margin-inline-start:.5em}
+:is(#app,#care-app,.message-dialog) :is(.window-welcome,.window-switch):focus-visible {
+  outline:3px solid #81509f;outline-offset:1px;
+}
+:is(.daily-scenes,.care-portals):has(>.window-welcome) .orbit-room .atlas-token::before {
+  background:radial-gradient(closest-side,#fffde0,#ffd793c2 43%,#ffdab062 66%,transparent);
+}
+@media(min-width:750px) {
+  :is(#app .daily-scenes,#care-app .care-portals) .window-welcome {
+    --rule:clamp(36px,9vw,150px);padding-inline:calc(var(--rule) + 22px);
+    background:linear-gradient(90deg,transparent,#bc8aa6a6) left center/var(--rule) 1px no-repeat,
+      linear-gradient(-90deg,transparent,#bc8aa6a6) right center/var(--rule) 1px no-repeat;
+  }
+}
+@media(max-width:560px){
+  :is(#app .daily-scenes,#care-app .care-portals) .window-welcome {
+    --length:43%;width:100%;margin:6px 0 10px;padding:0;column-gap:clamp(17px,5vw,22px);
+  }
+  .window-welcome strong {font-size:clamp(14px,4.1vw,16px)}
+  .window-welcome .window-link {font-size:13px}
+}
+@media(hover:hover){.window-welcome:hover .window-link {text-decoration:underline;text-underline-offset:4px}}
+@media(prefers-reduced-motion:no-preference){
+  .window-welcome .window-valley {animation:light-wakes .74s ease-out}
+  .window-welcome .window-link::after {transition:transform .2s ease-out}
+  .window-welcome:is(:focus-visible,:hover) .window-link::after {transform:translateX(3px)}
+  @keyframes light-wakes {from {opacity:.62;filter:brightness(1.42)} to {opacity:1;filter:brightness(1)}}
+}
+@media(forced-colors:active) {
+  .window-switch[aria-pressed=true] {outline:2px solid Highlight}
+  .window-welcome .window-link {text-decoration:underline}
+}

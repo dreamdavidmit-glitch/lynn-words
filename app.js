@@ -280,6 +280,7 @@ function home(){
   const stats=t?`<div class="stats">${[['见过面的词',t.seen],['今天新认识',t.newToday],['等你复习',t.due],['长期记住',t.longTerm]].map(([a,b])=>`<div class="stat"><p>${a}</p><strong>${b}</strong><small>词</small></div>`).join('')}</div><div class="weekly-teaser"><div><span>全部词本</span><small>查看每周练习与易错词。</small></div>${B('查看本周报告','nav','data-page="report"','secondary compact')}</div>${t.nextDelayedAt?`<div class="notice">⏰ ${new Date(t.nextDelayedAt).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})} 左右，有几个词会回到「到期复习」。</div>`:''}`:'';
   const hello=`<section class="hero home-hello"><div class="hero-copy"><div class="eyebrow">小紫怪陪你背单词</div><h2>每天一点，把陌生词变成老朋友。</h2><p>${E(greeting())}</p></div><div class="mascot"><button class="mascot-btn" data-action="poke" aria-label="戳一戳小紫怪"><img src="${mascot()}" width="80" height="80" loading="lazy" decoding="async" alt="抱着单词本的小紫怪"></button><div class="bubble" id="bubble">${pokes?E(pick(POKES)):'戳戳我试试？'}</div></div></section>`;
   shell('<div class="study-desk"><div class="daily-scenes">'+focus+`<world-portals destination="home"><span class="valley-art" aria-hidden="true"><img src="${christmas()?.mascot||'mascot-room-3d-v1.webp'}" width="760" height="760" alt=""></span></world-portals>`+deskLetters()+'</div>'+planner+(t?'<div class="study-notebook">'+recentStudy(st)+stats+'</div>':'')+'</div>'+(birthday()?birthdayBanner():'')+tips(t)+hello+`<details class="how-to"><summary>第一次背词？看看练习流程</summary><div class="steps"><div class="step"><div class="num">01</div><h3>听一听，看一看</h3><p>四级词库已经备好，读音可以随时重听。</p></div><div class="step"><div class="num">02</div><h3>先想，再对答案</h3><p>选项先藏起来。看了选项才认出来，可以标记为不确定。</p></div><div class="step"><div class="num">03</div><h3>过一会儿，再见面</h3><p>旧词会混进来检查，隔天还能复习。</p></div></div></details>`);
+  window.dispatchEvent(new Event('lynn-home-rendered'));
   if(birthday()&&!partyDone){partyDone=true;setTimeout(confetti,300);}
 }
 function library(){
@@ -432,7 +433,38 @@ function prefetchNext(){
   Pronunciation.prefetch?.([...new Set(words.map(w=>w.word))]);
 }
 function quietSpeak(text){try{Pronunciation.speak(text,state.settings).catch(()=>{});}catch(_){}}
-function study(){let d=deck(),s=d?.session;if(!s){route='home';home();return;}if(['repair','done'].includes(s.phase)){let settings=todaySettings(),score=Math.round(100*s.firstCorrect/Math.max(1,s.firstTotal)),t=M.stats(d,settings),more=s.kind==='learn'&&M.nextNewWords(d,settings).length,goal=s.kind==='learn'&&s.phase==='done'&&t.newToday>=settings.dailyTarget,st=M.streak(state);shell(heading(E(d.title))+`<section class="panel result ${goal?'goal':''}"><div class="result-landscape"><div><small>首次答对 · ${s.firstCorrect} / ${s.firstTotal} 词</small><div class="result-score">${score}<span>%</span></div></div><img class="result-mascot" src="${mascot()}" alt=""></div><h2>${s.phase==='repair'?`还有 ${s.wrongIds.length} 个小调皮没记住`:goal?`今天的 ${settings.dailyTarget} 个新词，全部拿下！🎉`:birthday()?'生日当天还在背单词，Lynn 你也太厉害了吧！🎂':score>=90?'这组完美拿下，Lynn！🎉':'这组拿下啦，Lynn！🎉'}</h2><p>${s.phase==='repair'?'把它们再看一遍、再考一遍，就能过关。':goal?`小紫怪宣布：今天做到这里就可以休息啦。${st.count?`🔥 已经连续打卡 ${st.count} 天。`:''}`:`当下答对只是开始，约 ${state.settings.delayMinutes} 分钟后它们会回来突击检查，隔天还会再见面。`}</p><div class="card-actions">${s.phase==='repair'?B('把错词再过一遍','retry'):(more?B(goal?'还想再背一组 →':'趁热再来一组 →','learn'):'')+B('回到首页','nav','data-page="home"',more?'secondary':'')}</div></section>`);if(s.phase==='done'&&(goal||score>=80))confetti(goal?120:40);return;}let w=word(d,s.ids[s.index]);prepareChoices(d,s);let answered=s.selected!==null,[sideTitle,sideText]=SIDE[(s.index+s.round)%SIDE.length],label=s.name||(s.kind==='learn'?(s.phase==='learn'?'认识新词':'小测验'):'到期复习');
+function studyResult(d,s){
+  const settings=todaySettings(),score=Math.round(100*s.firstCorrect/Math.max(1,s.firstTotal)),t=M.stats(d,settings);
+  const more=s.kind==='learn'&&M.nextNewWords(d,settings).length;
+  const goal=s.kind==='learn'&&s.phase==='done'&&t.newToday>=settings.dailyTarget,st=M.streak(state);
+  const retry=s.phase==='repair', recovered=s.firstTotal-s.firstCorrect;
+  // Only show a word from a completed retry, never an untested or guessed one.
+  const last=!retry && s.round>0 && recovered>0 && !s.wrongIds.length && !s.guessed &&
+    s.selected===s.ids[s.index] ? word(d,s.selected)?.word : '';
+  const name=last && (window.VocabUsage?.display(last)||last);
+  const keepsake=name && name.length<=28;
+  const title=retry?`还有 ${s.wrongIds.length} 个词，我们慢慢来`:
+    goal?`今天的 ${settings.dailyTarget} 个新词，全部拿下！🎉`:
+    birthday()?'生日当天还在背单词，Lynn 你也太厉害了吧！🎂':
+    last?'这一组，最后都答对了。':score>=90?'这组完美拿下，Lynn！🎉':'这组拿下啦，Lynn！🎉';
+  const caughtUp=s.round>0?s.ids.length-s.wrongIds.length:0;
+  const note=retry?(caughtUp>0?`这一遍又答对了 ${caughtUp} 个。剩下的，不用急。`:
+    s.wrongIds.length===1?'这一轮只看它。想一想，再翻开答案。':'只把刚才没把握的词留给下一轮。'):
+    goal?`今天做到这里就可以休息啦。${st.count?` 已经连续打卡 ${st.count} 天。`:''}`:
+    `约 ${state.settings.delayMinutes} 分钟后，这组词会回来和你见面，隔天还会再见。`;
+  const again=last?`分数只记第一遍。你后来答对的<span>这 ${recovered} 个词</span>，小紫怪也记得。`:'';
+  shell(heading(E(d.title))+`<section class="panel result ${goal?'goal':''}">
+    <div class="result-landscape"><div>
+      <small>首次答对 · ${s.firstCorrect} / ${s.firstTotal} 词${keepsake?' · '+score+'%':''}</small>
+      ${keepsake?`<div class="result-kept"><bdi lang="en">${E(name)}</bdi><svg viewBox="0 0 26 24" role="img" aria-label="这次答对了"><path d="M2 12q3 2 6 9Q15 8 24 3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`:
+        `<div class="result-score">${score}<span>%</span></div>`}
+    </div><img class="result-mascot" src="${mascot()}" alt=""></div>
+    <h2>${title}</h2>${again?`<p class="result-again">${again}</p>`:''}<p>${note}</p>
+    <div class="card-actions">${retry?B('把错词再过一遍','retry'):(more?B(goal?'还想再背一组 →':'趁热再来一组 →','learn'):'')+B('回到首页','nav','data-page="home"',more?'secondary':'')}</div>
+  </section>`);
+  if(s.phase==='done'&&(goal||score>=80))confetti(goal?120:40);
+}
+function study(){let d=deck(),s=d?.session;if(!s){route='home';home();return;}if(['repair','done'].includes(s.phase))return studyResult(d,s);let w=word(d,s.ids[s.index]);prepareChoices(d,s);let answered=s.selected!==null,[sideTitle,sideText]=SIDE[(s.index+s.round)%SIDE.length],label=s.name||(s.kind==='learn'?(s.phase==='learn'?'认识新词':'小测验'):'到期复习');
 const completed=s.index+Number(s.phase==='quiz'&&answered);
 shell(heading(E(d.title),`${E(label)} · ${s.index+1} / ${s.ids.length}${s.allIds.length>s.primaryIds.length&&s.phase==='quiz'?' · 混进了几个旧词 👀':''}`)+`<div class="session-progress"><div class="progress-track" role="progressbar" aria-label="当前阶段已完成" aria-valuemin="0" aria-valuemax="${s.ids.length}" aria-valuenow="${completed}"><div class="progress-fill" style="width:${100*completed/s.ids.length}%"></div></div>${B('先歇会儿','nav','data-page="home"','ghost compact')}</div><div class="study-layout" data-phase="${s.phase}"><section><div class="word-card"><div class="word-face"><div class="word-tools">${d.sourceType==='builtin-cet4'?(window.WordReport?.button('四级','cet4:'+w.word.toLowerCase(),w.word,s.phase==='quiz'&&!answered?null:w.meaning)||''):''}<span class="word-label">${s.phase==='learn'?'听读音，记词义':'先在心里想中文，再对答案'}</span></div>
     <h2 class="word" lang="en">${E(window.VocabUsage?.display(w.word)||w.word)}</h2>${w.phonetic?`<p class="phonetic">/${E(w.phonetic)}/</p>`:''}<div class="word-playback">${B('听读音','speak',`data-id="${E(w.id)}"`,'secondary pronounce-btn')}${B('慢读','speak-slow',`data-id="${E(w.id)}" title="慢速播放 · Shift + R"`,'secondary word-slow')}</div></div> ${s.phase==='learn'?(s.revealed?`<div class="meaning">${meaningHTML(w.meaning)}${usageHTML(w)}</div><div class="card-actions">${B(s.index+1===s.ids.length?'进入回想自测 →':'下一个单词 →','learn-next')}</div>`:`<div class="card-actions">${B('查看释义','reveal')}</div>`):''}</div>${s.phase==='quiz'?(!s.recalled&&!answered?`<div class="recall-card"><h3>在心里默念它的中文意思～</h3><p>别急，给大脑三秒钟。</p><div class="card-actions">${B('想好了，显示选项','recall')}${B('还没想起来，看看释义','unknown','','secondary')}</div></div>`:`${s.options.length===1&&!answered?`<div class="recall-card"><p>词本太小，没法出选择题，那就自己判断：</p>${meaningHTML(w.meaning)}<div class="card-actions">${B('刚才真的想对了','self-right')}${B('没想起来','unknown','','secondary')}</div></div>`:`<div class="choices">${s.options.map((o,i)=>B(`<span class="letter">${'ABCD'[i]}</span><span class="choice-text">${E(short(o.text))}</span>`,'answer',`data-id="${E(o.id)}" ${answered?'disabled':''}`,`choice ${answered?(o.id===w.id?'correct':o.id===s.selected?'wrong':''):''}`)).join('')}</div>`}${answered?`<div role="status" class="feedback ${s.selected===w.id&&!s.guessed?'':'error'}"><strong>${E(cheer)}</strong>${meaningHTML(w.meaning)}${usageHTML(w)}</div><div class="card-actions">${B(s.index+1<s.ids.length?'下一题 →':'看看成绩','quiz-next')}</div>`:`<label class="check guess-check"><input id="guessed" type="checkbox" ${s.guessed?'checked':''}>我是看了选项才认出来的 / 不太确定</label>`}`):''}<p class="kbd-hint" aria-label="快捷键"><span><kbd>空格</kbd> 继续</span>${s.phase==='quiz'&&s.recalled&&!answered?'<span><kbd>1–4</kbd> 选答案</span>':''}<span><kbd>R</kbd> 听读音</span><span><kbd>Shift</kbd> + <kbd>R</kbd> 慢读</span></p></section><aside class="study-side"><img src="${mascot()}" width="100%" alt="小紫怪"><h3>${sideTitle}</h3><p>${sideText}</p></aside></div>`);}

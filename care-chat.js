@@ -60,7 +60,11 @@
     const id = ++generation;
     loading = true; error = ''; inject();
     try {
-      const result=await api('/care/messages?read=1'+(mail.cursor?'&since='+mail.cursor:''));
+      // The overview can show a lit window without opening the actual letter.
+      // Use the existing receipt flag only while the inbox is on screen.
+      const thread=document.querySelector('#care-app .care-page[data-view="letters"] .owner-chat-thread');
+      const reading=thread?.clientHeight>0 && !document.querySelector('dialog[open]');
+      const result=await api('/care/messages?read='+(reading?'1':'0')+(mail.cursor?'&since='+mail.cursor:''));
       if (id===generation && current===token()) {mail.merge(result);loadedToken=current;}
     }
     catch (reason) { if (id === generation) error = reason.message || '暂时收不到留言。'; }
@@ -81,6 +85,7 @@
   }
   document.addEventListener('click',event=>{
     if (event.target.closest('#care-app [data-action="logout"]')) forgetInbox();
+    else if (event.target.closest('#care-app .view-picker [data-view="letters"]')) void load();
   });
   window.addEventListener('lynn-care-rendered', () => {
     if (loadedToken && loadedToken!==token()) forgetInbox();

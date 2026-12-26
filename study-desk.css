@@ -787,6 +787,18 @@ html[data-valley=lynn] dialog:has(>iframe[title="Lynn 的听力练习"])::backdr
   padding:8px clamp(20px,4vw,34px);color:#fff;
   background:linear-gradient(95deg,#291a4cfa,#3f235785 56%,#412d531a),url("assets/valley-dusk.webp") center 63% / cover;
 }
+#app .result .result-landscape>div {min-width:0}
+#app .result .result-kept {
+  color:#fff8e3;font:italic 600 clamp(26px,5.5vw,43px)/1.28 Georgia,serif;letter-spacing:-.015em;
+  padding:3px 0 9px;overflow-wrap:anywhere;text-wrap:balance;
+}
+#app .result .result-kept bdi {
+  background:linear-gradient(173deg,transparent 40%,#ffcf7899 47%,#ffd99b 62%,#ffd08459 73%,transparent 80%) bottom left / 100% .15em no-repeat;
+  box-decoration-break:clone;-webkit-box-decoration-break:clone;
+}
+#app .result .result-kept svg {width:.72em;height:.7em;margin-left:.26em;color:#ffda86}
+#app .result .result-again span {white-space:nowrap}
+#app .result p.result-again {margin-bottom:5px;color:var(--v-ink)}
 #app .result .result-landscape small {font:620 14px/1.5 var(--v-text);color:#fff0dd;letter-spacing:.025em}
 #app .result .result-score {font:650 clamp(49px,7vw,65px)/1.07 Georgia,serif;letter-spacing:-.035em;margin:1px 0 0;color:white}
 #app .result .result-score span {font:520 .43em/1 var(--v-text);margin-left:5px;color:#ffdfb8}
