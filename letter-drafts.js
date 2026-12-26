@@ -25,7 +25,7 @@ window.LynnLetters = (() => {
     if (!form || form.dataset.draftMounted) return;
     form.dataset.draftMounted='true';
     const saved=read(name);
-    const fields = [...form.querySelectorAll('textarea[name],select[name],input[type="date"],input[type="datetime-local"],input[type="radio"][name]')];
+    const fields = [...form.querySelectorAll('textarea[name],select[name],input[type="date"],input[type="datetime-local"],input[type="radio"][name],input[data-letter-heading][name]')];
     for (const field of fields) {
       const value=saved?.[field.name];
       if (typeof value !== 'string') continue;

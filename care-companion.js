@@ -6,7 +6,16 @@ async function api(path,options={}){const headers=new Headers(options.headers||{
 const time=value=>new Date(value).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 const localInput=(hours=1)=>new Date(Date.now()+hours*3600_000-new Date().getTimezoneOffset()*60_000).toISOString().slice(0,16);
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60_000).toISOString().slice(0,10);
-function panelHTML(){const active=!!overview?.companion?.active,mood=overview?.mood,milestones=overview?.milestones||[],pending=scheduled.filter(x=>!x.deliveredAt).sort((a,b)=>a.scheduledFor.localeCompare(b.scheduledFor)),waiting=surprises.filter(x=>!x.openedAt).sort((a,b)=>a.unlockDate.localeCompare(b.unlockDate));return `<section class="paper-panel care-companion-panel"><div class="panel-heading companion-admin-heading"><div><span>GENTLE COMPANY</span><h2>陪伴、心情与小惊喜</h2></div><button class="companion-toggle ${active?'active':''}" data-companion-admin="toggle" data-active="${active?'0':'1'}" ${loading?'disabled':''}><i></i>${active?'正在陪她':'我在陪你'}</button></div><div class="site-warning" role="status" hidden></div><div class="care-companion-summary"><article class="care-mood"><span>LYNN TODAY</span>${mood?`<div><i>${moodIcons[mood.feeling||mood.level]}</i><h3>${moodNames[mood.feeling||mood.level]}</h3></div><p>${E(mood.note||'她只选择了心情，没有留下文字。')}</p><small>${E(mood.date)} · ${time(mood.createdAt)}</small>`:'<h3>今天还没有写下心情</h3><p>她写下后会安静地同步到这里。</p>'}</article><article class="care-milestones"><span>MEMORY BOOK</span><h3>${milestones.length} 个纪念时刻</h3>${milestones.length?`<p>最近一条：${E(milestones[0].title)}</p><small>${time(milestones[0].achievedAt)}</small>`:'<p>第一条纪念还在路上。</p>'}</article></div><div class="care-tools-grid"><section><div class="care-tool-title"><div><span>SCHEDULED NOTES</span><h3>定时投递留言</h3></div><b>${pending.length} 封等待中</b></div><form data-companion-form="schedule" class="care-soft-form"><textarea name="body" rows="3" placeholder="例如：早安，今天也慢慢来。" required></textarea><label>投递时间<input name="scheduledFor" type="datetime-local" value="${localInput()}" required></label><button type="submit" ${loading?'disabled':''}>安排投递</button></form><div class="care-mini-list">${pending.length?pending.slice(0,6).map(item=>`<article><div><strong>${E(item.body)}</strong><small>${time(item.scheduledFor)} 自动进入信箱</small></div><button data-companion-admin="delete-scheduled" data-id="${item.id}">取消</button></article>`).join(''):'<p>还没有等待投递的留言。</p>'}</div></section><section><div class="care-tool-title"><div><span>LOCKED SURPRISE</span><h3>学完才能打开的信</h3></div><b>${waiting.length} 封等待中</b></div><form data-companion-form="surprise" class="care-soft-form"><textarea name="body" rows="3" placeholder="完成今天的目标以后，她才会看到这里的内容。" required></textarea><div class="care-form-row"><label>小礼物<select name="gift"><option>💜</option><option>🎁</option><option>🍎</option><option>🌷</option><option>⭐</option><option>🧋</option></select></label><label>生效日期<input name="unlockDate" type="date" value="${today()}" required></label></div><button type="submit" ${loading?'disabled':''}>藏进小词窝</button></form><div class="care-mini-list">${waiting.length?waiting.slice(0,6).map(item=>`<article><div><strong>${E(item.gift)} ${E(item.body)}</strong><small>${E(item.unlockDate)} · 完成当天目标后解锁</small></div><button data-companion-admin="delete-surprise" data-id="${item.id}">移除</button></article>`).join(''):'<p>还没有等待解锁的惊喜信。</p>'}</div></section></div></section>`}
+function panelHTML(){const active=!!overview?.companion?.active,mood=overview?.mood,milestones=overview?.milestones||[],pending=scheduled.filter(x=>!x.deliveredAt).sort((a,b)=>a.scheduledFor.localeCompare(b.scheduledFor)),waiting=surprises.filter(x=>!x.openedAt).sort((a,b)=>a.unlockDate.localeCompare(b.unlockDate));return `<section class="paper-panel care-companion-panel"><div class="panel-heading companion-admin-heading"><div><span>GENTLE COMPANY</span><h2>陪伴、心情与小惊喜</h2></div><button class="companion-toggle ${active?'active':''}" data-companion-admin="toggle" data-active="${active?'0':'1'}" ${loading?'disabled':''}><i></i>${active?'正在陪她':'我在陪你'}</button></div><div class="site-warning" role="status" hidden></div><div class="care-companion-summary"><article class="care-mood"><span>LYNN TODAY</span>${mood?`<div><i>${moodIcons[mood.feeling||mood.level]}</i><h3>${moodNames[mood.feeling||mood.level]}</h3></div><p>${E(mood.note||'她只选择了心情，没有留下文字。')}</p><small>${E(mood.date)} · ${time(mood.createdAt)}</small>`:'<h3>今天还没有写下心情</h3><p>她写下后会安静地同步到这里。</p>'}</article><article class="care-milestones"><span>MEMORY BOOK</span><h3>${milestones.length} 个纪念时刻</h3>${milestones.length?`<p>最近一条：${E(milestones[0].title)}</p><small>${time(milestones[0].achievedAt)}</small>`:'<p>第一条纪念还在路上。</p>'}</article></div><div class="care-tools-grid"><section><div class="care-tool-title"><div><span>SCHEDULED NOTES</span><h3>定时投递留言</h3></div><b>${pending.length} 封等待中</b></div><form data-companion-form="schedule" class="care-soft-form"><textarea name="body" rows="3" placeholder="例如：早安，今天也慢慢来。" required></textarea><label>投递时间<input name="scheduledFor" type="datetime-local" value="${localInput()}" required></label><button type="submit" ${loading?'disabled':''}>安排投递</button></form><div class="care-mini-list">${pending.length?pending.slice(0,6).map(item=>`<article><div><strong>${E(item.body)}</strong><small>${time(item.scheduledFor)} 自动进入信箱</small></div><button data-companion-admin="delete-scheduled" data-id="${item.id}">取消</button></article>`).join(''):'<p>还没有等待投递的留言。</p>'}</div></section><section class="post-office"><div class="care-tool-title"><div><span>ONE WORD · ONE LETTER</span><h3>一词一信</h3></div><b>${waiting.length} 封等待中</b></div>
+  <form data-companion-form="surprise" class="care-soft-form">
+    ${window.LynnPost?.formFields() || '<label>写给 Lynn<textarea name="body" rows="3" required></textarea></label><label>小礼物<select name="gift"><option>💜</option><option>🎁</option><option>🍎</option><option>🌷</option><option>⭐</option><option>🧋</option></select></label>'}
+    <label class="post-day">生效日期<input name="unlockDate" type="date" value="${today()}" required></label>
+    <div class="post-buttons">
+      ${window.LynnPost?'<button type="button" data-preview-letter aria-haspopup="dialog">预览信笺</button>':''}
+      <button type="submit" ${loading?'disabled':''}>藏进小词窝</button>
+    </div>
+    <output data-post-status role="status"></output>
+  </form><div class="care-mini-list">${waiting.length?waiting.slice(0,6).map(item=>`<article><div><strong>${E(item.gift)} ${E(item.body)}</strong><small>${E(item.unlockDate)} · 完成当天目标后解锁</small></div><button data-companion-admin="delete-surprise" data-id="${item.id}">移除</button></article>`).join(''):'<p>还没有等待解锁的惊喜信。</p>'}</div></section></div></section>`}
 let loaded = false;
 let refreshFurniture;
 let fetching = false;
@@ -24,6 +33,9 @@ function inject() {
     target.before(next);
     panel = next;
     for (const form of panel.querySelectorAll('form')) LynnLetters.mount(form, form.dataset.companionForm);
+    const composer=panel.querySelector('[data-companion-form="surprise"]');
+    window.LynnPost?.mount(composer);
+    composer.addEventListener('input',()=>{composer.querySelector('[data-post-status]').textContent='';});
   } else {
     for (const selector of ['.companion-admin-heading','.care-companion-summary','.care-tool-title','.care-mini-list']) {
       const fresh = next.querySelectorAll(selector);
@@ -31,6 +43,18 @@ function inject() {
         if (node.outerHTML !== fresh[i].outerHTML) node.replaceWith(fresh[i]);
       });
     }
+  }
+  const heading=content.querySelector('.owner-chat-heading');
+  if (heading && !heading.querySelector('[data-write-surprise]')) {
+    const shortcut=document.createElement('button');
+    shortcut.type='button';shortcut.dataset.writeSurprise='';
+    shortcut.textContent='写惊喜信 ↘';
+    shortcut.onclick=()=>{
+      const form=panel.querySelector('[data-companion-form="surprise"]');
+      form.elements.gift.focus({preventScroll:true});
+      form.closest('.post-office').scrollIntoView({block:'start',behavior:'instant'});
+    };
+    heading.appendChild(shortcut);
   }
   const status = panel.querySelector('.site-warning');
   status.textContent = error; status.hidden = !error;
@@ -91,12 +115,18 @@ document.addEventListener('submit', async event => {
   event.preventDefault();
   if (loading) return;
   const kind = form.dataset.companionForm;
+  const receipt=form.querySelector('[data-post-status]');
+  if (kind==='surprise' && window.LynnPost && !LynnPost.validate(form)) return;
   const fields = Object.fromEntries(new FormData(form));
+  if(receipt)receipt.textContent='正在寄信…';
+  let sent=false;
   const submittedDraft = LynnLetters.read(kind);
   await update(async () => {
     const schedule = kind === 'schedule';
-    const body = schedule ? {body:fields.body,scheduledFor:new Date(fields.scheduledFor).toISOString()} : fields;
+    const body = schedule ? {body:fields.body,scheduledFor:new Date(fields.scheduledFor).toISOString()} :
+      (window.LynnPost?.address(fields) || fields);
     await api(schedule ? '/care/scheduled' : '/care/surprises',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    sent=true;
     // Keep anything the writer started changing during the request.
     if (Object.entries(fields).every(([name,value]) => form.elements.namedItem(name).value === value)) {
       form.reset();
@@ -105,5 +135,9 @@ document.addEventListener('submit', async event => {
       LynnLetters.clear(kind, submittedDraft);
     }
   });
+  if(receipt && form.isConnected) {
+    receipt.textContent=sent ? (error?'信已寄出，列表稍后再刷新。':'已藏好。'+fields.unlockDate+' 起，Lynn 达标后可以拆信。')
+      : '还没确认寄出，草稿保留在这里。请先核对等待列表再重试。';
+  }
 });
 })();

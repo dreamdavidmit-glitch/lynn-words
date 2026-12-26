@@ -132,12 +132,14 @@ html[data-valley] body #care-app .care-content .presence-friend img {
 }
 #care-app .care-content .dual-study-rings {
   border:1px solid var(--v-line);border-radius:var(--v-radius);
-  background:linear-gradient(160deg,#fffefa,#fffeff 50%,#f8f6ff);
+  background:radial-gradient(ellipse at 20% 45%,#fce9eaa6,transparent 52%),
+    radial-gradient(ellipse at 80% 45%,#eee7ffc4,transparent 52%),#fffefd;
+  font-variant-numeric:tabular-nums;
   box-shadow:var(--v-shadow);grid-template-columns:repeat(2,minmax(0,1fr));
   align-content:center;align-items:center;gap:14px 0;padding:22px 10px;
 }
 #care-app .care-content .dual-study-rings::before {
-  content:"Lynn 的今日进度";font:660 17px/1.5 var(--v-text);color:var(--v-ink);
+  content:"Lynn 的今日进度";font:700 18px/1.5 var(--v-text);color:var(--v-ink);
   grid-column:1/-1;text-align:center;letter-spacing:.035em;
 }
 html[data-valley=care] #care-app .care-content .dual-study-rings .port-ring {
@@ -389,4 +391,30 @@ html[data-valley=care] #care-app .care-content .dual-study-rings [data-track=lis
   #care-app .care-content .companion-admin-heading {flex-wrap:wrap;gap:8px}
   #care-app .care-content .paper-panel .care-soft-form label {font-size:14px}
   #care-app .care-page .care-content .care-word-goal {padding:14px}
+}
+
+/* Coordinate the two original meters; their SVGs still own the actual progress. */
+#care-app .care-content .dual-study-rings .track-meter {
+  border-radius:50%;background:radial-gradient(circle,#fff 35%,#ffffffa8 57%,transparent 59%);
+}
+#care-app .care-content .port-ring .track-meter>span {font-weight:720;letter-spacing:0}
+#care-app .care-content .port-ring h3 {color:#4c3a60}
+@media(min-width:1001px) {
+  #care-app .care-content .dual-study-rings::before {
+    width:100%;background:linear-gradient(var(--v-line),var(--v-line)) left center / 20% 1px no-repeat,
+      linear-gradient(var(--v-line),var(--v-line)) right center / 20% 1px no-repeat;
+  }
+}
+#care-app .daily-care .david-mood-options input:focus-visible+span {
+  outline:3px solid var(--v-accent);outline-offset:3px;
+}
+#care-app .daily-care .david-mood-options input:checked+span {
+  background:linear-gradient(130deg,#fcefe9,#efe8fa);border-color:#8252b8;
+}
+#care-app .care-content .daily-care .david-mood-options label>span {cursor:pointer}
+#care-app .care-content .daily-care .mood-calendar .mood-cal-grid button {font-variant-numeric:tabular-nums}
+@media(hover:hover) {
+  #care-app .daily-care .david-mood-options input:not(:checked)+span:hover {
+    border-color:#b19ac8;background:#faf7ff;
+  }
 }

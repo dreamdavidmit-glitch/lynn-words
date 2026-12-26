@@ -73,11 +73,43 @@
     return `<div class="companion-presence" role="status"><span><i></i>有人正在远处陪你一起认真</span><small>不催你，也不看答案，只是安静在这里。</small></div>`;
   }
 
-  function surpriseHTML() {
-    const letter = (cloud.surprises || []).find(item => item.unlockDate <= (context?.date || ''));
-    if (!letter) return '';
-    const ready = !!context?.goalDone;
-    return `<section class="companion-card surprise-card ${ready ? 'is-ready' : ''}"><div class="surprise-gift">${escape(letter.gift)}</div><div><span class="companion-label">A LITTLE SURPRISE</span><h2>${ready ? '今天的惊喜信可以打开啦' : '这里藏着一封完成后才能打开的信'}</h2><p>${ready ? '今天的目标已经完成，这封信现在属于你。' : `再认识 ${Math.max(0, (context?.plan?.target || 0) - (context?.newToday || 0))} 个词，就能拆开它。`}</p></div><button type="button" data-companion-action="open-surprise" data-id="${letter.id}" ${ready ? '' : 'disabled'}>${ready ? '打开惊喜信 →' : '完成后解锁'}</button></section>`;
+  // Keep opened letters in this page only. The existing API owns delivery and
+  // records the first open; a second read in this visit must not POST again.
+  const openedLetters = new Map();
+  let opening = false, deliveryError = '', visit = 0;
+  function waitingLetter() {
+    return (cloud.surprises || []).find(item =>
+      item.unlockDate <= (context?.date || '') && !openedLetters.has(Number(item.id)));
+  }
+  function paintDelivery() {
+    const old = document.querySelector('#app .post-delivery');
+    const anchor = context?.route==='home' ? document.querySelector('#app .learning-focus') :
+      context?.lessonFinished ? document.querySelector('#app .result') : null;
+    const letter=waitingLetter(), ready=context?.goalDone;
+    if (!anchor || !connected() || (!letter && !openedLetters.size)) {old?.remove();return;}
+    const id=Number(letter?.id), theme=root.LynnPost?.stamp(letter?.gift);
+    const left=Math.max(0,(context?.plan?.target||0)-(context?.newToday||0));
+    const sealed=letter?`<div class="post-envelope" data-scene="${theme?.scene||'letter'}">
+      ${ready?'<i class="post-mini" aria-hidden="true"></i>':`<button type="button" class="post-mini" aria-label="完成目标后可拆信" data-companion-action="open-surprise" data-id="${id}" disabled></button>`}
+      <div><strong>${ready?'David 的信，可以拆啦':'David 给你留了一封信'}</strong>
+        <p>${ready?'今天的新词目标完成了。':left?`再认识 ${left} 个新词，就能拆开。`:'完成今天的新词目标就能拆开。'}</p>
+      </div>
+      ${ready?`<button type="button" aria-haspopup="dialog" data-companion-action="open-surprise" data-id="${id}" ${opening?'disabled':''}>${opening?'正在拆信…':deliveryError?'重试拆信':'打开惊喜信 →'}</button>`:''}
+    </div>`:'';
+    const read=[...openedLetters.values()].reverse().map(item=>{
+      const word=root.LynnPost?.unfold(item).paper.word;
+      return `<button type="button" aria-haspopup="dialog" data-companion-action="reread" data-id="${Number(item.id)}">
+        再读 · ${escape(word||item.gift)}${openedLetters.size>1?' / '+escape(item.unlockDate.slice(5)):''}</button>`;
+    }).join('');
+    const html=sealed+(deliveryError && letter?`<p class="post-failure" role="status">${escape(deliveryError)}</p>`:'')+
+      (read?`<div class="post-archive"><span>这次拆过的信</span>${read}</div>`:'');
+    const box=old||document.createElement('section');
+    if(box.postMarkup===html)return;
+    box.className='post-delivery';
+    box.setAttribute('aria-label','David 的来信');
+    box.postMarkup=html;
+    box.innerHTML=html;
+    if(!old)anchor.after(box);
   }
 
   function roomWishHTML() {
@@ -161,6 +193,7 @@
       document.addEventListener('fullscreenchange', inject, {once:true});
       return;
     }
+    paintDelivery();
     const previous = document.querySelector('.companion-space');
     const focused = previous?.contains(document.activeElement) ? document.activeElement : null;
     const oldRoom = previous?.querySelector('.room-card');
@@ -182,7 +215,7 @@
     if (cloud.companion?.active) hero.insertAdjacentHTML('beforebegin', companionHTML());
     const space = document.createElement('div');
     space.className = 'companion-space';
-    space.innerHTML = `${error ? `<div class="companion-error">${escape(error)}</div>` : ''}${moodHTML()}${surpriseHTML()}${keepRoom ? '<div data-room-placeholder></div>' : roomHTML()}${milestonesHTML()}`;
+    space.innerHTML = `${error ? `<div class="companion-error">${escape(error)}</div>` : ''}${moodHTML()}${keepRoom ? '<div data-room-placeholder></div>' : roomHTML()}${milestonesHTML()}`;
     const target = document.querySelector('#app .today-card') || hero.nextElementSibling || hero;
     target.insertAdjacentElement('afterend', space);
     if (oldMood && !context.mood) space.querySelector('.mood-card').replaceWith(oldMood);
@@ -374,6 +407,9 @@
   }
 
   function showLetter(letter) {
+    if(root.LynnPost) return root.LynnPost.read(letter,{
+      onReturn:()=>document.querySelector(`.post-delivery [data-companion-action="reread"][data-id="${Number(letter.id)}"]`)?.focus({preventScroll:true})
+    });
     const layer = document.createElement('div'); layer.className = 'surprise-modal';
     layer.innerHTML = `<section role="dialog" aria-modal="true" aria-labelledby="surprise-title"><button type="button" data-companion-action="close-letter" aria-label="关闭">×</button><div class="opened-gift">${escape(letter.gift)}</div><span class="companion-label">JUST FOR LYNN</span><h2 id="surprise-title">今天的惊喜信</h2><p>${escape(letter.body).replace(/\n/g,'<br>')}</p><small>完成今天的目标以后，它才来到你手里。</small></section>`;
     document.body.appendChild(layer); requestAnimationFrame(() => layer.classList.add('show'));
@@ -515,10 +551,29 @@
       return;
     }
     if (action === 'open-room' || action === 'retry-room') { mount3DRoom(button.closest('.monster-room')); return; }
+    if (action === 'reread') {
+      const previous=openedLetters.get(Number(button.dataset.id));
+      if(connected() && previous)showLetter(previous);
+      return;
+    }
     if (action === 'open-surprise') {
-      button.disabled = true; button.textContent = '正在拆信…';
-      try { const result = await root.LynnSync.openSurprise(button.dataset.id); cloud.surprises = cloud.surprises.filter(item => item.id !== result.letter.id); inject(); showLetter(result.letter); }
-      catch (reason) { error = reason.message; inject(); }
+      const id=Number(button.dataset.id), started=visit;
+      if(opening || !connected() || !context?.goalDone || context.date!==root.PublicModel.day() || Number(waitingLetter()?.id)!==id)return;
+      opening=true; deliveryError=''; paintDelivery();
+      try{
+        const {letter}=await root.LynnSync.openSurprise(id);
+        if(started!==visit || !connected())return;
+        if(Number(letter?.id)!==id || typeof letter.body!=='string')throw Error('没有读到完整的信，请重试。');
+        openedLetters.set(id,letter);
+        cloud.surprises=cloud.surprises.filter(item=>Number(item.id)!==id);
+        paintDelivery();
+        if(document.querySelector('#app .post-delivery')?.getClientRects().length && !document.querySelector('[aria-modal="true"]')) showLetter(letter);
+      }catch(reason){
+        if(started===visit)deliveryError=reason.name==='TypeError'?'网络没连上，请重试。':reason.message || '暂时没能拆信，请重试。';
+      }finally{
+        if(started===visit){opening=false;paintDelivery();}
+      }
+      return;
     }
     if (action === 'retry-photo') {
       const image = button.closest('.room-photo-frame')?.querySelector('img[data-room-photo]');
@@ -552,7 +607,11 @@
     if (online === wasConnected) return;
     wasConnected = online;
     if (online && context?.route === 'home') load();
-    if (!online) { root.LynnRoomAlbum?.close(); inject(); }
+    if (!online) {
+      visit++;opening=false;deliveryError='';openedLetters.clear();cloud.surprises=[];
+      document.querySelector('dialog.paper-letter')?.close();
+      root.LynnRoomAlbum?.close();inject();
+    }
   });
   function refreshHome() {
     if (!document.hidden && connected() && context?.route === 'home') load();
@@ -570,9 +629,10 @@
   root.LynnCompanion = {
     render(nextContext) {
       const enteringHome = context?.route !== 'home' && nextContext.route === 'home';
+      const finishedNow = nextContext.lessonFinished && !context?.lessonFinished && nextContext.goalDone;
       context = nextContext;
       inject();
-      if (enteringHome && connected()) load();
+      if ((enteringHome || finishedNow) && connected()) load();
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
