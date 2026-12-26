@@ -41,6 +41,8 @@
     return new Date(Date.UTC(parts(new Date()).year, 11, preview, 4));
   }
   function info(date) {
+    // A requested year-turn preview takes precedence over the automatic Christmas week only.
+    if (!(date instanceof Date) && !previewDay() && root.LynnFestivals?.previewTurn?.()) return null;
     const actual = effectiveDate(date), value = parts(actual), content = value.month === 12 ? DAYS[value.day] : null;
     if (!content) return null;
     const special=value.year===2026;

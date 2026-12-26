@@ -214,6 +214,9 @@
     if (!root.document || root.document.querySelector('.daily-welcome')) return false;
     const now = options.date instanceof Date ? options.date : new Date();
     const content = dailyContent(now, context);
+    // A visit to the seasonal preview must not replace today's real greeting.
+    const yearPreview = content.occasion?.turn && content.occasion.preview;
+    if (yearPreview && !options.force) return false;
     try { if (!options.force && root.localStorage?.getItem(STORAGE_KEY) === content.key) return false; }
     catch (_) {}
     const reduced = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -251,7 +254,7 @@
       if (closed) return;
       closed = true;
       if (content.christmas) root.LynnChristmas?.startMusic?.();
-      try { root.localStorage?.setItem(STORAGE_KEY, content.key); }
+      try { if (!yearPreview) root.localStorage?.setItem(STORAGE_KEY, content.key); }
       catch (_) {}
       layer.classList.add('is-leaving');
       root.document.body.classList.remove('welcome-open');

@@ -708,7 +708,18 @@ function restoreStudyFocus(){
   }
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&A.querySelector('.nav-more[open]')){const more=A.querySelector('.nav-more');more.open=false;more.querySelector('summary').focus();e.preventDefault();return;}if(e.defaultPrevented||e.repeat||e.isComposing||document.querySelector('[aria-modal="true"]')||route!=='study'||document.body.classList.contains('message-open')||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;let q=sel=>A.querySelector(sel),hit=sel=>{let b=q(sel);if(b&&!b.disabled){e.preventDefault();b.click();return true;}};if(e.key===' '||e.key==='Enter'){if(e.target.closest?.('button,a,summary,[role="button"]'))return;hit('[data-action="reveal"]')||hit('[data-action="learn-next"]')||hit('[data-action="recall"]')||hit('[data-action="quiz-next"]')||hit('[data-action="retry"]');}else if(/^[1-4]$/.test(e.key)){hit(`.choices .choice:nth-child(${e.key})`);}else if(e.key==='r'||e.key==='R'){hit(e.shiftKey?'[data-action="speak-slow"]':'[data-action="speak"]');}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(replacing)return;questionStartedAt=null;captureStudyTime(true);visible();save();Pronunciation.stop();}else{activeSince=Date.now();if(route==='review'||route==='report'||(route==='home'&&(renderedDay!==M.day()||renderedDue!==(deck()?M.stats(deck()).due:0))))render();}});setInterval(()=>{if(replacing)return;if(!document.hidden&&route==='home'&&renderedDay!==M.day()&&homeView==='today'&&!A.querySelector('textarea:focus,input:focus,dialog[open]'))render();if(!document.hidden&&route==='study'){captureStudyTime();save();}else if(!document.hidden&&route==='review'&&!A.querySelector('details[open]'))render();},60000);
+// Keep keyboard users on the same action when a new day refreshes the desk.
+// Do not restore focus across navigation, practice steps, forms or dialogs.
+function renderAfterClockChange(){
+  const active=document.activeElement;
+  const slot=route==='home'&&A.contains(active)&&['.focus-cta','.year-open'].find(s=>active.matches(s));
+  render();
+  if(slot)queueMicrotask(()=>{
+    if(!document.hidden&&route==='home'&&document.activeElement===document.body)
+      A.querySelector(slot)?.focus({preventScroll:true});
+  });
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(replacing)return;questionStartedAt=null;captureStudyTime(true);visible();save();Pronunciation.stop();}else{activeSince=Date.now();if(route==='review'||route==='report'||(route==='home'&&(renderedDay!==M.day()||renderedDue!==(deck()?M.stats(deck()).due:0))))renderAfterClockChange();}});setInterval(()=>{if(replacing)return;if(!document.hidden&&route==='home'&&renderedDay!==M.day()&&homeView==='today'&&!A.querySelector('textarea:focus,input:focus,dialog[open]'))renderAfterClockChange();if(!document.hidden&&route==='study'){captureStudyTime();save();}else if(!document.hidden&&route==='review'&&!A.querySelector('details[open]'))render();},60000);
 if(birthday())document.title='🎂 生日快乐 Lynn！· Lynn的小词窝';
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;if(state&&route==='home')render();});
 window.addEventListener('appinstalled',()=>{installPrompt=null;local.set('installTip',1);if(state)render();toast('小词窝已经安装到桌面啦 💜');});

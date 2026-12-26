@@ -25,7 +25,7 @@
       blessing: '愿新一年有新的答案、新的勇气和很多值得期待的小事。没完成的可以慢慢来，已经走过的路都算数。',
       signOff: '新年第一组词，不求很多，只求是一个轻轻松松的开始。',
       ritual: '今天的小仪式：写下一个小愿望，再背完一组词替它开个好头。',
-      mascot: 'assets/festivals/mascot-newyear.png', gift: {label: '收下新年星光', title: '新年星光已点亮', message: '愿新一年的每一个小愿望，都有人认真听见，也被你一步一步走近。'}, decorations: ['✦', '2027', '✧']
+      mascot: 'assets/festivals/mascot-newyear.png', gift: {label: '收下新年星光', title: '新年星光已点亮', message: '愿新一年的每一个小愿望，都有人认真听见，也被你一步一步走近。'}, decorations: ['✦', '新', '✧']
     },
     spring: {
       slug: 'spring', icon: '🧧', sideWord: '新春', label: '正月初一 · 新春特别版', salutation: '新春快乐', name: '童雯凌',
@@ -88,7 +88,7 @@
   const SCENES = {
     lidong: {scene: ['❄', '🧶', '☕', '♨', '松'], stepMarks: ['❄', '☕', '🧣'], heroMarks: ['❄', '♨'], welcomeMark: '暖'},
     dongzhi: {scene: ['☀', '🥣', '○', '♨', '冬'], stepMarks: ['🥟', '☀', '♨'], heroMarks: ['☀', '○'], welcomeMark: '圆'},
-    newyear: {scene: ['✦', '2027', '✧', '✺', '愿'], stepMarks: ['✦', '2027', '愿'], heroMarks: ['✺', '✧'], welcomeMark: '新'},
+    newyear: {scene: ['✦', '新', '✧', '✺', '愿'], stepMarks: ['✦', '新', '愿'], heroMarks: ['✺', '✧'], welcomeMark: '新'},
     spring: {scene: ['🏮', '福', '❀', '🧧', '春'], stepMarks: ['🧧', '福', '❀'], heroMarks: ['福', '❀'], welcomeMark: '春'},
     lantern: {scene: ['🏮', '○', '✨', '灯', '月'], stepMarks: ['🏮', '○', '✨'], heroMarks: ['🏮', '○'], welcomeMark: '灯'},
     qingming: {scene: ['☂', '雨', '燕', '🌱', '柳'], stepMarks: ['🌱', '雨', '燕'], heroMarks: ['☂', '燕'], welcomeMark: '青'},
@@ -105,7 +105,14 @@
     return {year: Number(values.year), month: Number(values.month), day: Number(values.day)};
   }
 
-  function lunarParts(date = new Date()) {
+  function lunarParts(date = new Date(), solar = parts(date)) {
+    // Some ICU versions place the 2027 new moon a day late. HKO civil dates:
+    // https://www.hko.gov.hk/en/gts/time/calendar/text/files/T2027e.txt
+    if (solar.year === 2027) {
+      if (solar.month === 2 && solar.day === 5) return {year: 2026, month: 12, day: 29};
+      if (solar.month === 2 && solar.day >= 6) return {year: 2027, month: 1, day: solar.day - 5};
+      if (solar.month === 3 && solar.day <= 7) return {year: 2027, month: 1, day: solar.day + 23};
+    }
     try {
       const values = Object.fromEntries(new Intl.DateTimeFormat('en-u-ca-chinese', {timeZone: TIME_ZONE, year: 'numeric', month: 'numeric', day: 'numeric'}).formatToParts(date).map(part => [part.type, part.value]));
       return {year: Number(values.relatedYear), month: Number(values.month), day: Number(values.day)};
@@ -115,16 +122,20 @@
   function previewSlug() {
     if (!root.location || typeof root.URLSearchParams !== 'function') return '';
     const slug = new URLSearchParams(root.location.search).get('festival-preview') || '';
-    return THEMES[slug] ? slug : '';
+    return Object.prototype.hasOwnProperty.call(THEMES,slug) || ['eve','night','feast'].includes(slug) ? slug : '';
   }
 
-  function matchedSlug(date) {
-    const solar = parts(date), lunar = lunarParts(date);
-    if (solar.month === 1 && solar.day === 1) return 'newyear';
+  function matchedSlug(date = new Date()) {
+    const solar = parts(date), lunar = lunarParts(date, solar);
+    if ((solar.month === 12 && solar.day === 31) || (solar.month === 1 && solar.day === 1)) return 'newyear';
     if (solar.month === 4 && (solar.day === 4 || solar.day === 5)) return 'qingming';
     if (solar.month === 10 && solar.day >= 1 && solar.day <= 3) return 'national';
     if (solar.month === 11 && (solar.day === 7 || solar.day === 8)) return 'lidong';
     if (solar.month === 12 && (solar.day === 21 || solar.day === 22)) return 'dongzhi';
+    if (lunar.month === 12 && lunar.day >= 29) {
+      const next = lunarParts(new Date(date.getTime() + 86400000));
+      if (next.month === 1 && next.day === 1) return 'spring';
+    }
     if (lunar.month === 1 && lunar.day >= 1 && lunar.day <= 3) return 'spring';
     if (lunar.month === 1 && lunar.day === 15) return 'lantern';
     if (lunar.month === 5 && lunar.day === 5) return 'dragonboat';
@@ -133,17 +144,49 @@
     return '';
   }
 
+  // The transition belongs to the valley (UTC+8), not the device's time zone.
+  // Reuse the room's existing newyear/spring slugs; change only the scene and copy.
+  function turnOfYear(slug, actual, preview, solar) {
+    const year = solar.year;
+    if (slug === 'newyear') {
+      const hour = new Date(actual.getTime() + 8 * 3600000).getUTCHours();
+      const turn = preview ? (preview === 'newyear' ? 'dawn' : preview) :
+        solar.month === 12 ? 'eve' : hour < 6 ? 'night' : 'dawn';
+      const newYear = year + (solar.month === 12 || (preview && solar.month === 11) ? 1 : 0);
+      const [label, salutation, title, blessing, signOff] = {
+        eve: ['12 / 31 · 跨年夜', '一起跨年吧', '两扇窗，一场烟花', '今天就不数还有多少词没背了。数一数，离新年还有几秒？', '零点不用许很大的愿望。明年也能一起吃碗面，就很好。'],
+        night: ['01 / 01 · 元旦', '新年快乐', '零点的第一声问候', '零点过了，小屋的灯还亮着。愿你在新的一年里，困了能安心睡，醒来有件小事值得期待。', '把第一声新年快乐，留给你。'],
+        dawn: ['01 / 01 · 元旦', '新年快乐', '把第一束光寄给你', '元旦这页不用写满。可以先睡个好觉，吃口热的，再从喜欢的那个词开始。', '新年第一天，慢慢来就很好。']
+      }[turn];
+      return {turn, newYear, label, salutation, title, blessing, signOff,
+        decorations: ['✦', String(newYear), '✧'], scene: ['✦', String(newYear), '✧', '✺', '愿'],
+        stepMarks: ['✦', String(newYear), '愿'], ritual: turn === 'dawn' ? '拆开元旦的信，看纸飞机飞过山谷。' : '在小词窝里放一场烟花。'};
+    }
+    if (slug !== 'spring') return {};
+    const lunar = lunarParts(actual);
+    const day = preview ? (preview === 'feast' ? 0 : 1) : lunar.month === 12 ? 0 : lunar.day;
+    const [name, title, blessing, signOff] = [
+      ['除夕', '年夜饭，留了两个位子', '一桌饭不用有十二道菜。两碗面，一碗多放一点你喜欢的，也算团圆。', '天色再晚，桌边也有你的位置。'],
+      ['正月初一', '新岁的第一双筷子', '愿你这一年，想见的人能见到，想说的话有人听，喜欢吃的那一口总留在碗里。', '新春快乐。先吃面，再拜年。'],
+      ['正月初二', '给回家的路点盏灯', '愿你出门的时候有人说路上小心，进门的时候有人问，还吃不吃一点？', '不急着赶路，灯还亮着。'],
+      ['正月初三', '给自己放半天假', '今天可以晚一点起床。把早饭吃成午饭，和喜欢的人聊聊昨天的趣事。', '假期里，发一会儿呆也是正事。']
+    ][day];
+    return {turn: day ? 'spring' : 'feast', springDay: day, newYear: preview && solar.month >= 11 ? year + 1 : year,
+      label: name + ' · 新春', salutation: day ? '新春快乐' : '除夕快乐', title, blessing, signOff,
+      ritual: '点亮桌边的灯笼，给在意的人留一句话。'};
+  }
+
   function info(date) {
     if (!(date instanceof Date) && root.LynnChristmas?.info?.()) return null;
     const actual = date instanceof Date ? date : new Date();
     const preview = date instanceof Date ? '' : previewSlug();
-    const slug = preview || matchedSlug(actual);
+    const slug = ({eve:'newyear', night:'newyear', feast:'spring'})[preview] || preview || matchedSlug(actual);
     if (!slug) return null;
-    const content = THEMES[slug], value = parts(actual);
+    const value = parts(actual), content = {...THEMES[slug], ...turnOfYear(slug, actual, preview, value)};
     const key = `${value.year}-${String(value.month).padStart(2, '0')}-${String(value.day).padStart(2, '0')}`;
     return {
-      active: true, ...content, date: actual, key,
-      welcomeKey: preview ? `preview-${slug}-${key}` : `festival-${slug}-${key}`,
+      active: true, ...content, date: actual, key, preview: !!preview,
+      welcomeKey: preview ? `preview-${preview}-${key}` : `festival-${slug}-${key}`,
       dateLabel: preview ? `${content.label} · 主题预览` : new Intl.DateTimeFormat('zh-CN', {timeZone: TIME_ZONE, month: 'long', day: 'numeric', weekday: 'long'}).format(actual)
     };
   }
@@ -167,7 +210,7 @@
 
   function banner(stats, settings) {
     const festival = info();
-    if (!festival) return '';
+    if (!festival || (festival.turn && root.LynnYearlight)) return '';
     const got = received(festival);
     return `<section class="festival-card festival-card--${festival.slug}" aria-labelledby="festival-title"><div class="festival-card__scene" aria-hidden="true">${festival.scene.map((item, index) => `<span class="scene-${index + 1}">${escapeHTML(item)}</span>`).join('')}</div><div class="festival-card__copy"><span class="festival-card__tag">${escapeHTML(festival.label)}</span><h2 id="festival-title">${escapeHTML(festival.title)}</h2><p class="festival-card__blessing">${escapeHTML(festival.blessing)}</p><p class="festival-card__ritual">${escapeHTML(festival.ritual)}</p><p class="festival-card__focus">${escapeHTML(focusLine(stats, settings))}</p><button type="button" class="festival-card__gift${got ? ' is-received' : ''}" data-action="festival-gift">${got ? '今天的祝福已收好 ✓' : `${festival.icon} ${escapeHTML(festival.gift.label)}`}</button></div></section>`;
   }
@@ -175,15 +218,19 @@
   function giftKey(festival) { return `lynn:festival-gift:${festival.welcomeKey}`; }
 
   function received(festival = info()) {
-    if (!festival || !root.localStorage) return false;
+    if (!festival) return false;
     try { return root.localStorage.getItem(giftKey(festival)) === '1'; }
     catch (_) { return false; }
+  }
+
+  function keepGift(festival) {
+    try { root.localStorage?.setItem(giftKey(festival), '1'); } catch (_) {}
   }
 
   function receive(date) {
     const festival = info(date);
     if (!festival || !root.document) return null;
-    try { root.localStorage?.setItem(giftKey(festival), '1'); } catch (_) {}
+    keepGift(festival);
     root.document.querySelector('.festival-gift-layer')?.remove();
     const layer = root.document.createElement('div');
     layer.className = 'festival-gift-layer';
@@ -215,6 +262,7 @@
     return festival;
   }
 
-  root.LynnFestivals = {TIME_ZONE, THEMES, parts, lunarParts, matchedSlug, info, topGreeting, banner, received, receive, apply};
+  root.LynnFestivals = {TIME_ZONE, THEMES,
+    previewTurn: () => ['eve','night','newyear','feast','spring'].includes(previewSlug()), parts, lunarParts, matchedSlug, info, topGreeting, banner, received, keepGift, receive, apply};
   if (typeof module !== 'undefined' && module.exports) module.exports = root.LynnFestivals;
 })(typeof window !== 'undefined' ? window : globalThis);
