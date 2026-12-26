@@ -315,7 +315,11 @@ html[data-valley=lynn] #app .shell .main .learning-focus .focus-actions .btn.sec
   #app .shell .main .learning-focus .focus-label {font-size:13px;gap:4px;letter-spacing:0}
   #app .shell .main .learning-focus #learning-title {font-size:clamp(24px,6.8vw,33px);margin:8px 0 7px;line-height:1.22}
   #app .shell .learning-focus .title-code {display:block;font-size:19px;margin-top:2px}
-  #app .shell .main .learning-focus .focus-context {font-size:14px;line-height:1.5}
+  /* Keep the completion message and review prompts clear of the near ring.
+     Wrap at a phrase break, with the existing anywhere rule for long strings. */
+  #app .shell .main .learning-focus .focus-context {
+    font-size:14px;line-height:1.5;max-width:89%;word-break:keep-all;text-wrap:wrap;
+  }
   #app .shell .main .learning-focus .focus-progress {width:55%;gap:5px}
   #app .shell .main .learning-focus .focus-progress small {font-size:13px}
   #app .shell .main .learning-focus .focus-progress-label strong {font-size:20px}
@@ -476,6 +480,11 @@ html[data-valley=care] #care-app .care-page .care-content .dual-study-rings .por
   }
   #care-app .care-page[data-view=overview] .words-entry .words-entry-copy strong {font-size:17px}
   #care-app .care-page[data-view=overview] .care-portals .orbit-stops {grid-area:4/1/5/-1}
+  #care-app .care-page[data-view=overview] .care-content .care-word-goal {padding-top:16px}
+  #care-app .care-word-goal>div:first-child {
+    display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;
+  }
+  #care-app .care-word-goal [data-summary] {margin:0;text-wrap:balance;overflow-wrap:anywhere}
 }
 @media(max-width:360px){
   #care-app .care-page[data-view=overview] {--care-width:calc(100% - 26px)}
