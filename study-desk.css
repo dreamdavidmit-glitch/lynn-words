@@ -1,6 +1,6 @@
 /* Lynn • a morning desk. Keep navigation, lesson and celebrations in reading order. */
 #app .shell .sidebar {
-  border-color:var(--v-line);background:#fffdfb;
+  border-color:var(--v-line);background:linear-gradient(168deg,#fffdfc 24%,#faf6ff 61%,#efeafa);
   box-shadow:1px 0 0 #45345402;
 }
 #app .shell .sidebar .brand strong {color:#3b2754;font-weight:760}
@@ -14,7 +14,7 @@
 #app .shell[data-space-view=together] .nav button[data-space=together],
 #app .shell[data-space-view=room] .nav button[data-space=room],
 #app .shell .nav .nav-more summary.active {
-  color:#55348c;background:#efe7fa;box-shadow:none;font-weight:700;
+  color:#55348c;background:linear-gradient(114deg,#eae0ff,#f3eaff);box-shadow:inset 0 0 0 1px #7549a516;font-weight:700;
 }
 #app .shell .nav [aria-current=page] svg {color:var(--v-plum)}
 #app .shell:is([data-space-view=room],[data-space-view=together]) .nav button[data-page=home] {
@@ -112,13 +112,13 @@ html[data-valley=lynn] body:has(.shell) .message-pill b {
   display:grid;grid-column:1/-1;grid-template-columns:minmax(0,1fr);gap:var(--v-gap);
 }
 #app .shell .main .daily-scenes .learning-focus {
-  --veil:linear-gradient(90deg,#fff3e9fa 0%,#fff2e9ec 21%,#fff0e8b0 38%,transparent 65%);
+  --veil:linear-gradient(90deg,#201335c9,#26173891 35%,transparent 63%);
   box-sizing:border-box;width:100%;position:relative;isolation:isolate;
-  background:var(--veil),#fbdfcd url("assets/valley-dawn.webp") 60% 54%/cover no-repeat;
-  color:var(--v-ink);border:1px solid #ead9dc;
+  background:var(--veil),#22163b url("assets/atelier-book.webp") 68% center/cover no-repeat;
+  color:#fffaf8;border:0;
   border-radius:calc(var(--v-radius) + 4px);padding:clamp(25px,2.5vw,38px) 4%;
   min-height:clamp(306px,23vw,360px);gap:19px;
-  box-shadow:0 12px 26px -14px #69385724,inset 0 0 0 1px #ffffff6e;
+  box-shadow:var(--v-night-shadow);
 }
 #app .shell .learning-focus .valley-art {background:transparent}
 #app .shell .main .daily-scenes .learning-focus::before,
@@ -127,44 +127,44 @@ html[data-valley=lynn] body:has(.shell) .message-pill b {
 #app .shell .learning-focus .valley-art::after,
 #app .shell .learning-focus .focus-label::before {display:none}
 #app .shell .learning-focus .valley-art img {
-  position:absolute;width:clamp(116px,17%,184px);height:58%;object-fit:contain;
-  object-position:bottom;bottom:3%;right:24%;transform:none;filter:drop-shadow(0 5px 7px #62345638);
+  position:absolute;width:clamp(68px,10%,111px);height:33%;object-fit:contain;
+  object-position:bottom;bottom:6%;right:44%;transform:none;filter:drop-shadow(0 4px 6px #21112c55);
 }
-#app .shell .main .daily-scenes .focus-copy {width:min(55%,620px);max-width:none}
+#app .shell .main .daily-scenes .focus-copy {width:min(52%,620px);max-width:none}
 #app .shell .learning-focus .focus-label {
-  font:620 14px/1.35 var(--v-text);color:#805068;display:flex;align-items:center;gap:7px;letter-spacing:.035em;
+  font:620 14px/1.35 var(--v-text);color:#ffdfa7;display:flex;align-items:center;gap:7px;letter-spacing:.035em;
 }
 #app .shell .focus-label span {display:inline-flex}
 #app .shell .focus-label svg {width:17px;height:17px}
 #app .shell .main .learning-focus #learning-title {
-  margin:12px 0 8px;color:#352441;letter-spacing:.015em;
+  margin:12px 0 8px;color:#fff9f2;letter-spacing:.015em;
   font:760 clamp(30px,2.8vw,42px)/1.25 var(--v-text);text-shadow:none;
 }
 #app .learning-focus .title-code {
-  font:680 clamp(11px,.42em,14px)/1.25 var(--v-text);color:#6e415a;
-  border:1px solid #d6a88390;background:#fff9efcf;border-radius:7px;padding:3px 6px;
+  font:680 clamp(11px,.42em,14px)/1.25 var(--v-text);color:#ffe3b6;
+  border:1px solid #f6d39a80;background:#402840a3;border-radius:7px;padding:3px 6px;
   display:inline-block;vertical-align:.18em;letter-spacing:.04em;white-space:nowrap;
 }
 #app .shell .main .learning-focus .focus-context {
-  display:block;color:#654c61;font:500 16px/1.6 var(--v-text);text-shadow:none;text-wrap:pretty;
+  display:block;color:#f9f2ff;font:500 16px/1.6 var(--v-text);text-shadow:0 1px 4px #191032;text-wrap:pretty;
 }
 #app .shell .main .learning-focus .focus-progress {
   width:min(46%,370px);display:grid;gap:6px;max-width:100%;background:none;padding:0;margin:0;
 }
 #app .shell .main .focus-progress .focus-progress-label {
-  color:#543852;font-size:14px;line-height:1.4;font-weight:550;gap:5px;
+  color:#f3ebff;font-size:14px;line-height:1.4;font-weight:550;gap:5px;
 }
 #app .shell .main .focus-progress-label strong {
-  color:#4e286f;font:700 23px/1.2 var(--v-text);font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 4px #191032;color:#ffe2ae;font:700 23px/1.2 var(--v-text);font-variant-numeric:tabular-nums;
 }
-#app .shell .main .focus-progress-label strong span {font:550 14px/1.2 var(--v-text);color:#70536b;letter-spacing:0}
-#app .shell .main .focus-progress small {color:#77576a;opacity:1;font-size:13px;line-height:1.4;margin:0}
+#app .shell .main .focus-progress-label strong span {font:550 14px/1.2 var(--v-text);color:#f6e9ff;letter-spacing:0}
+#app .shell .main .focus-progress small {color:#e2d9ef;opacity:1;font-size:13px;line-height:1.4;margin:0}
 #app .shell .main .learning-focus progress {
-  --reading-ink:linear-gradient(90deg,#674199,#9565bb 62%,#c87291);
+  --reading-ink:linear-gradient(90deg,#ccaeff,#f3b9bb 56%,#ffdf99);
   display:block;width:100%;height:9px;margin:0;appearance:none;
-  overflow:hidden;border:none;background:#deccda;border-radius:10px;accent-color:#7851ad;
+  overflow:hidden;border:none;background:#615173;border-radius:10px;accent-color:#ffda97;
 }
-#app .shell .main .learning-focus progress::-webkit-progress-bar {background:#deccda;border-radius:10px}
+#app .shell .main .learning-focus progress::-webkit-progress-bar {background:#615173;border-radius:10px}
 #app .shell .main .learning-focus progress::-webkit-progress-value {background:var(--reading-ink);border-radius:10px}
 #app .shell .main .learning-focus progress::-moz-progress-bar {background:var(--reading-ink);border-radius:10px}
 #app .shell .main .learning-focus .focus-actions {
@@ -174,8 +174,11 @@ html[data-valley=lynn] body:has(.shell) .message-pill b {
   min-height:50px;border-radius:14px;letter-spacing:.015em;font-size:16px;line-height:1.4;
   padding:11px 21px;white-space:normal;word-break:normal;text-wrap:balance;
 }
-#app .shell .main .learning-focus .focus-actions .btn.secondary {
-  color:#593875;background:#fffdfaf2;box-shadow:0 2px 5px #543b5610;border-color:#d8c2d2;
+html[data-valley=lynn] #app .shell .main .learning-focus .focus-actions .btn.focus-cta:not(:disabled) {
+  color:#36203e;background:var(--v-lamplight);box-shadow:var(--v-edging),0 3px 14px #1f0e3440;
+}
+html[data-valley=lynn] #app .shell .main .learning-focus .focus-actions .btn.secondary {
+  color:#fffbff;background:#45315ada;box-shadow:none;border-color:#e4d9ff88;
 }
 #app .shell .main .learning-focus [data-lynn-listening]::before {
   content:"";display:inline-block;width:18px;height:18px;background:currentColor;margin-right:4px;vertical-align:-3px;
@@ -206,10 +209,21 @@ html[data-valley=lynn] body:has(.shell) .message-pill b {
 @media(max-width:1080px) {
   #app .shell[data-route=home] .main .study-desk {grid-template-columns:minmax(0,1fr)}
 }
+@media(min-width:681px) and (max-width:800px),(min-width:931px) and (max-width:1179px) {
+  #app .shell .main .learning-focus .valley-art img {right:16%;height:25%;bottom:5%}
+}
 @media(max-width:680px),(min-width:801px) and (max-width:930px) {
   #app .shell .main .daily-scenes .learning-focus {
-    --veil:linear-gradient(92deg,#fff2e5fa 1%,#ffefe5e3 34%,#ffefe579 55%,transparent 77%),linear-gradient(0deg,#e5cfe4bb,transparent 42%);
-    border-radius:21px;min-height:0;padding:22px 18px 18px;gap:15px;background-position:71% 55%;
+    background:#211537;overflow:hidden;
+    border-radius:21px;min-height:0;padding:22px 18px 18px;gap:15px;
+  }
+  /* Fade in the illustration's own coordinate system, even with wrapped labels. */
+  #app .shell .main .daily-scenes .learning-focus::before {
+    content:"";position:absolute;display:block;pointer-events:none;z-index:-1;
+    inset:0 auto auto -36%;width:143%;height:auto;aspect-ratio:3;
+    background:linear-gradient(0deg,#211537 0%,transparent 25%,transparent 84%,#211537),
+      linear-gradient(90deg,#211537 25%,#211537db 51%,#2115379c 64%,transparent 80%),
+      url("assets/atelier-book.webp") center/cover;
   }
   #app .shell .main .daily-scenes .focus-copy {width:68%}
   #app .shell .main .learning-focus #learning-title {font-size:clamp(24px,6vw,30px);margin:9px 0 6px}
@@ -217,7 +231,7 @@ html[data-valley=lynn] body:has(.shell) .message-pill b {
   #app .shell .main .learning-focus .focus-label {font-size:13px}
   #app .shell .main .learning-focus .focus-progress {width:61%;gap:5px}
   #app .shell .main .learning-focus .focus-progress small {font-size:12px}
-  #app .shell .main .learning-focus .valley-art img {right:2%;bottom:24%;height:39%;width:32%}
+  #app .shell .main .learning-focus .valley-art img {right:5%;bottom:26%;height:21%;width:16%}
   #app .shell .main .learning-focus .focus-actions {gap:8px;width:100%;max-width:none}
   #app .shell .main .study-desk .learning-focus .focus-actions .btn {padding:10px 12px;gap:4px;flex:1 1 auto;min-height:48px;font-size:15px}
   #app .shell .main .study-desk .learning-focus .focus-actions .focus-cta {flex-grow:2}
@@ -244,8 +258,9 @@ html[data-valley=lynn] body:has(.shell) .message-pill b {
   #app .shell .main .daily-scenes .learning-focus {
     display:grid;grid-template-columns:minmax(0,1fr) clamp(160px,30%,195px);
     gap:6px 14px;align-items:start;min-height:0;padding:12px 16px;
-    background-position:50% 60%;background-size:cover;
+    background:linear-gradient(90deg,#22133cf0 5%,#22133c9c 51%,#24143933),#22133c url("assets/atelier-book.webp") 32% 56%/cover no-repeat;
   }
+  #app .shell .main .daily-scenes .learning-focus::before {display:none}
   #app .shell .main .daily-scenes .focus-copy {width:75%;min-width:0;overflow-wrap:anywhere}
   #app .shell .main .learning-focus #learning-title {margin:4px 0;font-size:22px}
   #app .shell .main .learning-focus .focus-context {font-size:14px;line-height:1.4;margin:0}
@@ -253,7 +268,7 @@ html[data-valley=lynn] body:has(.shell) .message-pill b {
   #app .shell .main .learning-focus .focus-progress {width:70%;gap:4px;grid-column:1}
   #app .shell .main .learning-focus .focus-progress-label strong {font-size:18px}
   #app .shell .main .learning-focus .focus-progress small {font-size:12px}
-  #app .shell .main .learning-focus .valley-art img {width:15%;height:83%;bottom:6%;right:33%}
+  #app .shell .main .learning-focus .valley-art img {width:11%;height:50%;bottom:4%;right:35%}
   #app .shell .main .learning-focus .focus-actions {
     display:grid;grid-template-columns:minmax(0,1fr);align-self:start;grid-column:2;grid-row:1/3;
     gap:7px;max-width:none;width:100%;
@@ -264,6 +279,13 @@ html[data-valley=lynn] body:has(.shell) .message-pill b {
   #app .shell .main .learning-focus .focus-cta::after {display:none}
 }
 
+/* Match the column span of the other full-width shared controls. */
+#app .shell .main[data-view=together] .david-home-overview>.duo-bar.care-shortcuts {
+  grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+}
+@media(min-width:1100px) {
+  #app .shell .main[data-view=together] .david-home-overview>.duo-bar.care-shortcuts {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 /* Put the day's plan and the seven-day record side by side, with a single set of metrics. */
 #app .shell .study-desk :is(.daily-planner,.study-notebook) {
   margin:0;min-width:0;padding:var(--v-edge);border-radius:var(--v-radius);border:1px solid var(--v-line);
@@ -298,7 +320,12 @@ html[data-valley=lynn] body:has(.shell) .message-pill b {
 #app .shell .main .daily-planner .planner-head {margin:0;flex:none;gap:0}
 #app .shell .main .daily-planner .planner-head p {margin:4px 0 0;line-height:1.6;font-size:14px;color:var(--v-muted)}
 #app .shell .main :is(.planner-head,.recent-title,.wk-label) h2 {font-size:20px;letter-spacing:0;font-weight:720;color:var(--v-ink)}
-#app .shell .main :is(.planner-head,.recent-title,.wk-label) h2::before {display:none}
+#app .shell .main :is(.planner-head,.recent-title,.wk-label) h2::before {
+  content:"";display:inline-block;vertical-align:.05em;width:11px;height:16px;margin-right:9px;
+  background:linear-gradient(30deg,#9772cc,#7041a1);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);
+}
+#app .shell .main .recent-title h2::before {background:linear-gradient(30deg,#f8b781,#bd6468)}
+#app .shell .study-desk .study-notebook {background:linear-gradient(135deg,#fff9f3,white 66%)}
 #app .shell .main .daily-planner #set-today {width:100%;max-width:none;justify-items:stretch;grid-template-columns:minmax(0,1fr);margin:0;gap:9px;color:var(--v-muted)}
 #app .shell .main .daily-planner .goal-row {justify-content:space-between;gap:12px}
 #app .shell .main .daily-planner #set-today input {border:1px solid #dbd0e6;height:44px;border-radius:12px;font-size:18px;background:#fffdff;color:var(--v-plum)}
@@ -346,7 +373,8 @@ html[data-valley=lynn] body:has(.shell) .message-pill b {
   padding:24px 33% 24px var(--v-edge);min-height:146px;margin:0 0 var(--v-gap);
   gap:5px;box-shadow:var(--v-shadow);
 }
-#app .shell:is([data-route=library],[data-route=import]) .main .page-heading {--tint:#fbf3ed;--art:url("assets/valley-room.webp")}
+#app .shell[data-route=library] .main .page-heading {--tint:#f1ebfa;--art:url("assets/atelier-book.webp")}
+#app .shell[data-route=import] .main .page-heading {--tint:#fbf3ed;--art:url("assets/atelier-post.webp")}
 #app .shell[data-route=settings] .main .page-heading {--tint:#f0ebfa;--art:url("assets/valley-dusk.webp")}
 #app .shell:is([data-route=review],[data-route=library],[data-route=import],[data-route=settings]) .main .page-heading::after {
   display:block;content:"";position:absolute;inset:0 0 0 auto;width:55%;height:100%;z-index:-1;
@@ -371,7 +399,7 @@ html[data-valley=lynn] body:has(.shell) .message-pill b {
 #app .main :is(.review-spread,.settings-grid,.import-grid) h2 {color:var(--v-ink);font-size:20px;line-height:1.35}
 #app .main .settings-grid h2::before {display:none}
 #app .main .review-spread .empty {box-shadow:none;background:#f8f5fb;border:none;border-radius:16px}
-#app .main .deck-grid .deck-card.active {border-color:#c9b5e6;box-shadow:0 10px 24px -18px #65339044;background:linear-gradient(118deg,#fffefa 20%,#f6f1ff)}
+#app .main .deck-grid .deck-card.active {border-color:#c9b5e6;box-shadow:inset 5px 0 0 #9271ca,inset 8px 0 0 #f2e8ff,0 10px 24px -18px #65339044;background:linear-gradient(118deg,#fffefa 20%,#f6f1ff)}
 /* The desktop single-book cover is positioned, not floated. Reserve its column. */
 @media(min-width:740px) {
   #app .main .deck-grid .deck-card:only-child {
@@ -468,11 +496,11 @@ html[data-valley=lynn] #toast {
 }
 #app .shell .main .study-layout .word-card .word-face {
   position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background:linear-gradient(135deg,#241543e8 5%,#2e2659cc 48%,#2d235697),#292749 url("assets/valley-dusk.webp") 65% 59%/cover no-repeat;
+  background:linear-gradient(135deg,#221342f0 10%,#2b1d51e3 52%,#30225899),#292749 url("assets/atelier-book.webp") 57% 67%/cover no-repeat;
   color:white;padding:64px 24px 30px;gap:7px;min-width:0;
 }
 #app .shell .main .study-layout .word-face .word-label {
-  position:static;display:block;flex:none;align-self:center;margin:0 0 5px;color:#f7e4ff;letter-spacing:.08em;
+  position:static;display:block;flex:none;align-self:center;margin:0 0 5px;color:#ffe3b6;letter-spacing:.08em;
   font-size:14px;line-height:1.5;opacity:1;
 }
 #app .shell .main .study-layout .word-face .word {
@@ -496,8 +524,8 @@ html[data-valley=lynn] #toast {
 #app .shell .study-layout .word-card .meaning {color:var(--v-ink);line-height:1.65}
 #app .shell .study-layout .meaning-lines {line-height:1.65;color:var(--v-ink);font-size:18px}
 #app .shell .study-layout .word-usage {
-  border-left:3px solid #cdb5ed;border-radius:0 12px 12px 0;padding:13px 16px;
-  background:#f8f5fc;color:var(--v-ink);font-size:15px;
+  border-left:3px solid #9673c2;border-radius:3px 13px 13px 3px;padding:13px 16px;
+  background:linear-gradient(112deg,#f3eefc,#fcf9ff);color:var(--v-ink);font-size:15px;
 }
 #app .shell .study-layout .card-actions {gap:9px}
 #app .shell .study-layout .card-actions>.btn {min-height:48px;font-size:16px}

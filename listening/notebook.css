@@ -12,9 +12,9 @@ html[data-valley=listen] #app .sidebar .nav-item svg {flex:none}
 html[data-valley=listen] #app .main-col .tabbar .nav-item {border-radius:12px;line-height:1.45;font-size:13px;gap:3px}
 html[data-valley=listen] #app .main .home-top .hero {
   color:#fff;border:0;border-radius:var(--v-radius);padding:clamp(22px,3.2vw,34px);overflow:hidden;
-  background:linear-gradient(90deg,#201637fa,#271939dd 35%,#332141a6 60%,#301a3033 95%),
-    #261b3e url("../assets/valley-room.webp") 82% 54%/cover no-repeat;
-  box-shadow:var(--v-shadow);margin-bottom:var(--v-gap);
+  background:linear-gradient(90deg,#151531ed,#201734aa 36%,#2519454d 59%,transparent 78%),
+    #151531 url("../assets/atelier-wave.webp") 64% 52%/cover no-repeat;
+  box-shadow:var(--v-night-shadow);margin-bottom:var(--v-gap);
 }
 html[data-valley=listen] #app .home-top .hero::before,
 html[data-valley=listen] #app .home-top .hero::after {display:none}
@@ -52,8 +52,14 @@ html[data-valley=listen] #app .main .spell-form .spell-input {font-size:19px;lin
 html[data-valley=listen] #app .main .spell-form:focus-within {scroll-margin-block:20vh}
 @media(max-width:750px) {
   html[data-valley=listen] #app .main .home-top .hero {
-    background-image:linear-gradient(105deg,#201637ef,#281734ac 70%,#38244080),url("../assets/valley-room.webp");
-    background-position:70% 52%;padding:20px;
+    background:#16162f;isolation:isolate;position:relative;padding:20px;
+  }
+  html[data-valley=listen] #app .main .home-top .hero::before {
+    content:"";position:absolute;display:block;pointer-events:none;z-index:-1;
+    inset:0 auto auto -34.5%;width:142%;height:auto;aspect-ratio:3;
+    background:linear-gradient(0deg,#16162f,transparent 34%),
+      linear-gradient(90deg,#16162f 28%,#171731b0 56%,transparent 78%),
+      url("../assets/atelier-wave.webp") center/cover;
   }
   html[data-valley=listen] #app .hero .hero-main .actions .btn {padding-inline:10px}
   html[data-valley=listen] #app .main .task-list li {gap:9px}
@@ -95,12 +101,13 @@ html[data-valley=listen] #app .main .list-grid {
   display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,188px),1fr));gap:14px;
 }
 html[data-valley=listen] #app .main .list-card {
-  background:var(--white);padding:17px;gap:8px;grid-template-rows:auto auto auto 1fr auto;
+  background:linear-gradient(145deg,#f5f4fc,var(--white) 58%);padding:17px;gap:8px;
+  grid-template-rows:auto auto auto 1fr auto;
   grid-template-columns:minmax(0,1fr);align-items:start;min-width:0;overflow-wrap:anywhere;
 }
 html[data-valley=listen] #app .main .list-card:has(.chip.accent) {
-  border-color:#a278d1;box-shadow:inset 0 3px 0 #966bcb,var(--v-shadow);
-  background:linear-gradient(145deg,#faf4ff,white 78%);
+  border-color:#9475be;box-shadow:inset 0 4px 0 #8861bd,var(--v-shadow);
+  background:linear-gradient(145deg,#ebdefd,#fff8eb 106%);
 }
 html[data-valley=listen] #app .list-card .lc-top {display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px}
 html[data-valley=listen] #app .list-card .lc-num {font:700 24px/1.3 var(--v-book);color:var(--primary-deep)}
@@ -326,13 +333,20 @@ html[data-valley=listen] #app .hero .hero-main .plan-choices .btn {
   grid-template-columns:minmax(0,1fr) auto;column-gap:3px;align-items:center;
   border-radius:14px;line-height:1.45;box-shadow:inset 0 1px 0 #fff2;
 }
-html[data-valley=listen] #app .plan-choices .btn b {font-variant-numeric:tabular-nums}
 html[data-valley=listen] #app .plan-choices .btn small {grid-column:1;color:inherit;opacity:1}
 html[data-valley=listen] #app .plan-choices .btn::after {
   content:"";grid-column:2;grid-row:1 / span 2;display:block;width:6px;height:6px;
   margin-inline-end:4px;transform:rotate(45deg);border-top:2px solid currentColor;border-right:2px solid currentColor;
 }
-html[data-valley=listen] #app .hero .hero-main .plan-choices .on-accent-ghost {background:#281b40d9}
+html[data-valley=listen] #app .hero .hero-main .plan-choices .on-accent-ghost {background:#312b4edf;border-color:#f9efff55}
+html[data-valley=listen] #app .hero .hero-main .plan-choices .btn.primary {
+  background:var(--v-lamplight);box-shadow:var(--v-edging);color:#382242
+}
+html[data-valley=listen] #app .plan-choices .btn b {letter-spacing:.02em;font-variant-numeric:tabular-nums}
+@media(max-width:500px) {
+  html[data-valley=listen] #app .home-top .hero .hero-title {max-width:71%;text-wrap:balance;font-size:clamp(19px,5.2vw,22px)}
+  html[data-valley=listen] #app .home-top .hero .hero-meta {max-width:68%;font-size:14px;line-height:1.58;text-shadow:0 1px 5px #110c24}
+}
 html[data-valley=listen] #app .plan-choices .btn:focus-visible {outline:3px solid #ffe5af;outline-offset:2px}
 @media(max-width:360px){
   html[data-valley=listen] #app .hero .hero-main .plan-choices .btn {font-size:15px;padding-inline:9px}

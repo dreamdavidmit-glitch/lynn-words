@@ -1,21 +1,24 @@
 /* Shared materials • only the three Nest entry points load this sheet. */
 :root[data-valley] {
-  --v-ink:#30243f;
+  --v-ink:#2c2144;
   --v-muted:#6b6078;
   --v-plum:#59368a;
   --v-accent:#7044aa;
   --v-paper:#fffefd;
   --v-wash:#f6f2fa;
-  --v-line:#e9e2ed;
+  --v-line:#e4dfee;
   --v-lilac:#eee6fa;
-  --v-light:#fcf9f6;
-  --v-glow:#f8e6db;
+  --v-light:#f8f6fb;
+  --v-glow:#fcece7;
   --v-radius:22px;
   --v-edge:clamp(17px,2.1vw,28px);
   --v-gap:clamp(14px,1.45vw,22px);
-  --v-shadow:0 2px 4px #412e5b03,0 9px 24px -12px #41215c14;
+  --v-shadow:0 1px 2px #38185f05,0 9px 23px -14px #3d225625;
   --v-pop:0 10px 18px -10px #55257f66, inset 0 1px 0 #ffffff26;
-  --v-primary:linear-gradient(118deg,#7650b7,#593693);
+  --v-primary:linear-gradient(116deg,#7652ba,#583392);
+  --v-lamplight:linear-gradient(112deg,#fff3d9,#ffda9d);
+  --v-night-shadow:0 12px 26px -14px #23103861,inset 0 0 0 1px #f8e2ff2e;
+  --v-edging:inset 0 0 0 1px #ffffff66,inset 0 -1px 2px #70441626;
   --v-text:"Segoe UI Variable Text","PingFang SC","Microsoft YaHei UI","Noto Sans CJK SC",system-ui,sans-serif;
   --v-book:Georgia,"Palatino Linotype","Songti SC","Noto Serif SC","STSong","Source Han Serif SC",serif;
   --nest-ink:var(--v-ink);--nest-accent:var(--v-plum);--nest-line:var(--v-line);--nest-shadow:var(--v-shadow);
@@ -46,7 +49,7 @@ html[data-valley] :is(button,a,summary,[tabindex],[role="button"]):focus-visible
   outline:3px solid #8254b9;outline-offset:3px;
 }
 html[data-valley] :is(button,a,summary,input,select,textarea):focus-visible {scroll-margin-block:12px}
-html[data-valley] :is(.word-face,world-portals,.listening-hero,.hero-main,.owner-chat-heading) :is(button,a):focus-visible {
+html[data-valley] :is(.word-face,world-portals,.listening-hero,.hero-main,.owner-chat-heading,.learning-focus,.presence-card) :is(button,a):focus-visible {
   outline-color:#ffde98;outline-offset:-4px;
 }
 html[data-valley=lynn] #app .main .btn:not(.choice,.secondary,.ghost,.danger,.bad,.good,.hard,.easy,.pronounce-btn,.btn-wrong,.btn-right,[disabled]),
@@ -92,7 +95,11 @@ html[data-valley] body #care-app .login-paper .login-friend {
   background:#1d224b url("assets/valley-dusk.webp") 85% 52%/cover no-repeat;
 }
 html[data-valley] .sync-entry-layer .sync-required .nest-sky::before,
-html[data-valley] #care-app .login-paper .login-friend::before {display:none}
+html[data-valley] #care-app .login-paper .login-friend::before {
+  content:"";display:block;position:absolute;inset:10px;pointer-events:none;
+  width:auto;height:auto;transform:none;border:1px solid #fff3dc73;border-radius:19px;
+  background:none;box-shadow:0 0 0 3px #37274f08;
+}
 html[data-valley] .sync-required .sync-entry-brand,
 html[data-valley] #care-app .login-brand {gap:10px;font-size:15px;font-weight:650;color:var(--v-plum);margin-bottom:22px}
 html[data-valley] .sync-entry-layer .sync-entry-brand>span {width:36px;height:36px}
@@ -149,7 +156,7 @@ html[data-valley] #care-app .care-portals world-portals {
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;gap:var(--v-gap);margin:0;
 }
 #app .study-desk>world-portals {grid-column:1/-1}
-html[data-valley] world-portals :is(.sky-poster,.room-poster) {border-radius:var(--v-radius);box-shadow:var(--v-shadow)}
+html[data-valley] world-portals :is(.sky-poster,.room-poster) {border-radius:var(--v-radius);box-shadow:var(--v-night-shadow)}
 html[data-valley] body world-portals .room-poster::before {
   background:linear-gradient(90deg,#281531c9,transparent 72%),url("assets/valley-room.webp") 74% center/cover no-repeat;
 }
@@ -157,7 +164,10 @@ html[data-valley] world-portals .portal-title strong {
   font-size:clamp(21px,1.85vw,28px);letter-spacing:.02em;line-height:1.28;
 }
 html[data-valley] world-portals .portal-title small {font-size:10px;letter-spacing:.14em;font-weight:600}
-html[data-valley] world-portals .portal-go {border-radius:13px}
+html[data-valley] world-portals .portal-go {border-radius:13px;box-shadow:var(--v-edging)}
+html[data-valley] world-portals .room-poster .portal-go {
+  background:var(--v-lamplight);color:#432241;border-color:transparent;
+}
 html[data-valley] world-portals .quick-trips button {border-radius:12px;background:#160e2a99;font-size:13px}
 @media(max-width:680px) {
   html[data-valley] #app .study-desk>world-portals,
@@ -191,6 +201,7 @@ html[data-valley] :is(#app,#care-app) .duo-bar.care-shortcuts {
 }
 html[data-valley] :is(#app,#care-app) .duo-bar.care-shortcuts>button {
   border-radius:calc(var(--v-radius) - 5px);color:var(--v-ink);font-size:15px;line-height:1.4;
+  background:linear-gradient(110deg,color-mix(in srgb,var(--tint, var(--v-wash)) 46%,white),transparent 90%);
 }
 html[data-valley] :is(#app,#care-app) .duo-bar.care-shortcuts>button small {color:var(--v-muted);font-size:13px}
 html[data-valley] :is(#app,#care-app) .mood-calendar {

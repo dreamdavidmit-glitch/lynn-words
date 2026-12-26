@@ -107,10 +107,10 @@ html[data-valley=care] body::before,html[data-valley=care] .ambient {display:non
 #care-app .care-page[data-view=overview] .care-content>.presence-separated-rings {grid-column:1}
 #care-app .care-page[data-view=overview] .care-content>.dual-study-rings {grid-column:2}
 html[data-valley] body #care-app .care-page .care-content>.presence-card {
-  --tint:linear-gradient(90deg,#17193bf2 1%,#1b215bbc 30%,#2927614d 56%,transparent 84%);
-  background:var(--tint),#191e49 url("assets/valley-dusk.webp") 66% center/cover no-repeat;
+  --tint:linear-gradient(90deg,#211533db 1%,#28173799 36%,#21163125 60%,transparent 78%);
+  background:var(--tint),#211633 url("assets/atelier-post.webp") 65% center/cover no-repeat;
   color:#fff;border:0;border-radius:calc(var(--v-radius) + 3px);min-height:280px;gap:14px;
-  padding:clamp(22px,2.2vw,34px);box-shadow:0 10px 26px -10px #18275238;
+  padding:clamp(22px,2.2vw,34px);box-shadow:var(--v-night-shadow);
 }
 html[data-valley=care] body #care-app .care-page .care-content>.presence-card.presence-separated-rings {grid-template-columns:minmax(0,1fr);isolation:isolate}
 #care-app .care-page .presence-separated-rings .presence-friend {align-self:stretch;height:100%}
@@ -127,13 +127,12 @@ html[data-valley=care] body #care-app .care-page .care-content>.presence-card.pr
   background:#2e285778;font-size:13px;padding:7px 12px;font-weight:550;line-height:1.5;
 }
 html[data-valley] body #care-app .care-content .presence-friend img {
-  width:17%;height:45%;position:absolute;inset:auto 26% 3% auto;object-fit:contain;object-position:bottom;
+  width:12%;height:31%;position:absolute;inset:auto 42% 4% auto;object-fit:contain;object-position:bottom;
   filter:drop-shadow(0 6px 8px #25183d50);transform:none;
 }
 #care-app .care-content .dual-study-rings {
   border:1px solid var(--v-line);border-radius:var(--v-radius);
-  background:radial-gradient(ellipse at 20% 45%,#fce9eaa6,transparent 52%),
-    radial-gradient(ellipse at 80% 45%,#eee7ffc4,transparent 52%),#fffefd;
+  background:linear-gradient(120deg,#fff4f0,#fffdfd 45%,#f0ebff);
   font-variant-numeric:tabular-nums;
   box-shadow:var(--v-shadow);grid-template-columns:repeat(2,minmax(0,1fr));
   align-content:center;align-items:center;gap:14px 0;padding:22px 10px;
@@ -143,18 +142,24 @@ html[data-valley] body #care-app .care-content .presence-friend img {
   grid-column:1/-1;text-align:center;letter-spacing:.035em;
 }
 html[data-valley=care] #care-app .care-content .dual-study-rings .port-ring {
-  --ring:#7650ba;--wash:#eee6fc;background:none;box-shadow:none;
+  --ring:#6c3db1;--wash:#e9e2f8;background:none;box-shadow:none;
   display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;
   border-radius:0;border:0;text-align:center;padding:0 8px;min-width:0;
 }
-html[data-valley=care] #care-app .care-content .dual-study-rings [data-track=listening] {--ring:#b34665;--wash:#fbe5ec}
-#care-app .port-ring .track-meter {position:relative;display:grid;place-items:center;flex:none;width:clamp(96px,8.3vw,126px);aspect-ratio:1}
-#care-app .port-ring .track-meter svg {width:100%;height:100%;filter:none;stroke-width:3.4px;grid-area:1/1;margin:0}
+html[data-valley=care] #care-app .care-content .dual-study-rings [data-track=listening] {--ring:#af385f;--wash:#f9dce5}
+#care-app .port-ring .track-meter {
+  box-shadow:0 5px 16px -4px var(--wash);position:relative;display:grid;place-items:center;flex:none;width:clamp(96px,8.3vw,126px);aspect-ratio:1}
+#care-app .port-ring .track-meter svg {width:100%;height:100%;filter:none;stroke-width:3.7px;grid-area:1/1;margin:0}
 #care-app .port-ring .track-meter>span {grid-area:1/1;color:var(--ring);font:680 21px/1 var(--v-text);letter-spacing:-.035em}
 #care-app .care-page .care-content .dual-study-rings .port-ring>div {min-width:0;display:block;flex:none}
 #care-app .care-content .port-ring h3 {font:650 15px/1.45 var(--v-text);color:var(--v-ink)}
 #care-app .care-content .port-ring b {font:650 25px/1.2 var(--v-text);letter-spacing:-.035em;color:#312445;margin:4px 0}
 #care-app .care-content .port-ring small {font-size:13px;line-height:1.5;color:var(--v-muted)}
+@media(min-width:1001px) {
+  html[data-valley=care] #care-app .care-content .dual-study-rings .port-ring+.port-ring {
+    border-inline-start:1px solid #694d7c1e;
+  }
+}
 @media(max-width:1000px) {
   #care-app .care-page[data-view=overview] .care-content {grid-template-columns:minmax(0,1fr)}
   #care-app .care-page[data-view=overview] .care-content>.dual-study-rings {grid-column:1;padding:17px 9px}
@@ -166,15 +171,15 @@ html[data-valley=care] #care-app .care-content .dual-study-rings [data-track=lis
 }
 @media(max-width:600px) {
   html[data-valley] body #care-app .care-page .care-content>.presence-card {
-    --tint:linear-gradient(90deg,#171835ef,#212053bb 40%,#181b462b 76%);padding:20px 17px;min-height:209px;
-    background-position:70% 50%;border-radius:20px;
+    --tint:linear-gradient(90deg,#20132ef7,#281638d1 44%,#2a10354f 65%,transparent 85%);padding:20px 17px;min-height:209px;
+    background-position:77% 50%;border-radius:20px;
   }
   #care-app .presence-separated-rings .presence-copy {width:70%}
   #care-app .care-content .presence-copy .season-note {font-size:13px;margin-bottom:9px}
   #care-app .care-content .presence-copy h1 {font-size:clamp(21px,5.7vw,26px);line-height:1.4;margin:8px 0 6px}
   #care-app .care-content .presence-copy p {font-size:14px;line-height:1.6}
   #care-app .care-content .presence-copy .last-seen {margin-top:13px;padding:5px 9px;font-size:12px}
-  html[data-valley] body #care-app .care-content .presence-friend img {width:24%;height:42%;right:4%;bottom:3%}
+  html[data-valley] body #care-app .care-content .presence-friend img {width:16%;height:30%;right:3%;bottom:4%}
   #care-app .care-page[data-view=overview] .care-content>.dual-study-rings {padding:15px 4px}
   html[data-valley=care] #care-app .care-content .dual-study-rings .port-ring {padding:0 6px;gap:9px}
   html[data-valley=care] #care-app .care-content .dual-study-rings .port-ring+.port-ring {border-left:1px solid var(--v-line)}
@@ -291,10 +296,17 @@ html[data-valley=care] #care-app .care-content .dual-study-rings [data-track=lis
 #care-app .daily-care .care-soft-form .david-mood-options {gap:9px;grid-template-columns:repeat(3,minmax(0,1fr))}
 #care-app .daily-care .david-mood-options label>span {
   display:flex;align-items:center;justify-content:center;min-height:66px;border:1px solid #ece4f3;
-  background:#fbf9fd;color:var(--v-ink);border-radius:15px;font-size:14px;gap:7px;
+  background:linear-gradient(155deg,var(--mood,#f3eff9),#fff 100%);color:var(--v-ink);
+  border-radius:15px;font-size:14px;gap:7px;
 }
-#care-app .daily-care .david-mood-options label>span i {font-size:22px}
-#care-app .daily-care .david-mood-options input:checked+span {background:var(--v-lilac);color:var(--v-plum);border-color:#9465c5;box-shadow:inset 0 0 0 1px #9369c4}
+/* Tints support the words, never replace the radio's checked state. */
+#care-app .daily-care .david-mood-options label>span i {font-size:24px;line-height:1.25}
+#care-app .daily-care .david-mood-options label:has(input[value=exhausted]) {--mood:#eee7fc}
+#care-app .daily-care .david-mood-options label:has(input[value=tired]) {--mood:#fcefdc}
+#care-app .daily-care .david-mood-options label:has(input[value=low]) {--mood:#e7edfc}
+#care-app .daily-care .david-mood-options label:has(input[value=okay]) {--mood:#e1f2f4}
+#care-app .daily-care .david-mood-options label:has(input[value=good]) {--mood:#fff0cd}
+#care-app .daily-care .david-mood-options label:has(input[value=excited]) {--mood:#ffe3ec}
 #care-app .care-page .daily-care .mood-calendar .mood-cal-grid {gap:5px}
 #care-app .care-content .daily-care .mood-calendar .mood-cal-grid button {font-size:15px}
 @media(min-width:970px) {
@@ -333,8 +345,15 @@ html[data-valley=care] #care-app .care-content .dual-study-rings [data-track=lis
 #care-app .owner-chat-empty {max-width:22em;font:400 15px/1.7 var(--v-text);color:var(--v-muted)}
 #care-app .owner-message :is(small,span) {font-size:12px;color:var(--v-muted)}
 #care-app .owner-message p {font-size:15px;line-height:1.75}
-#care-app .owner-message.mine p {background:#7146a3;color:white}
-#care-app .owner-message.reply p {background:#eee7f5;color:var(--v-ink)}
+#care-app .owner-message.mine p {
+  color:white;background:linear-gradient(125deg,#7950af,#60368d);border-radius:16px 16px 4px 16px;
+}
+#care-app .owner-message.reply p {
+  color:var(--v-ink);background:#f0eafa;border-radius:16px 16px 16px 4px;
+}
+#care-app .owner-chat-panel .owner-chat-form textarea {
+  background:linear-gradient(#fefcff,#fff);line-height:1.6;caret-color:var(--v-plum);
+}
 #care-app .owner-chat-form textarea {min-height:82px}
 #care-app .owner-chat-panel .owner-chat-hint {font-size:13px;line-height:1.6;color:var(--v-muted)}
 #care-app .care-tools-grid {gap:var(--v-gap)}
@@ -355,6 +374,15 @@ html[data-valley=care] #care-app .care-content .dual-study-rings [data-track=lis
 #care-app .care-content .care-david-album details {margin-top:13px;border-top:1px solid var(--v-line)}
 #care-app .care-page[data-view=manage] .care-content>.daily-care {background:linear-gradient(118deg,#fffdfc 30%,#fff6ef)}
 #care-app .care-content .care-david-album {background:linear-gradient(118deg,#fffefe 30%,#f4f1fe)}
+#care-app .care-page[data-view=manage] .care-content>:is(.daily-care,.care-david-album) details>summary {
+  display:flex;align-items:center;gap:9px;list-style:none;
+}
+#care-app .care-page[data-view=manage] .care-content>:is(.daily-care,.care-david-album) details>summary::-webkit-details-marker {display:none}
+#care-app .care-page[data-view=manage] .care-content>:is(.daily-care,.care-david-album) details>summary::before {
+  content:"";width:8px;height:8px;flex:none;margin-inline:2px 5px;
+  border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);
+}
+#care-app .care-page[data-view=manage] .care-content>:is(.daily-care,.care-david-album) details[open]>summary::before {transform:rotate(45deg)}
 @media(max-width:960px) {
   #care-app .care-page .care-content .care-portals .words-entry {padding:16px 18px}
   #care-app .care-page .care-content .care-portals .words-entry-copy>span {font-size:14px}
@@ -409,7 +437,8 @@ html[data-valley=care] #care-app .care-content .dual-study-rings [data-track=lis
   outline:3px solid var(--v-accent);outline-offset:3px;
 }
 #care-app .daily-care .david-mood-options input:checked+span {
-  background:linear-gradient(130deg,#fcefe9,#efe8fa);border-color:#8252b8;
+  background:linear-gradient(150deg,var(--mood,#f6edf6),#efe8fa);color:#4d2b76;
+  border-color:#8252b8;box-shadow:inset 0 0 0 1px #8252b8,0 3px 10px #68429421;
 }
 #care-app .care-content .daily-care .david-mood-options label>span {cursor:pointer}
 #care-app .care-content .daily-care .mood-calendar .mood-cal-grid button {font-variant-numeric:tabular-nums}
