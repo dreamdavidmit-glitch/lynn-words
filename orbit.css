@@ -99,7 +99,8 @@ html[data-valley] body #care-app .login-paper .login-friend nest-orbit,
 }
 @media(max-height:480px){.gate-page .cx-banner nest-orbit {display:none}}
 
-/* One focus target for the whole planet, distinct targets for the three routes. */
+/* A map rather than a toolbar. The four places share one grid area with
+   the planet; only the illustrated links and the planet can take a click. */
 html[data-valley] body:has(.shell[data-space-view=today],.care-page[data-view=overview],.list-orbit) {
   overflow-x:clip;background:var(--orbit-paper);
 }
@@ -111,53 +112,113 @@ html[data-valley] world-portals :is(.orbit-sky,.orbit-stops button,.orbit-room){
   background:none;margin:0;min-width:0;text-decoration:none;border-radius:0;appearance:none;
 }
 html[data-valley] world-portals .orbit-sky {
-  display:grid;place-items:end center;grid-row:1;grid-column:2;position:relative;
-  align-self:stretch;padding:0;z-index:0;overflow:visible;width:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;grid-area:1/2;
+  position:relative;justify-self:center;align-self:stretch;padding:0;z-index:1;overflow:visible;
+  width:55%;gap:15px;
 }
-html[data-valley] world-portals .orbit-sky nest-orbit {top:45%}
+html[data-valley] world-portals .orbit-sky nest-orbit {
+  position:relative;inset:auto;translate:none;height:auto;width:min(100%,var(--orbit-size));
+  flex:none;aspect-ratio:1;
+}
 html[data-valley] world-portals .orbit-sky .orbit-caption {
-  position:relative;display:flex;align-items:center;justify-content:center;gap:8px;
+  position:relative;display:flex;align-items:center;justify-content:center;gap:6px;
   color:#49296e;font:660 15px/1.35 var(--v-text);letter-spacing:.09em;min-height:44px;
 }
 html[data-valley] world-portals .orbit-caption::before {
-  content:"";position:absolute;bottom:90%;width:1px;height:clamp(20px,2.2vw,42px);
+  content:"";position:absolute;bottom:90%;width:1px;height:23px;
   background:linear-gradient(#ffefe4,#9b6ca1);
 }
 html[data-valley] world-portals .orbit-caption::after {
   content:"";width:6px;height:6px;background:#fff8df;transform:rotate(45deg);position:absolute;
-  bottom:calc(90% + clamp(20px,2.2vw,42px));border:1px solid #c39097;box-shadow:0 0 8px #ffe8bb;
+  bottom:calc(90% + 23px);border:1px solid #c39097;box-shadow:0 0 8px #ffe8bb;
 }
-html[data-valley] world-portals .orbit-stops {
-  grid-area:2/2;display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.7vw,30px);
-  position:relative;z-index:1;align-self:center;flex-wrap:wrap;min-width:0;
-}
-html[data-valley] world-portals .orbit-stops :is(a,button) {
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  padding:6px;min-height:44px;font-size:15px;font-weight:600;color:#52346d;
-}
-html[data-valley] world-portals :is(.orbit-stops,.orbit-caption) svg {
+html[data-valley] world-portals .orbit-caption svg {
   height:18px;width:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;
   stroke-linecap:round;stroke-linejoin:round;
 }
-html[data-valley] world-portals .orbit-stops :is(button,a):hover,
-html[data-valley] world-portals .orbit-sky:is(:hover,:focus-visible) .orbit-caption {
-  color:#642499;text-decoration:underline;text-underline-offset:5px;
+html[data-valley] world-portals .orbit-stops {
+  grid-area:1/2/3/3;position:relative;align-self:stretch;min-width:0;pointer-events:none;
+  --port-size:clamp(56px,5.6vw,89px);
 }
-html[data-valley] body world-portals :is(a,button):focus-visible {outline:3px solid #6d388b;outline-offset:2px;border-radius:10px}
+html[data-valley] world-portals .atlas-route {
+  display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;
+  stroke:#9867ae55;stroke-width:1.15;stroke-linecap:round;fill:none;pointer-events:none;
+}
+html[data-valley] world-portals .atlas-route path+path {
+  stroke:#fff5dd;stroke-width:2.8;stroke-dasharray:.1 13;
+}
+html[data-valley] world-portals .orbit-stops :is(a,button) {
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  pointer-events:auto;z-index:2;position:absolute;left:var(--x);top:var(--y);
+  translate:-50% -50%;gap:3px;padding:4px 0 6px;min-height:48px;width:min(24%,120px);
+  border-radius:16px;color:#442663;font:650 clamp(14px,1.1vw,16px)/1.42 var(--v-text);
+  text-shadow:0 1px 2px #fff8f8,0 0 10px #fff8fa;letter-spacing:.02em;
+}
+.orbit-stops .orbit-room {--x:12%;--y:21%;--film:0%;--drop:10px;--turn:-4deg}
+.orbit-stops [data-trip=memories] {--x:16%;--y:76%;--film:33.333333%;--drop:28px;--turn:5deg}
+.orbit-stops [data-trip=write] {--x:82%;--y:78%;--film:66.666667%;--drop:19px;--turn:-4deg}
+.orbit-stops .orbit-pair {--x:88%;--y:16%;--film:100%;--drop:1px;--turn:7deg}
+html[data-valley] world-portals .atlas-token {
+  position:relative;display:block;flex:none;isolation:isolate;width:min(98%,var(--port-size));aspect-ratio:1;
+}
+.atlas-token::before,.atlas-token::after {
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:50%;
+}
+.atlas-token::before {
+  inset:-25%;background:radial-gradient(closest-side,#fffaf3f0,#fff1de9c 45%,transparent);
+}
+.atlas-token::after {
+  border-radius:0;background:url("assets/atlas-stops.svg?v=port1") var(--film) 50% / 400% auto no-repeat;
+  filter:drop-shadow(0 5px 3px #64377729);transform-origin:center 74%;
+}
+@media(hover:hover) {
+  html[data-valley] world-portals .orbit-stops :is(button,a):hover,
+  html[data-valley] world-portals .orbit-sky:hover .orbit-caption {
+    color:#622b95;text-decoration:underline;text-underline-offset:5px;
+  }
+}
+html[data-valley] body world-portals :is(a,button):focus-visible {outline:3px solid #6d388b;outline-offset:1px;border-radius:12px}
 html[data-valley] body world-portals .orbit-sky:focus-visible {outline:0}
 html[data-valley] body world-portals .orbit-sky:focus-visible .orbit-caption {
   outline:3px solid #683b9d;outline-offset:3px;border-radius:6px;
 }
-@media(max-width:1080px) {
-  html[data-valley] world-portals .orbit-stops {gap:4px}
-  html[data-valley] world-portals .orbit-stops :is(a,button) {font-size:14px;gap:5px;padding-inline:5px}
+@media (prefers-reduced-motion:no-preference) {
+  world-portals .atlas-token::after {transition:transform .28s cubic-bezier(.22,.8,.34,1.2)}
+  world-portals .orbit-stops :is(button,a):focus-visible .atlas-token::after {
+    transform:translateY(-4px) rotate(var(--turn)) scale(1.08);
+  }
+  @media(hover:hover){
+    world-portals .orbit-stops :is(button,a):hover .atlas-token::after {
+      transform:translateY(-4px) rotate(var(--turn)) scale(1.08);
+    }
+  }
+  world-portals .orbit-stops :is(button,a):active .atlas-token::after {transform:scale(.93)}
 }
-@media(max-width:680px){
-  html[data-valley] world-portals .orbit-sky .orbit-caption {font-size:13px;min-height:35px;gap:4px;letter-spacing:.04em}
+@media(min-width:741px){
+  /* Keep labels on the outside, leaving the near ring clear at 100%. */
+  html[data-valley] world-portals .orbit-stops :is(.orbit-room,.orbit-pair) {flex-direction:column-reverse}
+  world-portals nest-orbit :is(.companion,.orbit-outliers) {display:none}
+}
+@media(min-width:741px) and (max-width:960px) {
+  html[data-valley] world-portals .orbit-stops :is(a,button) {font-size:13px}
+}
+@media(max-width:740px){
+  html[data-valley] world-portals .orbit-sky {width:100%;gap:8px}
+  html[data-valley] world-portals .orbit-sky .orbit-caption {font-size:13px;min-height:36px;gap:4px;letter-spacing:.04em}
   html[data-valley] world-portals .orbit-sky .orbit-caption svg {width:15px;height:15px}
   html[data-valley] world-portals .orbit-sky .orbit-caption::before {height:14px}
   html[data-valley] world-portals .orbit-sky .orbit-caption::after {bottom:calc(90% + 14px);width:4px;height:4px}
-  html[data-valley] world-portals .orbit-stops {justify-content:space-evenly;gap:2px}
+  html[data-valley] world-portals .orbit-stops {
+    --port-size:clamp(49px,15.6vw,72px);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+    grid-area:2/1/3/-1;align-items:start;padding:5px 0 4px;
+  }
+  html[data-valley] world-portals .orbit-stops :is(a,button) {
+    position:relative;inset:auto;width:auto;margin-top:var(--drop);translate:none;
+    font-size:clamp(13px,3.6vw,15px);gap:2px;
+  }
+}
+@media(forced-colors:active) {
+  html[data-valley] world-portals .orbit-stops :is(a,button) {color:LinkText;text-shadow:none;text-decoration:underline}
 }
 
 /* The mascot sits on the near edge of the planet's ring, independent of copy length. */
@@ -175,10 +236,24 @@ html[data-valley] body :is(#app,#care-app) world-portals .orbit-sky nest-orbit :
   }
   html[data-valley] world-portals nest-orbit .orbit-band {opacity:.75}
 }
-@media(max-height:480px) and (orientation:landscape){
+@media(max-height:480px) and (max-width:479px) and (orientation:landscape){
   html[data-valley] body :is(#app,#care-app) world-portals .orbit-sky nest-orbit :is(.valley-art,.presence-friend) {display:none}
 }
+/* A thin trail on the real foreground band, not another counter. */
+world-portals .atlas-trail {fill:none;stroke:#fff9ce;stroke-linecap:round;stroke-width:3}
+world-portals .atlas-lights {fill:#fffde4;stroke:#b06b83;stroke-width:1.35}
 #app world-portals .valley-art::before,#app world-portals .valley-art::after {content:none}
+html[data-valley] body #app .daily-scenes world-portals .orbit-sky nest-orbit .valley-art {
+  inset:var(--landing-y,81%) auto auto var(--landing-x,-4%);
+  translate:-50% -92%;width:23%;
+}
+html[data-valley] body #app .daily-scenes world-portals .orbit-sky nest-orbit[data-arrived] .valley-art::after {
+  display:block;content:"✦";position:absolute;right:0;top:-6%;
+  color:#fff3b7;font-size:clamp(14px,1.8vw,26px);line-height:1;text-shadow:0 0 6px #dc733c,1px 1px 0 #d48339;
+}
+@media(max-width:740px){
+  html[data-valley] body #app .daily-scenes world-portals .orbit-sky nest-orbit .valley-art {width:29%}
+}
 html[data-valley] world-portals .orbit-sky .orbit-course {
   position:absolute;inset:0;overflow:visible;pointer-events:none;display:block;
   width:100%;height:100%;fill:none;stroke:#ac79b985;stroke-width:1.2;stroke-linecap:round;
@@ -304,8 +379,8 @@ html[data-valley=lynn] #app .shell .main .learning-focus .focus-actions .btn.sec
   #app .shell .main[data-view=today] .view-picker button {background:none;color:var(--orbit-ink);border:0;box-shadow:none;border-radius:0}
   #app .shell .main[data-view=today] .view-picker [aria-pressed=true] {box-shadow:inset 0 -2px #673fa6;color:#512d84}
 }
-@media(max-width:680px){
-  #app .shell[data-space-view=today] {--rise:270px}
+@media(max-width:740px){
+  #app .shell[data-space-view=today] {--rise:270px;--orbit-size:clamp(101px,30vw,168px)}
   #app .shell .study-desk .daily-scenes {grid-template-columns:repeat(5,minmax(0,1fr))}
   #app .shell .main .daily-scenes .learning-focus {
     grid-column:1/-1;gap:16px;padding:12px 5px 10px;pointer-events:none;
@@ -324,23 +399,16 @@ html[data-valley=lynn] #app .shell .main .learning-focus .focus-actions .btn.sec
   #app .shell .main .learning-focus .focus-progress small {font-size:13px}
   #app .shell .main .learning-focus .focus-progress-label strong {font-size:20px}
   #app .shell .main .daily-scenes .orbit-sky {grid-column:4/6;align-self:start;margin-top:6px;height:calc(var(--orbit-size) + 63px)}
-  #app .shell .main .daily-scenes .orbit-sky nest-orbit {top:38%}
   #app .shell .main .study-desk .learning-focus .focus-actions .btn {min-height:48px;padding-inline:11px;font-size:15px}
-  #app .shell .main .daily-scenes .desk-letters,
-  #app .shell .main .daily-scenes .orbit-stops {
-    display:grid;grid-area:2/1/3/3;grid-template-columns:repeat(2,minmax(0,1fr));
-    align-items:stretch;margin:0;padding:4px 0;gap:0;
+  #app .shell .main .daily-scenes .desk-letters {
+    grid-area:3/1/4/-1;justify-content:center;gap:6px;padding:0;align-items:center;
   }
-  #app .shell .main .daily-scenes .orbit-stops {grid-column:3/6;grid-template-columns:repeat(3,minmax(0,1fr))}
-  #app .shell .main .daily-scenes:not(:has(.desk-letters)) .orbit-stops {grid-column:1/-1}
-  #app .shell .main .daily-scenes :is(.desk-letters button,.orbit-stops a,.orbit-stops button) {
-    position:relative;flex-direction:column;gap:6px;min-height:62px;padding:6px 0;
-    text-decoration:none;font:600 clamp(12px,3.45vw,14px)/1.45 var(--v-text);
-    color:#503470;border-radius:10px;
+  #app .shell .main .daily-scenes .desk-letters::before,
+  #app .shell .main .daily-scenes .desk-letters::after {
+    content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#c794aa80);
   }
-  #app .shell .main .daily-scenes :is(.desk-letters,.orbit-stops) svg {height:21px;width:21px}
-  #app .shell .main .daily-scenes .desk-letters [data-unread]::after {position:absolute;top:6px;left:calc(50% + 12px)}
-  #app .shell .main .daily-scenes .orbit-stops :is(button,a):is(:hover,:focus-visible) {background:#7646b20e}
+  #app .shell .main .daily-scenes .desk-letters::after {scale:-1 1}
+  #app .shell .main .daily-scenes .desk-letters button {font-size:13px;color:#5d4672;gap:6px}
   #app .shell .study-desk :is(.daily-planner,.study-notebook) {padding:14px 4px}
   #app .shell .daily-scenes .christmas-card {margin-top:6px;padding-inline:8px}
 }
@@ -350,14 +418,50 @@ html[data-valley=lynn] #app .shell .main .learning-focus .focus-actions .btn.sec
   #app .shell .main .learning-focus .focus-context {font-size:13px}
   #app .shell .main .study-desk .learning-focus .focus-actions .btn {font-size:14px;padding-inline:9px}
 }
-@media(max-height:480px) and (min-width:540px) and (orientation:landscape){
+@media(max-height:480px) and (min-width:480px) and (orientation:landscape){
   #app .shell[data-space-view=today] {--rise:208px;--orbit-size:152px}
-  #app .shell .main .daily-scenes .learning-focus {display:flex;grid-area:1/1;gap:10px;padding-block:7px}
+  #app .shell .main .daily-scenes .learning-focus {display:flex;gap:10px;padding-block:7px}
+  @media(max-width:740px) {
+    #app .shell .main .daily-scenes .learning-focus {grid-area:1/1/2/4}
+    #app .shell .main .learning-focus .focus-progress {width:92%}
+  }
   #app .shell .main .learning-focus .focus-actions {display:flex;grid-area:auto}
   #app .shell .main .learning-focus #learning-title {font-size:24px;margin:6px 0}
   #app .shell .main .learning-focus .focus-label {display:none}
   #app .shell .main .daily-scenes .focus-copy {width:100%}
   #app .shell .main .daily-scenes .orbit-sky {height:200px}
+  /* At phone height there are two rows of navigation and a fixed footer.
+     Keep the count and the remaining words on one line when they fit. */
+  @media(max-width:800px) {
+    #app .shell[data-space-view=today] {--rise:clamp(146px,100svh - 177px,206px);--orbit-size:calc(var(--rise) - 52px)}
+    #app .shell[data-space-view=today] .sidebar {min-height:52px;padding-block:4px}
+    body:has(.shell[data-space-view=today]) :is(.message-pill,.sync-pill) {top:max(4px,env(safe-area-inset-top))}
+    #app .shell .main[data-view=today] {padding-top:4px}
+    #app .shell .main[data-view=today]>.view-picker {margin-bottom:4px}
+    #app .shell .main .daily-scenes .learning-focus {gap:10px;padding-block:4px}
+    #app .shell .main .daily-scenes .orbit-sky {height:var(--rise);margin-top:0}
+    #app .shell .main .learning-focus #learning-title {font-size:22px;margin:0 0 2px}
+    #app .shell .learning-focus .title-code {display:inline;font-size:17px}
+    #app .shell .main .learning-focus .focus-context {max-width:none;font-size:14px;line-height:1.4}
+    #app .shell .main .learning-focus .focus-progress {display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+    #app .shell .main .focus-progress .focus-progress-label {gap:8px}
+    #app .shell .main .focus-progress-label strong {font-size:18px}
+    #app .shell .main .focus-progress small {font-size:13px;margin-left:auto}
+    #app .shell .main .focus-rail {flex-basis:100%;order:1}
+    #app .shell .main .study-desk .learning-focus .focus-actions .btn {min-height:44px;padding:8px;font-size:14px}
+    /* A resumable session can coexist with due words and listening. */
+    #app .shell .main .learning-focus .focus-actions:has(>:nth-child(3)) {gap:4px}
+    html[data-valley=lynn] #app .shell .main .learning-focus .focus-actions:has(>:nth-child(3)) .btn {
+      padding-inline:6px;letter-spacing:0;
+    }
+    #app .shell .main .learning-focus .focus-actions:has(>:nth-child(3)) .btn::before,
+    #app .shell .main .learning-focus .focus-actions:has(>:nth-child(3)) .btn::after {display:none}
+    @media(max-width:740px){
+      #app .shell .study-desk .daily-scenes:has(.focus-actions>:nth-child(3)) {
+        grid-template-columns:repeat(3,minmax(0,1fr)) repeat(2,14%);
+      }
+    }
+  }
 }
 
 /* Care • two real meters share a horizon with a single, tappable universe. */
@@ -393,8 +497,11 @@ html[data-valley] body #care-app .care-page[data-view=overview] .care-content>.p
 #care-app .care-content .presence-copy .season-note {font-size:15px;color:#784565;margin-bottom:9px}
 #care-app .care-content .presence-copy h1 {font:740 clamp(30px,3.35vw,50px)/1.28 var(--v-text);color:var(--orbit-ink);letter-spacing:.002em}
 #care-app .care-content .presence-copy p {color:var(--orbit-quiet);text-shadow:none;font-size:16px;max-width:96%}
-#care-app .care-content .presence-copy .last-seen {
-  color:var(--orbit-quiet);padding:0;border:none;background:none;line-height:1.55;
+#care-app .care-page[data-view=overview] .presence-actions .last-seen {
+  color:var(--orbit-quiet);text-shadow:none;line-height:1.55;
+}
+#care-app .care-page[data-view=overview] .presence-actions .presence-write:focus-visible {
+  outline:3px solid #66358b;outline-offset:4px;
 }
 html[data-valley=care] body #care-app .care-page .care-content .presence-card .presence-write {
   display:inline-flex;align-items:center;justify-content:center;gap:12px;
@@ -418,9 +525,18 @@ html[data-valley=care] #care-app .care-page .care-content .dual-study-rings .por
 #care-app .care-page[data-view=overview] .orbit-sky {
   grid-area:1/2/3/3;min-height:calc(var(--orbit-size) + 58px);align-self:stretch;
 }
-#care-app .care-page[data-view=overview] .care-content:not(:has(.dual-study-rings)) .presence-card {grid-row:1/3}
+/* The original single-goal payload still owns the second row. Keep the
+   goal form below the map even before the two separate tracks arrive. */
+html[data-valley] body #care-app .care-page[data-view=overview] .care-content:not(:has(.dual-study-rings))>.presence-card {grid-row:1/3}
+#care-app .care-page[data-view=overview] .presence-card .today-ring {
+  background:#fffcf9a8;box-shadow:0 6px 20px -12px #6542a2;
+}
+#care-app .today-ring .ring-copy :is(strong,span) {color:var(--orbit-ink)}
+#care-app .today-ring .ring-copy :is(small,em) {color:var(--orbit-action)}
+#care-app .today-ring .ring-track {stroke:#e9dff3}
+#care-app .today-ring .ring-progress {stroke:#8149bd}
 #care-app .care-page[data-view=overview] .care-portals .orbit-stops {
-  grid-area:3/2;justify-content:space-evenly;gap:6px;
+  grid-area:1/2/4/3;
 }
 #care-app .care-page[data-view=overview] .care-content .care-portals .words-entry {
   grid-area:3/1;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:flex-start;
@@ -467,7 +583,6 @@ html[data-valley=care] #care-app .care-page .care-content .dual-study-rings .por
     font-size:14px;min-height:44px;padding:8px 16px;margin-top:4px;
   }
   #care-app .care-page[data-view=overview] .care-portals .orbit-sky {grid-area:1/2;align-self:center;min-height:calc(var(--orbit-size) + 60px)}
-  #care-app .orbit-sky nest-orbit {top:39%}
   #care-app .care-page[data-view=overview] .care-content>.dual-study-rings {grid-area:2/1/3/-1;padding:10px 0 16px;justify-self:center}
   html[data-valley=care] #care-app .care-page .care-content .dual-study-rings .port-ring {gap:8px;justify-content:center}
   #care-app .care-content .port-ring .track-meter {width:clamp(58px,18vw,80px)}
@@ -476,10 +591,11 @@ html[data-valley=care] #care-app .care-page .care-content .dual-study-rings .por
   #care-app .care-content .port-ring h3 {font-size:14px}
   #care-app .care-content .port-ring small {font-size:12px}
   #care-app .care-page[data-view=overview] .care-content .care-portals .words-entry {
-    grid-area:3/1/4/-1;border-top:1px solid var(--orbit-thread);padding:14px 0 0;
+    grid-area:4/1/5/-1;border-top:1px solid var(--orbit-thread);padding:14px 0 0;
   }
   #care-app .care-page[data-view=overview] .words-entry .words-entry-copy strong {font-size:17px}
-  #care-app .care-page[data-view=overview] .care-portals .orbit-stops {grid-area:4/1/5/-1}
+  #care-app .care-page[data-view=overview] .care-portals .orbit-stops {grid-area:3/1/4/-1}
+  #care-app .care-page[data-view=overview] .care-content>.dual-study-rings {padding-bottom:9px}
   #care-app .care-page[data-view=overview] .care-content .care-word-goal {padding-top:16px}
   #care-app .care-word-goal>div:first-child {
     display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;
@@ -491,6 +607,18 @@ html[data-valley=care] #care-app .care-page .care-content .dual-study-rings .por
   #care-app .care-content .presence-copy h1 {font-size:20px}
   #care-app .care-content .port-ring .track-meter {width:56px}
   #care-app .care-content .port-ring .track-meter>span {font-size:13px}
+}
+
+@media(min-width:480px) and (max-height:480px) and (orientation:landscape){
+  html[data-valley] body #care-app .care-page[data-view=overview] .care-content>.presence-card {
+    min-height:0;padding:10px 0;align-content:start;
+  }
+  #care-app .care-page[data-view=overview] .presence-copy .season-note {font-size:13px;margin-bottom:3px}
+  #care-app .care-page[data-view=overview] .presence-copy h1 {font-size:24px;margin:4px 0}
+  #care-app .care-page[data-view=overview] .presence-copy .presence-actions {margin-top:6px;gap:5px 10px}
+  @media(max-width:740px){
+    #care-app .care-page[data-view=overview] {--orbit-size:clamp(115px,100svh - 190px,161px)}
+  }
 }
 
 /* The listening route uses a cooler feel, with the choice list on the same surface. */

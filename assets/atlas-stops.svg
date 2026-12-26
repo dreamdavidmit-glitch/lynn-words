@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="100" viewBox="0 0 400 100" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <title>小窝、山间照片、羽毛笔与两封信</title>
+  <defs>
+    <linearGradient id="wood" x2=".32" y2="1"><stop stop-color="#fcbb82"/><stop offset=".7" stop-color="#be6676"/><stop offset="1" stop-color="#794578"/></linearGradient>
+    <linearGradient id="roof" x1=".2" x2=".5" y2="1"><stop stop-color="#b095ed"/><stop offset=".62" stop-color="#7860bb"/><stop offset="1" stop-color="#423273"/></linearGradient>
+    <linearGradient id="fir" x1="0" x2="1" y2=".3"><stop stop-color="#8bbdb7"/><stop offset=".5" stop-color="#498596"/><stop offset="1" stop-color="#494b87"/></linearGradient>
+    <linearGradient id="sky" x2=".14" y2="1"><stop stop-color="#7161c5"/><stop offset=".46" stop-color="#e398bb"/><stop offset="1" stop-color="#ffdd9b"/></linearGradient>
+    <linearGradient id="paper" x2=".8" y2="1"><stop stop-color="white"/><stop offset=".43" stop-color="#fff9e2"/><stop offset="1" stop-color="#efc19e"/></linearGradient>
+    <linearGradient id="ice" x2="1" y2=".2"><stop stop-color="#7666cb"/><stop offset=".17" stop-color="#cba9ee"/><stop offset=".32" stop-color="#fffdfa"/><stop offset=".49" stop-color="#e4e7ff"/><stop offset=".84" stop-color="#b8b4fa"/><stop offset="1" stop-color="#73539b"/></linearGradient>
+    <linearGradient id="gold" x2="1" y2="0"><stop stop-color="#995373"/><stop offset=".2" stop-color="#f2a34d"/><stop offset=".36" stop-color="#fffbbb"/><stop offset=".68" stop-color="#ffcb82"/><stop offset="1" stop-color="#b16065"/></linearGradient>
+    <linearGradient id="quill" x2=".85" y2=".15"><stop stop-color="#49388b"/><stop offset=".48" stop-color="#9667dc"/><stop offset="1" stop-color="#f69fba"/></linearGradient>
+    <radialGradient id="lit"><stop stop-color="#fffee3"/><stop offset=".65" stop-color="#ffed95"/><stop offset="1" stop-color="#ffac55"/></radialGradient>
+    <g id="pine" stroke="#455582" stroke-width="1.4">
+      <path d="M0 0v10" stroke-width="4"/>
+      <path d="M0-37-9-19l3-1-7 12 5-1-8 12Q0 8 16 3L8-9l5 1-7-12 3 1Z" fill="url(#fir)"/>
+      <path d="m0-32-6 10 6-2m-4 9-5 5 9-3m-6 9-5 6 11-3" stroke="#c1e1d1" fill="#9fc8bf"/>
+    </g>
+    <path id="glint" d="M0-9Q1-1 6 0Q1 1 0 9Q-1 1-6 0Q-1-1 0-9Z" stroke="#ab5e51" stroke-width=".8" fill="#fff4a8"/>
+  </defs>
+  <!-- A lamp-lit gable on a little island. -->
+  <g stroke="#593665" stroke-width="2">
+    <path d="M6 70Q48 57 93 67L75 84 47 94 18 84Z" fill="url(#roof)"/>
+    <path d="m21 76 23 14-8-14m12 15 6-14 17 2Z" fill="#402b68" stroke="none"/>
+    <path d="M6 70Q35 52 93 67Q96 74 54 81Q15 80 6 70Z" fill="#edd4e8"/>
+    <use href="#pine" transform="translate(79 57) scale(.97)"/>
+    <path d="M55 34V15h10v24" fill="url(#wood)"/>
+    <path d="M54 13h12v5H54z" fill="#ffcf92"/>
+    <path d="m26 49 18-23 33 12v29L47 75l-21-6Z" fill="url(#wood)"/>
+    <path d="m47 75 30-8V47l-30 3Z" fill="#773f73"/>
+    <path d="m16 50 19-31 32 6 20 25-40 6-12-22-14 19Z" fill="url(#roof)"/>
+    <path d="m18 50 17-28 16 30M35 22l31 5 16 21" stroke="#ffcd94" stroke-width="3"/>
+    <path d="m43 29 21 2m-18 6 23-1m-18 9 23-2" stroke="#ccb3fb" stroke-width="1.6"/>
+    <path d="M31 70V54a6 6 0 0 1 12 0v18Z" fill="#523463"/>
+    <g fill="url(#lit)">
+      <circle cx="36" cy="43" r="3.8"/>
+      <path d="m53 57 18-3v11l-18 4Z"/>
+      <path d="M34 54h6v8h-6z" stroke="none"/>
+    </g>
+    <path d="m53 63 18-4M62 57v10" stroke="#a65b55" stroke-width="1.3"/>
+    <use href="#pine" transform="translate(19 66) scale(.74)"/>
+    <path d="m30 72 12 3m-8 0 11 3" stroke="#fff3d2"/>
+    <use href="#glint" x="79" y="17"/>
+  </g>
+  <!-- Two instant photographs of the same valley. -->
+  <g transform="translate(100)" stroke="#6c4477" stroke-width="1.9">
+    <g transform="rotate(-17 43 52)">
+      <rect x="14" y="13" width="59" height="70" rx="5" fill="#ab81c7"/>
+      <rect x="14" y="10" width="59" height="70" rx="5" fill="url(#paper)"/>
+      <path d="M20 17h47v48H20Z" fill="url(#roof)"/>
+      <path d="M22 57 41 32l22 27" fill="#322d71" stroke="none"/>
+      <circle cx="32" cy="28" r="4" fill="#ffdb90" stroke="none"/>
+    </g>
+    <g transform="rotate(10 57 54)">
+      <rect x="26" y="21" width="60" height="70" rx="4" fill="#af8bb7"/>
+      <rect x="26" y="18" width="60" height="70" rx="4" fill="url(#paper)"/>
+      <rect x="32" y="24" width="48" height="48" rx="1" fill="url(#sky)" stroke="#925991" stroke-width="1"/>
+      <g stroke="none">
+        <circle cx="64" cy="39" r="8" fill="#fff6ba"/>
+        <path d="m32 51 15-15 17 22 8-13 8 9v18H32Z" fill="#794a9a"/>
+        <path d="m38 45 9-9 8 11-7-5-3 2-1-2Z" fill="#ffe9db"/>
+        <path d="M32 48q20 18 48 9v15H32Z" fill="#514286"/>
+        <path d="M32 60q18 7 48 0v12H32Z" fill="#9bbbbd"/>
+        <path d="M68 61q8-15 7-22l5 16v17H62Z" fill="#433770"/>
+      </g>
+      <path d="M42 65h15m-10 3h6" stroke="#fff2ca" stroke-width="1.6"/>
+      <path d="M56 17q7-10 15-1t-5 12" stroke="#ad6169" stroke-width="4"/>
+      <path d="M56 16q7-10 15-1t-5 12" stroke="#ffd897" stroke-width="2.5"/>
+      <path d="M56 82q-10-5-6-8 3-2 6 2 3-4 6-2 4 3-6 8Z" fill="#e8879d" stroke="none"/>
+    </g>
+    <use href="#glint" transform="translate(15 48) scale(.84)"/>
+  </g>
+  <!-- The nib lands at the crease of the book. -->
+  <g transform="translate(200)" stroke="#5c3a7e" stroke-width="2.1">
+    <path d="m5 46 37-3 44-5 7 39-38 11-8 1-39-8Z" fill="url(#roof)"/>
+    <path d="m9 43 39 2 35-6 7 34-36 11h-8L11 78Z" fill="url(#paper)"/>
+    <path d="M12 38q20-4 35 7l4 36Q35 70 14 73Z" fill="url(#paper)"/>
+    <path d="M47 45Q60 35 82 35l5 35Q66 70 51 81Z" fill="#fff9e3"/>
+    <path d="M49 48q5-8 24-10-13 7-21 37Z" fill="#e8b6b2" stroke="none"/>
+    <path d="M21 49q13-2 19 3M22 56q13-1 19 3M23 63q8-1 13 1m24 3q8-5 19-5" stroke="#bd8d9a" stroke-width="1.6"/>
+    <path d="m30 75 2 17 6-5 5 2-3-11Z" fill="#d572a1" stroke-width="1.5"/>
+    <path d="M47 60Q40 47 49 34l2 5 2-12q10-13 38-20-3 21-12 28l-9 1 5 3q-8 13-17 12Z" fill="url(#quill)"/>
+    <path d="M46 62Q60 33 87 12M56 46l1-14m10 1 9-4" stroke="#ffd8b2" stroke-width="2.3"/>
+    <path d="m43 68 3-12 6 3Z" fill="url(#gold)" stroke-width="1.4"/>
+    <use href="#glint" x="28" y="22"/>
+    <use href="#glint" transform="translate(39 13) scale(.52)"/>
+  </g>
+  <!-- A glass capsule with a lavender letter and a blue letter. No state implied. -->
+  <g transform="translate(300)" stroke="#644088" stroke-width="2">
+    <g transform="rotate(31 50 50)">
+      <rect x="27" y="5" width="46" height="90" rx="23" fill="url(#ice)"/>
+      <rect x="30" y="9" width="40" height="82" rx="20" stroke="#fffaed" opacity=".87"/>
+      <rect x="32" y="12" width="36" height="76" rx="18" fill="url(#sky)" opacity=".56" stroke="none"/>
+      <g transform="rotate(-15 49 33)" stroke="#6451aa" stroke-width="1.5">
+        <rect x="35" y="23" width="28" height="20" rx="2.5" fill="#b3e7fa"/>
+        <path d="M35 25 49 36 63 25" fill="#e4faff"/>
+      </g>
+      <g transform="rotate(11 50 66)" stroke-width="1.5">
+        <rect x="36" y="56" width="28" height="20" rx="2.5" fill="#d4b1fd"/>
+        <path d="M36 58 50 69 64 58" fill="#f5e7ff"/>
+      </g>
+      <path d="M35 29Q34 16 46 13M34 59v12" stroke="white" stroke-width="4.5" opacity=".92"/>
+      <path d="M65 24v13m-2 43 3-8" stroke="#fff4c8" stroke-width="2"/>
+      <path d="M25 43q25 5 50 0v11q-25 5-50 0Z" fill="url(#gold)" stroke="#854b72"/>
+      <path d="M29 46q24 4 42 0" stroke="#fff7c4"/>
+      <circle cx="51" cy="51" r="8" fill="#8d509f" stroke="#ffdf97" stroke-width="2.5"/>
+      <use href="#glint" transform="translate(51 51) rotate(-31) scale(.67)"/>
+    </g>
+    <use href="#glint" x="23" y="23"/>
+    <use href="#glint" transform="translate(80 72) scale(.81)"/>
+  </g>
+</svg>
