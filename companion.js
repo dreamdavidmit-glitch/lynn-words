@@ -239,7 +239,7 @@
     // One compressed request on the critical path; modules remain a fallback.
     const bundled = () => localAssets.then(() => new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'room3d.bundle.js?v=oneMoon1';
+      script.src = 'room3d.bundle.js?v=keepsake1';
       script.async = true;
       script.dataset.room3dEngine = 'true';
       script.onload = () => root.LynnRoom3D ? resolve(root.LynnRoom3D) : reject(new Error('3D engine did not initialize'));

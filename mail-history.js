@@ -5,7 +5,7 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
   const rows = new Map(), boundaries = new Set(), nodes = new Map();
   let sequence = 0, cursor = 0, box, list, bar, resize, pending = 0, dirty = true;
   let latest = [], tail = true, unseen = 0, lastDay = '', failure = false, photos = 0;
-  let jumpVersion=0;
+  let jumpVersion=0, finder;
   const time = new Intl.DateTimeFormat('zh-CN', {hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const date = new Intl.DateTimeFormat('zh-CN', {year:'numeric',month:'long',day:'numeric'});
   const valid = id => Number.isSafeInteger(id) && id > 0;
@@ -49,6 +49,7 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
   }
 
   function sent(message) {
+    finder?.close(false);
     if (valid(message?.id)) {
       if (!rows.has(message.id) && !rows.has(message.id-1) && message.id>1) boundaries.add(message.id);
       rows.set(message.id,message);
@@ -77,9 +78,129 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
     return el;
   }
 
+  // Search only the letters already in this signed-in view. Nothing goes into the
+  // URL, storage or network. Loading another page uses the existing ID cursor.
+  function makeFinder(trigger) {
+    const panel=part('div','mail-finder','');
+    panel.hidden=true;
+    panel.setAttribute('role','search');
+    panel.innerHTML=`<div class="mail-find-row">
+      <input type="text" placeholder="查找留言" aria-label="查找已载入的留言" enterkeyhint="search" inputmode="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button type="button" data-find-older aria-label="上一个匹配，更早" title="更早 · Enter"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m4 13 6-6 6 6"/></svg></button>
+      <button type="button" data-find-newer aria-label="下一个匹配，更新" title="更新 · Shift + Enter"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m4 7 6 6 6-6"/></svg></button>
+      <button type="button" data-find-close aria-label="退出查找" title="退出查找 · Esc"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m5 5 10 10m0-10L5 15"/></svg></button>
+    </div><div class="mail-find-meta"><span role="status"></span><button type="button" data-find-more></button></div>`;
+    box.insertBefore(panel,list);
+    const input=panel.querySelector('input'), meta=panel.querySelector('[role=status]');
+    const older=panel.querySelector('[data-find-older]'), newer=panel.querySelector('[data-find-newer]');
+    const more=panel.querySelector('[data-find-more]');
+    let matches=[], index=-1, marked, needle='';
+    function unmark() {
+      if(!marked)return;
+      marked.removeAttribute('aria-current');
+      const text=marked.querySelector('p');
+      if(text.querySelector('mark'))text.textContent=text.textContent;
+      marked=null;
+    }
+    function status(){
+      if(panel.hidden)return;
+      const note=!needle?'':matches.length?`${index+1} / ${matches.length} · `:'未找到 · ';
+      const label=failure?'较早留言加载失败':note+`已载入 ${rows.size} 条`;
+      if(meta.textContent!==label)meta.textContent=label;
+      more.hidden=!boundaries.size;
+      more.setAttribute('aria-disabled',String(!!pending));
+      const title=pending?'正在加载…':failure?'重新加载':'再找更早';
+      if(more.textContent!==title)more.textContent=title;
+      older.disabled=newer.disabled=matches.length<2;
+    }
+    function point(scroll){
+      const node=nodes.get(matches[index]);
+      if(node!==marked){
+        unmark();
+        if(node){
+          marked=node;node.setAttribute('aria-current','true');
+          const p=node.querySelector('p'), text=p.textContent, lower=text.toLowerCase(), at=lower.indexOf(needle);
+          if(at>=0&&lower.length===text.length){
+            const end=at+needle.length;
+            p.replaceChildren(text.slice(0,at),part('mark','',text.slice(at,end)),text.slice(end));
+          }
+        }
+      }
+      status();
+      if(scroll&&node){
+        jumpVersion++;
+        tail=false;
+        const item=(node.querySelector('mark')||node).getBoundingClientRect();
+        list.scrollTop+=item.top-list.getBoundingClientRect().top-(list.clientHeight-item.height)/2;
+      }
+    }
+    function scan(explicit=false){
+      if(panel.hidden)return;
+      const prev=matches[index];
+      if(explicit){
+        const next=input.value.trim().toLowerCase();
+        if(next!==needle)unmark();
+        needle=next;
+      }
+      matches=[];
+      if(needle){
+        for(const row of rows.values())if(row.body?.toLowerCase().includes(needle))matches.push(row.id);
+        matches.sort((a,b)=>b-a);
+      }
+      index=matches.length?Math.max(0,explicit?0:matches.indexOf(prev)):-1;
+      point(explicit||!prev);
+    }
+    function step(delta){
+      if(matches.length<2)return;
+      index=(index+delta+matches.length)%matches.length;
+      point(true);
+    }
+    function close(focus){
+      if(panel.hidden)return;
+      unmark();input.value=needle='';matches=[];index=-1;
+      panel.hidden=true;bar.hidden=!rows.size;
+      tail=!unseen && list.scrollHeight-list.scrollTop-list.clientHeight<32;
+      labelBar();
+      if(focus)trigger.focus({preventScroll:true});
+    }
+    trigger.onclick=()=>{
+      bar.hidden=true;panel.hidden=false;
+      status();input.focus();
+    };
+    older.onclick=()=>step(1);
+    newer.onclick=()=>step(-1);
+    panel.querySelector('[data-find-close]').onclick=()=>close(true);
+    input.oninput=e=>{if(!e.isComposing)scan(true);};
+    input.oncompositionend=()=>scan(true);
+    panel.onkeydown=e=>{
+      if(e.isComposing||e.keyCode===229)return;
+      if(e.key==='Escape'){e.stopPropagation();e.preventDefault();close(true);}
+      if(e.key==='Enter'&&e.target===input){
+        e.preventDefault();e.stopPropagation();
+        if(matchMedia('(pointer:coarse)').matches){input.blur();point(true);}
+        else step(e.shiftKey?-1:1);
+      }
+    };
+    more.onclick=async()=>{
+      if(pending||!boundaries.size)return;
+      const before=Math.max(...boundaries), was=needle, current=matches[index];
+      const loaded=await previous(before);
+      if(!panel.isConnected||panel.hidden||failure||was!==needle)return;
+      if(!loaded)return;
+      if(more.hidden&&document.activeElement===document.body)input.focus({preventScroll:true});
+      if(current!=null&&current!==matches[index])return;
+      const added=new Set(loaded.map(item=>item.id));
+      const found=matches.findIndex(id=>added.has(id));
+      if(found!==-1){index=found;point(true);}
+      else if(needle&&matches.length)point(true);
+    };
+    return {panel,input,status,scan,close,get filtering(){return !!needle;}};
+  }
+
   function labelBar() {
     if (!box) return;
-    bar.hidden=!rows.size;
+    finder.status();
+    bar.hidden=!rows.size||!finder.panel.hidden;
     const back=bar.querySelector('[data-mail-back]'), jump=bar.querySelector('[data-mail-latest]');
     const label = pending ? '正在翻找…' : failure ? '重试加载' : boundaries.size ? '更早留言' : '最早一条';
     if (back.textContent!==label) back.textContent=label;
@@ -87,6 +208,7 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
     const count=bar.querySelector('[role=status]');
     const hint=failure?'暂未载入':rows.size+' 条已载入';
     if (hint!==count.textContent) count.textContent=hint;
+    count.closest('button').title='查找留言 · '+hint;
     const next = unseen ? (unseen>99?'99+':unseen)+' 条新留言' : '最新';
     if (jump.textContent!==next) jump.textContent=next;
     jump.classList.toggle('has-new',!!unseen);
@@ -154,6 +276,7 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
       if (tail) list.scrollTop=list.scrollHeight;
       else list.scrollTop=oldHeight?oldTop:0;
     }
+    finder.scan();
     labelBar();
   }
 
@@ -177,10 +300,12 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
       // always wins over a slower history request.
       if (position!==jumpVersion) {paint();return;}
       tail=false;paint();
+      if(finder.filtering)return page.messages||[];
       if (target?.isConnected && list.clientHeight) {
         const now=target.getBoundingClientRect().top-list.getBoundingClientRect().top;
         list.scrollTop+=now-(atStart?offset:list.clientHeight*.62);
       }
+      return page.messages||[];
     } catch (_) {
       if (current===sequence) failure=true;
     } finally {
@@ -211,7 +336,13 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
         return;
       }
       panel.style.setProperty('--mail-inset',inset>95 ? inset+'px' : '0px');
-      if (zoomed || document.activeElement!==field || !field.isConnected) return;
+      if(zoomed||!field.isConnected)return;
+      if(document.activeElement===finder.input){
+        const rect=finder.panel.getBoundingClientRect();
+        if(rect.top<top+12||rect.bottom>top+height-96)window.scrollBy({top:rect.top-top-16,behavior:'instant'});
+        return;
+      }
+      if(document.activeElement!==field)return;
       const form=field.form, rect=form.getBoundingClientRect();
       // Leave room for Care's fixed bottom navigation on small layouts.
       const edge=innerWidth<=960 ? 80 : 16;
@@ -221,6 +352,7 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
     };
     const queue=()=>{if (!frame) frame=requestAnimationFrame(update);};
     field.addEventListener('focus',queue);
+    finder.input.addEventListener('focus',queue);
     window.addEventListener('resize',queue);
     vv?.addEventListener('resize',queue);
     if (modal) vv?.addEventListener('scroll',queue);
@@ -228,6 +360,7 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
     return ()=>{
       cancelAnimationFrame(frame);
       field.removeEventListener('focus',queue);
+      finder.input.removeEventListener('focus',queue);
       window.removeEventListener('resize',queue);
       vv?.removeEventListener('resize',queue);
       vv?.removeEventListener('scroll',queue);
@@ -243,8 +376,14 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
       list=box.querySelector('.message-thread,.owner-chat-thread');
       list.tabIndex=0;list.setAttribute('role','region');list.setAttribute('aria-label','聊天记录');
       bar=part('div','mail-toolbar','');
-      bar.innerHTML='<button type="button" data-mail-back></button><span role="status"></span><button type="button" data-mail-latest></button>';
+      bar.innerHTML=`<button type="button" data-mail-back></button>
+        <button type="button" data-mail-find aria-label="查找留言">
+          <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.8"/><path d="m13 13 5 5"/></svg>
+          查找<span role="status"></span>
+        </button>
+        <button type="button" data-mail-latest></button>`;
       box.prepend(bar);
+      finder=makeFinder(bar.querySelector('[data-mail-find]'));
       bar.querySelector('[data-mail-back]').onclick=()=>previous(Math.max(0,...boundaries));
       bar.querySelector('[data-mail-latest]').onclick=end;
       list.onclick=e=>{
@@ -253,7 +392,7 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
       };
       list.onscroll=()=>{
         if (!list?.clientHeight) return;
-        tail=list.scrollHeight-list.scrollTop-list.clientHeight<32;
+        tail=!finder.filtering && list.scrollHeight-list.scrollTop-list.clientHeight<32;
         if (tail && unseen) {unseen=0;labelBar();}
       };
       resize=new ResizeObserver(()=>{if(tail && list?.clientHeight) list.scrollTop=list.scrollHeight;});
@@ -268,6 +407,7 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
   function detach() {
     sequence++;resize?.disconnect();stopFitting?.();stopFitting=null;
     if (box) {
+      finder.panel.remove();finder=null;
       bar.remove();list.onscroll=list.onclick=null;list.replaceChildren();
     }
     box=list=bar=null;nodes.clear();

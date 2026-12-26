@@ -5,7 +5,7 @@
   let unread = 0, hasLoaded = false;
   let busy = false;
   let error = '';
-  let opened = false;
+  let opened = false, returnTo;
   let generation = 0;
   let sendError = '';
   let poll, loading=false, queuedRead=false;
@@ -75,7 +75,9 @@
     mail.detach();
     document.querySelector('.message-modal')?.remove();
     document.body.classList.remove('message-open');
-    document.querySelector('.message-pill')?.focus({preventScroll:true});
+    const origin=returnTo?.isConnected && returnTo.getClientRects().length ? returnTo : document.querySelector('.message-pill');
+    returnTo=null;
+    origin?.focus({preventScroll:true});
     window.dispatchEvent(new Event('lynn-mailbox-visibility'));
     planPoll();
   }
@@ -108,8 +110,9 @@
     }
   }
 
-  async function open() {
+  async function open(source) {
     if (!connected()) { window.LynnSync?.open?.(); return; }
+    if(!opened)returnTo=source;
     rememberOpen(true);
     opened = true; error = ''; renderModal();
     await load(true);
@@ -117,8 +120,9 @@
 
   document.addEventListener('click', event => {
     if (event.target.classList.contains('message-modal')) { close(); return; }
-    const action = event.target.closest('[data-message-action]')?.dataset.messageAction;
-    if (action === 'open') open();
+    const source = event.target.closest('[data-message-action]');
+    const action = source?.dataset.messageAction;
+    if (action === 'open') open(source);
     else if (action === 'close') close();
   });
 
@@ -126,7 +130,8 @@
     if (!opened || event.isComposing || event.keyCode === 229) return;
     if (event.key === 'Escape') { event.preventDefault(); close(); return; }
     if (event.key !== 'Tab') return;
-    const stops = [...document.querySelectorAll('.message-modal button:not(:disabled),.message-modal textarea')];
+    const stops = [...document.querySelectorAll('.message-modal :is(button,input,textarea,[tabindex="0"]):not(:disabled)')]
+      .filter(node=>node.getClientRects().length);
     const first = stops[0], last = stops[stops.length - 1];
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }

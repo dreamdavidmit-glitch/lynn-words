@@ -476,10 +476,11 @@
   function planPicker() {
     return `<section class="hero">
       <div class="hero-main">
-        ${chip('听力复习大循环表', 'on-accent')}
-        <h2 class="hero-title">选一个复习计划</h2>
-        <p class="hero-meta">书中给出三张大循环表：60 天（每天一个答案词单元）、30 天（每天两个）、15 天（考前突击，只背答案词）。每天的单元会自动排好。</p>
-        <div class="actions">${btn('30 天', 'plan-start', 'data-days="30"')}${btn('60 天', 'plan-start', 'data-days="60"', 'on-accent-ghost')}${btn('15 天突击', 'plan-start', 'data-days="15"', 'on-accent-ghost')}${btn('不跟计划', 'plan-start', 'data-days="0"', 'on-accent-ghost')}</div>
+        ${chip('听力复习计划', 'on-accent')}
+        <h2 class="hero-title">选一个适合你的节奏</h2>
+        <p class="hero-meta">选好天数，每天的听写和复习就排好了。也可以自己挑单元。</p>
+        <div class="actions plan-choices">${[[30,'30 天','稳步巩固'],[60,'60 天','慢慢积累'],[15,'15 天突击','考前集中练'],[0,'不跟计划','自由选单元']]
+          .map(([days, title, tip]) => btn(`<b>${title}</b><small>${tip}</small>`, 'plan-start', `data-days="${days}"`, days === 30 ? 'primary' : 'on-accent-ghost')).join('')}</div>
       </div>
       <div class="hero-ring big-icon">${icon('calendar')}</div>
     </section>`;
@@ -550,14 +551,88 @@
   }
 
   // ---- Lists ----------------------------------------------------------------------------
+  // The catalog has already been fetched through the signed-in gateway. Search is
+  // transient: no extra requests, word records, or writes to the practice queue.
+  function bindUnitLookup(units) {
+    const box = app.querySelector('.unit-lookup');
+    if (!box || box.dataset.ready) return;
+    box.dataset.ready = '1';
+    const input = box.querySelector('input'), clear = box.querySelector('[data-clear]');
+    const note = box.querySelector('[role="status"]'), rows = box.querySelector('.unit-hits');
+    const catalog = app.querySelector('.unit-catalog'), nav = box.querySelector('.unit-pages');
+    const prev = nav.querySelector('[data-step="-1"]'), next = nav.querySelector('[data-step="1"]');
+    const norm = s => s.normalize('NFKC').toLowerCase().replace(/[‘’]/g, "'").trim().replace(/\s+/g, ' ');
+    const pageSize = 8;
+    let index, hits = [], offset = 0;
+    function draw() {
+      const total = hits.length, end = Math.min(total, offset + pageSize);
+      note.textContent = total ? (total <= pageSize ? `找到 ${total} 条` : `第 ${offset + 1}–${end} 条 · 共 ${total} 条`) : '没找到这个词，试试短一点的拼写或中文。';
+      rows.innerHTML = hits.slice(offset, end).map(({w, group}) => `<article class="unit-hit">
+        <div><strong lang="en">${esc(w.word)}</strong> ${phonetic(w)}
+          <p>${w.pos ? `<small>${esc(w.pos)}</small> ` : ''}${esc(w.meaning)}</p></div>
+        <div class="unit-tools">
+          <button type="button" data-action="speak" data-id="${esc(w.id)}" aria-label="播放 ${esc(w.word)}">${icon('sound')}听音</button>
+          <button type="button" data-action="speak-slow" data-id="${esc(w.id)}" aria-label="慢速播放 ${esc(w.word)}">慢速</button>
+          <button type="button" data-action="open-list" data-list="${esc(w.listKey)}" data-locate="${group}">${esc(w.listKey)} · 第 ${group + 1} 组 ${icon('chevron')}</button>
+        </div></article>`).join('');
+      nav.hidden = total <= pageSize;
+      prev.disabled = offset === 0;
+      next.disabled = end >= total;
+    }
+    function find() {
+      const q = norm(input.value);
+      clear.hidden = !input.value;
+      catalog.hidden = !!q;
+      offset = 0;
+      if (!q) {
+        hits = []; rows.replaceChildren(); nav.hidden = true;
+        note.textContent = '可以直接试听，不计入练习进度。';
+        return;
+      }
+      index ||= units.flatMap(l => l.words.map((w, i) => ({
+        w, group: Math.floor(i / 10), forms: [w.word, ...(w.alts || [])].map(norm), meaning: norm(w.meaning)
+      })));
+      const exact = [], prefix = [], rest = [];
+      for (const entry of index) {
+        if (entry.forms.includes(q)) exact.push(entry);
+        else if (entry.forms.some(s => s.startsWith(q))) prefix.push(entry);
+        else if (entry.meaning.includes(q) || entry.forms.some(s => s.includes(q))) rest.push(entry);
+      }
+      hits = exact.concat(prefix, rest);
+      draw();
+    }
+    input.oninput = e => { if (!e.isComposing) find(); };
+    input.oncompositionend = find;
+    clear.onclick = () => { input.value = ''; find(); input.focus(); };
+    input.onkeydown = e => {
+      if (e.isComposing) return;
+      if (e.key === 'Escape' && input.value) { e.preventDefault(); clear.click(); }
+      if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+    };
+    nav.onclick = e => {
+      const button = e.target.closest('[data-step]');
+      if (!button || button.disabled) return;
+      offset += pageSize * Number(button.dataset.step);
+      draw();
+      note.focus({preventScroll:true});
+      note.scrollIntoView({block:'start'});
+    };
+  }
   function listsPage() {
     const t = track(), T = TRACK[t];
     if (t === 'listening' && T.lists.length) {
-      const answers = T.lists.filter(l => !pairList(l)), pairs = T.lists.filter(pairList), info = planInfo();
+      const answers = T.lists.filter(l => !pairList(l)), info = planInfo();
       const todayKeys = new Set(info && info.dayNo <= info.days ? dayTasks(info, Math.max(1, info.dayNo)).map(x => x.key) : []);
-      shell(pageHead(window.ListeningClient.demo?'听力原创样本':'听力词表', `答案词 ${answers.reduce((s, l) => s + l.words.length, 0)} 个，要会拼写。每个单元 10 个一组。`, '听力词汇 · UNITS') +
-        `<section class="section"><div class="section-head"><div><h2>第 2 章 · 听力答案词</h2><p class="muted">听写拼写 + 选择词义 · 英音男声朗读</p></div></div><div class="list-grid">${answers.map(l => listCard(l, todayKeys)).join('')}${inboxCard(t)}</div></section>
-        `);
+      shell(pageHead(window.ListeningClient.demo?'听力原创样本':'听力词表', `${answers.length} 个单元 · ${answers.reduce((s, l) => s + l.words.length, 0)} 个答案词 · 每组最多 10 词`, '听力词汇 · UNITS') +
+        `<section class="unit-lookup" aria-label="查听力词">
+           <div class="unit-field">${icon('search')}<input type="search" id="unit-query" enterkeyhint="search" autocorrect="off" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="搜英文或中文释义" aria-label="查听力词" aria-controls="unit-hits">
+             <button type="button" data-clear hidden aria-label="清空查词">${icon('x')}</button></div>
+           <p class="muted" role="status" tabindex="-1">可以直接试听，不计入练习进度。</p>
+           <div id="unit-hits" class="unit-hits"></div>
+           <div class="unit-pages" hidden><button type="button" data-step="-1">上一页</button><button type="button" data-step="1">下一页</button></div>
+         </section>
+         <section class="section unit-catalog"><div class="section-head"><h2>按单元练习</h2><p class="muted">听写拼写 · 选择词义</p></div><div class="list-grid">${answers.map(l => listCard(l, todayKeys)).join('')}${inboxCard(t)}</div></section>`);
+      bindUnitLookup(answers);
       return;
     }
     const head = pageHead(t === 'reading' ? '30 个 list，一天一个。' : '听力词表', t === 'reading' ? '完整保留原表的分组与顺序。可以自由选择，不会因为漏学一天而跳过。' : '每个 list 分成 10 词一组：先听音记忆，再听写拼写、选择词义。', `${T.title} · LISTS`);
@@ -1221,7 +1296,16 @@
         state.settings.track = k; if (!ui.imp.rows) ui.imp.target = null;
         go(['study', 'detail'].includes(ui.page) ? 'home' : ui.page); return;
       }
-      case 'open-list': if(pairList(listByKey.get(el.dataset.list)))return; go('detail', {list: el.dataset.list}); return;
+      case 'open-list': {
+        if (pairList(listByKey.get(el.dataset.list))) return;
+        go('detail', {list: el.dataset.list});
+        if (el.dataset.locate !== undefined) {
+          const tile = app.querySelectorAll('.group-tile')[Number(el.dataset.locate)];
+          tile?.focus({preventScroll:true});
+          tile?.scrollIntoView({block:'center'});
+        }
+        return;
+      }
       case 'group': startGroup(el.dataset.list, Number(el.dataset.group)); return;
       case 'daily-reading-next': {
         const next = nextReadingGroup();

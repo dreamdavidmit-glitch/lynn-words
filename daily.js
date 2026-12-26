@@ -751,7 +751,7 @@
   let davidLynn,lynnCalendar,scrollToMood=false,davidLoading=false,lastDavidLoad=-Infinity,davidRoute='';
   function davidCard(){
     const box=node('div');box.className='david-home-overview';
-    box.innerHTML='<section class="daily-card david-presence-card" aria-label="David 的在线状态" data-david-presence="loading"><div class="david-presence-copy"><span class="david-presence-kicker"><i aria-hidden="true"></i><span data-david-kicker>DAVID · CARE</span></span><h2 data-david-state role="status">正在查看 David 的在线状态</h2><p data-david-presence-note>这里显示 David 有没有打开关心面板。</p><span class="david-last-seen" data-david-last hidden></span></div><div class="david-presence-friend" aria-hidden="true"><span data-david-message>等一小会儿</span><img src="mascot.svg" alt="" width="110" height="110" loading="lazy"></div></section><section class="companion-card daily-card david-mood-home"><div class="daily-eyebrow">A LITTLE NOTE FROM DAVID</div><h2>David 的今日心情</h2><div data-david-today></div><button type="button" data-action="nav" data-page="report" data-open-mood>打开两人的心情日历</button><details hidden><summary>翻看最近七天</summary><div data-david-history></div></details></section>';
+    box.innerHTML='<section class="daily-card david-presence-card" aria-label="David 的在线状态" data-david-presence="loading"><div class="david-presence-copy"><span class="david-presence-kicker"><i aria-hidden="true"></i><span data-david-kicker>DAVID · CARE</span></span><h2 data-david-state role="status">正在连接 Care…</h2><p data-david-presence-note>稍等一下，正在更新在线状态。</p><div class="presence-actions"><span class="david-last-seen" data-david-last hidden></span><button type="button" class="presence-write" data-message-action="open" aria-haspopup="dialog">给 David 留言<span aria-hidden="true">→</span></button></div></div><div class="david-presence-friend" aria-hidden="true"><span data-david-message>等一小会儿</span><img src="mascot.svg" alt="" width="110" height="110" loading="lazy"></div></section><section class="companion-card daily-card david-mood-home"><div class="daily-eyebrow">A LITTLE NOTE FROM DAVID</div><h2>David 的今日心情</h2><div data-david-today></div><button type="button" data-action="nav" data-page="report" data-open-mood>打开两人的心情日历</button><details hidden><summary>翻看最近七天</summary><div data-david-history></div></details></section>';
     box.querySelector('[data-open-mood]').onclick=()=>{scrollToMood=true;};
     const study=node('section');study.className='companion-card daily-card david-study';
     study.innerHTML='<div class="david-study-title"><div><span class="daily-eyebrow">词序 · 学习记录</span><h2>David 的学习</h2></div><span class="david-study-status" role="status" data-study-status>正在读取</span></div><div class="david-study-stats" data-study-stats hidden><div><strong>—</strong><span>今日阅读新词</span></div><div><strong>—</strong><span>累计练过</span></div><div><strong>—</strong><span>近 7 天学习</span></div><div><strong>—</strong><span>今日答题</span></div><div><strong>—</strong><span>今日正确率</span></div><div><strong>—</strong><span>今日有效学习</span></div></div><p data-study-tracks hidden></p><small data-study-last></small><details><summary>查看学习日历 <span aria-hidden="true">＋</span></summary><ol class="david-study-week" aria-label="最近七天"></ol><details class="david-study-month"><summary>近 31 天明细</summary><ol class="david-study-history"></ol></details></details>';
@@ -834,20 +834,25 @@
     return box;
   }
   function showDavidPresence(card,info){
-    const state=info?.online?'online':!info?'unknown':info.lastSeenAt?'offline':'first';
+    const when=info?.lastSeenAt?new Date(info.lastSeenAt):null;
+    const valid=when&&Number.isFinite(when.getTime());
+    const state=info?.online?'online':!info||(when&&!valid)?'unknown':valid?'offline':'first';
     const content={
-      online:['ONLINE NOW','David 正在线','Care 关心面板现在开着。','他在这儿'],
-      offline:['OFFLINE','David 暂时不在线','Care 页面暂时没有新的在线信号。','等他回来'],
-      first:['NO ACTIVITY YET','David 还没有在线记录','他打开 Care 关心面板后，这里会更新。','还没来过。'],
-      unknown:['STATUS UNAVAILABLE','暂时读不到 David 的在线状态','网络恢复后会自动重试。','稍后再看看。'],
+      online:['ONLINE NOW','David 在线','他的关心面板正开着。','他在这儿'],
+      offline:['OFFLINE','David 暂时离线','留句话，他回来时就能看到。','等他回来'],
+      first:['DAVID · CARE','等 David 来看看','他打开关心面板后，这里会更新。','我陪你等'],
+      unknown:['DAVID · CARE','暂时没连上','稍后会再试一次。','等一会儿'],
     }[state];
     card.querySelector('.david-presence-card').dataset.davidPresence=state;
     ['kicker','state','presence-note','message'].forEach((name,i)=>{
       const el=card.querySelector('[data-david-'+name+']');if(el.textContent!==content[i])el.textContent=content[i];
     });
     const stamp=card.querySelector('[data-david-last]');
-    stamp.hidden=!info?.lastSeenAt;
-    if(!stamp.hidden)stamp.textContent='最近出现 · '+beijingTime.format(new Date(info.lastSeenAt))+'（北京时间）';
+    stamp.hidden=!valid||info?.online===true;
+    const text=stamp.hidden?'':'上次在线 · '+beijingTime.format(when);
+    if(stamp.textContent!==text)stamp.textContent=text;
+    stamp.title='北京时间';
+    stamp.setAttribute('aria-label',text?text+'（北京时间）':'');
   }
   function appendMood(where,item,empty){
     if(Object.hasOwn(moodChoices,item?.level))where.append(moodBadge(item.level));
@@ -870,7 +875,12 @@
       card.querySelector('details').hidden=!past.length;
     }catch(_){
       if(card===davidLynn)showDavidPresence(card,null);
-    }finally{davidLoading=false;}
+    }finally{
+      davidLoading=false;
+      // The home card may have been replaced while the request was in flight.
+      // Discard the old response above and refresh only the newly mounted card.
+      if(card!==davidLynn&&davidLynn?.isConnected)void refreshDavid();
+    }
   }
   function renderDavid(route){
     davidRoute=route;

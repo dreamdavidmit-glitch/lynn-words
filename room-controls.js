@@ -1,6 +1,7 @@
 // One toolbar for the embedded room, the Care entrance and fullscreen.
 // Reuse the original buttons, live labels, form fields and their handlers.
 const paths = {
+  view:'M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M5 16l5-6 3 4 2-2 4 4M16 8h.2',
   light:'M9 18h6m-5 3h4M8.7 15c0-2.2-3.2-3-3.2-7a6.5 6.5 0 0 1 13 0c0 4-3.2 4.8-3.2 7zM10 8l2 2 2-2m-2 2v5',
   sky:'M2 16h20M5 20h14M7 16a5 5 0 0 1 10 0M12 3v3m-8 1 2 2m14-2-2 2M2 12l1 .5m19-.5-1 .5',
   sound:'M11 4 6 9H3v6h3l5 5zM15 9a4.5 4.5 0 0 1 0 6M18 5.8a8.6 8.6 0 0 1 0 12.4',
@@ -62,7 +63,54 @@ function groupLights(list, channels, owner) {
     list.append(title,...groups.get(zone));
   }
 }
-export function arrangeRoomControls({hud, tools, location, peer, lights, channels, owner, fullscreen, closeLights, dusk}) {
+// A temporary viewfinder, not a new room or a saved preference. Keep the same
+// renderer, weather, camera, sound and live connection while the chrome is hidden.
+function mountScenery(stage, canvas, panel, closeMenus, canStart) {
+  const start=document.createElement('button');
+  start.type='button';
+  start.className='room-scenery-start';
+  start.setAttribute('aria-keyshortcuts','H');
+  start.innerHTML='<span>纯净赏景</span><span class="room-scenery-help">隐藏界面</span>';
+  start.style.setProperty('--room-icon',icon('view'));
+  panel.querySelector('.room-panel-title').after(start);
+  const leave=document.createElement('button');
+  leave.type='button';
+  leave.className='room-scenery-exit';
+  leave.textContent='拖动环顾 · 轻点画面退出赏景';
+  leave.setAttribute('aria-label','退出赏景');
+  leave.hidden=true;
+  stage.append(leave);
+  const original=canvas.getAttribute('aria-label');
+  let active=false, timer;
+  function exit(focus=true) {
+    if(!active)return;
+    active=false;
+    clearTimeout(timer);
+    stage.removeAttribute('data-scenery');
+    leave.hidden=true;
+    leave.classList.remove('is-quiet');
+    canvas.setAttribute('aria-label',original);
+    if(focus)canvas.focus({preventScroll:true});
+  }
+  function enter() {
+    if(active||!canStart())return;
+    closeMenus();
+    active=true;
+    stage.setAttribute('data-scenery','');
+    canvas.setAttribute('aria-label','纯净赏景。拖动环顾，轻点画面或按 H 退出。');
+    leave.hidden=false;
+    canvas.focus({preventScroll:true});
+    timer=setTimeout(()=>leave.classList.add('is-quiet'),2800);
+  }
+  start.onclick=enter;
+  leave.onclick=()=>exit();
+  leave.onkeydown=e=>{
+    if(e.key==='Escape'){e.preventDefault();exit();}
+  };
+  return {enter,exit,get active(){return active;},destroy(){exit(false);start.remove();leave.remove();}};
+}
+
+export function arrangeRoomControls({stage, canvas, hud, tools, location, peer, lights, channels, owner, fullscreen, closeLights, dusk, canStart}) {
   const identity=document.createElement('div');
   identity.className='room-identity';
   identity.append(location,peer);
@@ -119,4 +167,5 @@ export function arrangeRoomControls({hud, tools, location, peer, lights, channel
   light.addEventListener('keydown',event=>{
     if (event.key==='Escape' && panel.classList.contains('open')) closeLights();
   });
+  return mountScenery(stage,canvas,timePanel||panel,()=>{closeLights();dusk?.close();},canStart);
 }

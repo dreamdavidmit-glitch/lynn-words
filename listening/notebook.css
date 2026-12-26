@@ -261,3 +261,58 @@ html[data-valley=listen] #app .sidebar .sidebar-foot p {font-size:13px;margin:0}
   html[data-valley=listen] #app .main .word-card .phon-row button {justify-content:center}
   html[data-valley=listen] #app .main .word-card .phon-row>span {grid-column:1/-1}
 }
+
+/* Plan picker and the private, read-only unit index. */
+html[data-valley=listen] #app .home-top .hero .hero-main .actions.plan-choices {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:400px;gap:9px;
+}
+html[data-valley=listen] #app .hero .hero-main .plan-choices .btn {
+  display:grid;justify-items:start;gap:1px;justify-content:stretch;min-width:0;text-align:left;
+  padding:10px clamp(10px,2vw,18px);font-size:16px;overflow-wrap:anywhere;
+}
+html[data-valley=listen] #app .plan-choices small {font-size:13px;font-weight:500}
+.unit-lookup {margin-bottom:20px;min-width:0}
+.unit-lookup [hidden],.unit-catalog[hidden] {display:none!important}
+.unit-field {
+  display:flex;align-items:center;gap:10px;padding:0 3px 0 15px;border-radius:15px;min-height:50px;
+  background:var(--white);border:1px solid var(--line);color:var(--primary-deep);
+}
+.unit-field:focus-within {border-color:var(--primary-deep);box-shadow:0 0 0 3px var(--soft)}
+.unit-field .icon {width:19px;height:19px;flex:none}
+html[data-valley=listen] #app .main .unit-field #unit-query {
+  flex:1;min-width:0;width:0;border:0;outline:none;box-shadow:none;color:var(--ink);
+  background:transparent;font:inherit;font-size:16px;line-height:1.5;padding:11px 0;
+}
+.unit-field input::-webkit-search-cancel-button {display:none}
+.unit-field input::-webkit-search-decoration {display:none}
+.unit-field input::placeholder {color:var(--muted);opacity:1}
+.unit-field button {display:grid;place-items:center;border-radius:11px;width:44px;height:44px;color:inherit;background:transparent}
+.unit-lookup [role=status] {margin:8px 3px 12px;line-height:1.6;font-size:14px;scroll-margin-top:90px}
+.unit-hits {display:grid;gap:10px}
+.unit-hit {
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;
+  border:1px solid var(--line);background:var(--white);border-radius:16px;padding:clamp(12px,2vw,18px);
+}
+.unit-hit>div:first-child {flex:1 1 246px;min-width:0;line-height:1.48;overflow-wrap:anywhere}
+.unit-hit strong {font-size:21px;font-weight:720}
+.unit-hit .phonetic,.unit-hit small {font-size:14px;color:var(--muted)}
+.unit-hit p {margin:4px 0 0;font-size:15px}
+.unit-tools,.unit-pages {display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.unit-tools button,.unit-pages button {
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;
+  border-radius:12px;font-size:14px;font-weight:640;padding:8px 12px;color:var(--primary-deep);background:var(--soft);
+}
+.unit-tools button:last-child {background:transparent}
+.unit-tools .icon {width:17px;height:17px}
+.unit-pages {margin:14px 0;justify-content:center;gap:12px}
+.unit-pages button {flex:1;max-width:8em}
+.unit-lookup button:focus-visible,.unit-lookup [role=status]:focus-visible,
+#app .main .group-tile:focus {outline:2px solid var(--primary-deep);outline-offset:2px}
+@media(hover:hover) {
+  .unit-lookup button:enabled:hover {background:var(--primary-deep);color:var(--white)}
+}
+@media(max-width:440px) {
+  .unit-tools {flex:1 1 100%;justify-content:space-between;gap:4px}
+  .unit-tools button {padding:8px;gap:3px}
+  .unit-tools button:last-child {padding-inline:3px}
+}

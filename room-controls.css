@@ -280,3 +280,34 @@
   .room-backdrop-loading section {padding:12px 18px}
   .room-backdrop-loading .arrival-title {font-size:18px}
 }
+
+/* 纯净赏景：临时隐藏工具，不卸载场景，也不另渲染一张图。 */
+.room-3d-stage .room-scene-tools button.room-scenery-start {
+  width:100%;min-height:44px;padding:8px 13px;display:flex;align-items:center;gap:8px;
+  border:1px solid #ddc1f742;border-radius:13px;cursor:pointer;box-shadow:none;
+  color:#fff5dd;background:linear-gradient(105deg,#ffcb8020,#ac8beb25);
+  font:600 14px/1.45 var(--room-face);text-align:left;letter-spacing:.025em;
+}
+.room-3d-stage .room-scene-tools .room-scenery-start::before {
+  content:"";width:21px;height:21px;flex:none;background:currentColor;
+  -webkit-mask:var(--room-icon) center/contain no-repeat;mask:var(--room-icon) center/contain no-repeat;
+}
+.room-3d-stage .room-scene-tools .room-scenery-start .room-scenery-help {
+  position:static;display:block;margin-left:auto;font:500 12px/1.4 var(--room-face);letter-spacing:0;color:#eedff9;
+}
+.room-3d-stage .room-scene-tools button.room-scenery-start:is(:hover,:focus-visible) {border-color:#ffdcb2}
+.room-3d-stage[data-scenery] > :is(.room-3d-hud,.universe-room),
+.room-3d-stage .room-scenery-exit[hidden] {display:none!important}
+.room-3d-stage[data-scenery] .room-3d-canvas {cursor:none;outline:0}
+.room-3d-stage[data-scenery] button.room-scenery-exit {
+  position:absolute;bottom:var(--bottom);left:50%;transform:translateX(-50%);z-index:5;
+  min-height:44px;width:max-content;max-width:calc(100% - var(--left) - var(--right));margin:0;padding:9px 16px;
+  border-radius:18px;border:1px solid var(--edge-glass);background:var(--ink-glass);
+  box-shadow:0 2px 12px #100d2021;color:#fffaf3;cursor:pointer;
+  font:550 14px/1.45 var(--room-face);pointer-events:auto;
+}
+.room-3d-stage[data-scenery] .room-scenery-exit.is-quiet:not(:focus-visible) {opacity:0;pointer-events:none}
+.room-3d-stage[data-scenery] .room-scenery-exit:focus-visible {outline:3px solid #ffe5a5;outline-offset:1px}
+@media(prefers-reduced-motion:no-preference){
+  .room-3d-stage[data-scenery] .room-scenery-exit.is-quiet:not(:focus-visible) {transition:opacity .38s}
+}

@@ -645,3 +645,91 @@ html[data-valley=lynn] dialog:has(>iframe[title="Lynn 的听力练习"])::backdr
 }
 #app .main[data-view=room] .room-photo-composer [data-room-upload-status] {font-size:14px;line-height:1.6}
 #app .main[data-view=room] .room-wish button {min-height:44px;white-space:nowrap;flex-shrink:0}
+
+/* 查词只读，不改变当前词本或学习进度。 */
+#app .main .shelf-find {margin:0 0 18px;min-width:0}
+#app .main .shelf-books[hidden],#app .shelf-find [hidden] {display:none!important}
+#app .shelf-find .shelf-field {
+  display:flex;align-items:center;gap:10px;padding:3px 6px 3px 16px;background:var(--v-paper);color:var(--v-plum);
+  border:1px solid var(--v-line);box-shadow:var(--v-shadow);border-radius:17px;
+}
+#app .shelf-find .shelf-field:focus-within {border-color:#9d76c9;box-shadow:0 0 0 3px #936bc521}
+#app .shelf-field svg {flex:none}
+#app .shelf-field input {
+  border:0;background:transparent;min-height:44px;padding:6px 0;box-shadow:none;outline:none;
+  min-width:0;width:100%;flex:1;font-size:16px;color:var(--v-ink);
+}
+#app .shelf-field input::placeholder {color:var(--v-muted);opacity:1}
+#app .shelf-field button,#app .shelf-plays button {
+  flex:none;min-width:46px;min-height:44px;border:0;padding:8px 12px;border-radius:12px;
+  background:#f2eafa;color:var(--v-plum);font-size:14px;font-weight:650;line-height:1.35;cursor:pointer;
+}
+#app .shelf-field button:hover,#app .shelf-plays button:hover {background:#eaddff}
+#app .shelf-summary:not(:empty) {color:var(--v-muted);font-size:14px;padding:14px 4px 3px;line-height:1.55}
+#app #shelf-matches {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(376px,100%),1fr));gap:12px;margin:10px 0}
+#app .shelf-match {
+  min-width:0;display:flex;flex-direction:column;align-items:stretch;background:var(--v-paper);
+  border:1px solid var(--v-line);border-radius:18px;padding:clamp(14px,2vw,22px);color:var(--v-ink);
+  box-shadow:0 4px 13px #4a315505;overflow-wrap:anywhere;line-height:1.6;
+}
+#app .shelf-match header {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+#app .shelf-match header>div:first-child {min-width:min(122px,100%);max-width:100%;flex:1 1 max-content}
+#app .shelf-match header h3 {font:600 clamp(22px,2.2vw,29px)/1.22 Georgia,serif;margin:0;letter-spacing:0;color:var(--v-ink)}
+#app .shelf-match .phonetic {font:15px/1.6 system-ui,sans-serif;color:var(--v-muted)}
+#app .shelf-plays {display:flex;gap:5px;flex-wrap:wrap}
+#app .shelf-plays button {font-size:14px;font-weight:650}
+#app .shelf-plays button:last-child {background:transparent;border:1px solid var(--v-line)}
+#app .shelf-plays button:last-child:hover {border-color:#8764b8}
+#app .shelf-match .meaning-lines {margin:12px 0;font-size:16px;line-height:1.6}
+#app .shelf-match .meaning-lines p {margin:0}
+#app .shelf-match .word-usage {padding:10px 14px;margin:0 0 10px;border:0;border-radius:12px;background:#f7f2fb;font-size:15px}
+#app .shelf-match small {font-size:13px;font-weight:600;color:var(--v-muted);margin-top:auto}
+#app .shelf-find [data-shelf-more] {display:block;margin:12px auto;min-height:44px}
+#app .shell .main .study-layout .word-face .word-playback {
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:12px;
+}
+#app .shell .main .study-layout .word-face .word-playback .btn {margin:0;min-width:0;width:auto;white-space:nowrap}
+#app .shell .main .study-layout .word-face .word-playback .word-slow {
+  display:inline-flex;align-items:center;gap:7px;min-height:46px;
+  color:#fff;background:#2e214c63;border:1px solid #ffffff72;box-shadow:none;
+  padding:9px 16px;border-radius:26px;font-size:15px;
+}
+#app .shell .main .study-layout .word-face .word-playback .word-slow:hover {background:#ffffff30}
+#app .word-slow::before {content:"";width:13px;height:13px;border:1.6px solid currentColor;border-radius:50%;
+  background:linear-gradient(currentColor,currentColor) center 24%/1.5px 37% no-repeat,linear-gradient(currentColor,currentColor) 72% 54%/32% 1.5px no-repeat}
+@media(max-width:450px){
+  #app .main .shelf-match {padding:14px}
+  #app .main .shelf-plays button {padding-inline:10px}
+  #app .shell .main .study-layout .word-face .word-playback .btn {min-height:44px;padding-inline:14px;font-size:14px}
+}
+@media(forced-colors:active){#app .shelf-field input:focus {outline:2px solid Highlight}}
+
+/* Two quiet links below the lesson instead of a queue of welcome dialogs. */
+#app .study-desk .desk-letters {
+  display:flex;align-items:center;justify-content:flex-end;gap:4px;
+  flex-wrap:wrap;margin-block:calc(var(--v-gap) * -.55);
+}
+#app .desk-letters button {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
+  font:600 14px/1.45 var(--v-text);padding:8px 12px;border:0;border-radius:12px;
+  color:var(--v-plum);background:transparent;cursor:pointer;
+}
+#app .desk-letters button span {display:inline-flex}
+#app .desk-letters svg {width:17px;height:17px}
+#app .desk-letters [data-unread]::after {
+  content:"";display:inline-block;width:7px;height:7px;flex:none;border-radius:50%;
+  background:#b3537e;box-shadow:0 0 0 3px #f6e6ef;
+}
+#app .desk-letters button:focus-visible {outline:2px solid var(--v-plum);outline-offset:1px}
+#app .desk-letters button:is(:hover,:focus-visible,:active) {background:#f2ebfa}
+@media(max-width:580px) {
+  #app .study-desk .desk-letters {justify-content:center}
+  #app .desk-letters button {padding-inline:9px}
+}
+
+/* Keep the license link clickable even when the settings paragraph wraps. */
+#app .about a[href="ECDICT-LICENSE.txt"] {
+  display:inline-block;white-space:nowrap;padding-inline:3px;line-height:2;
+  text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;
+}
+#app .about a[href="ECDICT-LICENSE.txt"]:focus-visible {outline:2px solid currentColor;outline-offset:1px}

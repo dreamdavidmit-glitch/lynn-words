@@ -148,8 +148,31 @@ const festival=()=>window.LynnFestivals?.info?.()||null;
 const mascot=()=>birthday()?'mascot-bday.svg':christmas()?.mascot||festival()?.mascot||'mascot.svg';
 const MOODS=['今日份努力，已加载 ✨','背完这组就去喝奶茶 🧋','小紫怪正在盯着你 👀','单词不会自己跑进脑子里','今天的你也很可以','手机放下，单词拿起','一个词一个词，慢慢来'];
 function greeting(){let x=window.LynnChristmas?.topGreeting?.()||window.LynnFestivals?.topGreeting?.();if(x)return x;let h=new Date().getHours();if(birthday())return '🎂 今天是 Lynn 的生日';if(h>=23||h<5)return '这么晚还在背？背完早点睡 🌙';if(h<9)return '早上好 Lynn，早起的人记性好 ☀️';return mood||(mood=pick(MOODS));}
-function dailyWelcome(){let d=deck(),settings=todaySettings(),stats=d?M.stats(d,settings):null,st=M.streak(state),x=christmas(),f=x?null:festival(),date=x?.date||f?.date;window.LynnWelcome?.show({stats,streak:st.count,dailyTarget:settings.dailyTarget,batchSize:state.settings.batchSize,hasSession:!!(d?.session&&d.session.phase!=='done'),birthday:birthday(),christmas:x,occasion:x||f},date?{date}:{});}
-function openingWelcome(){let cloudSetup=location.hash.startsWith('#sync-setup=');if(cloudSetup){window.LynnWelcome?.showRelease?.(window.LYNN_RELEASE,()=>{});return;}if(!window.LynnWelcome?.showRelease?.(window.LYNN_RELEASE,dailyWelcome))dailyWelcome();}
+function dailyWelcome(force=false){
+  const d=deck(),settings=todaySettings(),stats=d?M.stats(d,settings):null,st=M.streak(state);
+  const x=christmas(),f=x?null:festival();
+  window.LynnWelcome?.show({stats,streak:st.count,dailyTarget:settings.dailyTarget,batchSize:state.settings.batchSize,
+    hasSession:!!(d?.session&&d.session.phase!=='done'),birthday:birthday(),christmas:x,occasion:x||f},{date:x?.date||f?.date,force});
+}
+function openingWelcome(){
+  if(location.hash.startsWith('#sync-setup=')||new URL(location.href).searchParams.get('module')==='listening')return;
+  const resume=A.querySelector('.learning-focus [data-action=resume]');
+  if(resume){
+    if(document.activeElement===document.body&&!document.querySelector('[aria-modal=true]'))resume.focus({preventScroll:true});
+    return;
+  }
+  dailyWelcome();
+}
+function deskLetters(){
+  if(!window.LynnWelcome)return '';
+  const release=window.LYNN_RELEASE;
+  let unread=false;
+  try{unread=!!release&&localStorage.getItem(LynnWelcome.RELEASE_STORAGE_KEY)!==release.id;}catch(_){}
+  return `<div class="desk-letters" role="group" aria-label="小窝来信">
+    <button type="button" data-action="show-greeting" aria-haspopup="dialog"><span aria-hidden="true">${navGlyph('together')}</span>今日问候</button>
+    ${release?`<button type="button" data-action="show-release" aria-haspopup="dialog"${unread?' data-unread':''}><span aria-hidden="true">${navGlyph('library')}</span>更新说明</button>`:''}
+  </div>`;
+}
 const POKES=['干嘛戳我！快去背单词 😤','我只是一只小怪兽，不会帮你背的','再戳我就把 abandon 念给你听','嘿嘿，痒～','你戳我十下，就要多背十个词哦','好啦好啦，陪你一起背 💜','Lynn 是全世界最棒的 Lynn！','我的角是用来顶住困意的'];
 const RIGHT=['答对啦！小紫怪原地转圈 🎉','漂亮！这个词已经是你的人了','对！你的大脑今天很在线','稳了稳了，下一个','好厉害，奖励一个虚拟摸摸头','完美，就是这个意思'];
 const WRONG=['没关系，它等下还会来找你','这个词有点调皮，再见一次就好','错一次，记得更牢','小紫怪帮你记在小本本上了'];
@@ -251,10 +274,109 @@ function home(){
     <div class="plan-options">${plan.plans.map(item=>`<button type="button" class="plan-option ${plan.selected===item.mode?'active':''}" data-action="daily-plan" data-mode="${item.mode}" aria-pressed="${plan.selected===item.mode}"><span>${item.name}${plan.recommended===item.mode?'<i>推荐</i>':''}</span><strong>${item.target} 个</strong><small>约 ${item.estimatedMinutes} 分钟</small></button>`).join('')}</div></section>`:'';
   const stats=t?`<div class="stats">${[['见过面的词',t.seen],['今天新认识',t.newToday],['等你复习',t.due],['长期记住',t.longTerm]].map(([a,b])=>`<div class="stat"><p>${a}</p><strong>${b}</strong><small>词</small></div>`).join('')}</div><div class="weekly-teaser"><div><span>全部词本</span><small>查看每周练习与易错词。</small></div>${B('查看本周报告','nav','data-page="report"','secondary compact')}</div>${t.nextDelayedAt?`<div class="notice">⏰ ${new Date(t.nextDelayedAt).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})} 左右，有几个词会回到「到期复习」。</div>`:''}`:'';
   const hello=`<section class="hero home-hello"><div class="hero-copy"><div class="eyebrow">小紫怪陪你背单词</div><h2>每天一点，把陌生词变成老朋友。</h2><p>${E(greeting())}</p></div><div class="mascot"><button class="mascot-btn" data-action="poke" aria-label="戳一戳小紫怪"><img src="${mascot()}" width="80" height="80" loading="lazy" decoding="async" alt="抱着单词本的小紫怪"></button><div class="bubble" id="bubble">${pokes?E(pick(POKES)):'戳戳我试试？'}</div></div></section>`;
-  shell('<div class="study-desk"><div class="daily-scenes">'+focus+'</div>'+planner+(t?'<div class="study-notebook">'+recentStudy(st)+stats+'</div>':'')+'<world-portals destination="home"></world-portals></div>'+(birthday()?birthdayBanner():'')+tips(t)+hello+`<details class="how-to"><summary>第一次背词？看看练习流程</summary><div class="steps"><div class="step"><div class="num">01</div><h3>听一听，看一看</h3><p>四级词库已经备好，读音可以随时重听。</p></div><div class="step"><div class="num">02</div><h3>先想，再对答案</h3><p>选项先藏起来。看了选项才认出来，可以标记为不确定。</p></div><div class="step"><div class="num">03</div><h3>过一会儿，再见面</h3><p>旧词会混进来检查，隔天还能复习。</p></div></div></details>`);
+  shell('<div class="study-desk"><div class="daily-scenes">'+focus+deskLetters()+'</div>'+planner+(t?'<div class="study-notebook">'+recentStudy(st)+stats+'</div>':'')+'<world-portals destination="home"></world-portals></div>'+(birthday()?birthdayBanner():'')+tips(t)+hello+`<details class="how-to"><summary>第一次背词？看看练习流程</summary><div class="steps"><div class="step"><div class="num">01</div><h3>听一听，看一看</h3><p>四级词库已经备好，读音可以随时重听。</p></div><div class="step"><div class="num">02</div><h3>先想，再对答案</h3><p>选项先藏起来。看了选项才认出来，可以标记为不确定。</p></div><div class="step"><div class="num">03</div><h3>过一会儿，再见面</h3><p>旧词会混进来检查，隔天还能复习。</p></div></div></details>`);
   if(birthday()&&!partyDone){partyDone=true;setTimeout(confetti,300);}
 }
-function library(){shell(heading('Lynn 的词本书架','选一本，接着上次的进度学。','MY BOOKS')+`<div class="toolbar">${B('加入四级词库','cet4')}${B('导入 PDF 词表','nav','data-page="import"','secondary')}</div><div class="deck-grid section-head">${state.decks.map(d=>{let st=M.stats(d,state.settings);return `<section class="deck-card ${d.id===state.activeDeckId?'active':''}"><span class="tag">${d.words.length} 词</span>${d.id===state.activeDeckId?'<span class="tag current">正在背</span>':''}<h3>${E(d.title)}</h3><p>已经见过 ${st.seen} 词 · 还剩 ${st.unseen} 词没见面${st.mistakes?` · 错过 ${st.mistakes} 词`:''}</p><div class="progress-track"><div class="progress-fill" style="width:${Math.round(100*st.seen/Math.max(1,st.total))}%"></div></div><div class="toolbar" style="margin-top:16px">${B(d.session&&d.session.phase!=='done'?'继续练习':'选用这本','select',`data-id="${E(d.id)}"`,'compact')}${B('编辑词表','edit',`data-id="${E(d.id)}"`,'compact secondary')}${B('导出词表','csv',`data-id="${E(d.id)}"`,'compact ghost')}</div></section>`;}).join('')}</div>`);}
+function library(){
+  const builtIn=state.decks.some(d=>d.sourceType==='builtin-cet4');
+  const cards=state.decks.map(d=>{
+    const st=M.stats(d,state.settings), current=d.id===state.activeDeckId;
+    const resume=d.session&&d.session.phase!=='done';
+    const id=`data-id="${E(d.id)}"`;
+    const action=resume?'继续练习':current?'回到学习':'选用这本';
+    return `<section class="deck-card ${current?'active':''}">
+      <span class="tag">${d.words.length} 词</span>${current?'<span class="tag current">正在背</span>':''}
+      <h3>${E(d.title)}</h3>
+      <p>已见 ${st.seen} 词 · 剩余 ${st.unseen} 词${st.mistakes?` · 错过 ${st.mistakes} 词`:''}</p>
+      <div class="progress-track"><div class="progress-fill" style="width:${Math.round(100*st.seen/Math.max(1,st.total))}%"></div></div>
+      <div class="toolbar" style="margin-top:16px">${B(action,'select',id,'compact')}${B('编辑词表','edit',id,'compact secondary')}${B('导出词表','csv',id,'compact ghost')}</div>
+    </section>`;
+  }).join('');
+  const lookup=state.decks.length?`<div class="shelf-find" role="search" aria-label="在我的词本里查词">
+    <div class="shelf-field">
+      <svg width="20" height="20" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+      <input type="text" inputmode="search" enterkeyhint="search" aria-label="查英文或中文释义" placeholder="查英文或中文释义" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-controls="shelf-matches">
+      <button type="button" data-shelf-clear hidden aria-label="清空查词">清空</button>
+    </div>
+    <div class="shelf-summary" role="status"></div>
+    <div id="shelf-matches"></div>
+    <button type="button" class="btn secondary" data-shelf-more hidden>查看更多</button>
+  </div>`:'';
+  shell(heading('Lynn 的词本书架','查词不计入练习，也不会打断上次的进度。','MY BOOKS')+lookup+
+    `<div class="shelf-books"><div class="toolbar">${builtIn?'':B('加入四级词库','cet4')}${B('导入 PDF 词表','nav','data-page="import"','secondary')}</div>
+      <div class="deck-grid section-head">${cards}</div></div>`);
+  if(lookup)bindShelf(A.querySelector('.shelf-find'));
+}
+
+// A read-only view. No query, history or search index leaves this screen.
+function bindShelf(root){
+  const input=root.querySelector('input'), clear=root.querySelector('[data-shelf-clear]');
+  const results=root.querySelector('#shelf-matches'), more=root.querySelector('[data-shelf-more]');
+  const hint=root.querySelector('[role=status]'), books=A.querySelector('.shelf-books');
+  const fold=text=>String(text||'').normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();
+  let entries, lexicon, matches=[], count=0;
+  const page=8;
+  function append(){
+    const start=count;
+    const html=matches.slice(start,start+page).map(({w,d},i)=>{
+      const title=E(window.VocabUsage?.display(w.word)||w.word);
+      return `<article class="shelf-match" data-shelf-index="${start+i}">
+        <header><div><h3 lang="en">${title}</h3>${w.phonetic?`<span class="phonetic">/${E(w.phonetic)}/</span>`:''}</div>
+          <div class="shelf-plays"><button type="button" data-shelf-play="normal" aria-label="听读音：${title}">听读音</button><button type="button" data-shelf-play="slow" aria-label="慢读：${title}">慢读</button></div>
+        </header>
+        ${meaningHTML(w.meaning)}${usageHTML(w,d.id)}
+        <small>${E(d.title)}</small>
+      </article>`;
+    }).join('');
+    results.insertAdjacentHTML('beforeend',html);
+    count=Math.min(matches.length,start+page);
+    more.hidden=count>=matches.length;
+    hint.textContent=matches.length?`找到 ${matches.length} 条 · 已显示 ${count} 条`:'词本里没找到，试试更短的拼写或释义。';
+  }
+  function find(){
+    const q=fold(input.value);
+    clear.hidden=!input.value;books.hidden=!!q;
+    results.replaceChildren();more.hidden=true;hint.textContent='';count=0;matches=[];
+    if(!q)return;
+    // Build once on first use. Prefer exact spelling and prefixes to substring matches.
+    if(!entries||lexicon!==window.VocabUsage){
+      lexicon=window.VocabUsage;
+      entries=state.decks.flatMap(d=>d.words.map(w=>({
+        d,w,term:fold(lexicon?.display(w.word)||w.word),raw:fold(w.word),meaning:fold(w.meaning)
+      })));
+    }
+    const groups=[[],[],[],[]];
+    for(const item of entries){
+      const {term,raw,meaning}=item;
+      if(term===q||raw===q)groups[0].push(item);
+      else if(term.startsWith(q)||raw.startsWith(q))groups[1].push(item);
+      else if(term.includes(q)||raw.includes(q))groups[2].push(item);
+      else if(meaning.includes(q))groups[3].push(item);
+    }
+    matches=groups.flat();
+    append();
+  }
+  input.addEventListener('input',e=>{if(!e.isComposing)find();});
+  input.addEventListener('compositionend',find);
+  input.addEventListener('keydown',e=>{
+    if(e.isComposing)return;
+    if(e.key==='Escape'&&input.value){e.preventDefault();clear.click();}
+    if(e.key==='Enter'){e.preventDefault();input.blur();}
+  });
+  clear.onclick=()=>{input.value='';find();input.focus();};
+  more.onclick=()=>{
+    const next=count;
+    append();
+    results.children[next]?.querySelector('button')?.focus({preventScroll:true});
+    results.children[next]?.scrollIntoView({block:'nearest'});
+  };
+  results.onclick=e=>{
+    const button=e.target.closest('[data-shelf-play]');
+    if(!button)return;
+    const item=matches[Number(button.closest('[data-shelf-index]').dataset.shelfIndex)];
+    if(item)speak(item.w.word,button.dataset.shelfPlay==='slow');
+  };
+}
 const weekView = {};
 function report() {
   shell(heading('学习周报','看看这一周学了哪些词，还有哪些需要再见一面。','WEEKLY REVIEW') +
@@ -307,7 +429,7 @@ function prefetchNext(){
 function quietSpeak(text){try{Pronunciation.speak(text,state.settings).catch(()=>{});}catch(_){}}
 function study(){let d=deck(),s=d?.session;if(!s){route='home';home();return;}if(['repair','done'].includes(s.phase)){let settings=todaySettings(),score=Math.round(100*s.firstCorrect/Math.max(1,s.firstTotal)),t=M.stats(d,settings),more=s.kind==='learn'&&M.nextNewWords(d,settings).length,goal=s.kind==='learn'&&s.phase==='done'&&t.newToday>=settings.dailyTarget,st=M.streak(state);shell(heading(E(d.title))+`<section class="panel result ${goal?'goal':''}"><img class="result-mascot" src="${mascot()}" alt=""><span class="tag">第一次就想起来的比例</span><div class="result-score">${score}<span>%</span></div><h2>${s.phase==='repair'?`还有 ${s.wrongIds.length} 个小调皮没记住`:goal?`今天的 ${settings.dailyTarget} 个新词，全部拿下！🎉`:birthday()?'生日当天还在背单词，Lynn 你也太厉害了吧！🎂':score>=90?'这组完美拿下，Lynn！🎉':'这组拿下啦，Lynn！🎉'}</h2><p>${s.phase==='repair'?'把它们再看一遍、再考一遍，就能过关。':goal?`小紫怪宣布：今天做到这里就可以休息啦。${st.count?`🔥 已经连续打卡 ${st.count} 天。`:''}`:`当下答对只是开始，约 ${state.settings.delayMinutes} 分钟后它们会回来突击检查，隔天还会再见面。`}</p><div class="card-actions">${s.phase==='repair'?B('把错词再过一遍','retry'):(more?B(goal?'还想再背一组 →':'趁热再来一组 →','learn'):'')+B('回到首页','nav','data-page="home"',more?'secondary':'')}</div></section>`);if(s.phase==='done'&&(goal||score>=80))confetti(goal?120:40);return;}let w=word(d,s.ids[s.index]);prepareChoices(d,s);let answered=s.selected!==null,[sideTitle,sideText]=SIDE[(s.index+s.round)%SIDE.length],label=s.name||(s.kind==='learn'?(s.phase==='learn'?'认识新词':'小测验'):'到期复习');
 const completed=s.index+Number(s.phase==='quiz'&&answered);
-shell(heading(E(d.title),`${E(label)} · ${s.index+1} / ${s.ids.length}${s.allIds.length>s.primaryIds.length&&s.phase==='quiz'?' · 混进了几个旧词 👀':''}`)+`<div class="session-progress"><div class="progress-track" role="progressbar" aria-label="当前阶段已完成" aria-valuemin="0" aria-valuemax="${s.ids.length}" aria-valuenow="${completed}"><div class="progress-fill" style="width:${100*completed/s.ids.length}%"></div></div>${B('先歇会儿','nav','data-page="home"','ghost compact')}</div><div class="study-layout" data-phase="${s.phase}"><section><div class="word-card"><div class="word-face"><span class="word-label">${s.phase==='learn'?'听读音，记词义':'先在心里想中文，再对答案'}</span><h2 class="word" lang="en">${E(window.VocabUsage?.display(w.word)||w.word)}</h2>${w.phonetic?`<p class="phonetic">/${E(w.phonetic)}/</p>`:''}${B('听读音','speak',`data-id="${E(w.id)}"`,'secondary pronounce-btn')}${d.sourceType==='builtin-cet4'?(window.WordReport?.button('四级','cet4:'+w.word.toLowerCase(),w.word,s.phase==='quiz'&&!answered?null:w.meaning)||''):''}</div> ${s.phase==='learn'?(s.revealed?`<div class="meaning">${meaningHTML(w.meaning)}${usageHTML(w)}</div><div class="card-actions">${B(s.index+1===s.ids.length?'进入回想自测 →':'下一个单词 →','learn-next')}</div>`:`<div class="card-actions">${B('查看释义','reveal')}</div>`):''}</div>${s.phase==='quiz'?(!s.recalled&&!answered?`<div class="recall-card"><h3>在心里默念它的中文意思～</h3><p>别急，给大脑三秒钟。</p><div class="card-actions">${B('想好了，显示选项','recall')}${B('还没想起来，看看释义','unknown','','secondary')}</div></div>`:`${s.options.length===1&&!answered?`<div class="recall-card"><p>词本太小，没法出选择题，那就自己判断：</p>${meaningHTML(w.meaning)}<div class="card-actions">${B('刚才真的想对了','self-right')}${B('没想起来','unknown','','secondary')}</div></div>`:`<div class="choices">${s.options.map((o,i)=>B(`<span class="letter">${'ABCD'[i]}</span><span class="choice-text">${E(short(o.text))}</span>`,'answer',`data-id="${E(o.id)}" ${answered?'disabled':''}`,`choice ${answered?(o.id===w.id?'correct':o.id===s.selected?'wrong':''):''}`)).join('')}</div>`}${answered?`<div role="status" class="feedback ${s.selected===w.id&&!s.guessed?'':'error'}"><strong>${E(cheer)}</strong>${meaningHTML(w.meaning)}${usageHTML(w)}</div><div class="card-actions">${B(s.index+1<s.ids.length?'下一题 →':'看看成绩','quiz-next')}</div>`:`<label class="check guess-check"><input id="guessed" type="checkbox" ${s.guessed?'checked':''}>我是看了选项才认出来的 / 不太确定</label>`}`):''}<p class="kbd-hint">⌨️ 快捷键：空格 = 继续，1–4 = 选答案，R = 听读音</p></section><aside class="study-side"><img src="${mascot()}" width="100%" alt="小紫怪"><h3>${sideTitle}</h3><p>${sideText}</p></aside></div>`);}
+shell(heading(E(d.title),`${E(label)} · ${s.index+1} / ${s.ids.length}${s.allIds.length>s.primaryIds.length&&s.phase==='quiz'?' · 混进了几个旧词 👀':''}`)+`<div class="session-progress"><div class="progress-track" role="progressbar" aria-label="当前阶段已完成" aria-valuemin="0" aria-valuemax="${s.ids.length}" aria-valuenow="${completed}"><div class="progress-fill" style="width:${100*completed/s.ids.length}%"></div></div>${B('先歇会儿','nav','data-page="home"','ghost compact')}</div><div class="study-layout" data-phase="${s.phase}"><section><div class="word-card"><div class="word-face"><span class="word-label">${s.phase==='learn'?'听读音，记词义':'先在心里想中文，再对答案'}</span><h2 class="word" lang="en">${E(window.VocabUsage?.display(w.word)||w.word)}</h2>${w.phonetic?`<p class="phonetic">/${E(w.phonetic)}/</p>`:''}<div class="word-playback">${B('听读音','speak',`data-id="${E(w.id)}"`,'secondary pronounce-btn')}${B('慢读','speak-slow',`data-id="${E(w.id)}" title="慢速播放 · Shift + R"`,'secondary word-slow')}</div>${d.sourceType==='builtin-cet4'?(window.WordReport?.button('四级','cet4:'+w.word.toLowerCase(),w.word,s.phase==='quiz'&&!answered?null:w.meaning)||''):''}</div> ${s.phase==='learn'?(s.revealed?`<div class="meaning">${meaningHTML(w.meaning)}${usageHTML(w)}</div><div class="card-actions">${B(s.index+1===s.ids.length?'进入回想自测 →':'下一个单词 →','learn-next')}</div>`:`<div class="card-actions">${B('查看释义','reveal')}</div>`):''}</div>${s.phase==='quiz'?(!s.recalled&&!answered?`<div class="recall-card"><h3>在心里默念它的中文意思～</h3><p>别急，给大脑三秒钟。</p><div class="card-actions">${B('想好了，显示选项','recall')}${B('还没想起来，看看释义','unknown','','secondary')}</div></div>`:`${s.options.length===1&&!answered?`<div class="recall-card"><p>词本太小，没法出选择题，那就自己判断：</p>${meaningHTML(w.meaning)}<div class="card-actions">${B('刚才真的想对了','self-right')}${B('没想起来','unknown','','secondary')}</div></div>`:`<div class="choices">${s.options.map((o,i)=>B(`<span class="letter">${'ABCD'[i]}</span><span class="choice-text">${E(short(o.text))}</span>`,'answer',`data-id="${E(o.id)}" ${answered?'disabled':''}`,`choice ${answered?(o.id===w.id?'correct':o.id===s.selected?'wrong':''):''}`)).join('')}</div>`}${answered?`<div role="status" class="feedback ${s.selected===w.id&&!s.guessed?'':'error'}"><strong>${E(cheer)}</strong>${meaningHTML(w.meaning)}${usageHTML(w)}</div><div class="card-actions">${B(s.index+1<s.ids.length?'下一题 →':'看看成绩','quiz-next')}</div>`:`<label class="check guess-check"><input id="guessed" type="checkbox" ${s.guessed?'checked':''}>我是看了选项才认出来的 / 不太确定</label>`}`):''}<p class="kbd-hint">⌨️ 快捷键：空格 = 继续，1–4 = 选答案，R = 听读音，Shift + R = 慢读</p></section><aside class="study-side"><img src="${mascot()}" width="100%" alt="小紫怪"><h3>${sideTitle}</h3><p>${sideText}</p></aside></div>`);}
 function settings(){let v=state.settings; shell(heading('按你的节奏来','这里设置长期目标。每天的学习量仍可在首页调整。','PREFERENCES')+`<form id="settings-form" class="settings-grid"><section class="panel"><h2>学习安排</h2>${[['dailyTarget','每日新词数',5,200],['batchSize','每组几个词',5,30],['delayMinutes','多少分钟后突击复测',5,120]].map(([k,l,min,max])=>`<label class="field">${l}<input name="${k}" type="number" inputmode="numeric" min="${min}" max="${max}" value="${k==='dailyTarget'?(state.wordGoal?.daily||v[k]):v[k]}" required></label>`).join('')}<p class="help"><label><input type="checkbox" name="fixedGoal" ${state.wordGoal?.daily?'checked':''}> 从今天起每天固定这个数量</label><br>不勾选时按学习情况推荐。只想今天加量，可以在首页「今天的节奏」修改。</p></section><section class="panel"><h2>读音</h2><label class="check big-check"><input name="autoPlay" type="checkbox" ${v.autoPlay!==false?'checked':''}>翻到新词、答完题时自动读一遍</label><label class="field">口音<select name="accent"><option value="en-US" ${v.accent==='en-US'?'selected':''}>美式英语（用内置读音）</option><option value="en-GB" ${v.accent==='en-GB'?'selected':''}>英式英语（用浏览器自带朗读）</option></select></label><label class="field">语速<select name="rate">${[[.75,'慢一点'],[1,'正常'],[1.15,'快一点']].map(([r,n])=>`<option ${r===v.rate?'selected':''} value="${r}">${n}（${r} 倍）</option>`).join('')}</select></label><label class="field">浏览器朗读声音<select name="voiceURI"><option value="">自动选择</option>${Pronunciation.voices().map(w=>`<option value="${E(w.voiceURI)}" ${w.voiceURI===v.voiceURI?'selected':''}>${E(w.name)}</option>`).join('')}</select></label><p class="help">四级词库每个词都有内置美式读音；自己导入的词如果没有内置读音，会用浏览器自带的朗读。</p></section><div class="toolbar"><button type="submit" class="btn">保存设置</button>${B('试听一下','voice-test','','secondary')}</div></form><section class="panel" style="margin-top:25px"><h2>备份你的词本</h2><p class="help">云端同步会帮助 Lynn 在不同设备继续学习；也建议偶尔导出一份完整备份，把词本、设置、打卡和进度另外保存一份。${isIOS?'在 iPad 上导出时会弹出分享面板，选“存储到文件”就好。':''}</p><div class="toolbar" style="margin-top:17px">${B('导出完整备份','export')}${B('导入备份','import-backup','','secondary')}<input hidden type="file" id="backup-file" accept="application/json,.json"></div></section><div class="about"><p>中文释义和四级标记来自 ECDICT（MIT），内置四级词库 3,849 词，不代表所有考试资料完全一样。<a href="ECDICT-LICENSE.txt">词典许可</a>。读音是微软 Edge 朗读的 Emma 美式神经语音合成，不是真人录音。</p><p>复习用的是自适应间隔：刚学完过一会儿突击复测，隔天到期再测。同一天反复答对、刚看过答案就答对，都不会直接拉长复习间隔。</p></div>`);}
 const plainShell=shell;
 shell=function(content){let x=christmas(),f=x?null:festival();if(route==='home'){let active=deck(),settings=todaySettings(),stats=active&&M.stats(active,settings);const banner=x?window.LynnChristmas?.banner?.(stats,settings):f?window.LynnFestivals?.banner?.(stats,settings):'';if(banner)content=content.replace('<section class="hero home-hello">',()=>banner+'<section class="hero home-hello">');}return plainShell(content);};
@@ -368,7 +490,7 @@ function layoutPage(){
     main.querySelector('.study-desk').before(picker);
     const invitation=main.querySelector('.christmas-card');
     // Keep the next lesson first, including in the keyboard reading order.
-    if(invitation?.querySelector('[data-dismiss-invite]'))main.querySelector('.learning-focus').after(invitation);
+    if(invitation?.querySelector('[data-dismiss-invite]'))(main.querySelector('.desk-letters')||main.querySelector('.learning-focus')).after(invitation);
     const checkIn=main.querySelector('.daily-home');
     if(checkIn)main.querySelector('.home-hello')?.before(checkIn);
     const shortcuts=document.createElement('div');
@@ -476,12 +598,22 @@ async function parse(text,title){let rows=ExtractWords.audit(ExtractWords.parse(
 function fillNote(){if(!LynnData.fileMode||!draft)return;let n=draft.rows.filter(w=>w.selected!==false&&w.word&&!w.meaning).length;if(n)toast(`双击打开时只能用四级词库补中文，还有 ${n} 个词要手动填一下（用网址打开能自动补全）。`);}
 function download(name,text,type){let u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=u;a.download=name;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);}
 async function saveFile(name,text,type){if(isIOS&&navigator.canShare&&typeof File==='function'){let f=new File([text],name,{type});if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return true;}catch(e){if(e.name==='AbortError')return false;}}}download(name,text,type);return true;}
-async function speak(text){try{await Pronunciation.speak(text,state.settings);}catch(e){toast(e.message||'这个设备暂时没法朗读');}}
+async function speak(text,slow=false){
+  const options=slow?{...state.settings,rate:state.settings.rate<=.75 ? .6 : .75}:state.settings;
+  try{await Pronunciation.speak(text,options);}catch(e){toast(e.message||'这个设备暂时没法朗读');}
+}
 function tapLogo(){clearTimeout(logoTimer);logoTimer=setTimeout(()=>logoTaps=0,1600);if(++logoTaps>=5){logoTaps=0;toast('🤫 被你发现了！这个小词窝是黄科源专门给 Lynn 做的，背单词辛苦啦 💜');confetti(60);}}
 A.addEventListener('click',e=>{let el=e.target.closest('[data-action]');if(!el)return;let action=el.dataset.action;if(!['rescue-start','quiz-next','install-app'].includes(action))return;e.stopImmediatePropagation();if(action==='rescue-start')start('rescue');else if(action==='quiz-next')nextQuiz();else if(action==='install-app'){if(standalone())return toast('小词窝已经安装好啦 ✓');if(!installPrompt)return toast(isIOS?'请点 Safari 的分享按钮，再选“添加到主屏幕”。':'请打开浏览器菜单，选择“安装应用”或“创建快捷方式”。');let prompt=installPrompt;installPrompt=null;prompt.prompt();prompt.userChoice.then(result=>{if(result.outcome==='accepted')toast('小词窝已经放到桌面啦 💜');else render();}).catch(()=>render());}},{capture:true});
 A.addEventListener('click',e=>{if(e.target.closest('[data-action="nav"]')){clearAdvance();captureStudyTime();activeSince=Date.now();}},{capture:true});
 A.addEventListener('click',async e=>{let el=e.target.closest('[data-action]');if(!el)return;let action=el.dataset.action;if(!['daily-plan','toggle-review','confirm-row','confirm-page','add-row','save-deck','edit'].includes(action))return;e.stopImmediatePropagation();try{if(action==='daily-plan'){let plan=M.setDailyPlan(state,el.dataset.mode,deck(),state.settings);if(!await save())return;render();toast(`今天按“${plan.plans.find(x=>x.mode===plan.selected).name}”节奏走，做到目标就休息 💜`);}else if(action==='toggle-review'){draft.reviewOnly=!draft.reviewOnly;page=0;render();}else if(action==='confirm-row'){draft.rows[+el.dataset.index].confirmed=true;render();}else if(action==='confirm-page'){let list=(draft.reviewOnly?draft.rows.filter(w=>w.needsReview&&!w.confirmed):draft.rows).slice(page*60,page*60+60);list.forEach(row=>{if(row.needsReview)row.confirmed=true;});render();}else if(action==='add-row'){let row={word:'',meaning:'',selected:true,confirmed:false};ExtractWords.audit([row]);draft.rows.push(row);draft.reviewOnly=false;page=Math.floor((draft.rows.length-1)/60);render();}else if(action==='save-deck'){let pending=draft.rows.filter(w=>w.selected!==false&&w.needsReview&&!w.confirmed);if(pending.length)return toast(`还有 ${pending.length} 条需要确认后才能保存。`);let rows=draft.rows.filter(w=>w.selected!==false&&w.word.trim());if(!rows.length)throw Error('至少留一个词吧～');const next=M.validate(state);let target=next.decks.find(d=>d.id===editId);if(target){M.updateDeckWords(target,rows);target.title=draft.title;}else{target=M.createDeck(draft.title,rows);next.decks.push(target);}next.activeDeckId=target.id;next.dailyPlan=null;await replaceLocal(next,{upload:true,success:()=>{draft=null;route='home';toast('词本存好啦，可以开背了 📚');}});}else if(action==='edit'){let target=state.decks.find(d=>d.id===el.dataset.id),rows=target.words.map(w=>({...w,selected:true,confirmed:true}));ExtractWords.audit(rows);rows.forEach(w=>w.confirmed=true);draft={title:target.title,rows,reviewOnly:false};editId=target.id;page=0;route='import';render();}}catch(err){toast(why(err));}});
-A.addEventListener('click',async e=>{let el=e.target.closest('[data-action]');if(!el||el.disabled)return;let action=el.dataset.action,d=deck(),s=d?.session;visible();try{if(action==='nav'){if(el.dataset.logo)tapLogo();
+A.addEventListener('click',async e=>{let el=e.target.closest('[data-action]');if(!el||el.disabled)return;let action=el.dataset.action,d=deck(),s=d?.session;visible();try{
+if(action==='show-greeting'||action==='show-release'){
+  el.focus({preventScroll:true});
+  if(action==='show-greeting')dailyWelcome(true);
+  else window.LynnWelcome?.showRelease?.(window.LYNN_RELEASE,()=>el.removeAttribute('data-unread'),{force:true});
+  return;
+}
+if(action==='nav'){if(el.dataset.logo)tapLogo();
 if(el.dataset.page==='home')homeView='today';
 if(el.dataset.page==='report' && route!=='study') weekView.offset=0;
 if(el.dataset.page==='report')reportView=el.hasAttribute('data-open-mood')?'mood':el.hasAttribute('data-log-link')?'activity':'week';
@@ -494,14 +626,24 @@ if(el.hasAttribute('data-show-makeup')){
     card.querySelector('input')?.focus({preventScroll:true});
   }
 }}else if(action==='cet4')await cet4();else if(action==='select'){
-  state.activeDeckId=el.dataset.id;
+  const selected=state.decks.find(d=>d.id===el.dataset.id);
+  if(!selected)return;
+  const buttons=A.querySelectorAll('[data-action=select]');
+  buttons.forEach(btn=>{btn.disabled=true;});
+  el.setAttribute('aria-busy','true');
+  state.activeDeckId=selected.id;
+  // Opening a different book must also survive a refresh at the first visible card.
+  const stored=await save();
+  buttons.forEach(btn=>{btn.disabled=false;});
+  el.removeAttribute('aria-busy');
+  if(!el.isConnected||deck()!==selected)return;
+  if(!stored){render();return;} // Keep the pending choice for the existing retry/export controls.
   homeView='today';
-  const selected=deck();
-  if(selected?.session && selected.session.phase!=='done'){
-    studyOrigin='library';route='study';save();render();autoSpeak();
-  }else{route='home';save();render();toast('词本已选好，按今天的节奏开始吧');}
+  if(selected.session && selected.session.phase!=='done'){
+    studyOrigin='library';route='study';render();autoSpeak();
+  }else{route='home';render();toast('词本已选好，按今天的节奏开始吧');}
   window.scrollTo(0,0);
-}else if(action==='learn')start('learn');else if(action==='review-start')start('review');else if(action==='mistakes-start')start('mistakes');else if(action==='resume'){studyOrigin=route;route='study';render();autoSpeak();window.scrollTo(0,0);}else if(action==='speak')await speak(word(d,el.dataset.id).word);else if(action==='voice-test')await speak('Happy learning, Lynn!');else if(action==='draft-speak')await speak(draft.rows[+el.dataset.index].word);else if(action==='poke'){pokes++;let b=document.getElementById('bubble');if(b){b.textContent=pokes===10?'好啦，被你戳出秘密了：是黄科源派我来盯着你背单词的 🤫':pokes>10?'你已经戳了我 '+pokes+' 下了！说好的背单词呢 😤':pick(POKES);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');}el.classList.remove('wiggle');void el.offsetWidth;el.classList.add('wiggle');}else if(action==='blow'){el.classList.add('blown');let w=document.getElementById('wish');if(w)w.hidden=false;confetti(120);}else if(action==='dismiss-tip'){local.set(el.dataset.tip,1);render();}else if(action==='snooze-backup'){local.set('backupSnooze',Date.now()+3*864e5);render();}else if(action==='reveal'){s.revealed=true;M.see(d,s.ids[s.index],state.settings);M.markStudyDay(state);save();render();}else if(action==='learn-next'){if(s?.phase!=='learn'||!s.revealed)return;if(++s.index>=s.ids.length)beginQuiz(d,s);else s.revealed=false;await showSavedStep(s,el);}else if(action==='recall'){s.recalled=true;save();render();}else if(action==='unknown'){s.recalled=true;submit(s.ids[s.index],true);}else if(action==='self-right'){submit(s.ids[s.index],false);}else if(action==='answer'&&s.recalled)submit(el.dataset.id,s.guessed);else if(action==='retry'){if(s?.phase!=='repair')return;s.ids=[...s.wrongIds];s.wrongIds=[];s.round++;s.index=0;s.phase='learn';s.revealed=false;s.selected=null;s.options=null;s.recalled=false;await showSavedStep(s,el);}else if(action==='parse-file'||action==='parse-text'){if(action==='parse-file'&&!file)return toast('先选一个 PDF 或图片哦');let opts={fromPage:+document.getElementById('from-page').value||1,toPage:+document.getElementById('to-page').value||null,forceOCR:document.getElementById('force-ocr').checked},text=action==='parse-text'?document.getElementById('paste-text').value:null;if(text!==null&&!text.trim())return toast('先粘贴一些单词进来吧');busy=true;controller=new AbortController();render();try{let result=text!==null?{text}:await ImportEngine.read(file,{...opts,signal:controller.signal,onProgress:p=>{let el=document.getElementById('job-message');if(el)el.textContent=p.message||'正在识别…';}});await parse(result.text,text!==null?'我的单词表':file.name.replace(/\.[^.]+$/,'')||'我的单词表');if(result.warnings?.length)toast(result.warnings.join('；'));}finally{busy=false;render();}}else if(action==='cancel'){controller?.abort();}else if(action==='fill'){busy=true;controller=new AbortController();render();try{await fill();fillNote();}finally{busy=false;render();}}else if(action==='add-row'){draft.rows.push({word:'',meaning:'',selected:true});page=Math.floor((draft.rows.length-1)/60);render();}else if(action==='prev'||action==='next'){page+=action==='next'?1:-1;render();}else if(action==='discard'){if(confirm('不要这份词表了吗？改过的内容不会保存。')){draft=null;editId=null;render();}}else if(action==='csv'){let target=state.decks.find(d=>d.id===el.dataset.id),q=s=>'"'+String(s).replace(/"/g,'""')+'"';await saveFile(target.title.replace(/[\\/:*?"<>|]+/g,'-').slice(0,80)+'.csv','﻿英文,中文\r\n'+target.words.map(w=>[q(w.word),q(w.meaning)].join(',')).join('\r\n'),'text/csv');}else if(action==='export'){if(await saveFile(`Lynn-词本备份-${M.day()}.json`,M.exportBackup(state),'application/json')){local.set('backupAt',Date.now());toast('备份好啦 💾 记得把文件存到安全的地方');if(route==='home')render();}}else if(action==='import-backup')document.getElementById('backup-file').click();}catch(err){if(err.name!=='AbortError')toast(why(err));}});
+}else if(action==='learn')start('learn');else if(action==='review-start')start('review');else if(action==='mistakes-start')start('mistakes');else if(action==='resume'){studyOrigin=route;route='study';render();autoSpeak();window.scrollTo(0,0);}else if(action==='speak'||action==='speak-slow')await speak(word(d,el.dataset.id).word,action==='speak-slow');else if(action==='voice-test')await speak('Happy learning, Lynn!');else if(action==='draft-speak')await speak(draft.rows[+el.dataset.index].word);else if(action==='poke'){pokes++;let b=document.getElementById('bubble');if(b){b.textContent=pokes===10?'好啦，被你戳出秘密了：是黄科源派我来盯着你背单词的 🤫':pokes>10?'你已经戳了我 '+pokes+' 下了！说好的背单词呢 😤':pick(POKES);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');}el.classList.remove('wiggle');void el.offsetWidth;el.classList.add('wiggle');}else if(action==='blow'){el.classList.add('blown');let w=document.getElementById('wish');if(w)w.hidden=false;confetti(120);}else if(action==='dismiss-tip'){local.set(el.dataset.tip,1);render();}else if(action==='snooze-backup'){local.set('backupSnooze',Date.now()+3*864e5);render();}else if(action==='reveal'){s.revealed=true;M.see(d,s.ids[s.index],state.settings);M.markStudyDay(state);save();render();}else if(action==='learn-next'){if(s?.phase!=='learn'||!s.revealed)return;if(++s.index>=s.ids.length)beginQuiz(d,s);else s.revealed=false;await showSavedStep(s,el);}else if(action==='recall'){s.recalled=true;save();render();}else if(action==='unknown'){s.recalled=true;submit(s.ids[s.index],true);}else if(action==='self-right'){submit(s.ids[s.index],false);}else if(action==='answer'&&s.recalled)submit(el.dataset.id,s.guessed);else if(action==='retry'){if(s?.phase!=='repair')return;s.ids=[...s.wrongIds];s.wrongIds=[];s.round++;s.index=0;s.phase='learn';s.revealed=false;s.selected=null;s.options=null;s.recalled=false;await showSavedStep(s,el);}else if(action==='parse-file'||action==='parse-text'){if(action==='parse-file'&&!file)return toast('先选一个 PDF 或图片哦');let opts={fromPage:+document.getElementById('from-page').value||1,toPage:+document.getElementById('to-page').value||null,forceOCR:document.getElementById('force-ocr').checked},text=action==='parse-text'?document.getElementById('paste-text').value:null;if(text!==null&&!text.trim())return toast('先粘贴一些单词进来吧');busy=true;controller=new AbortController();render();try{let result=text!==null?{text}:await ImportEngine.read(file,{...opts,signal:controller.signal,onProgress:p=>{let el=document.getElementById('job-message');if(el)el.textContent=p.message||'正在识别…';}});await parse(result.text,text!==null?'我的单词表':file.name.replace(/\.[^.]+$/,'')||'我的单词表');if(result.warnings?.length)toast(result.warnings.join('；'));}finally{busy=false;render();}}else if(action==='cancel'){controller?.abort();}else if(action==='fill'){busy=true;controller=new AbortController();render();try{await fill();fillNote();}finally{busy=false;render();}}else if(action==='add-row'){draft.rows.push({word:'',meaning:'',selected:true});page=Math.floor((draft.rows.length-1)/60);render();}else if(action==='prev'||action==='next'){page+=action==='next'?1:-1;render();}else if(action==='discard'){if(confirm('不要这份词表了吗？改过的内容不会保存。')){draft=null;editId=null;render();}}else if(action==='csv'){let target=state.decks.find(d=>d.id===el.dataset.id),q=s=>'"'+String(s).replace(/"/g,'""')+'"';await saveFile(target.title.replace(/[\\/:*?"<>|]+/g,'-').slice(0,80)+'.csv','﻿英文,中文\r\n'+target.words.map(w=>[q(w.word),q(w.meaning)].join(',')).join('\r\n'),'text/csv');}else if(action==='export'){if(await saveFile(`Lynn-词本备份-${M.day()}.json`,M.exportBackup(state),'application/json')){local.set('backupAt',Date.now());toast('备份好啦 💾 记得把文件存到安全的地方');if(route==='home')render();}}else if(action==='import-backup')document.getElementById('backup-file').click();}catch(err){if(err.name!=='AbortError')toast(why(err));}});
 A.addEventListener('click',e=>{let el=e.target.closest('[data-action="festival-gift"]');if(!el)return;let gift=window.LynnFestivals?.receive?.();if(gift){confetti(70);render();toast(gift.toast);}});
 A.addEventListener('click',async e=>{let el=e.target.closest('[data-action="christmas-music"]');if(!el)return;let playing=await window.LynnChristmas?.toggleMusic?.();render();toast(playing?'圣诞音乐响起来啦 🎄':'圣诞音乐暂停了');});
 A.addEventListener('keydown',e=>{if(e.target.dataset?.action==='blow'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.target.click();}});
@@ -527,7 +669,7 @@ function restoreStudyFocus(){
     next.scrollIntoView({block:'nearest',behavior:'instant'});
   }
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&A.querySelector('.nav-more[open]')){const more=A.querySelector('.nav-more');more.open=false;more.querySelector('summary').focus();e.preventDefault();return;}if(e.defaultPrevented||e.repeat||e.isComposing||document.querySelector('[aria-modal="true"]')||route!=='study'||document.body.classList.contains('message-open')||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;let q=sel=>A.querySelector(sel),hit=sel=>{let b=q(sel);if(b&&!b.disabled){e.preventDefault();b.click();return true;}};if(e.key===' '||e.key==='Enter'){if(e.target.closest?.('button,a,summary,[role="button"]'))return;hit('[data-action="reveal"]')||hit('[data-action="learn-next"]')||hit('[data-action="recall"]')||hit('[data-action="quiz-next"]')||hit('[data-action="retry"]');}else if(/^[1-4]$/.test(e.key)){hit(`.choices .choice:nth-child(${e.key})`);}else if(e.key==='r'||e.key==='R'){hit('[data-action="speak"]');}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&A.querySelector('.nav-more[open]')){const more=A.querySelector('.nav-more');more.open=false;more.querySelector('summary').focus();e.preventDefault();return;}if(e.defaultPrevented||e.repeat||e.isComposing||document.querySelector('[aria-modal="true"]')||route!=='study'||document.body.classList.contains('message-open')||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;let q=sel=>A.querySelector(sel),hit=sel=>{let b=q(sel);if(b&&!b.disabled){e.preventDefault();b.click();return true;}};if(e.key===' '||e.key==='Enter'){if(e.target.closest?.('button,a,summary,[role="button"]'))return;hit('[data-action="reveal"]')||hit('[data-action="learn-next"]')||hit('[data-action="recall"]')||hit('[data-action="quiz-next"]')||hit('[data-action="retry"]');}else if(/^[1-4]$/.test(e.key)){hit(`.choices .choice:nth-child(${e.key})`);}else if(e.key==='r'||e.key==='R'){hit(e.shiftKey?'[data-action="speak-slow"]':'[data-action="speak"]');}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(replacing)return;questionStartedAt=null;captureStudyTime(true);visible();save();Pronunciation.stop();}else{activeSince=Date.now();if(route==='review'||route==='report'||(route==='home'&&(renderedDay!==M.day()||renderedDue!==(deck()?M.stats(deck()).due:0))))render();}});setInterval(()=>{if(replacing)return;if(!document.hidden&&route==='home'&&renderedDay!==M.day()&&homeView==='today'&&!A.querySelector('textarea:focus,input:focus,dialog[open]'))render();if(!document.hidden&&route==='study'){captureStudyTime();save();}else if(!document.hidden&&route==='review'&&!A.querySelector('details[open]'))render();},60000);
 if(birthday())document.title='🎂 生日快乐 Lynn！· Lynn的小词窝';
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;if(state&&route==='home')render();});
@@ -612,10 +754,10 @@ let audio=A.querySelector('.settings-grid section:nth-of-type(2)');if(audio){let
 // The example dictionary is not needed at the password prompt. Fetch it in
 // parallel with the first authenticated sync, without blocking the first card.
 let usageLoading=false;
-function usageHTML(w){
+function usageHTML(w,deckId){
   if(window.VocabUsage)return window.VocabUsage.html(w);
   loadUsage();
-  return '<div data-await-usage="'+E(w.id)+'"></div>';
+  return `<div data-await-usage="${E(w.id)}"${deckId?` data-usage-book="${E(deckId)}"`:''}></div>`;
 }
 function loadUsage(){
   if(window.VocabUsage||usageLoading)return;
@@ -627,7 +769,8 @@ function loadUsage(){
   script.onload=()=>{
     usageLoading=false;
     for(const slot of A.querySelectorAll('[data-await-usage]')){
-      const w=deck()?.words.find(item=>String(item.id)===slot.dataset.awaitUsage);
+      const book=slot.dataset.usageBook?state.decks.find(d=>d.id===slot.dataset.usageBook):deck();
+      const w=book?.words.find(item=>String(item.id)===slot.dataset.awaitUsage);
       if(w && window.VocabUsage)slot.innerHTML=window.VocabUsage.html(w);
     }
   };

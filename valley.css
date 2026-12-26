@@ -217,6 +217,10 @@ html[data-valley] .daily-welcome .daily-welcome__paper {border-radius:24px;backg
 html[data-valley] .daily-welcome .daily-welcome__copy {color:var(--v-ink)}
 html[data-valley] .daily-welcome .daily-welcome__copy h1 {font-family:var(--v-book);line-height:1.35}
 html[data-valley] .daily-welcome .daily-welcome__message {color:var(--v-muted);font-size:15px}
+html[data-valley] .release-welcome__list p {font-size:14px;color:var(--v-muted);line-height:1.65}
+html[data-valley] .release-welcome__list h2 {font-size:15px;color:var(--v-ink);line-height:1.5}
+html[data-valley] .release-welcome__copy h1 {text-wrap:balance}
+html[data-valley] .release-welcome__ending {scroll-margin-block-end:18px}
 html[data-valley] .daily-welcome .daily-welcome__side {background:#f6e9ed linear-gradient(165deg,#ffecd8,#ede2fa)}
 html[data-valley] .daily-welcome :is([data-release-close],[data-welcome-close]) {background:var(--v-primary);border-radius:14px;color:#fff}
 @media(max-width:600px) {
@@ -323,4 +327,32 @@ html[data-valley=lynn] .message-dialog .letter-draft-note:not([hidden])+.message
 @media(max-height:410px) {
   html[data-valley=lynn] .message-dialog .message-thread {max-height:25dvh}
   html[data-valley=lynn] .message-dialog .message-compose {padding-top:10px}
+}
+
+/* 同一扇信箱：在线卡片只负责转到原来的编辑器，不另存草稿。 */
+:is(#app,#care-app) :is(.david-presence-copy,.presence-copy) .presence-actions {
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-top:14px;
+}
+:is(#app,#care-app) :is(.david-presence-copy,.presence-copy) .presence-actions button.presence-write {
+  display:inline-flex;align-items:center;justify-content:center;gap:12px;width:auto;max-width:100%;
+  padding:9px 16px;min-height:44px;margin:0;border-radius:14px;border:1px solid #fff5e5a6;
+  color:#412950;background:#fff1dc;box-shadow:0 3px 12px #130d2a20;cursor:pointer;
+  font:650 14px/1.45 var(--v-text,system-ui);letter-spacing:0;text-shadow:none;
+}
+:is(#app,#care-app) .presence-actions button.presence-write>span {font:500 19px/1 system-ui}
+:is(#app,#care-app) :is(.david-presence-copy,.presence-copy) .presence-actions button.presence-write:hover {background:#fff9ef}
+:is(#app,#care-app) .presence-actions button.presence-write:focus-visible {outline:3px solid #ffdc99;outline-offset:3px}
+#care-app .care-content .presence-copy .presence-actions .last-seen,
+#app .david-home-overview .david-presence-card .presence-actions .david-last-seen {
+  padding:0;border:0;background:none;margin:0;max-width:100%;color:#f1e5fe;
+  font:550 13px/1.5 var(--v-text,system-ui);font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 5px #180d2b;overflow-wrap:anywhere;
+}
+:is(#app,#care-app) .presence-actions :is([hidden],.last-seen:empty) {display:none!important}
+@media(max-width:600px){
+  :is(#app,#care-app) :is(.david-presence-copy,.presence-copy) .presence-actions {gap:6px;margin-top:8px}
+  :is(#app,#care-app) .presence-actions :is(.last-seen,.david-last-seen) {width:100%}
+  :is(#app,#care-app) :is(.david-presence-copy,.presence-copy) .presence-actions button.presence-write {
+    padding:7px 12px;gap:7px;font-size:14px;min-height:44px;
+  }
 }

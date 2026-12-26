@@ -2169,7 +2169,8 @@ export function mountRoom3D(stage, options = {}) {
   const corners=mountRoomCorners({scene,stage,hud,tools:sceneTools,camera,canvas,box,role:options.role||'lynn',photos:options.photoCatalog||options.photos||[],loadPhotoURL:options.loadPhotoURL,
     shared:!!options.exchange,onPhoto:options.onPhoto,dusk,send:op=>presence?.setCorner(op),publish:cues=>{if(cues)projector.cancel();presence?.setCues(cues);}});
   const speech=options.exchange&&options.liveSpeech!==false?mountRoomSpeech({stage,hud,tools:sceneTools,send:text=>presence?.sendSpeech(text),retry:()=>presence?.retrySpeech()}):null;
-  arrangeRoomControls({hud,tools:sceneTools,location:locationBadge,peer:peerBadge,
+  const scenery=arrangeRoomControls({stage,canvas,hud,tools:sceneTools,location:locationBadge,peer:peerBadge,
+    canStart:()=>!kitchen?.active&&!projector.camera&&!pointers.size&&!thresholds.drawing()&&!stage.querySelector('dialog[open]'),
     lights:lightTrigger.parentElement,channels:lightChannels,owner:options.role||'lynn',
     fullscreen:fullscreenButton,closeLights:()=>setPanel(false),dusk});
   const speechPoint=new THREE.Vector3();
@@ -2627,11 +2628,12 @@ export function mountRoom3D(stage, options = {}) {
 
   const start = () => { if (!frame && !destroyed) { lastFrame = performance.now(); frame = requestAnimationFrame(draw); } };
   const openFocusedPhoto = () => { if (nearPhoto) options.onPhoto?.(nearPhoto); };
+  let pressX=0, pressY=0;
   const onPointerDown = event => {
     canvas.focus({preventScroll:true});
     if(kitchen?.active){kitchen.pointerDown(event);return;}
     if(projector.camera||thresholds.drawing())return;
-    if(!pointers.size && thresholds.directStart(event)){
+    if(!scenery.active && !pointers.size && thresholds.directStart(event)){
       gaitWeight=0;smoothForward=smoothSideways=0;fovTarget=camera.fov;
       canvas.setPointerCapture(event.pointerId);event.preventDefault();return;
     }
@@ -2641,7 +2643,8 @@ export function mountRoom3D(stage, options = {}) {
       pinchDistance=Math.hypot(points[0][0]-points[1][0],points[0][1]-points[1][1]);
     }
     canvas.setPointerCapture?.(event.pointerId);
-    dragging = true; dragged = false; dragX = event.clientX; dragY = event.clientY;
+    dragging = true; dragged = pointers.size>1;
+    pressX=dragX=event.clientX;pressY=dragY=event.clientY;
     canvas.classList.add('is-dragging');
   };
   const onPointerMove = event => {
@@ -2656,7 +2659,9 @@ export function mountRoom3D(stage, options = {}) {
     }
     if (!dragging) return;
     const dx = event.clientX - dragX, dy = event.clientY - dragY;
-    if (Math.abs(dx) + Math.abs(dy) > 2) dragged = true;
+    // Slow drags can travel the full width in tiny increments. Never turn the
+    // last one into a tap on a photo, light or the exit from the viewfinder.
+    if (Math.abs(dx)+Math.abs(dy)>2 || Math.hypot(event.clientX-pressX,event.clientY-pressY)>5) dragged=true;
     yaw -= dx * .0038;
     pitch = THREE.MathUtils.clamp(pitch - dy * .0034, playerLookDown, .92);
     dragX = event.clientX; dragY = event.clientY;
@@ -2667,7 +2672,10 @@ export function mountRoom3D(stage, options = {}) {
     if(thresholds.directEnd(event)||!pointers.has(event.pointerId))return;
     pointers.delete(event.pointerId);
     if (pointers.size < 2) pinchDistance=0;
-    if (event.type === 'pointerup' && !dragged && pointers.size === 0) {
+    const tap=event.type==='pointerup'&&!dragged&&pointers.size===0;
+    if(tap&&scenery.active){
+      scenery.exit();
+    }else if(tap){
       const rect = canvas.getBoundingClientRect();
       pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, 1 - (event.clientY - rect.top) / rect.height * 2);
       raycaster.setFromCamera(pointer, camera);
@@ -2702,6 +2710,17 @@ export function mountRoom3D(stage, options = {}) {
   const onKeyDown = event => {
     if(projector.camera)return;
     if(thresholds.drawing()){event.preventDefault();return;}
+    if(!event.isComposing&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&event.code==='KeyH'&&!kitchen?.active){
+      if(!event.repeat){
+        keys.clear();resetStick();
+        if(scenery.active)scenery.exit();else scenery.enter();
+      }
+      event.preventDefault();return;
+    }
+    if(scenery.active){
+      if(event.key==='Escape'||event.key==='Enter'){event.preventDefault();scenery.exit();}
+      return;
+    }
     if (['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.code)) {
       keys.add(event.code);
       event.preventDefault();
@@ -2778,6 +2797,7 @@ export function mountRoom3D(stage, options = {}) {
     }
   };
   const onFullscreenChange = () => {
+    scenery.exit(false);
     const active = document.fullscreenElement === stage;
     fullscreenButton.setAttribute('aria-pressed',String(active));
     fullscreenButton.textContent = active ? '退出全屏' : '全屏';
@@ -2834,7 +2854,7 @@ export function mountRoom3D(stage, options = {}) {
   return {
     destroy() {
       saveViewIfSeated();
-      dinner?.destroy();closeSky();projector.destroy();dusk?.destroy();
+      scenery.destroy();dinner?.destroy();closeSky();projector.destroy();dusk?.destroy();
       ambience?.destroy();
       destroyed = true;
       thresholds.destroy();board.destroy();corners.destroy();kitchen?.destroy();

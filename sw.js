@@ -3,11 +3,11 @@
 // 词典分片和识别组件体积大、基本不变，用缓存优先。
 // 读音 mp3 不经过这里，交给浏览器自己处理（iPad Safari 播放音频需要分段请求）。
 // 如果以后改了 dictionary/ 或 vendor/ 里的文件，把下面的 VERSION 改一下即可清掉旧缓存。
-const VERSION = 'lynn-one-moon-49';
+const VERSION = 'lynn-keepsake-50';
 const CORE = [
-  'valley.css?v=oneMoon1','study-desk.css?v=oneMoon1','listening/notebook.css?v=1',
+  'valley.css?v=keepsake1','study-desk.css?v=keepsake1','listening/notebook.css?v=keepsake1',
   'assets/valley-dawn.webp','assets/valley-dusk.webp','assets/valley-room.webp','assets/valley-letter.webp',
-  'together.js?v=letters2','curve.js?v=pair1','two-stars.js?v=sealed2','together.css?v=diary1','capsule-glass.js','sea-capsule.js?v=moon1','room-keepsakes.js?v=dine1','room-dinner.js?v=dine1','listening/gifts.js?v=pair1', 'folio.css?v=desk4', 'word-report.js?v=desk4', 'universe/little-days.js?v=pair1', './', 'index.html', 'nest.css?v=20261213-week1', 'assets/checkin/checkin-11.webp', 'assets/iris-valley.svg', 'mascot-room-3d-v1.webp', 'assets/checkin/checkin-03.webp', 'assets/checkin/checkin-07.webp', 'assets/checkin/checkin-12.webp', 'daily.css?v=math11', 'daily.js?v=diary1', 'care-furniture.js?v=oneMoon1', 'app.css', 'lynn.css?v=roomfast1', 'noel.css?v=apple18', 'assets/christmas/winter-hill.svg', 'assets/christmas/peace-apple.svg', 'assets/christmas/lynn-mascot-christmas.webp', 'dataload.js', 'weekly.css?v=20261213-week1', 'weekly.js?v=20261213-week1', 'model.js?v=pair1', 'sync.js?v=oneMoon1', 'letter-drafts.js?v=long-writing-1','mail-history.js?v=hearth1','mail-history.css?v=oneMoon1', 'messages.js?v=hearth1', 'companion.js?v=oneMoon1', 'room-controls.css?v=oneMoon1', 'room-photo-upload.js?v=1', 'room-speech.css?v=photos9', 'room-photo-dates.js', 'room-album.js?v=photos9', 'extract.js', 'dictionary.js', 'speech.js?v=days1', 'importer.js', 'christmas.js?v=oneMoon1', 'festival.js', 'release.js?v=folio2', 'welcome.js?v=fir17', 'app.js?v=oneMoon1', 'universe/entry.js?v=pair1', 'universe/entry.css?v=sky15', 'universe/halo.webp', 'assets/dusk-room.svg', 'assets/nest-mark.svg', 'studio.css?v=studio8', 'mascot.svg', 'mascot-bday.svg', 'word-usage.js?v=20261211-usage1', 'cet4.json', 'audio/index.json?v=emma-1', 'manifest.webmanifest', 'apple-touch-icon.png', 'listening-entry.js?v=listen-layout-1', 'listening/', 'listening/module.css?v=flow-1', 'listening/boot.js?v=valley1', 'listening/engine.js?v=valley1', 'listening/core.js?v=pair1', 'listening/importer.js?v=2'];
+  'together.js?v=letters2','curve.js?v=pair1','two-stars.js?v=sealed2','together.css?v=diary1','capsule-glass.js','sea-capsule.js?v=moon1','room-keepsakes.js?v=dine1','room-dinner.js?v=dine1','listening/gifts.js?v=pair1', 'folio.css?v=desk4', 'word-report.js?v=desk4', 'universe/little-days.js?v=pair1', './', 'index.html', 'nest.css?v=20261213-week1', 'assets/checkin/checkin-11.webp', 'assets/iris-valley.svg', 'mascot-room-3d-v1.webp', 'assets/checkin/checkin-03.webp', 'assets/checkin/checkin-07.webp', 'assets/checkin/checkin-12.webp', 'daily.css?v=math11', 'daily.js?v=keepsake1', 'care-furniture.js?v=oneMoon1', 'app.css', 'lynn.css?v=roomfast1', 'noel.css?v=apple18', 'assets/christmas/winter-hill.svg', 'assets/christmas/peace-apple.svg', 'assets/christmas/lynn-mascot-christmas.webp', 'dataload.js', 'weekly.css?v=20261213-week1', 'weekly.js?v=20261213-week1', 'model.js?v=pair1', 'sync.js?v=oneMoon1', 'letter-drafts.js?v=long-writing-1','mail-history.js?v=keepsake1','mail-history.css?v=keepsake1', 'messages.js?v=keepsake1', 'companion.js?v=keepsake1', 'room-controls.css?v=keepsake1', 'room-photo-upload.js?v=1', 'room-speech.css?v=photos9', 'room-photo-dates.js', 'room-album.js?v=photos9', 'extract.js', 'dictionary.js', 'speech.js?v=days1', 'importer.js', 'christmas.js?v=oneMoon1', 'festival.js', 'release.js?v=keepsake1', 'welcome.js?v=keepsake1', 'app.js?v=keepsake1', 'universe/entry.js?v=pair1', 'universe/entry.css?v=sky15', 'universe/halo.webp', 'assets/dusk-room.svg', 'assets/nest-mark.svg', 'studio.css?v=studio8', 'mascot.svg', 'mascot-bday.svg', 'word-usage.js?v=20261211-usage1', 'cet4.json', 'audio/index.json?v=emma-1', 'manifest.webmanifest', 'apple-touch-icon.png', 'listening-entry.js?v=listen-layout-1', 'listening/', 'listening/module.css?v=flow-1', 'listening/boot.js?v=keepsake1', 'listening/engine.js?v=keepsake1', 'listening/core.js?v=pair1', 'listening/importer.js?v=2'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(VERSION)
@@ -41,13 +41,21 @@ async function networkFirst(request) {
     return response;
   });
   network.catch(() => {});
-  const slow = new Promise(resolve => setTimeout(async () => { const hit = await fromCache(cache, request); if (hit) resolve(hit); }, 4000));
+  // A fast response should not wake the worker again to re-read the same file.
+  let fallbackTimer;
+  const slow = new Promise(resolve => {
+    fallbackTimer = setTimeout(() => {
+      fromCache(cache, request).then(hit => { if (hit) resolve(hit); }).catch(() => {});
+    }, 4000);
+  });
   try {
     return await Promise.race([network, slow]);
   } catch (error) {
     const hit = await fromCache(cache, request);
     if (hit) return hit;
     throw error;
+  } finally {
+    clearTimeout(fallbackTimer);
   }
 }
 

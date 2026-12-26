@@ -153,7 +153,7 @@
             ${items.map(item => `<article><span aria-hidden="true">${escapeHTML(item.icon || '✦')}</span><div><h2>${escapeHTML(item.title)}</h2><p>${escapeHTML(item.text)}</p></div></article>`).join('')}
           </div>
           <button type="button" class="daily-welcome__start" data-release-close>
-            <span>知道啦，开始背词</span><span aria-hidden="true">→</span>
+            <span>读完了，回到书桌</span><span aria-hidden="true">→</span>
           </button>
           ${release.easterEgg ? `<footer class="release-welcome__ending" data-release-end aria-live="polite"><div data-release-egg hidden><strong>${escapeHTML(release.easterEgg.title)}</strong><p>${escapeHTML(release.easterEgg.text)}</p></div></footer>` : ''}
         </section>
@@ -161,7 +161,7 @@
           <span class="daily-welcome__number">NEW</span>
           <img src="mascot.svg" alt="抱着单词本的小紫怪">
           <p>${escapeHTML(release.signOff || '小紫怪会继续陪你认真背词。')}</p>
-          <small>这封更新信只会出现一次</small>
+          <small>在「今日学习」里可以重看这封信</small>
         </aside>
       </div>`;
 
@@ -191,7 +191,7 @@
     };
     const onKeydown = event => {
       if (event.key === 'Escape') { event.preventDefault(); close(); return; }
-      if(event.key==='End'&&ending){event.preventDefault();ending.scrollIntoView({block:'end',behavior:'instant'});return;}
+      if(event.key==='End'&&ending){event.preventDefault();reveal();ending.scrollIntoView({block:'end',behavior:'instant'});return;}
       if (event.key === 'Tab') {
         const button = layer.querySelector('[data-release-close]');
         if (button) { event.preventDefault(); button.focus(); }
@@ -234,7 +234,7 @@
             <p>${content.plan.replace(/^今天的小约定：/,'')}</p>
           </div>
           <button type="button" class="daily-welcome__start" data-welcome-close>
-            <span>开始今天的学习</span><span aria-hidden="true">→</span>
+            <span>${options.force?'回到书桌':'开始今天的学习'}</span><span aria-hidden="true">→</span>
           </button>
         </section>
         <aside class="daily-welcome__side" aria-label="小紫怪的今日留言">
@@ -258,7 +258,9 @@
       root.document.removeEventListener('keydown', onKeydown, true);
       root.setTimeout(() => {
         layer.remove();
-        if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
+        const target = !options.force && (!previousFocus?.isConnected || previousFocus === root.document.body)
+          ? root.document.querySelector('.learning-focus .focus-cta') : previousFocus;
+        target?.focus?.({preventScroll:true});
       }, reduced ? 0 : 260);
     };
     const onKeydown = event => {

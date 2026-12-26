@@ -115,7 +115,7 @@
     if(dirty&&!blocked)timer=setTimeout(flush,500);
     addEventListener('online',flush);
     addEventListener('pagehide',flush);
-    const engine=document.createElement('script');engine.src='engine.js?v=valley1';engine.onload=()=>{if(!blocked&&!retry.onclick)show();};document.head.append(engine);
+    const engine=document.createElement('script');engine.src='engine.js?v=keepsake1';engine.onload=()=>{if(!blocked&&!retry.onclick)show();};document.head.append(engine);
   }
   start().catch(e=>{show(e.message,()=>location.reload());retry.textContent='重新打开';});
 })();

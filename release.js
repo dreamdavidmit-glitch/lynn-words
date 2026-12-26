@@ -2,7 +2,7 @@
   'use strict';
 
   // 每次发布新版本时更新这里，并使用一个从未用过的 id。
-  // Lynn 第一次打开新版本会看到更新说明，看过后同一版本不再弹出。
+  // 首页「更新说明」保留未读标记；主动打开，不在登录时抢焦点。
   const previewRelease = {
     id: '2026.11.18-3d-furniture-wishes',
     version: '2026.11.18 · 房间与留言',
@@ -18,18 +18,19 @@
     signOff: '想把这里布置成什么样，可以慢慢告诉我。'
   };
   const release = {
-    id:'2026.12.20-folio',
-    version:'2026.12.20 · 小窝换新装',
-    date:'2026年12月20日',
-    title:'Lynn，小紫怪把书桌收拾好啦',
-    message:'今天要学的词放在最前面。想歇一会儿，往下就能回房间，或去小小宇宙看看。',
+    id:'2026.12.26-keepsake',
+    version:'2026.12.26 · 书桌旁的小纸条',
+    date:'2026年12月26日',
+    title:'Lynn，书签留好了',
+    message:'上次背到哪里，回来就从哪里继续。想重看今天的问候或这封信，点学习卡下面的小按钮就好。',
     items:[
-      {icon:'📖',title:'一眼找到今天的练习',text:'首页的学习卡上能看到今天的目标和进度。点主按钮开始或继续，旁边就是听力练习。'},
-      {icon:'🎧',title:'纠错搬到小旗子那里了',text:'四级词卡右上角有一面小旗。读音、释义或例句不对时，点「纠错」告诉 David。听力词卡也能反馈。'},
-      {icon:'💜',title:'Care 里，两圈进度分开看',text:'David 打开概览，就能看到粉色的听力环和紫色的四级环。往下是他的词序、数学和你们的小房间。'}
+      {icon:'📖',title:'想起一个词，随手查查',text:'在「我的词本」搜英文或中文，能看到它是哪本书里的词。练习时按 R 重听，按 Shift + R 慢放。'},
+      {icon:'🎧',title:'听清了，再去练',text:'在听力的「词表」里查词，能直接试听。点单元和组号就能找到那一组。查词本身不算做题。'},
+      {icon:'💌',title:'那句话还找得到',text:'打开留言，点「查找」就能翻看匹配的句子。没找到时，可以再往前翻。'},
+      {icon:'🪟',title:'把窗外的风景留给你',text:'在房间的窗景或灯光面板里点「纯净赏景」。拖动画面环顾，轻点一下就能回来。'}
     ],
-    signOff:'书桌收拾好了，今天学几页，由你决定。',
-    easterEgg:{title:'书页里夹着一张小纸条',text:'翻到这里啦。今天最喜欢的那个词，要不要留给我？—— David'}
+    signOff:'书签在这里，慢慢来就好。',
+    easterEgg:{title:'翻到最后，还有一句话',text:'今天也给自己留一分钟，什么都不背，只看看窗外吧。—— David'}
   };
   Object.defineProperty(root,'LYNN_RELEASE',{configurable:true,get(){
     if(root.location?.pathname?.endsWith('/room-preview.html'))return previewRelease;
