@@ -63,9 +63,18 @@
   }
 
   function moodHTML() {
-    const mood = context?.mood, selected=moodChoices[mood?.feeling||mood?.level]||moodChoices.okay;
-    if (mood) return `<section class="companion-card mood-saved"><span class="companion-label">TODAY'S FEELING</span><div class="saved-mood"><i>${selected[0]}</i><div><h3>${selected[1]}</h3><p>${mood.note ? escape(mood.note) : '今天不用解释太多，照顾好自己的节奏就好。'}</p><small>小紫怪已经按这个心情调整了今天的任务。</small></div></div></section>`;
-    return `<section class="companion-card mood-card"><span class="companion-label">A SOFT CHECK-IN</span><h2>今天心里是什么天气？</h2><p>选个心情，今天的任务会跟着调整。想写几句也可以，只有你和管理员能看到。</p><form class="mood-form"><div class="mood-options">${Object.entries(moodChoices).map(([id,[icon,title,hint]])=>`<label><input type="radio" name="level" value="${id}" required><span>${icon}<b>${title}</b><small>${hint}</small></span></label>`).join('')}</div><textarea name="note" rows="2" placeholder="想写的话就留在这里…" aria-label="写下今天的情绪"></textarea><button type="submit">收好今天的心情</button></form></section>`;
+    const mood=context?.mood;
+    if(mood){
+      const choice=mood.feeling||mood.level, level=Object.hasOwn(moodChoices,choice)?choice:'okay';
+      const [symbol,title]=moodChoices[level];
+      return `<section class="companion-card mood-saved" data-weather="${level}">
+        <div class="saved-mood weather-intro"><div><span class="companion-label">TODAY'S FEELING</span>
+          <h3>${title}</h3><p>${mood.note ? escape(mood.note) : '今天不用解释太多，照顾好自己的节奏就好。'}</p>
+          <small>小紫怪已经按这个心情调整了今天的任务。</small></div>
+          <span class="weather-imprint" aria-hidden="true"><i class="weather-symbol">${symbol}</i></span>
+        </div></section>`;
+    }
+    return `<section class="companion-card mood-card"><div class="weather-intro"><div><span class="companion-label">A SOFT CHECK-IN</span><h2>今天心里是什么天气？</h2><p>选个心情，今天的任务会跟着调整。想写几句也可以，只有你和管理员能看到。</p></div><span class="weather-imprint" aria-hidden="true"><i class="weather-symbol"></i></span></div><form class="mood-form"><div class="mood-options">${Object.entries(moodChoices).map(([id,[icon,title,hint]])=>`<label><input type="radio" name="level" value="${id}" required><span><i aria-hidden="true" class="weather-symbol">${icon}</i><b>${title}</b><small>${hint}</small></span></label>`).join('')}</div><textarea name="note" rows="2" placeholder="想写的话就留在这里…" aria-label="写下今天的情绪"></textarea><button type="submit">收好今天的心情</button></form></section>`;
   }
 
   function companionHTML() {

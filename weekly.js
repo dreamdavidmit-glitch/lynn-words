@@ -91,17 +91,30 @@
     return !delta ? '与上周同期持平' : `比上周同期 ${delta > 0 ? '+' : '−'}${Math.abs(delta)}${units[key]}`;
   }
 
-  // Drawn in the site palette, with a separate accessible text summary.
-  const landscape = `<svg class="wk-sky" viewBox="0 0 420 160" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
-    <circle cx="308" cy="62" r="54" fill="#f7dfef" opacity=".09"/><circle cx="308" cy="62" r="39" fill="#fff" opacity=".12"/>
-    <circle cx="308" cy="62" r="27" fill="#ffecd6"/>
-    <path fill="#cab7ff" opacity=".56" d="M0 139Q79 93 116 105T204 94T286 78Q346 98 420 46V160H0Z"/>
-    <path fill="#8d72d3" d="M0 158Q60 110 146 123T284 99T420 89V160H0Z"/>
-    <path fill="#59409e" d="M0 143Q57 132 99 140T227 125Q260 111 311 116T420 82V160H0Z"/>
-    <path fill="#372767" d="M121 160Q204 143 232 145Q321 150 400 111L420 105V160Z"/>
-    <g fill="#493783"><path d="M352 115l13-22h-7l10-16h-5l6-13 7 13h-5l10 16h-6l12 22ZM328 123l10-17h-5l8-12h-4l5-11 6 11h-3l8 12h-5l10 17Z"/></g>
-    <g fill="#fff8e6"><path d="M212 18l2 7 7 2-7 2-2 7-2-7-7-2 7-2ZM151 52l1 5 5 1-5 2-1 5-2-5-5-2 5-1ZM375 24l1 5 5 1-5 2-1 5-2-5-5-2 5-1Z"/>
-    <circle cx="245" cy="49" r="1.6"/><circle cx="178" cy="26" r="1.5"/><circle cx="117" cy="32" r="1.5"/><circle cx="350" cy="15" r="1.4"/><circle cx="402" cy="49" r="1.6"/></g></svg>`;
+  // Day buttons and SVG share the same coordinates, even as the gutter resizes.
+  // Height is decorative. Only filled stars denote recorded learning.
+  const track = [63, 32, 49, 26, 40, 18, 31];
+  const arc = track.reduce((d, y, i) => {
+    const x = i * 100 + 50;
+    return i ? d + ` C${x-60} ${track[i-1]} ${x-40} ${y} ${x} ${y}` : `M0 78 Q26 ${y} ${x} ${y}`;
+  }, '') + ' Q686 31 700 17';
+  const trail = `<svg class="wk-ribbon" width="700" height="100" viewBox="0 0 700 100" preserveAspectRatio="none" aria-hidden="true">
+    <path d="${arc}" vector-effect="non-scaling-stroke"/>
+    <path d="M0 51 Q192 90 384 45 T700 43" vector-effect="non-scaling-stroke"/>
+  </svg>`;
+
+  function constellation(days, selected, today) {
+    const nodes = days.map((d,i) => {
+      const state = d.future ? 'later' : d.madeUp ? 'manual' : d.active ? 'lit' : 'blank';
+      const note = d.future ? '尚未开始' : d.madeUp ? '已补记' : d.active ? '有学习记录' : '没有学习记录';
+      const current = d.date === today;
+      return `<button type="button" class="wk-node" data-week="star${i}" data-light="${state}" style="--orbit-y:${track[i]}%"
+        aria-label="${d.date} 周${names[i]}，${note}" aria-pressed="${i===selected}" ${current?'aria-current="date"':''} ${d.future?'disabled':''}>
+        <i aria-hidden="true"></i><span>${current?'今天':'周'+names[i]}</span>
+      </button>`;
+    }).join('');
+    return `<div class="wk-orbit" role="group" aria-label="本周学习足迹，选择一天查看详情">${trail}${nodes}</div>`;
+  }
 
   function mount(host, {read, practice, escape, lynn = false, view = {}}) {
     const labels = {attempts: '作答', newWords: lynn ? '新认识' : '阅读新词', accuracy: '正确率', activeMs: '学习时长'};
@@ -142,7 +155,7 @@
       const note = !r.studyDays ? (offset ? '这一周没有学习记录。' : '完成一组练习，回来看看这一周的变化。')
         : r.attempts ? `答对 ${right} / ${r.attempts} 题，正确率 ${pct(r.accuracy)}。`
         : r.madeUp ? `单词补记共 ${r.madeUp} 词。` : '有学习足迹，暂无答题记录。';
-      const activity = r.days.map((day, i) => `<span class="${day.madeUp?'manual':day.active?'on':day.future?'later':''}" title="${day.date}">${names[i]}</span>`).join('');
+      const glimpse = `<b>${md(d.date)} 周${names[selected]}</b><span>${focusDay}</span>`;
       const help = [lynn ? '新词按各词本首次查看日期统计。' : '新词按阅读组首次答对统计，作答和时长含阅读与听力。',
         r.madeUp ? `补记 ${r.madeUp} 词只计入学习天数。` : '',
         r.legacy ? '部分旧记录仅保留了学习日期。' : '',
@@ -164,14 +177,15 @@
         ${button('next', '›', 'aria-label="下一周" '+(offset === 0 ? 'disabled' : ''))}
         ${button('now', offset ? '回本周' : '本周', offset === 0 ? 'disabled' : '')}
       </div>
-      <section class="wk-cover">${landscape}
-        <div><h2>${title}学习了 <em>${r.studyDays}</em> 天</h2><p>${note}</p>
-        <div class="wk-activity" aria-label="周一至周日学习足迹">${activity}</div></div>
+      <section class="wk-cover wk-field">
+        <div class="wk-summary"><h2>${title}学习了 <em>${r.studyDays}</em> 天</h2><p>${note}</p></div>
+        ${constellation(r.days, selected, r.today)}
+        <div class="wk-glimpse">${glimpse}</div>
       </section>
       <section class="wk-panel"><div class="wk-label"><h2>每日变化</h2><span>${previous.studyDays && !previous.legacy && !r.legacy ? '对比上周同期' : '点击指标切换图表'}</span></div>
         <div class="wk-metrics" role="group" aria-label="切换图表指标">${metricCards}</div>
         <div class="wk-bars" role="group" aria-label="每日${labels[metric]}">${bars}</div>
-        <div class="wk-detail" aria-live="polite"><b>${md(d.date)} 周${names[selected]}</b><span>${focusDay}</span></div>
+        <div class="wk-detail" aria-live="polite">${glimpse}</div>
         <p class="wk-help">${help}</p>
       </section>
       <section class="wk-panel"><div class="wk-label"><h2>${rows ? '这一周的易错词' : '下一次练习'}</h2>${rows ? '<span>最多展示 5 词</span>' : ''}</div>
@@ -208,6 +222,7 @@
         return load(action);
       }
       if (action.startsWith('day')) selected = +action.slice(3);
+      else if (action.startsWith('star')) selected = +action.slice(4);
       else view.metric = metric = action;
       draw(action);
     };

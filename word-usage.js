@@ -19,6 +19,19 @@
     const compatible=!row?.[3]||!own.length||own.includes(row[3]);
     return {pos, example:compatible?(row?.[1]||''):'', source:compatible?(row?.[2]||''):'', examplePos:compatible?(labels[row?.[3]]||''):''};
   }
+  // Use a literal, whole-word match. Keep offsets even with non-ASCII punctuation.
+  function inkExample(word, text) {
+    const term=key(display(String(word||'').split('/')[0]));
+    if(!/^(?:[a-z0-9]+(?:[ '-][a-z0-9]+)*|(?:[a-z]\.){2,})$/.test(term))return esc(text);
+    const line=text.replace(/[A-Z’]/g,c=>c==='’'?"'":c.toLowerCase());
+    const part=/[\p{L}\p{M}\p{N}'_-]/u;
+    for(let i=line.indexOf(term);i>=0;i=line.indexOf(term,i+1)){
+      const end=i+term.length;
+      if(part.test(line.charAt(i-1))||part.test(line.charAt(end)))continue;
+      return esc(text.slice(0,i))+'<mark class="usage-ink">'+esc(text.slice(i,end))+'</mark>'+esc(text.slice(end));
+    }
+    return esc(text);
+  }
   function html(w) {
     const a=info(w);
     if(!a.pos.length&&!a.example)return '';
@@ -27,7 +40,7 @@
     if(/^w:oewn-[0-9]+-[a-z]$/.test(a.source)) source=' · <a href="https://en-word.net/downloads" target="_blank" rel="noopener noreferrer">Open English WordNet · CC BY 4.0</a>';
     return '<div class="word-usage" style="max-width:38rem;margin:.6rem 0;overflow-wrap:anywhere;text-align:start">'+
       (a.pos.length?'<p style="margin:.2rem 0"><small>词性 · '+a.pos.map(esc).join(' / ')+'</small></p>':'')+
-      (a.example?'<p style="margin:.25rem 0"><small>用法例句'+(a.examplePos?' · '+esc(a.examplePos):'')+source+'</small><br><span lang="en">'+esc(a.example)+'</span></p>':'')+
+      (a.example?'<p style="margin:.25rem 0"><small>用法例句'+(a.examplePos?' · '+esc(a.examplePos):'')+source+'</small><br><span lang="en">'+inkExample(w.word,a.example)+'</span></p>':'')+
       '</div>';
   }
   // Keep the requested accent before preferring higher-quality voices within it.

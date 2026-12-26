@@ -325,10 +325,12 @@
   window.LynnMoodStar={sync:syncMood,field:starField};
   const moodChoices={exhausted:['😴','超级累'],tired:['🌙','有点累'],low:['🌧️','心情低落'],okay:['☁️','还可以'],good:['✨','状态很好'],excited:['🌈','超开心']};
   const moodBadge=level=>{
-    const [icon,title]=moodChoices[level],item=node('strong',icon+' '+title);
-    item.className='daily-mood-badge';return item;
+    const [icon,title]=moodChoices[level],item=node('strong'),symbol=node('i',icon);
+    item.className='daily-mood-badge';item.dataset.weather=level;
+    symbol.className='weather-symbol';symbol.setAttribute('aria-hidden','true');
+    item.append(symbol,' '+title);return item;
   };
-  const moodOptions=()=>Object.entries(moodChoices).map(([id,[icon,title]])=>'<label><input type="radio" name="level" value="'+id+'"><span><i aria-hidden="true">'+icon+'</i><b>'+title+'</b></span></label>').join('');
+  const moodOptions=()=>Object.entries(moodChoices).map(([id,[icon,title]])=>'<label><input type="radio" name="level" value="'+id+'"><span><i aria-hidden="true" class="weather-symbol">'+icon+'</i><b>'+title+'</b></span></label>').join('');
   const weekdayNames=['一','二','三','四','五','六','日'];
   const monthStep=(key,n)=>{
     const [year,month]=key.split('-').map(Number), i=year*12+month-1+n;
@@ -590,7 +592,7 @@
       if(!davidPanel||davidAuth!==auth){
         davidPanel?.remove();davidAuth=auth;davidDay='';davidSaved=null;lastTouch=-Infinity;
         const box=node('section');box.className='paper-panel daily-card daily-care';
-        box.innerHTML='<div class="daily-eyebrow">A LITTLE NOTE FROM DAVID</div><h2>David 的每日心情</h2><p>Care 在前台时，Lynn 能看到你在线和最近出现时间。心情只有点保存后才会分享。</p><form class="care-soft-form"><fieldset class="david-mood-picker"><legend>今天心里是什么天气？</legend><div class="david-mood-options"></div></fieldset><label>想跟 Lynn 说的话（可不填）<textarea name="note" rows="4" placeholder="今天忙完以后，路过了那家小店…"></textarea></label><div class="daily-actions"><button type="submit" disabled>保存并分享给 Lynn</button><button type="button" data-david-clear hidden>撤下今天的分享</button><button type="button" data-david-load hidden>重试读取</button></div></form><p role="status"></p>';
+        box.innerHTML='<div class="weather-intro"><div><div class="daily-eyebrow">A LITTLE NOTE FROM DAVID</div><h2>David 的每日心情</h2><p>Care 在前台时，Lynn 能看到你在线和最近出现时间。心情只有点保存后才会分享。</p></div><span class="weather-imprint" aria-hidden="true"><i class="weather-symbol"></i></span></div><form class="care-soft-form"><fieldset class="david-mood-picker"><legend>今天心里是什么天气？</legend><div class="david-mood-options"></div></fieldset><label>想跟 Lynn 说的话（可不填）<textarea name="note" rows="4" placeholder="今天忙完以后，路过了那家小店…"></textarea></label><div class="daily-actions"><button type="submit" disabled>保存并分享给 Lynn</button><button type="button" data-david-clear hidden>撤下今天的分享</button><button type="button" data-david-load hidden>重试读取</button></div></form><p role="status"></p>';
         box.querySelector('.david-mood-options').innerHTML=moodOptions();
         const form=box.querySelector('form'),field=form.elements.note,save=form.querySelector('[type=submit]'),clear=box.querySelector('[data-david-clear]'),retry=box.querySelector('[data-david-load]'),status=box.querySelector('[role=status]');
         const orbit=starField(form,null,box.querySelector('.daily-actions'));

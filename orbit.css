@@ -600,30 +600,7 @@ html[data-valley=listen] #app .main:has(.list-orbit) :is(.card,.stats) {
     #app .shell .deck-grid .deck-card:only-child::before {left:12px;max-height:calc(100% - 40px);transform:translateY(-52%) rotate(4deg)}
     #app .shell .main .deck-grid .deck-card:only-child h3 {font-size:clamp(25px,2.25vw,36px)}
   }
-  #app .shell .main .week-report .wk-cover {
-    background:none;padding:10px 0 16px;box-shadow:none;border:0;border-radius:0;
-  }
-  #app .shell .main .week-report .wk-cover>div {display:grid;max-width:none;gap:8px}
-  #app .shell .main .week-report .wk-cover h2 {color:var(--orbit-ink);font-size:clamp(19px,2.1vw,29px)}
-  #app .shell .main .week-report .wk-cover h2 em {color:#7645b2;font-family:var(--v-book);font-size:1.9em}
-  #app .shell .main .week-report .wk-cover p {max-width:100%;margin:0;color:var(--orbit-quiet);font-size:15px}
-  #app .shell .main .wk-activity {
-    margin:14px 0 0;gap:0;display:flex;justify-content:space-between;align-items:center;
-    background:linear-gradient(90deg,#b783ab77,#8156bc82,#f0ba8b94) center/100% 1px no-repeat;
-  }
-  #app .shell .main .wk-activity span {
-    width:clamp(30px,8.7vw,46px);height:auto;aspect-ratio:1;border-color:#dcd0e8;
-    color:#705f82;background:var(--orbit-paper);font-weight:550;font-size:14px;
-  }
-  #app .shell .main .wk-activity span.on {
-    color:white;background:var(--v-primary);border:0;box-shadow:0 4px 16px #5025892e;
-  }
-  #app .shell .main .wk-activity span.manual {color:#643478;border:2px dotted #aa62a5;background:#ffe7ca}
-  #app .shell .main .wk-activity span.later {opacity:1;background:#faf8f6;color:#756888}
-  @media(min-width:930px){
-    #app .shell .main .week-report .wk-cover>div {grid-template-columns:1fr 1.35fr;column-gap:24px}
-    #app .shell .main .wk-activity {grid-area:1/2/3/3;margin:0}
-  }
+
   #app .shell[data-space-view=together] .main .view-picker {
     gap:0;background:none;border:0;border-bottom:1px solid var(--orbit-thread);box-shadow:none;border-radius:0;
   }
@@ -661,33 +638,86 @@ html[data-valley=listen] #app .main:has(.list-orbit) :is(.card,.stats) {
   #app .shell .main[data-view=together] .david-study .david-study-goal {border:0;background:none;padding-inline:0}
 }
 
-/* A single night limb and a paper margin instead of another illustrated tile. */
+/* The title and playheads live on the page itself, not in a separate tile. */
 @media screen {
   #app .shell[data-route=study] .main .study-layout .word-card {
     border-radius:0;box-shadow:none;border:0;background:none;
   }
   #app .shell[data-route=study] .main .study-layout .word-card .word-face {
-    isolation:isolate;overflow:hidden;border-radius:22px 22px 64px 22px;
-    background:
-      radial-gradient(circle at 77% 25%,#ffdda5 1px,transparent 1.5px),
-      radial-gradient(circle at 17% 64%,#cba6eb 1px,transparent 1.7px),
-      radial-gradient(circle at 31% 20%,#ffe8ca 1px,transparent 1.6px),
-      radial-gradient(ellipse 65% 80% at 118% 132%,#ffeba9 0,#ee8b88 35%,#754793 75%,transparent 100%),
-      linear-gradient(132deg,#25183f 1%,#453067,#3e2766 72%,#63396c);
+    background:radial-gradient(ellipse 55% 47% at 52% 53%,#fce2ca73,transparent),
+      radial-gradient(ellipse 76% 51% at 42% 53%,#ebdff880,transparent);
+    border-radius:0;color:#311958;isolation:isolate;overflow:clip;
+    padding:10px 14px 24px;gap:8px;
   }
-  #app .shell[data-route=study] .main .study-layout .word-card .word-face::before {
-    content:"";display:block;position:absolute;z-index:-1;pointer-events:none;
-    inset:89% -9% auto auto;width:69%;height:19%;
-    border-radius:50%;border:1px solid #ffd595a6;transform:rotate(-18deg);
-    box-shadow:0 4px 0 -2px #ffaf8f38;background:none;
+  #app .shell .main .study-layout .word-face .word-tools {
+    display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;
+    width:100%;margin:0 0 6px;
   }
-  #app .shell[data-route=study] .main .study-layout .word-usage {
-    border-radius:0;background:linear-gradient(90deg,#eee7fa,transparent);
+  #app .shell .main .study-layout .word-face .word-tools :is([data-gift],.cx-flag) {
+    position:static;grid-area:1 / 1;
   }
-  #app .shell .main .study-layout .word-card .card-actions>.btn {border-radius:28px}
-  @media(max-width:680px){
-    #app .shell[data-route=study] .main .study-layout .word-card .word-face {border-radius:18px 18px 42px 18px}
-    #app .shell .main .study-layout .word-card .card-actions {padding-inline:2px}
+  #app .shell .main .study-layout .word-face .word-tools .cx-flag {grid-column:3}
+  #app .shell .main .study-layout .word-face .word-tools .word-label {
+    grid-area:1 / 2;min-width:0;text-wrap:balance;text-align:center;letter-spacing:.04em;line-height:1.45;
+    margin:0;color:#6e4777;font-size:14px;
+  }
+  #app .shell .main .study-layout .word-face .word {
+    font-size:clamp(46px,4.65vw,78px);margin:4px auto;color:#301950;text-shadow:none;
+  }
+  #app .shell .main .study-layout .word-face .phonetic {color:#604771}
+  #app .shell .main .study-layout .word-face :is([data-gift],.cx-flag),
+  html[data-valley=listen] #app .main .word-card .word-tools :is([data-gift],.cx-flag) {
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    color:var(--dial-b);background:none;box-shadow:none;border:1px solid transparent;
+    font-size:14px;min-height:44px;line-height:1.4;padding:7px 9px;border-radius:14px;
+  }
+  #app .shell .main .study-layout .word-face :is([data-gift],.cx-flag):hover,
+  html[data-valley=listen] #app .main .word-card .word-tools :is([data-gift],.cx-flag):hover {
+    background:var(--soft,#ece2f8);color:var(--dial-b);
+  }
+  #app .shell .main .study-layout .word-card>.card-actions {background:transparent}
+  #app .shell .main .study-layout .word-card>.card-actions>.btn {border-radius:28px}
+  #app .shell .main .study-layout .word-card .meaning {padding-inline:clamp(4px,2vw,28px)}
+  #app .shell .main .study-layout .word-card .meaning-lines .pos {color:#68429b}
+  #app .shell .main .study-layout .word-card .word-face .word-playback {
+    margin-top:14px;max-width:100%;
+  }
+  html[data-valley=listen] #app .main .word-card:has(.word-tools) {padding-top:4px}
+  html[data-valley=listen] #app .main .word-card .word-tools {
+    width:100%;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;
+    gap:4px;margin:0 0 9px;
+  }
+  html[data-valley=listen] #app .main .word-card .word-tools .card-tags {margin:0 auto 0 0;display:flex;gap:4px;flex-wrap:wrap}
+  html[data-valley=listen] #app .main .word-card:not(.dictation) .word {margin:5px auto 16px;font-size:clamp(34px,5vw,57px)}
+  html[data-valley=listen] #app .main .word-card:not(.dictation) .phon-row {gap:9px}
+  html[data-valley=listen] #app .main .word-card:not(.dictation) .phon-row .phonetic {flex-basis:100%}
+  html[data-valley=listen] #app .main .word-card:not(.dictation) .meaning {
+    border:0;margin:16px auto 0;padding:0 0 6px;overflow-wrap:anywhere;
+  }
+  @media(max-width:680px) {
+    #app .shell[data-route=study] .main .study-layout .word-card .word-face {gap:4px;padding:1px 5px 10px;min-height:0}
+    #app .shell .main .study-layout .word-face .word-tools {margin-bottom:3px}
+    #app .shell .main .study-layout .word-face .word-tools .word-label {font-size:13px}
+    #app .shell .main .study-layout .word-face .word-tools :is([data-gift],.cx-flag) {padding-inline:5px;font-size:13px}
+    #app .shell .main .study-layout .word-card .word-face .word-playback {margin-top:10px}
+    #app .shell .main .study-layout .word-face .word {font-size:clamp(35px,10vw,50px)}
+    #app .shell[data-route=study] .main .study-layout .word-card>.card-actions {padding:8px 3px 14px;background:transparent}
+    #app .shell .main .study-layout .word-card .meaning {padding:11px 5px 0}
+    #app .shell .main .study-layout .word-card .meaning-lines {gap:5px}
+    html[data-valley=listen] #app .main .study-head>div {
+      display:flex;gap:0 8px;align-items:baseline;flex-wrap:wrap;
+    }
+    html[data-valley=listen] #app .main .study-head .page-title {margin:0;font-size:20px}
+    html[data-valley=listen] #app .main .study-head .subtitle {flex-basis:100%;margin-top:4px}
+    html[data-valley=listen] #app .main .session-bar {margin-block:8px 4px}
+    html[data-valley=listen] #app .main .word-card:has(.word-tools) {padding:0 4px 10px}
+    html[data-valley=listen] #app .main .word-card .word-tools {margin:0}
+    html[data-valley=listen] #app .main .word-card:not(.dictation) .word {margin-block:2px 10px}
+    html[data-valley=listen] #app .main .word-card:not(.dictation) .meaning {margin-top:10px;padding-bottom:0}
+    html[data-valley=listen] #app .main .word-card .spell-field {margin-block:5px 3px;width:100%;gap:4px}
+    html[data-valley=listen] #app .main .word-card .card-actions {margin-top:10px}
+    html[data-valley=listen] #app .main .word-card .spell-field #copy-input {width:100%;min-height:48px}
+    html[data-valley=listen] #app .main .word-card .word-tools :is([data-gift],.cx-flag) {font-size:13px}
   }
 }
 
@@ -854,18 +884,651 @@ html[data-valley=listen] #app .main:has(.list-orbit) :is(.card,.stats) {
     width:24px;height:6.5px;border:1.5px solid #c57854;border-top-color:transparent;
     transform:rotate(-22deg);box-shadow:0 1px 0 #fff0d2;
   }
-  #app .main .study-main>.word-card:not(.dictation) .word-usage {
-    text-align:start;max-width:58ch;border-left-width:2px;border-radius:0;
-    background:linear-gradient(90deg,var(--accent-soft,#f4eefd),transparent);
+  /* A movable halo follows the printed headword, never the dimensions of the card.
+     The centre is masked; on long words the rails disappear into the margins. */
+  #app .main .study-layout .word-card {
+    --dial-main:var(--accent,#6443a3);--dial-b:var(--accent-ink,#563284);
+    --dial-label:var(--on-accent,#fff);--dial-thin:var(--line-2,#d6c6e9);
+    --dial-paper:var(--surface,#fffcff);
+  }
+  html[data-valley=lynn] #app .main .study-layout .word-card {
+    --dial-main:#6944ac;--dial-b:#563280;--dial-label:#fff;--dial-thin:#d6c7e4;--dial-paper:#fffdff;
+  }
+  html[data-valley=listen] #app .main .study-layout .word-card {
+    --dial-main:var(--primary-deep);--dial-b:var(--primary-deep);--dial-label:var(--white);
+    --dial-thin:var(--line);--dial-paper:var(--white);
   }
   html body #app .main .study-main .word-card:not(.dictation) {
-    box-shadow:none;border:0;border-radius:0;
-    background:radial-gradient(ellipse 73% 70% at 50% 0,color-mix(in srgb,var(--accent,#9065c3) 12%,transparent),transparent);
+    box-shadow:none;border:0;border-radius:0;overflow:clip;
+    background:radial-gradient(ellipse 48% 152px at 50% 132px,color-mix(in srgb,var(--dial-main) 9%,transparent),transparent);
   }
   #app .main .study-main .word-card:not(.dictation)::before {display:none}
-  #app .main .study-main .word-card:not(.dictation) .phon-row .play-chip {border-radius:2em}
+  #app .main .study-main .word-card .word-tools :is(.cx-flag,[data-gift]) {min-height:44px}
   #app .main .study-main .word-card:not(.dictation) .card-actions>.btn {border-radius:28px}
+  #app .main .study-layout .word-card:not(.dictation) h2.word {
+    width:fit-content;max-width:100%;position:relative;isolation:isolate;
+    text-wrap:balance;hyphens:manual;overflow-wrap:anywhere;
+  }
+  #app .main .study-layout .word-card:not(.dictation) h2.word::before,
+  #app .main .study-layout .word-card:not(.dictation) h2.word::after {
+    content:"";pointer-events:none;position:absolute;z-index:-1;box-sizing:border-box;
+    inset:7% -1.58em;transform:skewY(-4deg);
+  }
+  #app .main .study-layout .word-card:not(.dictation) h2.word::before {
+    border-radius:50%;border:1px solid var(--dial-main);border-bottom-color:#d08556;opacity:.67;
+    mask-image:linear-gradient(90deg,#000,transparent 1.7em,transparent calc(100% - 1.7em),#000);
+  }
+  #app .main .study-layout .word-card:not(.dictation) h2.word::after {
+    background:radial-gradient(circle at 93% 24%,#fff0c7 1.4px,#f5a561 2.8px,#d17747 4px,transparent 4.7px),
+      radial-gradient(circle at 93% 24%,#ffa85477,transparent 12px),
+      radial-gradient(circle at 7% 76%,var(--dial-main) 2.1px,transparent 2.8px);
+    mask-image:linear-gradient(90deg,#000 1.1em,transparent 1.58em,transparent calc(100% - 1.58em),#000 calc(100% - 1.1em));
+  }
+  /* The stems of the wave attach to the playback pair, not to the viewport. */
+  #app .main .study-layout .word-card:not(.dictation) :is(.word-face .word-playback,.phon-row) button[data-action^="speak"] {
+    position:relative;overflow:visible;min-height:44px;display:inline-flex;justify-content:center;
+    border-radius:28px;padding:9px 17px;border:1px solid var(--dial-thin);
+    background:var(--dial-paper);color:var(--dial-b);box-shadow:none;font-size:15px;font-weight:600;
+  }
+  #app .main .study-layout .word-card:not(.dictation) :is(.word-face .word-playback,.phon-row) button[data-action=speak] {
+    color:var(--dial-label);background:var(--dial-main);border-color:transparent;
+    box-shadow:0 3px 8px color-mix(in srgb,var(--dial-main) 17%,transparent);
+  }
+  #app .main .study-layout .word-card:not(.dictation) :is(.word-face .word-playback,.phon-row) button[data-action^="speak"]:hover {
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--dial-main) 20%,transparent);
+  }
+  #app .main .study-layout .word-card:not(.dictation) :is(.word-playback,.phon-row) button[data-action^="speak"]::after {
+    content:"";position:absolute;top:50%;margin-top:-14px;height:28px;width:clamp(82px,12vw,156px);
+    pointer-events:none;opacity:.64;right:calc(100% + 12px);
+    background:linear-gradient(90deg,transparent,var(--dial-main) 58%,#e88d62);
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 28' preserveAspectRatio='none'%3E%3Cpath d='M0 14H49M55 13v2m6-4v6m6-9v12m6-10v8m6-5v2m6-7v12m6-17v22m6-19v16m6-10v4m6-6v8m6-12v16m6-13v10m6-7v4m6-3v2m6-2v2' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  }
+  #app .main .study-layout .word-card:not(.dictation) :is(.word-playback,.phon-row) button[data-action=speak-slow]::after {
+    left:calc(100% + 12px);right:auto;transform:scaleX(-1);
+  }
+  #app .main .word-usage .usage-ink {
+    font-weight:650;color:inherit;background:linear-gradient(transparent 68%,#fcb56661 68%,#fcb56661 95%,transparent 95%);
+  }
+  #app .main .study-layout .word-card:not(.dictation) .word-usage {
+    position:relative;border:0;background:none;box-shadow:none;text-align:start;
+    padding:8px 0 6px 29px;line-height:1.55;color:inherit;box-sizing:border-box;
+  }
+  #app .main .study-layout .word-card:not(.dictation) .word-usage:has([lang=en])::before {
+    content:"“";position:absolute;left:0;top:3px;font:600 40px/1 Georgia,serif;color:var(--dial-main);opacity:.67;
+  }
+  #app .main .study-layout .word-card:not(.dictation) .word-usage p {display:inline}
+  #app .main .study-layout .word-card:not(.dictation) .word-usage p+p small {margin-inline-start:12px}
+  #app .main .study-layout .word-card:not(.dictation) .word-usage:not(:has([lang=en])) {padding-left:0}
+  @media(max-width:680px) {
+    #app .main .study-layout .word-card:not(.dictation) .word-usage {padding-block:3px 1px}
+    #app .main .study-layout .word-card:not(.dictation) .word-usage:has([lang=en])::before {top:-1px}
+  }
+  #app .main .study-layout .word-card:not(.dictation) .word-usage small {font-size:13px;color:var(--dial-b)}
+  #app .main .study-layout .word-card:not(.dictation) .word-usage [lang=en] {
+    display:inline-block;font:400 clamp(18px,1.47vw,22px)/1.52 var(--v-book,var(--serif,Georgia,serif));
+    text-wrap:pretty;margin-top:5px;
+  }
+  @supports not (mask-image:linear-gradient(black,transparent)) {
+    #app .main .study-layout .word-card:not(.dictation) :is(.word-playback,.phon-row) button[data-action^="speak"]::after,
+    #app .main .study-layout .word-card:not(.dictation) h2.word::before,
+    #app .main .study-layout .word-card:not(.dictation) h2.word::after {display:none}
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    html.is-playing #app .main .study-layout .word-card:not(.dictation) .phon-row button[data-action^=speak]::after {
+      animation:inkTempos .64s ease-in-out alternate infinite;
+    }
+    @keyframes inkTempos {from {scale:1 .64} to {scale:1 1.08;opacity:1}}
+  }
+  @media(forced-colors:active) {
+    #app .main .study-layout .word-card:not(.dictation) h2.word::before,
+    #app .main .study-layout .word-card:not(.dictation) h2.word::after {display:none}
+    #app .main .word-usage .usage-ink {text-decoration:underline}
+  }
   @media(prefers-reduced-motion:reduce) {
     #app .main .session-bar .progress>i,#app .main .session-progress .progress-fill {transition:none}
+  }
+}
+
+/* Seven-day trail. Natural button widths match the seven waypoints in weekly.js. */
+@media screen {
+  #app .main .week-report .wk-field {
+    display:grid;grid-template-columns:minmax(0,.91fr) minmax(0,1.65fr);
+    gap:7px 1.75rem;align-items:center;min-height:0;
+    border:none;border-radius:0;padding:13px 0 5px;margin:0;box-shadow:none;
+    background:radial-gradient(ellipse 27% 49% at 71% 48%,color-mix(in srgb,var(--wk-accent) 8%,transparent),transparent);
+    overflow:visible;color:var(--wk-ink);
+  }
+  #app .main .week-report .wk-field>div {min-width:0;max-width:none;position:relative}
+  #app .main .week-report .wk-field h2 {
+    color:var(--wk-ink);font-size:clamp(19px,2.35cqi,27px);line-height:1.2;
+    font-weight:680;letter-spacing:0;
+  }
+  #app .main .week-report .wk-field em {
+    color:var(--wk-accent);font:600 2.05em/1 var(--v-book,Georgia,serif);
+    vertical-align:-.06em;font-variant-numeric:lining-nums;
+  }
+  #app .main .week-report .wk-field p {
+    color:var(--wk-muted);font-size:14px;line-height:1.6;margin:10px 0 0;max-width:none;
+  }
+  #app .wk-field .wk-orbit {
+    display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
+    height:clamp(94px,12cqi,133px);margin:13px 0 10px;isolation:isolate;
+  }
+  #app .wk-orbit .wk-ribbon {
+    position:absolute;inset:0;pointer-events:none;width:100%;height:100%;
+    stroke:var(--wk-accent);stroke-linecap:round;fill:none;opacity:.75;
+  }
+  #app .wk-ribbon path {stroke-width:1.2;fill:none;stroke:inherit;stroke-dasharray:2.1 4.2}
+  #app .wk-ribbon path+path {stroke-width:.8;stroke-dasharray:none;opacity:.25}
+  #app .week-report .wk-orbit .wk-node {
+    position:relative;display:flex;flex-direction:column;align-items:center;
+    align-self:start;top:calc(var(--orbit-y) - 20px);justify-content:flex-start;
+    color:var(--wk-muted);padding:0;min-width:0;width:100%;height:64px;
+    gap:1px;line-height:1.5;font-size:clamp(12px,1.6cqi,15px);
+    background:none;opacity:1;box-shadow:none;border:0;border-radius:17px;
+    touch-action:manipulation;outline-offset:-2px;white-space:nowrap;
+  }
+  #app .wk-orbit .wk-node i {
+    position:relative;display:grid;place-items:center;flex:none;width:100%;height:40px;
+  }
+  #app .wk-node i::before,#app .wk-node i::after {content:"";position:absolute;border-radius:50%}
+  #app .wk-node i::before {
+    box-sizing:border-box;width:12px;height:12px;
+    border:1.3px solid color-mix(in srgb,var(--wk-accent) 65%,var(--wk-bg));
+    background:var(--wk-bg);box-shadow:0 0 0 4px color-mix(in srgb,var(--wk-accent) 7%,transparent);
+  }
+  #app .wk-node:is([data-light=lit],[data-light=manual]) i::before {
+    width:24px;height:24px;box-shadow:none;border:none;
+    background:radial-gradient(circle at 45% 18%,#ffdd90 2%,#f4895e 29%,#9551ba 65%,#562984 95%);
+    clip-path:polygon(50% 0,60% 31%,71% 40%,100% 50%,71% 60%,60% 70%,50% 100%,40% 70%,29% 60%,0 50%,29% 40%,40% 31%);
+  }
+  #app .wk-node:is([data-light=lit],[data-light=manual]) i {filter:drop-shadow(0 1px 5px #d8876c70)}
+  #app .wk-node[data-light=manual] i::before {background:linear-gradient(#ffd397,#d27841 65%,#8b482a)}
+  #app .wk-node[data-light=manual] i::after {width:28px;height:28px;border:1px dashed #c18355}
+  #app .wk-node[data-light=later] i::before {border-style:dashed;box-shadow:none;opacity:.65}
+  #app .week-report .wk-orbit .wk-node[aria-pressed=true] {color:var(--wk-accent);font-weight:700}
+  #app .wk-node[aria-pressed=true] i::after {
+    width:clamp(28px,5cqi,34px);aspect-ratio:1;border:1px solid var(--wk-accent);
+    box-shadow:inset 0 1px 4px #f5b16238,0 0 0 3px color-mix(in srgb,var(--wk-accent) 9%,transparent);
+  }
+  #app .wk-node[aria-pressed=true][data-light=manual] i::after {border-style:dashed}
+  #app .week-report .wk-node:focus-visible {outline:2px solid var(--wk-accent)}
+  #app .wk-node:enabled:hover span {text-decoration:underline;text-underline-offset:4px}
+  #app .wk-field .wk-glimpse {
+    grid-column:1/-1;display:flex;gap:.4em 1em;align-items:baseline;flex-wrap:wrap;
+    font-size:14px;line-height:1.65;padding:10px 0 0;
+    color:var(--wk-muted);border-top:1px solid var(--wk-line);
+  }
+  #app .wk-glimpse b {color:var(--wk-accent);font-weight:680}
+  #app .wk-glimpse span {overflow-wrap:anywhere}
+  @container week (max-width:690px) {
+    #app .main .week-report .wk-field {
+      grid-template-columns:100%;row-gap:5px;padding-block:6px 0;
+      background-position:center;background-size:130% 90%;background-repeat:no-repeat;
+    }
+    #app .main .week-report .wk-field p {margin-top:4px}
+    #app .wk-field .wk-orbit {margin-block:6px 12px}
+    #app .wk-field .wk-summary {display:flex;align-items:baseline;gap:4px 17px;flex-wrap:wrap}
+    #app .wk-field .wk-summary p {margin-top:0}
+    #app .wk-field .wk-glimpse {font-size:13px;gap:3px 10px;padding-top:9px}
+  }
+  #app .main .week-report .wk-panel {
+    padding:14px 0 4px;background:none;box-shadow:none;border-radius:0;border:0;
+    border-top:1px solid var(--wk-line);
+  }
+  #app .week-report .wk-label span {font-size:13px}
+  #app .main .week-report .wk-metrics {
+    margin-top:10px;gap:7px 12px;grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+  #app .main .week-report .wk-metrics button {
+    gap:2px;align-items:flex-start;justify-content:flex-start;
+    background:none;border-radius:0;border:none;box-shadow:inset 0 -1px var(--wk-line);
+    padding:8px clamp(4px,1.6cqi,18px) 11px;font-size:14px;line-height:1.45;
+    color:var(--wk-muted);touch-action:manipulation;
+  }
+  #app .main .week-report .wk-metrics button[aria-pressed=true] {
+    background:linear-gradient(0deg,color-mix(in srgb,var(--wk-accent) 9%,transparent),transparent);
+    color:var(--wk-accent);box-shadow:inset 0 -3px var(--wk-accent);
+  }
+  #app .week-report .wk-metrics button:hover>span:first-child {text-decoration:underline;text-underline-offset:3px}
+  #app .week-report .wk-metrics button b {font-weight:650;font-size:clamp(20px,3.9cqi,30px)}
+  #app .week-report .wk-metrics small {font-family:inherit}
+  #app .week-report .wk-diff {font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+  #app .week-report .wk-diff:empty {display:none}
+  #app .week-report .wk-bars {gap:0}
+  #app .week-report .wk-bars button {border-radius:0;touch-action:manipulation}
+  #app .week-report .wk-bars button[aria-pressed=true] {
+    background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--wk-accent) 11%,transparent));
+  }
+  #app .week-report .wk-bars .wk-stick i {
+    border-radius:15px 15px 3px 3px;background:linear-gradient(#a787e0,#916ec7);
+    width:clamp(9px,22%,22px);
+  }
+  #app .week-report .wk-bars [aria-pressed=true] .wk-stick i {
+    background:linear-gradient(#ffa075,#be689a 42%,#7342b9);
+  }
+  #app .week-report .wk-detail {border-radius:0;border-left:2px solid var(--wk-accent);background:transparent}
+  @container week (max-width:485px) {
+    #app .main .week-report .wk-metrics {grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+    #app .main .week-report .wk-metrics button {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:1px 7px;justify-items:start;font-size:13px}
+    #app .week-report .wk-metrics button b {font-size:19px}
+    #app .week-report .wk-metrics button small {font-size:11px;margin-left:2px}
+    #app .week-report .wk-diff {grid-column:1/-1;font-size:12px}
+  }
+  @container week (max-width:345px) {
+    #app .main .week-report .wk-metrics button {display:flex;gap:0;padding:5px 7px 9px}
+  }
+  @media (prefers-reduced-motion:no-preference) and (hover:hover) {
+    #app .wk-node i::before {transition:transform .18s ease}
+    #app .wk-node:enabled:hover i::before {transform:scale(1.17)}
+  }
+  @media (forced-colors:active) {
+    #app .wk-orbit .wk-node i::before {background:CanvasText;forced-color-adjust:none}
+    #app .wk-orbit .wk-node[aria-pressed=true] i::after {outline:2px solid Highlight}
+  }
+}
+
+/* Weather post. Six controls, one changing stamp. It follows the checked radio,
+   including keyboard selection and a restored draft. No duplicate form state. */
+@media screen {
+  :is(#app,#care-app) .weather-intro {
+    display:grid;align-items:center;gap:clamp(16px,3vw,33px);
+    grid-template-columns:minmax(0,1fr) auto;position:relative;
+    margin:0 0 12px;isolation:isolate;
+  }
+  :is(#app,#care-app) .weather-intro h2 {font-size:clamp(20px,2vw,27px);line-height:1.4;margin:6px 0}
+  :is(#app,#care-app) .weather-intro p {font-size:14px;color:var(--v-muted);margin:0;line-height:1.7}
+  :is(#app,#care-app) .weather-intro :is(.daily-eyebrow,.companion-label) {font-size:11px;letter-spacing:.12em;color:#7f528a}
+  :is(#app,#care-app) .weather-imprint {
+    position:relative;display:grid;place-items:center;isolation:isolate;
+    margin:3px 9px 3px 0;pointer-events:none;transform:rotate(9deg);
+    width:clamp(80px,8vw,103px);aspect-ratio:.88;
+    filter:drop-shadow(0 2px 1px #51367028) drop-shadow(1px 6px 9px #6132701f);
+  }
+  :is(#app,#care-app) .weather-imprint::before {
+    content:"";position:absolute;inset:0;z-index:-1;
+    background:#fffdfa;
+    mask:radial-gradient(circle,#0000 2.3px,#000 2.7px) center/9px 9px round;
+  }
+  :is(#app,#care-app) .weather-imprint::after {
+    content:"";position:absolute;inset:6px;
+    background:linear-gradient(150deg,#fff8ed 0%,var(--day-ink,#e3d6fc) 78%);
+    border:1px solid #ffffffea;outline:1px solid #93689285;z-index:-1;
+  }
+  :is(#app,#care-app) .weather-imprint i {
+    width:72%;aspect-ratio:1;position:relative;display:block;
+    background-image:url("assets/desk-weather.svg?v=post1");
+    background-size:100% 700%;background-position:50% var(--wx,0%);background-repeat:no-repeat;
+  }
+  :is(#app,#care-app) .weather-imprint i::before {
+    content:"";position:absolute;right:53%;top:85%;width:85%;height:18%;
+    background:repeating-linear-gradient(0deg,#78568caa 0 1px,transparent 1px 4px);
+    transform:rotate(-19deg);mask-image:linear-gradient(to right,transparent,#000 28%);
+  }
+  :is(#app,#care-app) .weather-imprint i::after {
+    content:"";position:absolute;width:34%;aspect-ratio:1;right:37%;top:72%;
+    border:3px double #876597aa;border-radius:50%;transform:rotate(-18deg);
+  }
+  :is(#app,#care-app) :is(.mood-options,.david-mood-options) label:has(input[value=exhausted]),
+  [data-weather=exhausted],:is(.daily-care,.mood-card):has(>form input[name=level][value=exhausted]:checked) {--wx:16.666667%;--day-ink:#d7c9fd}
+  :is(#app,#care-app) :is(.mood-options,.david-mood-options) label:has(input[value=tired]),
+  [data-weather=tired],:is(.daily-care,.mood-card):has(>form input[name=level][value=tired]:checked) {--wx:33.333333%;--day-ink:#ffe2ad}
+  :is(#app,#care-app) :is(.mood-options,.david-mood-options) label:has(input[value=low]),
+  [data-weather=low],:is(.daily-care,.mood-card):has(>form input[name=level][value=low]:checked) {--wx:50%;--day-ink:#c9d8ff}
+  :is(#app,#care-app) :is(.mood-options,.david-mood-options) label:has(input[value=okay]),
+  [data-weather=okay],:is(.daily-care,.mood-card):has(>form input[name=level][value=okay]:checked) {--wx:66.666667%;--day-ink:#bee8f1}
+  :is(#app,#care-app) :is(.mood-options,.david-mood-options) label:has(input[value=good]),
+  [data-weather=good],:is(.daily-care,.mood-card):has(>form input[name=level][value=good]:checked) {--wx:83.333333%;--day-ink:#ffe09f}
+  :is(#app,#care-app) :is(.mood-options,.david-mood-options) label:has(input[value=excited]),
+  [data-weather=excited],:is(.daily-care,.mood-card):has(>form input[name=level][value=excited]:checked) {--wx:100%;--day-ink:#ffc5d3}
+  :is(#app,#care-app) :is(.mood-form,.care-soft-form:has(.david-mood-picker),.mood-cal-entry:has(.david-mood-options)) {
+    container:weather / inline-size;
+  }
+  :is(#app,#care-app) :is(.mood-options,.david-mood-options) label {
+    position:relative;margin:0;min-width:0;padding:0;cursor:pointer;
+  }
+  /* Align the native control with the check. The rest of the label remains tappable. */
+  :is(#app,#care-app) :is(.mood-options,.david-mood-options) label>input[type=radio] {
+    position:absolute;inset:0 0 auto auto;z-index:1;width:24px;height:24px;min-height:0;
+    opacity:0;margin:0;cursor:pointer;pointer-events:auto;
+  }
+  html body :is(#app,#care-app) :is(.mood-card,.daily-care,.mood-calendar) :is(.mood-options,.david-mood-options) {
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 5px;
+    margin:6px 0 13px;
+  }
+  html body :is(#app,#care-app) :is(.mood-card,.daily-care,.mood-calendar) :is(.mood-options,.david-mood-options) label>span {
+    display:flex;position:relative;align-items:center;justify-content:center;flex-direction:column;
+    gap:3px;min-height:0;height:100%;font-size:14px;line-height:1.4;text-align:center;
+    padding:8px 2px 11px;color:var(--v-ink);border:0;border-radius:0;
+    box-shadow:inset 0 -1px #8774aa38;background:none;
+  }
+  html body :is(#app,#care-app) :is(.mood-options,.david-mood-options) label>span i.weather-symbol {
+    display:block;position:relative;width:clamp(35px,9.5cqi,47px);height:auto;aspect-ratio:1;
+    flex:none;margin:0;font-size:0;color:transparent;
+    background:url("assets/desk-weather.svg?v=post1") 50% var(--wx,0%) / 100% 700% no-repeat;
+  }
+  :is(#app,#care-app) :is(.mood-options,.david-mood-options) label>span b {font-size:14px;font-weight:610;line-height:1.5}
+  html body :is(#app,#care-app) :is(.mood-card,.daily-care,.mood-calendar) :is(.mood-options,.david-mood-options) label>input:checked+span {
+    background:linear-gradient(transparent,color-mix(in srgb,var(--day-ink) 47%,transparent));
+    box-shadow:inset 0 -2px #70459f;color:var(--v-plum);
+  }
+  html body :is(#app,#care-app) :is(.mood-options,.david-mood-options) input:checked+span::after {
+    content:"✓";position:absolute;top:2px;right:3px;color:#694283;font:700 15px/1.3 var(--v-text);
+  }
+  html body :is(#app,#care-app) :is(.mood-options,.david-mood-options) input:focus+span {
+    outline:2px solid #66369f;outline-offset:1px;border-radius:9px;
+  }
+  #app .mood-saved .saved-mood.weather-intro {
+    display:grid;align-items:start;margin:0;padding-block:8px;
+  }
+  #app .mood-saved .saved-mood h3 {
+    margin:6px 0 9px;font-size:clamp(20px,2vw,27px);color:var(--v-ink);
+  }
+  #app .mood-saved .saved-mood p {font:400 16px/1.9 var(--v-text);color:var(--v-ink);margin-bottom:10px}
+  #app .mood-saved .saved-mood small {color:var(--v-muted);font-size:13px}
+  #app .mood-saved .weather-imprint i {font-size:0;color:transparent}
+  :is(#app,#care-app) .daily-mood-badge[data-weather] {
+    display:inline-flex;gap:7px;align-items:center;color:#56326d;
+    background:none;border:0;padding:0;font-size:14px;
+  }
+  :is(#app,#care-app) .daily-mood-badge[data-weather] .weather-symbol {
+    width:33px;aspect-ratio:1;flex:none;font-size:0;color:transparent;
+    background:url("assets/desk-weather.svg?v=post1") 50% var(--wx) / 100% 700% no-repeat;
+  }
+  @media(max-width:540px) {
+    #app .mood-saved .saved-mood.weather-intro {gap:12px}
+    #app .mood-saved .saved-mood>div {display:contents}
+    #app .mood-saved .saved-mood :is(.companion-label,h3) {margin:0;grid-column:1}
+    #app .mood-saved .saved-mood .weather-imprint {grid-area:1 / 2 / 3 / 3;width:54px}
+    #app .mood-saved .saved-mood :is(p,small) {grid-column:1/-1;margin:0}
+  }
+  @container weather (min-width:608px) {
+    html body :is(#app,#care-app) :is(.mood-card,.daily-care,.mood-calendar) :is(.mood-options,.david-mood-options) {
+      grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;
+    }
+  }
+  @container weather (max-width:247px) {
+    html body :is(#app,#care-app) :is(.mood-card,.daily-care,.mood-calendar) :is(.mood-options,.david-mood-options) {
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+  }
+  html body :is(#app,#care-app) :is(.mood-card,.daily-care:has(.david-mood-picker))>form textarea[name=note] {
+    font-size:16px;line-height:30px;min-width:0;max-width:100%;color:var(--v-ink);
+    padding:9px 8px 10px;border:none;box-shadow:inset 2px 0 #e8c4cd;border-radius:0;
+    background:repeating-linear-gradient(180deg,transparent 0 29px,#b9a2cb55 29px 30px) 0 7px,linear-gradient(105deg,#fffdf4bb,#fffafd55);
+    padding-left:17px;
+  }
+  html body :is(#app,#care-app) :is(.mood-card,.daily-care:has(.david-mood-picker))>form textarea[name=note]:focus {
+    outline:2px solid #8b68b8;outline-offset:2px;
+  }
+  #app .main .companion-space .mood-card .mood-orbit {
+    margin:11px 0;background:none;border:0;border-left:2px solid #c7afe9;padding-block:5px;border-radius:0;
+  }
+  #care-app .care-page[data-view=mood] .care-content>.daily-care:has(.david-mood-picker) {
+    background:transparent;
+  }
+  #care-app .care-page[data-view=mood] .care-content>.daily-care .mood-calendar {
+    background:none;box-shadow:none;border-radius:0;margin-top:0;padding-inline:0;
+  }
+  html[data-valley] body :is(#app,#care-app) .mood-calendar .mood-cal-grid button {
+    background:transparent;border:0;box-shadow:none;color:var(--v-ink);
+    font-weight:560;font-variant-numeric:tabular-nums;
+    font-size:15px;min-height:43px;border-radius:0;isolation:isolate;
+  }
+  html[data-valley] body :is(#app,#care-app) .mood-calendar .mood-cal-grid button[aria-pressed=true] {color:white}
+  html[data-valley] body :is(#app,#care-app) .mood-calendar .mood-cal-grid button:is([aria-pressed=true],[aria-current=date])::before {
+    content:"";position:absolute;inset:0;margin:auto;width:min(100%,43px);height:100%;max-height:45px;
+    border:1px solid #8956bd;border-radius:50%;z-index:-1;
+  }
+  html[data-valley] body :is(#app,#care-app) .mood-calendar .mood-cal-grid button[aria-pressed=true]::before {
+    background:linear-gradient(140deg,#9966bc,#5b358b 72%);box-shadow:0 2px 9px #8356a940;
+  }
+  html[data-valley] body :is(#app,#care-app) .mood-calendar .mood-cal-read .mood-cal-entry {
+    background:none;box-shadow:none;border-inline:none;border-bottom:0;border-radius:0;
+    padding:11px 3px;
+  }
+  #care-app .care-page .daily-care .care-soft-form:has(.david-mood-picker) {row-gap:10px}
+  #care-app .care-page .daily-care .care-soft-form .david-mood-picker {margin:0 0 3px}
+  #care-app .care-page .daily-care .david-mood-picker legend {margin-bottom:4px}
+  #care-app .care-page .daily-care .care-soft-form .david-mood-options {gap:6px 4px;margin:4px 0}
+  #care-app .care-page .daily-care .care-soft-form:has(.david-mood-picker) .mood-orbit {margin-block:3px}
+  #care-app .care-page .daily-care .care-soft-form:has(.david-mood-picker) .daily-actions {
+    scroll-margin-block:95px;
+  }
+  @container weather (min-width:494px) {
+    #care-app .care-page .daily-care .care-soft-form .david-mood-options {
+      grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;
+    }
+    #care-app .care-page .daily-care .care-soft-form .david-mood-options label>span i.weather-symbol {width:42px}
+  }
+  @container weather (max-width:493px) {
+    #care-app .care-page .daily-care .david-mood-picker .david-mood-options label>span {
+      padding:5px 3px 8px;gap:2px;
+    }
+    #care-app .care-page .daily-care .care-soft-form:has(.david-mood-picker) textarea[name=note] {height:109px}
+    #care-app .care-page .daily-care .care-soft-form:has(.david-mood-picker) .mood-orbit {row-gap:5px}
+  }
+  @container weather (min-width:332px) and (max-width:493px) {
+    #care-app .care-page .daily-care .david-mood-picker .david-mood-options label>span {
+      flex-direction:row;gap:4px;padding-block:10px;
+    }
+    #care-app .daily-care .david-mood-picker .david-mood-options label>span i.weather-symbol {width:31px}
+    #care-app .daily-care .david-mood-picker .david-mood-options label>span b {font-size:13px}
+    #care-app .daily-care .david-mood-picker .david-mood-options input:checked+span::after {font-size:12px;top:1px;right:1px}
+  }
+  @media(min-width:970px) {
+    #care-app .care-page[data-view=mood] .care-content>.daily-care:has(.david-mood-picker) {
+      grid-template-rows:auto auto 1fr;column-gap:clamp(26px,4vw,70px);
+    }
+    #care-app .care-page[data-view=mood] .care-content>.daily-care .mood-calendar {
+      grid-row:1/-1;border:0;padding-block:3px;
+    }
+  }
+  @media(max-width:540px) {
+    :is(#app,#care-app) .weather-intro {gap:17px}
+    :is(#app,#care-app) .weather-imprint {width:65px}
+    :is(#app,#care-app) .weather-intro h2 {font-size:19px}
+    :is(#app,#care-app) .weather-intro p {font-size:13px}
+  }
+  @media (hover:hover) {
+    :is(#app,#care-app) :is(.mood-options,.david-mood-options) label:hover b {text-decoration:underline;text-underline-offset:4px}
+    :is(#app,#care-app) .mood-calendar .mood-cal-grid button:enabled:hover {text-decoration:underline;text-underline-offset:3px}
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    :is(#app,#care-app) .weather-symbol {transition:transform .28s ease-out}
+    :is(#app,#care-app) :is(.mood-options,.david-mood-options) input:checked+span i.weather-symbol {transform:translateY(-2px) scale(1.07)}
+  }
+}
+
+/* One letter desk. Sender and receipt share a line, without moving the message
+   nodes used by find, paging and scroll restoration. */
+@media screen {
+  html[data-valley=lynn] .message-modal .message-dialog > header {
+    position:relative;isolation:isolate;overflow:hidden;
+    background:radial-gradient(ellipse 66% 230% at 85% 109%,#bb6e8d 0%,transparent 69%),
+      linear-gradient(110deg,#28183e 4%,#4a3065 69%,#614778);
+  }
+  html[data-valley=lynn] .message-dialog>header::before {
+    content:"";position:absolute;pointer-events:none;z-index:-1;
+    top:22%;right:20%;height:90%;aspect-ratio:1;border-radius:50%;
+    background:#553355 url("assets/valley-letter.webp") 73% 78% / cover;
+    box-shadow:0 0 0 1px #fff2cf82,0 6px 18px #32143b70,0 0 0 8px #ffc59f14;
+    transform:rotate(-12deg);
+  }
+  html[data-valley=lynn] .message-dialog>header::after {
+    content:"";position:absolute;pointer-events:none;z-index:-2;
+    width:58%;height:48%;border-radius:50%;right:-7%;top:30%;
+    transform:rotate(-16deg);border:1px solid #ffda9b9e;
+    box-shadow:0 5px 0 -3px #e9e2ff57;
+  }
+  html[data-valley=lynn] .message-dialog>header>div {text-shadow:0 1px 4px #28183e}
+  @media(max-width:510px) {
+    html[data-valley=lynn] .message-dialog>header::before {right:max(18%,68px);height:auto;width:clamp(38px,100% - 239px,21%);top:27%}
+    html[data-valley=lynn] .message-dialog>header::after {width:48%;height:39%;top:41%}
+  }
+  html[data-valley=lynn] [data-mail-compact] .message-dialog>header::before {height:85%;width:auto}
+  html[data-valley=lynn] .message-dialog .mail-window,
+  #care-app .care-page[data-view=letters] .owner-chat-panel .mail-window {
+    --mail-muted:#695875;background:linear-gradient(144deg,#fffcf8,#f7f2fb 83%);
+    border:0;box-shadow:none;
+  }
+  #care-app .care-page[data-view=letters] .owner-chat-panel .mail-window {border-radius:0}
+  html[data-valley=lynn] .message-dialog .mail-window .message-thread {background:none}
+  :is(#care-app,.message-dialog) .mail-window .mail-toolbar:not([hidden]) {
+    background:none;border:0;box-shadow:inset 0 -1px #7855a025;
+  }
+  :is(#care-app,.message-dialog) .mail-window article[data-letter-id] {
+    display:grid;grid-template-columns:auto minmax(0,1fr);grid-auto-flow:row;gap:5px 8px;
+    font-weight:400;justify-items:start;align-items:baseline;max-width:85%;
+  }
+  :is(#care-app,.message-dialog) .mail-window article[data-letter-id].mine {
+    grid-template-columns:minmax(0,1fr) auto;justify-items:end;
+  }
+  :is(#care-app,.message-dialog) .mail-window article[data-letter-id]>:is(small,span) {
+    line-height:1.45;font-size:12px;grid-row:1;margin:0;letter-spacing:0;min-width:0;
+    font-variant-numeric:tabular-nums;color:var(--mail-muted);background:none;padding:0;
+  }
+  :is(#care-app,.message-dialog) .mail-window article[data-letter-id]>small {grid-column:2}
+  :is(#care-app,.message-dialog) .mail-window article[data-letter-id].mine>small {grid-column:1}
+  :is(#care-app,.message-dialog) .mail-window article[data-letter-id]>span {
+    grid-column:1;font-size:13px;font-weight:650;color:#50356b;
+  }
+  :is(#care-app,.message-dialog) .mail-window article[data-letter-id].mine>span {grid-column:2}
+  :is(#care-app,.message-dialog) .mail-window article[data-letter-id]>span::before {
+    content:"";display:inline-block;width:10px;height:10px;background:#dc8894;
+    margin-right:5px;vertical-align:0;border-radius:50%;box-shadow:inset -2px -2px 3px #ad599576;
+    background:radial-gradient(circle at 24% 19%,#fff6df,#faab8d 25%,#c9588d 65%,#724482);
+  }
+  :is(#care-app,.message-dialog) .mail-window article[data-letter-id].mine>span::before {
+    background:radial-gradient(circle at 26% 15%,#ffedff,#b6a5f1 38%,#774fba 78%,#513385);
+  }
+  :is(#care-app,.message-dialog) .mail-window article[data-letter-id]>p {
+    grid-column:1/-1;min-width:0;max-width:100%;box-sizing:border-box;background:#fff;
+    border-radius:4px 17px 17px 17px;color:#352049;font-size:16px;line-height:1.6;border:0;
+    box-shadow:inset 0 0 0 1px #dbcde199,0 2px 5px #5e2a7406;padding:10px 14px;margin:0;
+  }
+  :is(#care-app,.message-dialog) .mail-window article[data-letter-id].mine>p {
+    background:linear-gradient(130deg,#8254b4,#634099 78%);color:#fff;
+    border-radius:17px 4px 17px 17px;box-shadow:0 2px 6px #4b307817;
+  }
+  :is(#care-app,.message-dialog) .mail-window article[data-letter-id]>.daily-photo-link {
+    grid-column:1/-1;margin:0;min-height:44px;max-width:100%;white-space:normal;
+  }
+  :is(#care-app,.message-dialog) .mail-window .mail-date::before,
+  :is(#care-app,.message-dialog) .mail-window .mail-date::after {background:linear-gradient(90deg,transparent,#9873c86e)}
+  :is(#care-app,.message-dialog) .mail-window .mail-date::after {transform:scaleX(-1)}
+  @media(max-width:560px) {
+    :is(#care-app,.message-dialog) .mail-window article[data-letter-id] {max-width:92%;gap:4px 6px}
+  }
+  html[data-valley=lynn] .message-dialog form.message-compose,
+  #care-app .care-page .care-content .owner-chat-panel form.owner-chat-form {
+    position:relative;align-items:center;border:0;isolation:isolate;
+  }
+  html[data-valley=lynn] .message-dialog form.message-compose::before,
+  #care-app .care-page .care-content .owner-chat-panel form.owner-chat-form::before {
+    content:"";position:absolute;top:0;inset-inline:0;height:3px;opacity:.85;pointer-events:none;
+    background:repeating-linear-gradient(123deg,#ac88cd 0 8px,transparent 8px 14px,#f2ae92 14px 22px,transparent 22px 28px);
+  }
+  #care-app .care-page .care-content .owner-chat-panel form.owner-chat-form::before {top:-7px}
+  html[data-valley=lynn] .message-dialog form.message-compose textarea,
+  #care-app .care-page .care-content .owner-chat-panel form.owner-chat-form textarea {
+    font-size:16px;line-height:1.5;box-sizing:border-box;padding:9px 12px;
+    color:var(--v-ink);border-radius:8px;border:0;box-shadow:none;
+    background:linear-gradient(90deg,transparent 5px,#ec99a789 5px 6px,transparent 6px),
+      repeating-linear-gradient(transparent 0 23px,#8e69a928 23px 24px) 0 9px / auto 24px local,#fffdfa;
+  }
+  html[data-valley=lynn] .message-dialog form.message-compose textarea::placeholder,
+  #care-app .care-page .care-content .owner-chat-panel form.owner-chat-form textarea::placeholder {opacity:1;color:#796882}
+  html[data-valley=lynn] .message-dialog form.message-compose textarea:focus,
+  #care-app .care-page .care-content .owner-chat-panel form.owner-chat-form textarea:focus {
+    outline:2px solid #8357b3;outline-offset:1px;
+  }
+  html[data-valley=lynn] .message-dialog form.message-compose button,
+  #care-app .care-page .care-content .owner-chat-panel form.owner-chat-form button[type=submit] {
+    min-height:46px;align-self:center;height:auto;border-radius:30px;line-height:1.5;
+    padding-block:10px;font-size:15px;font-weight:600;
+  }
+}
+
+/* Carry the same planet onto a word letter. Only the form has a stamp,
+   not the sent receipt or the reviewer's queue. The text stays selectable. */
+@media screen {
+  dialog:is(.duo-sheet[aria-label="送一个词"],.cx-report:has(>.cx-fields>.cx-info)) {
+    --post-paper:var(--surface,#fffdfa);--post-rule:var(--line-2,#dcd1e7);--post-hue:var(--accent,#6843a4);
+    --post-ink:var(--ink,#352046);--post-soft:var(--muted,#6c5b76);--post-text:var(--on-accent,white);
+    --stamp-size:clamp(53px,15vw,71px);
+    box-sizing:border-box;width:min(480px,calc(100% - 24px));
+    padding:0 clamp(15px,5vw,26px) 20px;color:var(--post-ink);background:var(--post-paper);
+  }
+  html[data-valley] dialog:is(.duo-sheet[aria-label="送一个词"],.cx-report:has(>.cx-fields>.cx-info)) {
+    --post-paper:#fffcf9;--post-rule:#ddd3e6;--post-hue:#6842a5;
+    --post-ink:#322044;--post-soft:#665375;--post-text:#fff;color-scheme:light;
+  }
+  dialog.duo-sheet[aria-label="送一个词"]>header,
+  dialog.cx-report .cx-fields:has(>.cx-info)>.cx-heading {
+    z-index:2;position:sticky;top:0;background:var(--post-paper);padding-block:10px;
+    color:var(--post-ink);border:0;margin:0;font-size:18px;
+  }
+  dialog.duo-sheet[aria-label="送一个词"]>header::after,
+  dialog.cx-report .cx-fields:has(>.cx-info)>.cx-heading::after {
+    content:"";position:absolute;inset:auto 0 0;height:3px;pointer-events:none;
+    background:repeating-linear-gradient(120deg,#e09484 0 9px,transparent 9px 16px,#a088ca 16px 25px,transparent 25px 32px);
+  }
+  dialog.duo-sheet[aria-label="送一个词"]>.duo-body,
+  dialog.cx-report>.cx-fields:has(>.cx-info) {gap:12px}
+  dialog.duo-sheet[aria-label="送一个词"]>.duo-body {padding-top:12px}
+  dialog.duo-sheet[aria-label="送一个词"] .duo-body:has(>textarea)>strong,
+  dialog.cx-report>.cx-fields>.cx-info {
+    display:flex;flex-direction:column;position:relative;isolation:isolate;justify-content:center;
+    box-sizing:border-box;min-height:calc(var(--stamp-size) + 18px);padding:6px calc(var(--stamp-size) + 22px) 6px 2px;
+    overflow-wrap:anywhere;color:var(--post-ink);background:none;
+  }
+  dialog.duo-sheet[aria-label="送一个词"] .duo-body:has(>textarea)>strong,
+  dialog.cx-report>.cx-fields>.cx-info strong {
+    font:500 clamp(25px,7.6vw,34px)/1.18 Georgia,serif;letter-spacing:-.02em;margin:0;
+  }
+  dialog.duo-sheet[aria-label="送一个词"] .duo-body:has(>textarea)>strong::before,
+  dialog.cx-report>.cx-fields>.cx-info::before {
+    content:"";position:absolute;pointer-events:none;right:7px;top:50%;width:var(--stamp-size);
+    aspect-ratio:1;box-sizing:border-box;transform:translateY(-50%) rotate(9deg);
+    border:3px solid #fff8ed;outline:1px dashed #b49ac3;outline-offset:-1px;
+    background:
+      radial-gradient(circle at 79% 21%,#fff8ca 1px,transparent 1.7px),
+      radial-gradient(circle at 20% 65%,white 1px,transparent 1.6px),
+      radial-gradient(circle at 50% 49%,transparent 19%,#ffb68988 21%,transparent 45%),
+      radial-gradient(circle at 42% 38%,#ffe7b8,#f49086 16%,#a15fa6 29%,#46275d 37%,transparent 38%) center/70% 70% no-repeat,
+      linear-gradient(165deg,#452562,#9269bd 68%,#ffc3a0);
+    box-shadow:0 3px 10px #48285339;
+  }
+  dialog.duo-sheet[aria-label="送一个词"] .duo-body:has(>textarea)>strong::after,
+  dialog.cx-report>.cx-fields>.cx-info::after {
+    content:"";position:absolute;pointer-events:none;right:-1px;top:37%;width:calc(var(--stamp-size) + 16px);
+    height:calc(var(--stamp-size) * .28);border-radius:50%;border:1px solid #eaa981;
+    border-bottom:2px solid #ffdaae;transform:rotate(-18deg);
+    mask-image:radial-gradient(circle at 50% -12%,transparent 15%,black 17%);
+  }
+  dialog.duo-sheet[aria-label="送一个词"] .duo-body>textarea,
+  dialog.cx-report>.cx-fields:has(>.cx-info) textarea {
+    box-sizing:border-box;width:100%;min-height:72px;max-height:min(34dvh,280px);
+    resize:vertical;padding:7px 6px 8px 14px;font:400 16px/28px system-ui;color:var(--post-ink);
+    background:repeating-linear-gradient(transparent 0 27px,var(--post-rule) 27px 28px) 0 6px/100% 28px;
+    border:0;border-left:2px solid #e8a092;border-radius:0;box-shadow:none;scroll-margin-top:72px;
+  }
+  dialog.duo-sheet[aria-label="送一个词"] .duo-body>small,
+  dialog.cx-report .cx-fields:has(>.cx-info) small {font:400 13px/1.6 system-ui;color:var(--post-soft)}
+  dialog.cx-report .cx-fields:has(>.cx-info) label {color:var(--post-ink)}
+  dialog.cx-report .cx-fields:has(>.cx-info) select {width:100%;font-size:16px;min-height:44px;scroll-margin-top:72px}
+  dialog.duo-sheet[aria-label="送一个词"] .duo-body>textarea::placeholder,
+  dialog.cx-report .cx-fields:has(>.cx-info) textarea::placeholder {color:var(--post-soft);opacity:1}
+  dialog.duo-sheet[aria-label="送一个词"] .duo-body>.duo-primary,
+  dialog.cx-report .cx-fields:has(>.cx-info)>.primary {
+    color:var(--post-text);background:var(--post-hue);border:0;border-radius:24px;
+    width:100%;min-height:46px;font:600 16px/1.4 system-ui;
+  }
+  dialog.duo-sheet[aria-label="送一个词"] :focus-visible,
+  dialog.cx-report:has(>.cx-fields>.cx-info) :focus-visible {outline:2px solid var(--post-hue);outline-offset:2px}
+  @media(max-height:520px){
+    dialog.duo-sheet[aria-label="送一个词"]>header,
+    dialog.cx-report .cx-fields:has(>.cx-info)>.cx-heading {position:relative;padding-block:4px}
   }
 }
