@@ -711,9 +711,19 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&A.querySelector('.n
 // Keep keyboard users on the same action when a new day refreshes the desk.
 // Do not restore focus across navigation, practice steps, forms or dialogs.
 function renderAfterClockChange(){
+  // There is no live desk before the first verified render. The startup
+  // path reads today's date after the gate is dismissed.
+  if(!renderedDay||A.inert)return;
   const active=document.activeElement;
+  const primary=route==='home'&&A.querySelector('.focus-cta');
   const slot=route==='home'&&A.contains(active)&&['.focus-cta','.year-open'].find(s=>active.matches(s));
   render();
+  // The festival and its opener change at midnight. Keep the delegated
+  // study action stable only if the label, action and attributes still match.
+  if(primary){
+    const next=A.querySelector('.focus-cta');
+    if(next?.isEqualNode(primary))next.replaceWith(primary);
+  }
   if(slot)queueMicrotask(()=>{
     if(!document.hidden&&route==='home'&&document.activeElement===document.body)
       A.querySelector(slot)?.focus({preventScroll:true});
@@ -839,6 +849,6 @@ async function initSync(){
   finally { window.removeEventListener('lynn-sync-status',warm); }
   if(!warmed)loadUsage();
 }
-try{state=await M.load();committed=M.validate(state);await initSync();if(!state.decks.length)await cet4();render();openingWelcome();window.LynnSync?.showSetup?.();if(birthday())toast('🎂 今天是 Lynn 的生日！小紫怪准备了一点小惊喜');if(!/Firefox/.test(navigator.userAgent))navigator.storage?.persist?.().catch(()=>{});}catch(err){state=state||M.fresh();error=why(err);try{await initSync();}catch(_){}render();openingWelcome();window.LynnSync?.showSetup?.();}
+try{state=await M.load();committed=M.validate(state);await initSync();if(!state.decks.length)await cet4();render();openingWelcome();window.LynnSync?.showSetup?.();if(birthday()&&!window.LynnYearlight)toast('🎂 今天是 Lynn 的生日！小紫怪准备了一点小惊喜');if(!/Firefox/.test(navigator.userAgent))navigator.storage?.persist?.().catch(()=>{});}catch(err){state=state||M.fresh();error=why(err);try{await initSync();}catch(_){}render();openingWelcome();window.LynnSync?.showSetup?.();}
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){let reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});if(document.readyState==='complete')setTimeout(reg,1500);else window.addEventListener('load',()=>setTimeout(reg,1500),{once:true});}
 })();

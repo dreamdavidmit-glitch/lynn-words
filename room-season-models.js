@@ -2,6 +2,7 @@ import { alpineExpress, dressFir, ringBells, winterVillage } from './room-christ
 import * as THREE from './vendor/three/three.module.min.js';
 import { layTableRunner } from './room-reading-corner.js';
 import { ceramicCup, dragonBoat, festivalSoup, festiveSteam, newYearClock, palaceLantern, pastryPlate } from './room-festival-crafts.js';
+import { editions, setStillLife } from './room-almanac.js?v=almanac1';
 
 // A different tabletop or floor arrangement occupies this corner on each festival.
 export function buildSeason(parent, theme, {material, addMesh, box, cylinder, sphere, canvasTexture, glaze}, owner='lynn') {
@@ -173,14 +174,15 @@ export function buildSeason(parent, theme, {material, addMesh, box, cylinder, sp
   const grain=new THREE.TextureLoader().load('assets/textures/wood_floor/wood_floor_diff_1k.jpg');
   grain.colorSpace=THREE.SRGBColorSpace;
   grain.anisotropy=4;
-  const openLegs = ['qingming','dragonboat','national'].includes(theme);
+  const edition = editions[theme];
+  const openLegs = ['qingming','dragonboat','national','may20','birthday'].includes(theme);
   const lacquered = theme==='spring' || theme==='lantern';
   const walnutTones = {
     spring:0x844d40, lantern:0x815756, qingming:0xe6bd91, dragonboat:0xc29a72,
     newyear:0x7e6273, qixi:0x8c7085, midautumn:0xa48267, national:0xa27959,
     lidong:0x8e6b52, dongzhi:0x837787
   };
-  const timber=material(walnutTones[theme] || 0xa97f62,{map:grain,bumpMap:grain,bumpScale:.008,roughness:lacquered ? .38 : .60});
+  const timber=material(edition?.wood || walnutTones[theme] || 0xa97f62,{map:grain,bumpMap:grain,bumpScale:.008,roughness:lacquered ? .38 : .60});
   const top=[[0,.809],[.46,.811],[.65,.838],[.68,.857],[.69,.887],[.686,.912],[.668,.925],[0,.925]];
   if(openLegs){
     for(const x of [-.39,.39]) for(const z of [-.24,.24]){
@@ -202,7 +204,7 @@ export function buildSeason(parent, theme, {material, addMesh, box, cylinder, sp
   }
   addMesh(group,new THREE.LatheGeometry(top.map(([r,y])=>new THREE.Vector2(r,y)),64),timber);
   addMesh(group,new THREE.TorusGeometry(.681,.004,8,60),brass,[0,.906,0],[Math.PI/2,0,0]);
-  layTableRunner(group,theme,{addMesh,material});
+  layTableRunner(group,edition?.cloth || theme,{addMesh,material});
   const surface=.93;
   const lathe=(points,mat,pos)=>addMesh(group,new THREE.LatheGeometry(points.map(p=>new THREE.Vector2(...p)),48),mat,pos);
   const bowl=(x,z,r,mat=porcelain)=>lathe([[.04,0],[r*.4,.015],[r*.65,r*.17],[r*.98,r*.51],[r,r*.58],[r*.94,r*.59],[r*.85,r*.44],[r*.42,r*.14],[.01,r*.10]],mat,[x,surface,z]);
@@ -331,7 +333,9 @@ export function buildSeason(parent, theme, {material, addMesh, box, cylinder, sp
       sphere(hanging,.026,porcelain,[x,y-.17,0],[.78,1.36,.78]);
     }
   }
-  if (theme==='newyear') {
+  if (edition) {
+    motion=setStillLife(group,theme,tools,david,channels);
+  } else if (theme==='newyear') {
     newYearClock(group,tools);
     ceramicCup(group,tools,{x:.34,z:-.28,r:.072,color:0xceb9b2,tea:0xba9059});
     const candle=[-.48,1.058,-.24];
@@ -525,13 +529,17 @@ export function buildSeason(parent, theme, {material, addMesh, box, cylinder, sp
   } else if(theme==='qixi'){
     const bright=material(0xf4d896,{roughness:.32,metalness:.3,emissive:0xffcb86,emissiveIntensity:.8});
     const orrery=new THREE.Group();
-    orrery.position.set(-.06,1.43,.02); orrery.rotation.y=.35;group.add(orrery);
+    orrery.position.set(-.06,1.43,.02); orrery.rotation.y=david ? -2.32 : 2.76;group.add(orrery);
     cylinder(group,.23,.28,.055,brass,[-.06,.958,.02],36);
     rod([-.06,.98,.02],[-.06,1.43,.02],.022,walnut);
     for(const [r,a,b] of [[.39,.44,.17],[.324,-.39,.93],[.278,.72,-.59]]){
       addMesh(orrery,new THREE.TorusGeometry(r,.012,10,60),brass,[0,0,0],[a,b,0]);
     }
-    const gems=[sphere(orrery,.075,bright,[-.10,.06,-.12]),sphere(orrery,.055,bright,[.13,-.04,.14])];
+    const stars=[[-.16,.072,.025],[.157,-.046,.026]];
+    const gems=stars.map((position,i)=>{
+      rod([0,0,0],position,.005,brass,orrery);
+      return sphere(orrery,i ? .055 : .075,bright,position);
+    });
     makeLight('festival-stars','双星灯',bright,[-.06,1.43,-.23],1.68,gems[0]);channels['festival-stars'].fixtures=gems;
     ceramicCup(group,tools,{x:-.37,z:-.21,r:.078,color:0xb4a6b9,tea:0x9c6551});
     ceramicCup(group,tools,{x:.32,z:-.25,r:.078,color:0xb1bbd0,tea:0x9c6551});

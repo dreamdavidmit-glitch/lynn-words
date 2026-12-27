@@ -16,7 +16,9 @@ import {arrangeRoomControls} from './room-controls.js';
 import { GLTFLoader } from './vendor/three/addons/loaders/GLTFLoader.js';
 import { RectAreaLightUniformsLib } from './vendor/three/addons/lights/RectAreaLightUniformsLib.js';
 
-import { buildSeason } from './room-season-models.js?v=snow19';
+import { buildSeason } from './room-season-models.js?v=almanac1';
+import { editions } from './room-almanac.js?v=almanac1';
+import { markPath } from './season-marks.js?v=almanac1';
 import { sunlightAboveRidge, duskSun, mountDuskControl, standingEye, captureX, valleyTerrain, valleyProjection } from './room-dusk.js?v=sky20';
 import {balconyLights} from './room-christmas.js?v=snow19';
 import { makeValleyTiles, valleyTilesShader } from './room-valley-tiles.js?v=oneMoon1';
@@ -710,7 +712,7 @@ function buildWindow(parent) {
   return group;
 }
 
-function addRugName(rug,name,ink,height) {
+function addRugName(rug,name,ink,height,sigil='') {
   const lettering=canvasTexture(1024,384,(ctx,w,h)=>{
     // Embroider the existing name texture — no extra planes or render passes.
     ctx.font='italic 600 '+(name==='David'?205:221)+'px Georgia, serif';
@@ -724,12 +726,19 @@ function addRugName(rug,name,ink,height) {
     ctx.globalAlpha=.56;ctx.lineWidth=3;ctx.strokeStyle=ink;ctx.setLineDash([6,7]);
     ctx.strokeText(name,w/2,center);
     const gap=Math.min(w*.35,ctx.measureText(name).width/2+40);
+    const design=sigil && typeof Path2D==='function'?new Path2D(sigil):null;
     for(const side of [-1,1]){
       ctx.save();
       ctx.translate(w/2,center+3);ctx.scale(side,1);ctx.lineCap='round';
       ctx.globalAlpha=.7;ctx.strokeStyle=ink;ctx.lineWidth=5;ctx.setLineDash([11,12]);
       ctx.beginPath();ctx.moveTo(gap,0);ctx.lineTo(w*.414,0);ctx.stroke();
-      ctx.translate(w*.45,0);ctx.beginPath();ctx.moveTo(0,-44);
+      ctx.translate(w*.45,0);
+      if(design){
+        ctx.scale(side*2.05,2.05);ctx.translate(-24,-24);
+        ctx.setLineDash([]);ctx.lineWidth=2.65;ctx.globalAlpha=.95;
+        ctx.stroke(design);ctx.restore();continue;
+      }
+      ctx.beginPath();ctx.moveTo(0,-44);
       ctx.quadraticCurveTo(4,-5,29,0);ctx.quadraticCurveTo(4,5,0,44);
       ctx.quadraticCurveTo(-4,5,-29,0);ctx.quadraticCurveTo(-4,-5,0,-44);
       ctx.closePath();ctx.fill();ctx.restore();
@@ -794,7 +803,7 @@ function buildEverydayRug(parent) {
   addRugName(group,'Lynn','#fff0e6',.041);
 }
 
-function buildRug(parent, finish, owner='Lynn', light=false) {
+function buildRug(parent, finish, owner='Lynn', light=false, sigil='') {
   const group = new THREE.Group();
   group.name = 'rug';
   group.position.set(0, .016, -.18);
@@ -822,7 +831,7 @@ function buildRug(parent, finish, owner='Lynn', light=false) {
   rug.castShadow=false;
   const stitch=material(new THREE.Color(finish.trim).lerp(new THREE.Color(finish.rug),.62),{roughness:.97});
   addMesh(group,new THREE.TorusGeometry(2.33,.008,6,96),stitch,[0,.024,0],[-Math.PI/2,0,0],[1.02,.54,1]).castShadow=false;
-  addRugName(group,owner,'#f5e7ce',.026);
+  addRugName(group,owner,'#f5e7ce',.026,sigil);
   return group;
 }
 
@@ -1271,7 +1280,9 @@ function storeRoomPreferences(theme, preferences, field) {
 export function mountRoom3D(stage, options = {}) {
   if (!stage) throw new Error('3D room stage is unavailable');
   const mobile = innerWidth < 760 || (navigator.maxTouchPoints>0 && matchMedia('(any-pointer: coarse)').matches);
-  const skyLight=exterior[festivalExterior[options.theme]] || exterior.sunset;
+  const edition=editions[options.theme];
+  const valleyTheme=edition?.view || options.theme || 'everyday';
+  const skyLight=exterior[festivalExterior[valleyTheme]] || exterior.sunset;
   const snowNight=skyLight===exterior.snow;
   const sunset=skyLight===exterior.sunset;
   let daylightLabel=skyLight.label;
@@ -1562,7 +1573,7 @@ export function mountRoom3D(stage, options = {}) {
     anisotropy:THREE.MathUtils.clamp(renderer.capabilities.getMaxAnisotropy(),1,16)
   };
   const {room,davidRoom,metal,valley,harborFlashes,valleyMask,duskPhase,valleySun,moonMap,moonAngles,moonTint,moonDirection,lunar,sky,windowGlass,balconyDoors} =
-    buildRoom(scene,skyLight,windowQuality,options.theme || 'everyday');
+    buildRoom(scene,skyLight,windowQuality,valleyTheme);
   const tintForest=frameValley(scene,{snow:snowNight || skyLight.snowCover,night,mobile});
   backdropRetry.onclick=valley.retry;
   const fireworks = harborFlashes ? buildHarborFireworks(room,scene,harborFlashes,mobile) : null;
@@ -1655,10 +1666,12 @@ export function mountRoom3D(stage, options = {}) {
   };
   const roomTools={material,addMesh,box,cylinder,sphere,canvasTexture,glaze,surfaces};
   const shadow=roomTools.shadow=contactShadows(roomTools);
-  const finish=roomFinishes[options.theme] || roomFinishes.everyday;
+  const finish=edition || roomFinishes[options.theme] || roomFinishes.everyday;
   const windowBench=buildWindowBench(room,options.theme || 'everyday',roomTools);
-  if(options.theme) buildRug(room,finish,'Lynn',mobile); else buildEverydayRug(room);
-  buildRug(davidRoom,{rug:0x8c9e95,trim:0x3a5851},'David',mobile);
+  const chapter=options.theme && window.LynnFestivals?.info?.();
+  const stamp=options.theme && markPath((chapter?.slug===options.theme && chapter.turn) || options.theme,chapter?.springDay);
+  if(options.theme) buildRug(room,finish,'Lynn',mobile,stamp); else buildEverydayRug(room);
+  buildRug(davidRoom,{rug:0x8c9e95,trim:0x3a5851},'David',mobile,stamp);
   const lynnBed=buildBedroomBed(room,4.6,-2.53,{fabric:0xba9bb7,runner:0x976184,quilt:0xd6bdcf,thread:'#a58397'},roomTools);
   const {lamp:davidDeskLamp,obstacles:davidObstacles}=buildDavidFurniture(davidRoom,roomTools);
   const davidBed=buildBedroomBed(davidRoom,1.08,-2.61,{fabric:0x637f79,runner:0x466961,quilt:0xa8b7a9,thread:'#778d84'},roomTools);

@@ -215,7 +215,7 @@
     const now = options.date instanceof Date ? options.date : new Date();
     const content = dailyContent(now, context);
     // A visit to the seasonal preview must not replace today's real greeting.
-    const yearPreview = content.occasion?.turn && content.occasion.preview;
+    const yearPreview = !!content.occasion?.preview;
     if (yearPreview && !options.force) return false;
     try { if (!options.force && root.localStorage?.getItem(STORAGE_KEY) === content.key) return false; }
     catch (_) {}

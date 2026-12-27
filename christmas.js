@@ -41,7 +41,7 @@
     return new Date(Date.UTC(parts(new Date()).year, 11, preview, 4));
   }
   function info(date) {
-    // A requested year-turn preview takes precedence over the automatic Christmas week only.
+    // An explicit festival preview takes precedence over the automatic Christmas week only.
     if (!(date instanceof Date) && !previewDay() && root.LynnFestivals?.previewTurn?.()) return null;
     const actual = effectiveDate(date), value = parts(actual), content = value.month === 12 ? DAYS[value.day] : null;
     if (!content) return null;
@@ -49,7 +49,7 @@
     if(special ? value.day>28 : value.day<24)return null;
     const last=special&&value.day===28 ? {label:'12 / 28 · 圣诞周最后一天',signOff:'明天收起彩灯，祝福留给你。'} : {};
     const key = `${value.year}-12-${String(value.day).padStart(2,'0')}`;
-    return {active:true,...content,...last,year:value.year,day:value.day,key,welcomeKey:previewDay()?`preview-${key}`:key,date:actual,dateLabel:new Intl.DateTimeFormat('zh-CN',{timeZone:TIME_ZONE,month:'long',day:'numeric',weekday:'long'}).format(actual),mascot:'assets/christmas/lynn-mascot-christmas.webp'};
+    return {active:true,...content,...last,preview:!!previewDay(),year:value.year,day:value.day,key,welcomeKey:previewDay()?`preview-${key}`:key,date:actual,dateLabel:new Intl.DateTimeFormat('zh-CN',{timeZone:TIME_ZONE,month:'long',day:'numeric',weekday:'long'}).format(actual),mascot:'assets/christmas/lynn-mascot-christmas.webp'};
   }
   function topGreeting(date) {
     const season = info(date);

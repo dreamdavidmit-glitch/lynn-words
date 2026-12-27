@@ -48,7 +48,7 @@ const petals = `<path d="M0 1C-28-19-3-33 1-9C8-35 31-9 6-3C32-9 23 19 4 5C20 29
 const blossom = `<path d="M0 101Q61 54 131 50l33-18M50 72Q71 57 71 24l16-19M112 53l46 19 36-6" fill="none" stroke="#742749" stroke-width="4"/>
    ${[[30,82,.82],[55,49,.82],[79,15,.56],[93,58,1],[132,45,.58],[167,72,.78],[172,20,.42]].map(([x,y,k])=>`<g transform="${at(x,y,k)}">${petals}</g>`).join('')}`;
 
-export function ornament(turn, owner) {
+export function ornament(turn, owner, springDay) {
   let far, near;
   if(warm(turn)) {
     far=`<g transform="translate(-261 -73) rotate(-10)">${blossom}</g>`;
@@ -65,6 +65,13 @@ export function ornament(turn, owner) {
     far=burst(-126,-153,99,'#ffbf65',0)+burst(129,-116,84,'#ffbfec',1);
     near=`<path d="M-102 113 Q-12 96 121 30" fill="none" stroke="#ffe0a3" stroke-dasharray=".1 16" stroke-linecap="round" stroke-width="4"/>
       <g color="#fff0bb" transform="${at(131,24,2.2)}">${twinkle}</g>`;
+  }
+  if (turn==='spring' && springDay===1) near+=`<g transform="translate(-21 98) rotate(22) scale(.75)">${packet}</g>`;
+  if (springDay===2) near+=`<path d="M-141 147Q-2 122 92 72" stroke="#ffcf87" stroke-width="5" stroke-dasharray="5 12" stroke-linecap="round"/>`;
+  if (springDay===3) near=`<g transform="translate(83 81) rotate(-12) scale(1.15)">${sleepyCat}</g>`;
+  if (turn==='night') {
+    far=`<path d="M-210 4Q-24-240 159-157" stroke="#fee1b391" stroke-width="1.7" fill="none" stroke-dasharray="4 9"/>`;
+    near+=`<g color="#ffcf69" transform="translate(42 99) scale(2.6)">${twinkle}</g>`;
   }
   if (owner && turn==='dawn') near='<g transform="translate(80 -30) scale(-1 1) rotate(34)">'+near+'</g>';
   return [svg('-180 -180 360 360',far),svg('-180 -180 360 360',near)];
@@ -115,6 +122,56 @@ const dinner = `<g class="year-supper" transform="translate(0 183)">
     <path class="year-steam" d="M-6-29c-10-13 12-14 5-29M6-25c-4-6 9-10 6-17" stroke="#ffefd5" stroke-width="2.5" fill="none" stroke-linecap="round"/>
   </g>`).join('')}</g>`;
 
+
+// A different chapter after supper. Keep the cabin silhouettes continuous
+// while the foreground changes from a red envelope to the walk home, then rest.
+const coin=`<circle r="17" fill="#e99442" stroke="#ffe3a1" stroke-width="2"/><circle r="12" stroke="#ffda78" fill="none" stroke-width="2"/>
+ <path d="M-4-4H4V4H-4Z" fill="#a83736" stroke="#ffda78" stroke-width="1.7"/>`;
+const packet=`<g transform="rotate(-9)" stroke-linecap="round" stroke-width="1.6">
+ <path d="M-46-35 0-68 46-35V41Q46 48 40 48H-40Q-46 48-46 41Z" fill="#a72b39" stroke="#ffcb7c"/>
+ <path d="M-37-41H37V35H-37Z" fill="#ffdf9e"/>
+ <path d="M-37-41H37V35H-37Z" stroke="#ffefd0" stroke-dasharray="3 4" fill="none"/>
+ <g transform="translate(0 -20)" color="#b33735">${twinkle}</g>
+ <path d="M-46-35 0-4 46-35V41Q46 48 40 48H-40Q-46 48-46 41Z" fill="#f24939" stroke="#ffce7f"/>
+ <path d="M-45 43-1-5 44 43" fill="#e83132" stroke="#ff9571"/>
+ ${coin}</g>`;
+const sleepyCat=`<path d="M-21 0C-33-6-29-32-18-37Q-6-42 7-35L19-48 24-29Q34-26 32-15Q49 14 17 19L-13 18Z" fill="#f2ac67" stroke="#ffedbf" stroke-width="2"/>
+ <path d="M-25-30-26-48-8-38M8-35 17-43 19-29" fill="#ffcf95"/>
+ <path d="M-17-30q3 4 7 0m8-1q3 4 7 0" fill="none" stroke="#743f58" stroke-width="2.2" stroke-linecap="round"/>
+ <path d="M-31-23Q-18-5 4-12T32-27L40 0Q48 23-7 25Q-51 26-31-23Z" fill="#bd4764" stroke="#fbb78b" stroke-width="2"/>
+ <path d="M-38-15Q-3 6 35-12M-39-8Q5 14 37-4" stroke="#ffd6a1" stroke-width="3" fill="none" stroke-dasharray="6 5"/>
+ <g transform="translate(37 -40) rotate(-8)" fill="#fff9c8" font-size="18" font-family="Georgia,serif">z<tspan dy="-12" font-size="21">z</tspan></g>`;
+const homeLantern=(id,x,y,s)=>`<g transform="${at(x,y,s)}">
+  <path d="M-21 103V-1H15" stroke="#582543" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <circle cy="39" r="55" fill="url(#${id}-fire)"/><use href="#${id}-lantern"/></g>`;
+function chapter(id,turn,w,letter,air,day) {
+  const c=w/2, lift=Math.floor(air*.33);
+  const k=letter?1:Math.max(.42,Math.min(.62,w/840));
+  const skyY=letter?81-lift:159;
+  const frame=(x,y,s,content)=>`<g transform="${at(x,y,s)}">${content}</g>`;
+  if(turn==='spring'){
+    if(day===2) {
+      const posts=[-1,1].map((side,i)=>homeLantern(id,c+side*(letter?95:58),letter?75-i*30:142-i*7,letter ? .74+i*.27:.4+i*.11)).join('');
+      return `<g class="year-candle">${posts}</g>${range(10,i=>`<ellipse cx="${c+20*Math.sin(i*.51)+(i%2?5:-5)}" cy="${195-4*i}" rx="2.2" ry="3.3" fill="#934350" opacity="${.88-.063*i}" transform="rotate(14 ${c} 170)"/>`)}`;
+    }
+    if(day===3)return frame(c,letter?147:176,letter?1.33:k*1.5,`<ellipse cy="22" rx="65" ry="8" fill="#672e56" opacity=".72"/>${sleepyCat}`)+
+      (letter?frame(c-76,56-lift,.92,petals)+frame(c+94,93,.58,petals):'');
+    return frame(c,letter?114:173,k,`<circle r="88" fill="url(#${id}-fire)"/><g class="year-rising">${packet}</g>`)+
+     (letter?range(4,i=>frame(c+(i%2?1:-1)*(78+i*8),55+i*22,.84,`<g class="year-candle">${coin}</g>`)):'');
+  }
+  if(turn==='night'){
+    return frame(letter?c:c+5,skyY,letter?1.3:k,`<g class="year-rising">
+      <path d="M-9-3Q-56-13-104-76M-15 3Q-55 0-92-27" stroke="#ffe7ba" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="5 6"/>
+      <circle r="49" fill="url(#${id}-fire)"/>
+      <path fill="#ffd672" stroke="#fff2c2" stroke-width="2.5" d="M0-25 7-8 26-6 13 7 16 26 0 16-16 26-13 7-26-6-7-8Z"/>
+      <g color="#fff5be">${twinkle}${frame(32,-29,.72,twinkle)}${frame(-42,10,.55,twinkle)}</g></g>`);
+  }
+  if(turn==='feast'&&!letter)return frame(c,175-183*k,k,dinner);
+  if(turn==='dawn'&&!letter)return frame(c+8,164,k,`<path d="M-150-5Q-72 63-11 7" stroke="#712454" fill="none" stroke-width="2" stroke-dasharray="4 6"/>${plane}`);
+  if(turn==='eve'&&!letter)return burst(Math.min(w*.125,130),66,Math.min(w*.106,50),'#ffcf80',0)+burst(w-Math.min(w*.115,120),42,Math.min(w*.087,43),'#ffb4da',1);
+  return '';
+}
+
 function reveal(id,turn,w,owner,air) {
   const c=w/2, lift=Math.round(air*.55);
   if (warm(turn)) return `<g transform="translate(${c} 0)">
@@ -133,7 +190,7 @@ function reveal(id,turn,w,owner,air) {
 
 // Draw to the available aspect ratio: never stretch a cabin, crop a window,
 // or scale the snow line into the text when the type size changes.
-export function landscape(aspect,turn,letter,owner) {
+export function landscape(aspect,turn,letter,owner,springDay) {
   const id=letter?'yl-post':'yl-view', spring=warm(turn), sun=turn==='dawn';
   const w=Math.min(2300,Math.max(letter?342:275,Math.round(220*aspect))), c=w/2;
   // Short screens open the letter sideways: extend sky above both roofs,
@@ -222,5 +279,5 @@ export function landscape(aspect,turn,letter,owner) {
    <g transform="${at(x,157,scale)}">${reflections}</g><g transform="${at(w-x,157,scale)}">${reflections}</g>
    ${spring&&!letter?branches+`<g transform="translate(${w} -12) scale(-.81 .81)">${branches}</g>`:''}
    <g color="var(--yl-spark)">${range(7,i=>`<g transform="${at((i*.153+.048)*w,176+(i*31)%25,.42+i%4*.21)}">${twinkle}</g>`)}</g>
-   ${letter?reveal(id,turn,w,owner,air):''}`);
+   ${letter && !['spring','night'].includes(turn)?reveal(id,turn,w,owner,air):chapter(id,turn,w,letter,air,springDay)}`);
 }

@@ -9,7 +9,7 @@
     const winter = window.LynnChristmas?.info?.();
     const event = winter || window.LynnFestivals?.info?.();
     const slug = winter ? 'christmas' : event?.slug;
-    const greeting = event ? event.salutation + '，David' : '';
+    const greeting = slug === 'birthday' ? '今天是 Lynn 的生日' : event ? event.salutation + '，David' : '';
     if (slug) document.body.dataset.careSeason = slug;
     else delete document.body.dataset.careSeason;
     const label = app.querySelector('.login-copy .paper-label');
@@ -275,9 +275,16 @@
       // Editors are siblings of these sections. Keep their live DOM and IME selection.
       const next = document.createElement('template');
       next.innerHTML = pageHTML;
+      // The greeting can change at midnight or on a silent refresh. Keep an
+      // unchanged, focused write action, never take focus from a live draft.
+      const write = app.querySelector('.presence-write:focus');
+      const fresh = next.content.querySelector('.presence-write');
+      if (write && fresh?.isEqualNode(write)) fresh.replaceWith(write);
       for (const selector of ['.care-header','.presence-card','.today-strip','.dashboard-grid','.care-content > footer']) {
         app.querySelector(selector).replaceWith(next.content.querySelector(selector));
       }
+      if (write?.isConnected && document.activeElement===document.body && !document.hidden)
+        write.focus({preventScroll:true});
       app.querySelector('.page-error')?.remove();
       const notice = next.content.querySelector('.page-error');
       if (notice) app.querySelector('.care-header').after(notice);

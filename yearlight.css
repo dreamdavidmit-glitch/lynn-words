@@ -2,7 +2,7 @@
    form: error text, keyboard focus, help and the password field stay native. */
 html[data-valley] body .sync-entry-layer[data-turn],
 html[data-valley] body #care-app .login-wrap[data-turn] {
-  --yl-edge:#e8e0f6;
+  --yl-edge:var(--al-top,#e8e0f6);
   --yl-wash:radial-gradient(ellipse 55% 84% at 85% 49%,#fffbf6 14%,#fff7f1 49%,transparent 98%),
     linear-gradient(90deg,transparent 17%,var(--yl-edge) 67%,#fff9f5);
   background-image:var(--yl-wash),var(--yl-sky);
@@ -133,7 +133,7 @@ html[data-valley] body #care-app .care-page[data-turn] .care-content .presence-c
   background:var(--yl-button);color:var(--yl-button-text);box-shadow:0 7px 28px -9px #35143c69;
 }
 html[data-valley] #app .shell[data-turn] .main .learning-focus progress {
-  --reading-ink:linear-gradient(90deg,#ffb59b,#ffe295);background:var(--yl-line);
+  --reading-ink:var(--al-progress,linear-gradient(90deg,#ffb59b,#ffe295));background:var(--yl-line);
 }
 html[data-valley] #app .shell[data-turn=dawn] .main .learning-focus progress {--reading-ink:linear-gradient(90deg,#74377a,#c24e65)}
 html[data-valley] body :is(#app,#care-app) [data-turn] world-portals :is(.orbit-caption,.orbit-stops button,.orbit-room) {
@@ -265,7 +265,7 @@ html body .year-letter {display:block;background:none;padding:0;margin:0;border:
 html body .year-post button {font-family:var(--v-text,system-ui);cursor:pointer;transition:none}
 html body .year-post .year-close {
   position:absolute;right:10px;top:10px;width:44px;height:44px;min-height:44px;
-  background:#25122d66;color:#fffbee;border:1px solid #fffcf77a;display:grid;place-items:center;
+  background:#28182fc9;color:#fffbee;border:1px solid #fffcf7a1;display:grid;place-items:center;
   border-radius:50%;padding:0;margin:0;font-size:24px;font-weight:400;line-height:1;
 }
 html body .year-letter-body {padding:6px clamp(19px,6.8vw,36px) 26px;color:var(--yl-inkpost)}
@@ -290,7 +290,7 @@ html body .year-post .year-sign {
   display:flex;justify-content:end;align-items:center;font-size:13px;letter-spacing:.09em;gap:6px;
   color:var(--yl-mini);margin-top:16px;
 }
-.year-sign svg {width:19px;height:19px;transform:rotate(-9deg)}
+.year-sign svg {width:24px;height:24px;transform:rotate(-6deg)}
 html body .year-post .year-sign .year-postcode {
   color:var(--yl-stamp);letter-spacing:.12em;border-block:1px solid currentColor;
   margin-right:auto;font:600 11px/1.55 var(--v-text);position:relative;transform:rotate(-5deg);visibility:hidden;
@@ -369,6 +369,155 @@ html body .year-post button.year-close:focus-visible {outline-color:white}
   .year-postmark {animation:yl-open 1s 1.45s backwards}
   .year-post .year-rewind * {animation-name:none}
 }
+
+
+[data-year-sheet="2"] {
+  --yl-sky:radial-gradient(ellipse 55% 56% at 75% 30%,#b34655b8,transparent 87%),
+    radial-gradient(ellipse 75% 22% at 60% 102%,#ef8549,transparent),
+    linear-gradient(163deg,#231638,#52204c 59%,#932d48);
+  --yl-pine:#661d43;--yl-mountain:#812544;--yl-mist:#b65a54;
+}
+[data-year-sheet="3"] {
+  --yl-sky:radial-gradient(ellipse 54% 56% at 80% 33%,#ffc39b,transparent),
+    radial-gradient(ellipse 65% 40% at 47% 75%,#ffeac0,transparent),
+    linear-gradient(155deg,#f1d6d5,#ffbf9e);
+  --yl-ink:#542035;--yl-accent:#712335;--yl-quiet:#67384b;--yl-shadow:#ffebca;--yl-line:#8137474f;
+  --yl-tint:#fffae74d;--yl-button:linear-gradient(125deg,#a33543,#7e2237);--yl-button-text:#fff;
+  --yl-mountain:#dc7268;--yl-pine:#ae4561;--yl-mist:#eb9672;--yl-woods:#883050;
+  --al-progress:linear-gradient(90deg,#b43950,#803541);
+}
+.year-post[data-year-sheet="1"]:not(.year-unfold) .year-rising {transform:translateY(16px) scale(.86)}
+.year-post:not(.year-unfold):is([data-year-sheet="1"],[data-year-sheet="2"]) .year-candle {opacity:.36}
+.year-post[data-turn=night]:not(.year-unfold) .year-rising {opacity:.58}
+
+/* The sky, reading ink and the horizon use one palette. The books below
+   the horizon and the editors never inherit a holiday colour scheme. */
+[data-turn=lantern] {
+  --al-top:#33142d;--al-low:#802144;--al-edge:#ed5346;--al-glow:#ef8057;
+  --yl-inkpost:#69233c;--yl-stamp:#9b2a41;--yl-accent:#ffe09e;
+  --yl-button:linear-gradient(130deg,#ffedb8,#ffbf72);--yl-button-text:#59233e;
+}
+[data-turn=qixi] {
+  --al-top:#171638;--al-low:#403887;--al-edge:#996fc9;--al-glow:#bd86ad;
+  --yl-inkpost:#32235f;--yl-stamp:#643da0;--yl-quiet:#f1ecff;--yl-accent:#ffe8ac;
+  --yl-button:linear-gradient(126deg,#fcefd4,#ecc9ff);--yl-button-text:#3a235f;
+}
+[data-turn=midautumn] {
+  --al-top:#131632;--al-low:#30356a;--al-edge:#75669d;--al-glow:#e8ad72;
+  --yl-accent:#ffdf92;--yl-inkpost:#42274d;--yl-stamp:#715079;
+  --yl-button:linear-gradient(116deg,#fff3c1,#ffcf80);--yl-button-text:#342042;
+}
+[data-turn=halloween] {
+  --al-top:#1f1037;--al-low:#552260;--al-edge:#a74b82;--al-glow:#ed7740;
+  --yl-inkpost:#492146;--yl-stamp:#793655;--yl-accent:#ffd39a;
+  --yl-button:linear-gradient(115deg,#ffe1aa,#ffb07b);--yl-button-text:#44203b;
+}
+[data-turn=dongzhi] {
+  --al-top:#0f1e39;--al-low:#243a72;--al-edge:#5e799d;--al-glow:#bd90a7;
+  --yl-accent:#ffe8ca;--yl-inkpost:#323060;--yl-stamp:#4d4d8a;
+  --yl-button:linear-gradient(130deg,#fff4d7,#ffcab6);--yl-button-text:#272346;
+}
+[data-turn=christmas] {
+  --al-top:#091f36;--al-low:#144359;--al-edge:#458b84;--al-glow:#6ba492;
+  --yl-accent:#ffe1a0;--yl-inkpost:#233957;--yl-stamp:#235b57;
+  --yl-quiet:#e5f8fc;--yl-shadow:#061e32;--yl-mini:#7f4144;--yl-ink:#fffaf1;
+  --yl-line:#fff4c54a;--yl-letter:#fffaf1;--yl-tint:#ffefd917;
+  --yl-button:linear-gradient(128deg,#fff0c6,#f4c587);--yl-button-text:#292039;
+}
+:is([data-turn=lantern],[data-turn=qixi],[data-turn=midautumn],[data-turn=halloween],[data-turn=dongzhi],[data-turn=christmas]) {
+  --yl-sky:radial-gradient(ellipse 43% 52% at 84% 34%,var(--al-edge),transparent 86%),
+    radial-gradient(ellipse 78% 22% at 40% 106%,var(--al-glow),transparent 96%),
+    linear-gradient(154deg,var(--al-top) 5%,var(--al-low) 71%,var(--al-edge) 123%);
+}
+[data-turn=laba] {
+  --al-top:#f3d4c8;--al-low:#ffd796;--al-tide:#ecac96;--al-sun:#fff0d2;
+  --yl-inkpost:#622439;--yl-stamp:#9f3743;--yl-mini:#78414e;
+}
+[data-turn=valentine] {
+  --al-top:#f4d4ea;--al-low:#ffdacb;--al-tide:#ef97a2;--al-sun:#fff6de;
+  --yl-inkpost:#5a213d;--yl-stamp:#953451;--yl-letter:#fff8f8;
+}
+[data-turn=qingming] {
+  --al-top:#c3e2e1;--al-low:#e5f1cb;--al-tide:#95cebb;--al-sun:#fff9db;
+  --yl-inkpost:#153f43;--yl-stamp:#206255;--yl-mini:#4c634b;--yl-letter:#fffcf3;
+}
+[data-turn=dragonboat] {
+  --al-top:#ffe9b1;--al-low:#addec7;--al-tide:#79c9bf;--al-sun:#fff2ca;
+  --yl-inkpost:#103e46;--yl-stamp:#0a605d;--yl-mini:#465b44;
+}
+[data-turn=may20] {
+  --al-top:#c7cdf6;--al-low:#ffdbd8;--al-tide:#e9aed1;--al-sun:#fff4ef;
+  --yl-inkpost:#3e245b;--yl-stamp:#72428e;--yl-letter:#fff9fb;
+}
+[data-turn=national] {
+  --al-top:#f8ccc7;--al-low:#ffdf99;--al-tide:#ffaf70;--al-sun:#fff4cd;
+  --yl-inkpost:#532236;--yl-stamp:#963239;--yl-mini:#864336;
+}
+[data-turn=birthday] {
+  --al-top:#e3ccf7;--al-low:#ffe4cd;--al-tide:#efa8c3;--al-sun:#fff7ed;
+  --yl-inkpost:#4e225d;--yl-stamp:#833677;--yl-letter:#fff8fb;
+}
+[data-turn=lidong] {
+  --al-top:#bdd8eb;--al-low:#d9d8eb;--al-tide:#9dbbd1;--al-sun:#fff0cf;
+  --yl-inkpost:#283859;--yl-stamp:#4c507a;--yl-mini:#544b72;
+}
+[data-turn=thanks] {
+  --al-top:#f4c7b1;--al-low:#ffd6a1;--al-tide:#f2a66e;--al-sun:#fff1be;
+  --yl-inkpost:#582036;--yl-stamp:#8d3534;--yl-mini:#7b4141;
+}
+:is([data-turn=laba],[data-turn=valentine],[data-turn=qingming],[data-turn=dragonboat],[data-turn=may20],
+    [data-turn=national],[data-turn=birthday],[data-turn=lidong],[data-turn=thanks]) {
+  --yl-sky:radial-gradient(ellipse 62% 58% at 79% 32%,var(--al-sun),transparent 82%),
+    radial-gradient(ellipse 65% 48% at 97% 100%,var(--al-tide),transparent),
+    linear-gradient(167deg,var(--al-top),var(--al-low));
+  --yl-shadow:var(--al-sun);--yl-tint:#fff7ee52;--yl-line:#4422593e;
+  --yl-accent:var(--yl-inkpost);--yl-quiet:var(--yl-inkpost);
+  --yl-ink:var(--yl-inkpost);--yl-button-text:white;
+  --yl-button:linear-gradient(124deg,var(--yl-stamp),var(--yl-inkpost));
+  --al-progress:linear-gradient(99deg,var(--yl-stamp),var(--yl-inkpost));
+}
+html[data-valley] body :is(.sync-entry-layer,#care-app .login-wrap):is([data-turn=lantern],[data-turn=halloween],[data-turn=qixi],[data-turn=dongzhi],[data-turn=midautumn],[data-turn=christmas]){
+  --yl-edge:#e8e5f1;
+}
+html[data-valley] body :is(#app,#care-app) [data-turn] .window-welcome,
+html[data-valley] body #app .shell[data-turn] .main .daily-scenes .christmas-card {
+  --orbit-ink:#382441;--orbit-quiet:#62536b;--orbit-action:#68378c;
+}
+html body .year-letter-body .bridge-note {
+  margin-top:11px;padding:9px 0 1px 12px;border-inline-start:2px solid #d8bde8;
+  color:#634779;font-size:14px;line-height:1.63;
+}
+
+/* One short gesture for each plate. A still frame carries the same change
+   when animation is disabled; a light is never inferred from a click. */
+.year-post:not(.year-unfold) .alm-after {opacity:0}
+.alm-east,.alm-west,.alm-bridge {opacity:0}
+:is([data-lamps=lynn],[data-lamps=both]) .alm-east,
+:is([data-lamps=owner],[data-lamps=both]) .alm-west,
+[data-lamps=both] .alm-bridge {opacity:1}
+.year-post:not(.year-unfold)[data-turn=qingming] .alm-action {transform:translate(-44px,49px) rotate(-19deg)}
+.year-post:not(.year-unfold)[data-turn=dragonboat] .alm-action {transform:translateX(-63px)}
+.year-post:not(.year-unfold)[data-turn=national] .alm-action {transform:translateX(-110px)}
+.year-post:not(.year-unfold)[data-turn=qixi] .alm-action {transform:translate(-71px,32px) scale(.7)}
+@keyframes al-sail {0% {transform:translateX(-252px)}50% {transform:translate(-87px,-4px)}}
+@keyframes al-soar {0% {transform:translate(-68px,58px) rotate(-15deg)}65% {transform:translate(-11px,-8px) rotate(5deg)}}
+@keyframes al-rock {0% {transform:rotate(-7deg)}35% {transform:rotate(5deg)}68% {transform:rotate(-3deg)}}
+@keyframes al-pop {from {opacity:0;transform:translateY(25px) scale(.7)}70% {transform:translateY(-3px) scale(1.05)}}
+@keyframes al-turn {0% {transform:rotateY(90deg)}}
+@media(prefers-reduced-motion:no-preference) {
+  .alm-east,.alm-west,.alm-bridge {transition:opacity .72s ease-out}
+  .alm-breath {animation:yl-breathe 2.1s ease-in-out 3 alternate}
+  .year-unfold .alm-action {animation:al-pop .86s ease-out}
+  .year-unfold:is([data-turn=qixi],[data-turn=qingming]) .alm-action {animation:al-soar 1.65s ease-in-out}
+  .year-unfold:is([data-turn=dragonboat],[data-turn=national],[data-turn=christmas]) .alm-action {
+    animation:al-sail 2.65s cubic-bezier(.18,.45,.24,1);
+  }
+  .year-unfold[data-turn=christmas] .alm-after .alm-action {animation:yl-bloom 1.35s .8s backwards}
+  .year-unfold[data-turn=lantern] .alm-action {animation:al-rock 1.65s ease-in-out;transform-origin:0 -88px}
+  .year-unfold[data-turn=thanks] .alm-action {animation:al-turn 1.05s ease-out}
+  .year-post .year-plate.year-rewind .alm-action {animation-name:none}
+}
+
 @media(forced-colors:active) {
   .year-hills,.year-jewel {display:none}
   html body .year-post button,html[data-valley] body :is(#app,#care-app) .year-view button.year-open {border:1px solid ButtonText}

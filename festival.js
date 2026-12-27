@@ -85,6 +85,37 @@
     }
   };
 
+  // Short editions use the same greeting, shelf and gift contract as the original calendar.
+  const specials = [
+    ['laba','腊八','腊八安好','一碗粥，八种心意','🍚','粥','枣','暖',
+      '今天的第一件事，可以是慢慢吃完早饭。碗里的红枣熬软了，勺子上刚好有一颗。',
+      '把第一勺甜的留给你。','盛一碗腊八粥'],
+    ['valentine','情人节','情人节快乐','花开在信封里','🌷','花','♡','笺',
+      '有些喜欢藏在很小的地方。比如路过花店，会想起另一个人喜欢什么颜色。',
+      '这封信，夹了一朵不会枯萎的花。','收下信里的花'],
+    ['may20','520','今天也想见到你','藏在书里的话','💌','词','♡','页',
+      '今天小词窝为一个熟悉的词，偷偷添了一种只在这里用的解释。',
+      '有个词，翻开以后想到的是一个人。','收藏这一页'],
+    ['birthday','生日','生日快乐','把愿望留给你','🎂','愿','☆','甜',
+      '今天想把所有的「还差一点」都收起来，认真庆祝一件已经很好的事：你来到了这个世界。',
+      '今天不数单词，数蜡烛。','拆开生日礼物'],
+    ['halloween','万圣夜','万圣夜快乐','屋檐下的小黑猫','🎃','猫','☆','糖',
+      '门外传来很轻的敲门声。小紫怪踮脚看了半天，才发现南瓜灯后露出了一小截尾巴。',
+      '今晚的口令是：给一颗糖，再摸摸头。','接过小猫的糖'],
+    ['thanks','感恩节','谢谢你来这里','一片写满字的秋天','🍁','叶','✧','笺',
+      '有些小事，发生的时候来不及好好说谢谢。今天有一整片枫叶的空白，正好写得下。',
+      '谢谢你，愿意停下来听。','夹好这片枫叶']
+  ];
+  for (const [slug, label, salutation, title, icon, mark, mid, end, blessing, signOff, action] of specials) {
+    THEMES[slug] = {
+      slug, label, salutation, title, icon, name: 'Lynn', sideWord: label, blessing, signOff,
+      ritual: signOff, gift: {label: action, title, message: blessing},
+      mascot: slug === 'birthday' ? 'mascot-bday.svg' : `assets/festivals/mascot-${slug}.svg`,
+      decorations: [icon, mid, end], welcomeMark: mark, scene: [icon, mark, '✦', mid, end],
+      stepMarks: [mark, mid, end], heroMarks: [icon, mid]
+    };
+  }
+
   const SCENES = {
     lidong: {scene: ['❄', '🧶', '☕', '♨', '松'], stepMarks: ['❄', '☕', '🧣'], heroMarks: ['❄', '♨'], welcomeMark: '暖'},
     dongzhi: {scene: ['☀', '🥣', '○', '♨', '冬'], stepMarks: ['🥟', '☀', '♨'], heroMarks: ['☀', '○'], welcomeMark: '圆'},
@@ -122,12 +153,13 @@
   function previewSlug() {
     if (!root.location || typeof root.URLSearchParams !== 'function') return '';
     const slug = new URLSearchParams(root.location.search).get('festival-preview') || '';
-    return Object.prototype.hasOwnProperty.call(THEMES,slug) || ['eve','night','feast'].includes(slug) ? slug : '';
+    return Object.prototype.hasOwnProperty.call(THEMES,slug) || ['eve','night','feast','second','third'].includes(slug) ? slug : '';
   }
 
   function matchedSlug(date = new Date()) {
     const solar = parts(date), lunar = lunarParts(date, solar);
     if ((solar.month === 12 && solar.day === 31) || (solar.month === 1 && solar.day === 1)) return 'newyear';
+    if (solar.month === 10 && solar.day === 8) return 'birthday';
     if (solar.month === 4 && (solar.day === 4 || solar.day === 5)) return 'qingming';
     if (solar.month === 10 && solar.day >= 1 && solar.day <= 3) return 'national';
     if (solar.month === 11 && (solar.day === 7 || solar.day === 8)) return 'lidong';
@@ -141,6 +173,13 @@
     if (lunar.month === 5 && lunar.day === 5) return 'dragonboat';
     if (lunar.month === 7 && lunar.day === 7) return 'qixi';
     if (lunar.month === 8 && lunar.day === 15) return 'midautumn';
+    if (lunar.month === 12 && lunar.day === 8) return 'laba';
+    // Traditional dates above take priority if two holidays overlap.
+    if (solar.month === 2 && solar.day === 14) return 'valentine';
+    if (solar.month === 5 && solar.day === 20) return 'may20';
+    if (solar.month === 10 && solar.day === 31) return 'halloween';
+    if (solar.month === 11 && solar.day >= 22 && solar.day <= 28 &&
+        new Date(Date.UTC(solar.year,10,solar.day)).getUTCDay() === 4) return 'thanks';
     return '';
   }
 
@@ -164,7 +203,7 @@
     }
     if (slug !== 'spring') return {};
     const lunar = lunarParts(actual);
-    const day = preview ? (preview === 'feast' ? 0 : 1) : lunar.month === 12 ? 0 : lunar.day;
+    const day = preview ? ({feast:0,second:2,third:3}[preview] ?? 1) : lunar.month === 12 ? 0 : lunar.day;
     const [name, title, blessing, signOff] = [
       ['除夕', '年夜饭，留了两个位子', '一桌饭不用有十二道菜。两碗面，一碗多放一点你喜欢的，也算团圆。', '天色再晚，桌边也有你的位置。'],
       ['正月初一', '新岁的第一双筷子', '愿你这一年，想见的人能见到，想说的话有人听，喜欢吃的那一口总留在碗里。', '新春快乐。先吃面，再拜年。'],
@@ -180,7 +219,7 @@
     if (!(date instanceof Date) && root.LynnChristmas?.info?.()) return null;
     const actual = date instanceof Date ? date : new Date();
     const preview = date instanceof Date ? '' : previewSlug();
-    const slug = ({eve:'newyear', night:'newyear', feast:'spring'})[preview] || preview || matchedSlug(actual);
+    const slug = ({eve:'newyear', night:'newyear', feast:'spring', second:'spring', third:'spring'})[preview] || preview || matchedSlug(actual);
     if (!slug) return null;
     const value = parts(actual), content = {...THEMES[slug], ...turnOfYear(slug, actual, preview, value)};
     const key = `${value.year}-${String(value.month).padStart(2, '0')}-${String(value.day).padStart(2, '0')}`;
@@ -210,7 +249,7 @@
 
   function banner(stats, settings) {
     const festival = info();
-    if (!festival || (festival.turn && root.LynnYearlight)) return '';
+    if (!festival || root.LynnYearlight) return '';
     const got = received(festival);
     return `<section class="festival-card festival-card--${festival.slug}" aria-labelledby="festival-title"><div class="festival-card__scene" aria-hidden="true">${festival.scene.map((item, index) => `<span class="scene-${index + 1}">${escapeHTML(item)}</span>`).join('')}</div><div class="festival-card__copy"><span class="festival-card__tag">${escapeHTML(festival.label)}</span><h2 id="festival-title">${escapeHTML(festival.title)}</h2><p class="festival-card__blessing">${escapeHTML(festival.blessing)}</p><p class="festival-card__ritual">${escapeHTML(festival.ritual)}</p><p class="festival-card__focus">${escapeHTML(focusLine(stats, settings))}</p><button type="button" class="festival-card__gift${got ? ' is-received' : ''}" data-action="festival-gift">${got ? '今天的祝福已收好 ✓' : `${festival.icon} ${escapeHTML(festival.gift.label)}`}</button></div></section>`;
   }
@@ -263,6 +302,6 @@
   }
 
   root.LynnFestivals = {TIME_ZONE, THEMES,
-    previewTurn: () => ['eve','night','newyear','feast','spring'].includes(previewSlug()), parts, lunarParts, matchedSlug, info, topGreeting, banner, received, keepGift, receive, apply};
+    previewTurn: () => !!previewSlug(), parts, lunarParts, matchedSlug, info, topGreeting, banner, received, keepGift, receive, apply};
   if (typeof module !== 'undefined' && module.exports) module.exports = root.LynnFestivals;
 })(typeof window !== 'undefined' ? window : globalThis);

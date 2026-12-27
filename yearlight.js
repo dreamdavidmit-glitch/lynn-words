@@ -64,13 +64,78 @@
     third: ['今天，窗外的雪落得很慢。桌上摊着两本书，都停在刚才聊到一半的那一页。',
       '愿你们有很多很多的以后','，书可以晚点看，话可以慢慢讲。']
   };
+  // Opposite ends of one illustration. Both narrators are the nest, never
+  // a quotation from the other user. The two texts can be read independently.
+  const issues = {
+    laba: ['腊八','慢火熬一场雪','去灶边暖暖','搅一搅热粥','再搅一圈','粥铺',
+      ['窗上起雾了。用勺子在粥里绕一圈，刚才还躲在碗底的红枣，慢悠悠地浮到了最上面。','热粥要小口吹','，日子也可以一口一口来。'],
+      ['昨晚泡好的米，今天煮开了花。盛到第二碗的时候，特意把锅底那颗最甜的红枣捞了出来。','两碗一样满','，不偏心，红枣一人一颗。']],
+    valentine: ['情人节','一封会开花的信','拆开花笺','让花开出来','再开一次','花店',
+      ['这封信有一点厚，没写收件地址，只在封口压了一颗小小的种子。把它摊在有阳光的地方吧。','有些话写下来只有几个字','，长出来却是一整个春天。'],
+      ['原本打算送一束花。走到邮筒前，才发现有一种花，刚好可以折进一封信里。','希望有一天路过花店','，可以直接指给身边的人看。']],
+    lantern: ['元宵节','河上有盏猜不透的灯','猜个灯谜','点灯看谜底','再点一次灯','灯市',
+      ['桥下的灯写着：住在纸上，走过千里；明明没有嘴，却能替人说一句「我到了」。','猜一样东西','：一封信。就像你正在读的这封。'],
+      ['岸边的灯写着：白天收在柜子里，夜里飘在水面上。船儿去得远，它就跟得长。','猜一束光','：船灯的倒影。顺着它就能找到回家的船。']],
+    qingming: ['清明','风把春天吹近了','去河堤散步','放飞纸鸢','再放高一点','春邮',
+      ['雨停了一小会儿。柳枝垂到水里，燕子从桥洞下穿过去，手里的棉线忽然轻轻动了一下。','想念谁的时候','，就让风替你往那边走一会儿。'],
+      ['抬头看见一只风筝。它飞得很远，尾巴上的几片碎布，却和小时候见过的一模一样。','有些日子可以安静地过','，连想念都不必说出声。']],
+    dragonboat: ['端午','一江青绿，等一声鼓','去看龙舟','划过水面','再划一程','渡口',
+      ['江边的第一面鼓响了。龙舟上几十支桨一起落进水里，岸边有人把粽叶剥开，甜香也追了上来。','今天不必争第一','，和喜欢的人划到同一个渡口，就很好。'],
+      ['小船藏在芦苇后面。等到龙头探出来，才发现船上的人一直在往同一个方向使劲。','有人替你掌舵的时候','，你也可以停下来，吃一口刚剥好的粽子。']],
+    may20: ['520','词典外的那一页','查一个特别的词','翻到手写释义','再翻一页','书局',
+      ['home /həʊm/，名词，家。小词窝的这本字典里，有人用铅笔在这一行旁边添了个小小的星号。','星号旁边写着','：今天发生的小事，第一时间想讲给谁听。'],
+      ['home /həʊm/ 的例句旁边，夹着两张书签。它们从不同的页码出发，刚好在这里碰面。','书签背面还写了一行','：想去的地方，也可以是有一个人在的地方。']],
+    qixi: ['七夕','银河的两岸','看看鹊桥','放飞一只喜鹊','再飞一次','星桥',
+      ['东边的星星往河心走了一点，停下来等。今晚的桥有两头，一头接着你的窗，另一头接着他的。','隔着一条银河','，也能把一句晚安送到对岸。'],
+      ['站在西岸看，东边那颗星刚好落在屋檐上。喜鹊衔着一根细线，正等两边的灯亮起来。','原来桥可以从两端','，一起往中间修。']],
+    midautumn: ['中秋','把月亮分成两半','坐下赏月','把月光倒进茶里','再斟一杯','桂堂',
+      ['小兔把桌上的两只茶杯摆得远远的。倒上茶的时候，窗外那轮月亮竟然同时落进了两只杯子。','月亮不用分','，你们各有完整的一轮。'],
+      ['本来准备把月饼一切为二，抬头看看天，又低头看看茶杯，忽然多了个不用切的办法。','把两只杯子都斟满','，今晚的月色就够两个人喝了。']],
+    national: ['国庆','开往山河深处','取一张靠窗票','让列车出发','再坐一程','车站',
+      ['车窗外的稻田连成一片金色。座位上的两张票，终点相同，一张靠窗，另一张也想看风景。','最好的靠窗位','，是看到漂亮的地方，就有人拍拍你的肩膀。'],
+      ['火车穿过隧道的一瞬间，玻璃上先映出两个人的影子。下一秒，田野和远山一下子铺开。','想收藏的风景里','，也有那一秒的倒影。']],
+    birthday: ['Lynn 的生日','今天，轮到你许愿','拆开生日小笺','点亮生日蜡烛','再点一次','愿望',
+      ['今天的山谷把最亮的一颗星借给了蛋糕。愿望留在心里就好，小词窝只负责替你把蜡烛点亮。','生日快乐，Lynn','。愿你不用先做得很好，才值得被庆祝。'],
+      ['蛋糕准备好了。给 Lynn 的那一块，悄悄多放了一颗草莓。还剩一句祝福，最好是你自己写的。','今天庆祝的','，是她来到这个世界，也来到你的世界。']],
+    halloween: ['万圣夜','谁在偷偷敲门','看门外是谁','点亮南瓜灯','再找找小猫','糖铺',
+      ['咚、咚、咚。门外一双眼睛眨了眨，南瓜灯也跟着眨了眨。到底是谁藏在灯后呢？','是只装扮成小怪兽的黑猫','。举起爪子，递给你口袋里最后一颗糖。'],
+      ['小黑猫来借一颗糖。走到路口，又跑回来借了一颗，说是山谷里有两扇门要敲。','一颗给她，一颗给你','。猫的那份，换成小鱼干了。']],
+    lidong: ['立冬','围巾织到了窗边','去窗边取暖','点起炉火','再添一把柴','暖炉',
+      ['窗玻璃上结了第一层白霜。毛线团从摇椅上滚下来，一直滚到了暖炉边。','围巾织得长了一点','，正好把一双冰凉的手也裹进去。'],
+      ['要织多长才合适呢？绕过脖子，还要多留出一截，给忘记戴手套的人藏一藏手。','冬天来了','，问一句「冷不冷」也能暖和好久。']],
+    thanks: ['感恩节','枫叶背面的小字','拾一片枫叶','翻到叶子背面','再翻一次','林间',
+      ['路边的枫叶落到书页上。翻过来才发现，沿着每一条叶脉，都写着一件容易被忘掉的小事。','比如那句「到家了吗」','，比如你讲了第二遍，对方还是听完了。'],
+      ['今天选了一片最大的枫叶当信纸。写完第一件想谢谢她的事，才发现叶脉间还有好多空白。','最想谢谢的也许是','，有人愿意把普通的一天，讲给你听。']],
+    dongzhi: ['冬至','最长的夜，慢慢圆','来吃碗汤圆','捞起一颗汤圆','再捞一颗','冬夜',
+      ['锅里的汤圆一开始都沉在水底。等窗户蒙上一层薄雾，它们才一颗一颗，浮了起来。','夜到这里就最长了','，明天起，光会慢慢回来。'],
+      ['夜很长，刚好够把两碗汤圆端到桌上。小紫怪数了三遍，终于肯定两边的芝麻馅一样多。','最冷的日子里','，愿你也一直有一碗热的。']],
+    christmas: ['圣诞季','雪落在末班车上','打开雪夜车票','点亮树顶的星','再亮一次','雪站',
+      ['小火车越过最后一座桥，积雪把车轮的声音垫得很轻。终点站有一棵树，树顶还缺一颗星。','等你点亮它','，隔着很远，也能一眼认出回家的方向。'],
+      ['最后一班车快到了。山谷里的灯一盏盏亮起来，站台旁那棵树，把最高的一根枝条伸向了你。','给那根枝条挂上星星吧','。让每个晚归的人，都有一盏灯可找。']]
+  };
+  const season = () => {
+    const snow=window.LynnChristmas?.info?.();
+    if (snow) return {...snow,slug:'christmas',turn:'christmas',newYear:snow.year};
+    const f=calendar.info();
+    if (!f || !issues[f.slug]) return f;
+    return {...f,turn:f.slug,newYear:calendar.parts(f.date).year};
+  };
+
   function sceneFor(f) {
+    if (issues[f.turn]) {
+      const [heading,title,call,reveal,again,office,east,west]=issues[f.turn];
+      const [line,left,right]=owner ? west : east;
+      if (f.turn==='birthday' && owner) {
+        return {heading,title:'给她多留一颗草莓',call:'打开祝福小笺',reveal:'为她点亮蜡烛',again,office,line,left,right};
+      }
+      return {heading:f.turn==='christmas' && f.day===24?'平安夜':heading,title,call,reveal,again,office,line,left,right};
+    }
     const key=f.springDay===2?'second':f.springDay===3?'third':f.turn;
     if(!owner) return config[key];
     const [line,left,right]=otherWindow[key];
     return {...config[key],line,left,right};
   }
-  const art = () => import('./year-art.js?v=first1');
+  const art = f => issues[f.turn] ? import('./season-art.js?v=almanac1') : import('./year-art.js?v=almanac1');
   let sky, post, tick, observed;
   const q = (node,selector) => node.querySelector(selector);
   const inbox = () => document.querySelector(owner ? '#care-app [data-care-letter]' : 'button.message-pill[data-message-action="open"]');
@@ -85,21 +150,22 @@
   // The entry only wears the ornament. No change to forms, credentials or tab order.
   function dress(planet,event,artwork) {
     if (!planet || q(planet,'.year-jewel')) return;
-    const [back,front]=artwork.ornament(event.turn,owner);
+    const [back,front]=artwork.ornament(event.turn,owner,event.springDay);
     planet.insertAdjacentHTML('afterbegin', `<span class="year-jewel year-far" aria-hidden="true">${back}</span>`);
     planet.insertAdjacentHTML('beforeend', `<span class="year-jewel year-near" aria-hidden="true">${front}</span>`);
   }
   function entry(gate) {
-    const f=calendar.info();
-    if (gate.dataset.turn!==f?.turn) {
+    const f=season();
+    if (gate.dataset.turn!==f?.turn || gate.dataset.yearSheet!==String(f?.springDay||'')) {
+      gate.dataset.yearSheet=String(f?.springDay||'');
       gate.querySelectorAll('.year-jewel').forEach(n=>n.remove());
       if (f?.turn) gate.dataset.turn=f.turn;
       else delete gate.dataset.turn;
       const heading=q(gate,'#sync-title');
       if (heading) heading.textContent=(f?.turn?f.salutation:'欢迎回来')+'，Lynn';
       if (f?.turn) {
-        art().then(m=>{
-          if (gate.isConnected && gate.dataset.turn===f.turn) dress(q(gate,'nest-orbit'),f,m);
+        art(f).then(m=>{
+          if (gate.isConnected && gate.dataset.turn===f.turn && gate.dataset.yearSheet===String(f.springDay||'')) dress(q(gate,'nest-orbit'),f,m);
         }).catch(()=>{}); // Optional decoration, never a sign-in dependency.
       }
     }
@@ -114,11 +180,11 @@
       const aspect=rect.width/rect.height;
       if (!Number.isFinite(aspect) || !aspect || !view || Math.abs(aspect-size)<.018) return;
       size=aspect;
-      hills.innerHTML=view.landscape(aspect, f.turn, dialog, owner);
+      hills.innerHTML=view.landscape(aspect, f.turn, dialog, owner, f.springDay);
     };
     const watch=new ResizeObserver(draw);
     watch.observe(hills);
-    art().then(m => {
+    art(f).then(m => {
       if (!hills.isConnected) return;
       view=m;
       draw();
@@ -140,13 +206,14 @@
   function openLetter() {
     if (!sky || post?.open) return;
     const f=sky.event, story=sceneFor(f), spring=f.slug==='spring';
-    const saved=!owner && !f.preview && calendar.received(f);
+    const saved=!owner && !!f.gift && !f.preview && calendar.received(f);
     const dialog=document.createElement('dialog');
     post=dialog;
     dialog.className='year-post';
     dialog.dataset.turn=f.turn;
+    if (f.springDay) dialog.dataset.yearSheet=f.springDay;
     dialog.setAttribute('aria-labelledby','year-heading');
-    const action=owner||f.preview ? '读下半句' : f.gift.label;
+    const action=story.reveal || ({spring:'打开这封新春信',night:'接住第一颗星',dawn:'放飞纸飞机',feast:'点亮团圆灯',eve:'再看一次烟花'}[f.turn]) || (owner||f.preview ? '读下半句' : f.gift.label);
     dialog.innerHTML=`<article class="year-letter">
       <div class="year-plate">${skyline}<button class="year-close" type="button" aria-label="关闭来信">×</button></div>
       <div class="year-letter-body">
@@ -154,7 +221,8 @@
         <h2 id="year-heading" tabindex="-1" autofocus>${story.title}</h2>
         <p class="year-line">${story.line}</p>
         <p class="year-wish">${story.left}<span hidden>${story.right}</span></p>
-        <div class="year-sign"><span class="year-postcode" aria-hidden="true">${owner?'西窗':'东窗'} · ${f.newYear}</span>${seal} 小词窝 · ${spring?'团圆邮局':'新年邮局'}</div>
+        ${f.turn==='qixi'?'<p class="bridge-note" role="status"></p>':''}
+        <div class="year-sign"><span class="year-postcode" aria-hidden="true">${owner?'西窗':'东窗'} · ${f.newYear}</span>${seal} 小词窝 · ${story.office || (spring?'团圆邮局':'新年邮局')}</div>
         <div class="year-actions">
           <button type="button" class="year-unwrap">${action}</button>
           <button type="button" class="year-write" ${inbox()?'':'hidden'}>写给 ${friend} <span aria-hidden="true">→</span></button>
@@ -164,19 +232,32 @@
     </article>`;
     document.body.append(dialog);
     const watch=paintArt(dialog,f,true);
+    // The same small embroidered motif appears on both rugs. Keep the envelope if offline.
+    import('./season-marks.js?v=almanac1').then(({markPath})=>{
+      const icon=q(dialog,'.year-sign svg'), mark=markPath(f.turn,f.springDay);
+      if(!mark || !icon || !dialog.isConnected) return;
+      icon.setAttribute('viewBox','0 0 48 48');
+      icon.setAttribute('stroke-width','2.7');
+      icon.setAttribute('stroke-linecap','round');
+      icon.setAttribute('stroke-linejoin','round');
+      const shape=document.createElementNS('http://www.w3.org/2000/svg','path');
+      shape.setAttribute('d',mark);
+      icon.replaceChildren(shape);
+    }).catch(()=>{});
     const button=q(dialog,'.year-unwrap');
     function unfold() {
       q(dialog,'.year-wish span').hidden=false;
       dialog.classList.add('year-unfold');
       button.textContent=dialog.classList.contains('year-plain')?'合上信纸':
-        spring?'再点一次灯':f.turn==='dawn'?'再飞一次':'再放一场烟花';
+        story.again || ({spring:['','再拆一次','再点一次灯','再看一次'],feast:['再点一次灯']}[f.turn]?.[f.springDay]
+          || (f.turn==='dawn'?'再飞一次':f.turn==='night'?'再接一颗星':'再放一场烟花'));
     }
     if (saved) unfold();
     button.onclick=()=>{
       if (dialog.matches('.year-plain.year-unfold')) return dialog.close();
       if (!dialog.classList.contains('year-unfold')) {
         unfold();
-        if (!owner && !f.preview && calendar.info()?.welcomeKey === f.welcomeKey) {
+        if (!owner && f.gift && !f.preview && calendar.info()?.welcomeKey === f.welcomeKey) {
           calendar.keepGift(f);
           sky?.view.classList.toggle('year-kept',calendar.received(f));
         }
@@ -207,14 +288,41 @@
       if (sky && !dialog.returnValue && document.activeElement===document.body) q(sky.view,'.year-open').focus({preventScroll:true});
     },{once:true});
     dialog.showModal();
+    sky.bridge?.reflect();
     dialog.scrollTop=0;
+  }
+
+  // Read only the existing, already public-to-the-pair lamp state. No chat
+  // content, polling, generated messages or new storage. Opening the letter
+  // alone is deliberately *not* enough to finish the bridge.
+  function bridge(host,page) {
+    const words={
+      none:'在留言里选「留一盏灯」再寄出。两边的灯同时亮着，鹊桥就会合拢。',
+      lynn:'东岸的灯亮了。等 David 也寄出一盏灯，桥就接上了。',
+      owner:'西岸的灯亮了。等 Lynn 也寄出一盏灯，桥就接上了。',
+      both:'两边的灯都亮了。你们把银河接成了一座桥。'
+    };
+    function reflect(){
+      const value=q(host,'.window-welcome')?.dataset.glow || 'none';
+      if(page.dataset.lamps!==value)page.dataset.lamps=value;
+      if(post?.dataset.turn!=='qixi'||!post.open)return;
+      if(post.dataset.lamps===value)return;
+      post.dataset.lamps=value;
+      q(post,'.bridge-note').textContent=words[value]||words.none;
+    }
+    const light=new MutationObserver(reflect);
+    light.observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['data-glow']});
+    reflect();
+    return {reflect,stop:()=>{light.disconnect();delete page.dataset.lamps;}};
   }
 
   function unmount() {
     if (!sky) return;
     const {page,view,watch,fit}=sky;
+    sky.bridge?.stop();
     fit.disconnect(); watch.disconnect();
     delete page.dataset.turn;
+    delete page.dataset.yearSheet;
     page.style.removeProperty('--yl-h');
     page.querySelectorAll('.year-jewel').forEach(n=>n.remove());
     view.remove();
@@ -225,6 +333,7 @@
     const page=host.closest('.shell,.care-page');
     const story=sceneFor(f);
     page.dataset.turn=f.turn;
+    if (f.springDay) page.dataset.yearSheet=f.springDay;
     const view=document.createElement('section');
     view.className='year-view';
     view.setAttribute('aria-label',story.heading+'特别篇');
@@ -236,7 +345,7 @@
        <h2 class="year-title" ${isClock?'role="timer" aria-live="off"':''}>${title}</h2>
        <button class="year-open" type="button" aria-haspopup="dialog">${seal}${story.call}<span aria-hidden="true">↗</span></button>
       </div>`;
-    view.classList.toggle('year-kept',!owner && !f.preview && calendar.received(f));
+    view.classList.toggle('year-kept',!owner && !!f.gift && !f.preview && calendar.received(f));
     q(view,'.year-open').onclick=openLetter;
     host.insertBefore(view, q(host,'.window-welcome'));
     const watch=paintArt(view,f,false);
@@ -256,14 +365,14 @@
       if (element) fit.observe(element);
     }
     align();
-    sky={view,page,host,event:f,fit,watch,clock:isClock?q(view,'.year-title'):null};
+    sky={view,page,host,event:f,fit,watch,bridge:f.turn==='qixi'?bridge(host,page):null,clock:isClock?q(view,'.year-title'):null};
   }
 
   function paintDate(host,f) {
     const page = host.closest('.shell,.care-page');
     if (owner) {
       const note=q(page,'.season-note');
-      if (f?.turn && note) note.textContent=f.salutation+'，David';
+      if (f?.turn && note) note.textContent=f.turn==='birthday' ? '今天是 Lynn 的生日' : f.salutation+'，David';
       return;
     }
     const date=q(host,'.focus-label')?.lastChild;
@@ -307,15 +416,17 @@
       if(page)nav.observe(page,{attributes:true,attributeFilter:['data-view','data-space-view']});
       observed=page;
     }
-    const host=q(root,hostSelector);
+    // A daily refresh may redraw the inert study desk behind the sign-in gate.
+    // Keep its illustration and timers unmounted until login actually finishes.
+    const gate=document.querySelector(owner?'#care-app .login-wrap':'.sync-entry-layer');
+    const host=!gate && q(root,hostSelector);
     if (!host) {
       unmount();
       if(post?.open)post.close();
-      const gate=document.querySelector(owner?'#care-app .login-wrap':'.sync-entry-layer');
       if(gate) entry(gate);
       return;
     }
-    const f=calendar.info();
+    const f=season();
     const refocus=sky && document.activeElement===q(sky.view,'.year-open');
     const changed=!!sky && (sky.event.turn!==f?.turn || sky.event.key!==f?.key);
     if (sky && (changed || sky.host!==host || !sky.view.isConnected)) {
