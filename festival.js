@@ -156,6 +156,16 @@
     return Object.prototype.hasOwnProperty.call(THEMES,slug) || ['eve','night','feast','second','third'].includes(slug) ? slug : '';
   }
 
+  // A preview belongs to the same walk from Care to the room and back.
+  // Never forward the original query string (session, debug or invitation data).
+  function previewQuery() {
+    if (!root.location?.search) return '';
+    const winter = root.LynnChristmas?.info?.();
+    if (winter?.preview && Number.isInteger(winter.day)) return '?christmas-preview=' + winter.day;
+    const slug = previewSlug();
+    return slug ? '?festival-preview=' + encodeURIComponent(slug) : '';
+  }
+
   function matchedSlug(date = new Date()) {
     const solar = parts(date), lunar = lunarParts(date, solar);
     if ((solar.month === 12 && solar.day === 31) || (solar.month === 1 && solar.day === 1)) return 'newyear';
@@ -302,6 +312,6 @@
   }
 
   root.LynnFestivals = {TIME_ZONE, THEMES,
-    previewTurn: () => !!previewSlug(), parts, lunarParts, matchedSlug, info, topGreeting, banner, received, keepGift, receive, apply};
+    previewTurn: () => !!previewSlug(), previewQuery, parts, lunarParts, matchedSlug, info, topGreeting, banner, received, keepGift, receive, apply};
   if (typeof module !== 'undefined' && module.exports) module.exports = root.LynnFestivals;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -135,7 +135,7 @@
     const [line,left,right]=otherWindow[key];
     return {...config[key],line,left,right};
   }
-  const art = f => issues[f.turn] ? import('./season-art.js?v=almanac1') : import('./year-art.js?v=almanac1');
+  const art = f => issues[f.turn] ? import('./season-art.js?v=ink61') : import('./year-art.js?v=ink61');
   let sky, post, tick, observed;
   const q = (node,selector) => node.querySelector(selector);
   const inbox = () => document.querySelector(owner ? '#care-app [data-care-letter]' : 'button.message-pill[data-message-action="open"]');
@@ -202,6 +202,30 @@
     return watch;
   }
 
+  // Stamp the letter and, after a real gift was kept, the return path.
+  // Reuse the rug's motif; a missing module leaves a working envelope.
+  function stamp(icon,f) {
+    import('./season-marks.js?v=almanac1').then(({markPath})=>{
+      const mark=markPath(f.turn,f.springDay);
+      if(!mark || !icon?.isConnected) return;
+      icon.setAttribute('viewBox','0 0 48 48');
+      icon.setAttribute('stroke-width','2.7');
+      icon.setAttribute('stroke-linecap','round');
+      icon.setAttribute('stroke-linejoin','round');
+      const shape=document.createElementNS('http://www.w3.org/2000/svg','path');
+      shape.setAttribute('d',mark);
+      icon.replaceChildren(shape);
+    }).catch(()=>{});
+  }
+
+  function keptPost(view,f) {
+    if (owner || f.preview || !f.gift || !calendar.received(f)) return;
+    view.classList.add('year-kept');
+    const opener=q(view,'.year-open');
+    opener.setAttribute('aria-description','这封信已经收好，可以随时重温。');
+    stamp(q(opener,'svg'),f);
+  }
+
   // The browser manages the focus trap, Escape and return to the opener.
   function openLetter() {
     if (!sky || post?.open) return;
@@ -222,7 +246,14 @@
         <p class="year-line">${story.line}</p>
         <p class="year-wish">${story.left}<span hidden>${story.right}</span></p>
         ${f.turn==='qixi'?'<p class="bridge-note" role="status"></p>':''}
-        <div class="year-sign"><span class="year-postcode" aria-hidden="true">${owner?'西窗':'东窗'} · ${f.newYear}</span>${seal} 小词窝 · ${story.office || (spring?'团圆邮局':'新年邮局')}</div>
+        <div class="year-sign">
+          <span class="year-postcode" aria-hidden="true">${owner?'西窗':'东窗'} · ${f.newYear}</span>
+          <svg class="year-frank" aria-hidden="true" viewBox="0 0 94 22" fill="none" preserveAspectRatio="none">
+            <path pathLength="1" stroke="currentColor" d="M1 6Q13 1 25 6T49 6T73 6Q83 1 93 6M1 11Q13 6 25 11T49 11T73 11Q83 6 93 11M1 16Q13 11 25 16T49 16T73 16Q83 11 93 16"/>
+          </svg>
+          <span class="year-die" aria-hidden="true">${seal}</span>
+          <span>小词窝 · ${story.office || (spring?'团圆邮局':'新年邮局')}</span>
+        </div>
         <div class="year-actions">
           <button type="button" class="year-unwrap">${action}</button>
           <button type="button" class="year-write" ${inbox()?'':'hidden'}>写给 ${friend} <span aria-hidden="true">→</span></button>
@@ -232,18 +263,7 @@
     </article>`;
     document.body.append(dialog);
     const watch=paintArt(dialog,f,true);
-    // The same small embroidered motif appears on both rugs. Keep the envelope if offline.
-    import('./season-marks.js?v=almanac1').then(({markPath})=>{
-      const icon=q(dialog,'.year-sign svg'), mark=markPath(f.turn,f.springDay);
-      if(!mark || !icon || !dialog.isConnected) return;
-      icon.setAttribute('viewBox','0 0 48 48');
-      icon.setAttribute('stroke-width','2.7');
-      icon.setAttribute('stroke-linecap','round');
-      icon.setAttribute('stroke-linejoin','round');
-      const shape=document.createElementNS('http://www.w3.org/2000/svg','path');
-      shape.setAttribute('d',mark);
-      icon.replaceChildren(shape);
-    }).catch(()=>{});
+    stamp(q(dialog,'.year-die svg'),f);
     const button=q(dialog,'.year-unwrap');
     function unfold() {
       q(dialog,'.year-wish span').hidden=false;
@@ -259,7 +279,7 @@
         unfold();
         if (!owner && f.gift && !f.preview && calendar.info()?.welcomeKey === f.welcomeKey) {
           calendar.keepGift(f);
-          sky?.view.classList.toggle('year-kept',calendar.received(f));
+          if (sky?.event === f) keptPost(sky.view,f);
         }
         q(dialog,'.year-status').textContent=story.left+story.right;
       }
@@ -345,7 +365,7 @@
        <h2 class="year-title" ${isClock?'role="timer" aria-live="off"':''}>${title}</h2>
        <button class="year-open" type="button" aria-haspopup="dialog">${seal}${story.call}<span aria-hidden="true">↗</span></button>
       </div>`;
-    view.classList.toggle('year-kept',!owner && !!f.gift && !f.preview && calendar.received(f));
+    keptPost(view,f);
     q(view,'.year-open').onclick=openLetter;
     host.insertBefore(view, q(host,'.window-welcome'));
     const watch=paintArt(view,f,false);

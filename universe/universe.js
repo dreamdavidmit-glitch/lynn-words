@@ -257,7 +257,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
       const david=c.me==='david';exit(true);
       if(david){
         if(location.pathname.endsWith('/david-room.html'))document.querySelector('.room-3d-stage')?.scrollIntoView({block:'center'});
-        else location.href='david-room.html';
+        else location.href='david-room.html'+(window.LynnFestivals?.previewQuery?.()||'');
       }else{
         document.querySelector('.view-picker [data-view="room"]')?.click();
         const stage=document.querySelector('.room-3d-stage');

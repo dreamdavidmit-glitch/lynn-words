@@ -2,6 +2,9 @@
   const room=document.querySelector('.david-room');
   const stage=room.querySelector('.room-3d-stage');
   const message=room.querySelector('.david-room-message');
+  const season=window.LynnFestivals?.previewQuery?.();
+  const back=document.querySelector('.david-room-page header a[href="care.html"]');
+  if (back && season) back.search=season;
   const params=new URLSearchParams(location.search);
   const preview=params.get('local-room')==='1' && (location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname));
   document.title=document.querySelector('[data-david-title]').textContent='David 的 3D 房间';
