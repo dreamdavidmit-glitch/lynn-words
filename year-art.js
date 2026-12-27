@@ -173,8 +173,11 @@ function chapter(id,turn,w,letter,air,day) {
       return lane+`<g class="year-candle">${posts}</g>`;
     }
     if(day===3){
-      const reading=`<path d="M-116 29Q-34 15 102 24V48H-116Z" fill="#81314c"/>
-        <path d="M-114 31H105" stroke="#efa462" stroke-width="3"/>
+      const reading=`<ellipse cx="-6" cy="36" rx="100" ry="7" fill="#a86472" opacity=".16"/>
+        <ellipse cx="-6" cy="26" rx="118" ry="15" fill="#883355"/>
+        <ellipse cx="-6" cy="22" rx="118" ry="15" fill="#cb5562" stroke="#ffce8c" stroke-width="2"/>
+        <ellipse cx="-6" cy="22" rx="109" ry="11" stroke="#ffd698" stroke-dasharray="4 5" stroke-width="1.8" fill="none"/>
+        <path d="M-100 21q18 5 35 0m22 1q38 7 82 0m5 6h48" stroke="#8f364b" fill="none" stroke-width="4" stroke-linecap="round" opacity=".65"/>
         <g transform="translate(-80 21)">
           <path d="M-16-5V-30H10V-5Q8 0-2 0T-16-5ZM10-24Q30-24 10-10" fill="#9371aa" stroke="#ffedca" stroke-width="2"/>
           <g color="#fff8cb" transform="translate(-3 -16) scale(.7)">${twinkle}</g>
@@ -247,7 +250,7 @@ function banks(turn,w,scale,letter) {
 // or scale the snow line into the text when the type size changes.
 export function landscape(aspect,turn,letter,owner,springDay) {
   const id=letter?'yl-post':'yl-view', spring=warm(turn), sun=turn==='dawn';
-  const w=Math.min(2300,Math.max(letter?342:275,Math.round(220*aspect))), c=w/2;
+  const w=Math.min(4600,Math.max(letter?342:275,Math.round(220*aspect))), c=w/2;
   // Short screens open the letter sideways: extend sky above both roofs,
   // never elongate the buildings or clip the lantern's glow.
   const air=letter?Math.max(0,Math.round(w/aspect)-220):0;

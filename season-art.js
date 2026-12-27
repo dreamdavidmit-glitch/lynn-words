@@ -173,6 +173,50 @@ function boatRace(ink,glint) {
     dot(112,-23,1.7,ink)+oars+
     pen('M-132 17Q-118 10-90 15T-40 17H45M-173 23h84m11 1h28M54 13Q94 24 119 1M99 15q14-3 19-9',glint,2);
 }
+// One continuous deck: the piers run into the valley, never end in mid-air.
+// Keep a whole arch near the middle even on a narrow screen.
+function viaduct(w,ink,rim){
+  const count=Math.max(5,2*Math.floor(w/100)+1), span=w/count;
+  const arches=times(count,i=>`M${i*50+5} 216v-32c0-27 40-27 40 0v32Z`);
+  const woods=times(Math.ceil(w/9),i=>{
+    const h=round(5+noise(i+12)*11), y=round(198+Math.sin(i*.09)*6);
+    return `M${round(i*9+noise(i+7)*6)} ${y}l5 -${h} 5 ${h}Z`;
+  });
+  const spanLight=pen(times(count,i=>`M${50*i+6} 192v-8c0-25 38-25 38 0v8`),'#5c899f',1.8)+
+    path(times(count+1,i=>`M${50*i-3} 159h6l-1 3h-4Z`),gold);
+  return group(`scale(${w/1000} 1)`,
+    path('M0 157H1000V219H0Z','#477994')+
+    path('M0 166Q90 165 249 187T512 183T820 175L1000 163V219H0Z','#76a3bb')+
+    path('M0 185C185 160 359 214 562 188S841 193 1000 171V218H0Z','#b9d8e6'))+
+    path(woods,'#4d7e95','opacity=".62"')+
+    group(`scale(${span/50} 1)`,
+      path(`M0 156H${count*50}V216H0Z`+arches,ink,'fill-rule="evenodd"')+spanLight)+
+    pen(`M0 156H${w}`,rim,2);
+}
+
+// Separate the foothills from the page with overlapping banks. The last
+// wash ends in the same ink as the first few lines of the reading surface.
+function shoreline(w,id,turn,paper){
+  const rail=turn==='christmas',snow=snowDays.has(turn);
+  const meadow=['national','thanks','laba'].includes(turn);
+  const drift=rail?'M0 176C164 193 176 186 294 193S511 213 662 196S885 190 1000 180':
+    meadow?'M0 188Q90 181 255 202T603 209Q864 207 1000 193':
+    'M0 197C196 184 268 208 472 209S789 190 1000 195';
+  const shore=rail?'M0 196C174 170 330 209 491 207S768 172 1000 195':
+    snow?'M0 188Q96 183 248 203T596 210C768 192 912 207 1000 180':
+    meadow?'M0 212C203 208 227 196 439 209S835 176 1000 195':
+    'M0 201Q118 211 334 204T706 207Q882 214 1000 200';
+  const end='V223H0Z';
+  const banks=group(`scale(${w/1000} 1)`,
+    path(drift+end,rail?'#bcd9eb':paper,rail?'':'opacity=".33"')+
+    path(shore+end,rail?'#e3f1fa':paper,'opacity=".74"')+
+    pen(shore,rail?'#fffaff':paper,1.25,'opacity=".9" vector-effect="non-scaling-stroke"')+
+    path('M0 190C107 182 238 208 394 210Q226 213 0 201ZM1000 192Q871 180 707 205Q870 194 1000 214Z',paper,'opacity=".74"'));
+  const flurry=rail ? [.07,.12,.18,.62,.75,.89,.95].map((x,i)=>
+    group(at(w*x,196+noise(i+5)*14,i%3 ? .19 : .39),twinkle)).join('') : '';
+  return banks+path(`M0 ${rail?195:180}H${w}V221H0Z`,`url(#${id}-hem)`)+flurry;
+}
+
 function special(h){
   const {id,c,w,y,side,post,turn,ink,low,rim,lit,snow}=h;
   const [l,r]=[side,w-side],s=post ? .92:Math.min(1,w/680);
@@ -334,15 +378,14 @@ function special(h){
         pen('M-9-46q20 7 19 7M13-36Q6-29-15-28M-14-23Q2-14 20-16',gold,1.1)+
         times(21,i=>dot(Math.sin(i*3.9)*(6+i*.75),-6-i*2.6,i%2?1.4:1.9,[gold,milk,'#ff876e'][i%3]))+
         group(at(0,-72,.34),star));
-      const n=Math.ceil(w/45),station=times(n,i=>group(at(i*45,164),path('M0-8H46V36H41V17C41-8 5-8 5 17V36H0Z',ink)))+
-        pen(`M0 156H${w}`,rim,2);
+      const station=viaduct(w,ink,rim);
       const sx=post?c-48:l,sy=post?146:160,m=post?1.76:1.62*s;
       top=moon(post?c+76:r,post?53:61,19*s)+group(at(sx,sy,m),fir)+after(glow(sx,sy-73*m,56)+group(at(sx,sy-73*m,1.43),active(twinkle)));
       const clock=pen('M0 0V-71',ink,6)+dot(0,-69,21,ink)+dot(0,-69,16,'#fff4c3')+
         pen('M-9-73 0-69 1-80M-13-69h2m22 0h2M0-58v1',ink,2)+
         path('M-25-81Q-9-99 19-86L25-78Q-9-86-20-77Z',milk);
       land+=station+group(at(w-46*s,y-5,.79*s),clock);
-      near=firs(5,194,s*.84)+firs(w-10,196,s*.75)+times(6,i=>group(at((i+.25)*w/6,post?38+noise(i)*61:116+noise(i)*38,.16+noise(i+3)*.17),snowflake));
+      near=firs(9,189,s*.86)+firs(w-9,190,s*.82)+times(6,i=>group(at((i+.25)*w/6,post?38+noise(i)*61:116+noise(i)*38,.16+noise(i+3)*.17),snowflake));
     }else{
       top=moon(l,67,s*31)+cloud(l,80,s,rim)+cloud(r,63,s*.93,milk)+group(at(post?r-54:r+15,post?47:35,.59,-12),birdPair);
       const fields=times(Math.ceil(w/160),i=>group(at(160*i,0),
@@ -522,7 +565,7 @@ function special(h){
 
 export function landscape(aspect,turn,post,owner) {
   const [far,low,ink,river,lit,rim,sky]=inks[turn];
-  const w=Math.max(post?336:284,Math.min(2400,Math.round(220*aspect))), c=w/2, y=160;
+  const w=Math.max(post?336:284,Math.min(4600,Math.round(220*aspect))), c=w/2, y=160;
   // Letter on a landscape phone has a tall facing page: extend the sky
   // rather than stretching the composition or cropping either bank.
   const air=post?Math.max(0,Math.round(w/aspect)-220):0;
@@ -533,7 +576,7 @@ export function landscape(aspect,turn,post,owner) {
   const paper=post?'var(--yl-letter)':'var(--yl-paper)';
   const skyLight=gradient('air',[[sky,0,0],[sky,.28,.46],[sky,.86,1]]);
   const water=gradient('water',[[river,1,0],[low,1,1]]);
-  const hem=gradient('hem',[[paper,0,0],[paper,.36,.31],[paper,1,.98]]);
+  const hem=gradient('hem',[[paper,0,0],[paper,.34,.4],[paper,1,.95]]);
   const symbols={
     leaf:()=>leaf,rose:()=>rose,bloom:()=>blossom,
     hut:()=>cottage(id,ink,rim,snow,turn==='halloween'),
@@ -574,5 +617,5 @@ export function landscape(aspect,turn,post,owner) {
   // positions of the stars unmirrored on the joint Qixi night.
   const panorama=field+top+land+center+near;
   const face=owner&&turn!=='qixi'?group(`translate(${w} 0) scale(-1 1)`,panorama):panorama;
-  return svg(`0 ${-air} ${w} ${220+air}`,defs+face+plane(181,40,`url(#${id}-hem)`));
+  return svg(`0 ${-air} ${w} ${220+air}`,defs+face+shoreline(w,id,turn,paper));
 }

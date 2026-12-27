@@ -55,6 +55,7 @@ html[data-valley] .daily-welcome:is(.is-festival-newyear,.is-festival-spring) .d
    larger type and a resumed lesson), not a device-height breakpoint. */
 [data-turn] {
   --yl-paper:var(--orbit-paper,#fdfbf9);
+  --yl-shore:#f3eefb;
   --yl-sky:radial-gradient(ellipse 50% 56% at 77% 31%,#ad6aabb3,transparent 75%),
     radial-gradient(ellipse 58% 20% at 50% 89%,#e89483,transparent 88%),
     linear-gradient(164deg,#21193e 4%,#3a2860 36%,#59418b 71%,#c2778b 96%);
@@ -95,14 +96,28 @@ html[data-valley] .daily-welcome:is(.is-festival-newyear,.is-festival-spring) .d
     radial-gradient(ellipse 62% 21% at 50% 94%,#fdab5e,transparent 86%),
     linear-gradient(152deg,#61203c 2%,#8d233d 52%,#af3337 85%,#ea6c44);
 }
+/* Carry the palette below the last painted ridge, not a ruler between sections. */
+:is([data-turn=dawn],[data-turn=national],[data-turn=thanks],[data-turn=laba]) {--yl-shore:#fff1db}
+:is([data-turn=spring],[data-turn=feast],[data-turn=lantern],[data-turn=valentine],[data-turn=birthday],[data-turn=may20]) {--yl-shore:#fcebed}
+:is([data-turn=qingming],[data-turn=dragonboat]) {--yl-shore:#e3f5ed}
+:is([data-turn=christmas],[data-turn=lidong],[data-turn=dongzhi]) {--yl-shore:#e2f1f8}
 html[data-valley] #app .shell[data-space-view=today][data-turn],
 html[data-valley] #care-app .care-page[data-view=overview][data-turn] {
   --yl-stars:radial-gradient(1px 1px at 72% 22%,#ffefd2cb 58%,transparent),
     radial-gradient(1px 1px at 44% 77%,#ffffff85 58%,transparent);
-  background-image:var(--yl-stars),var(--yl-sky);
-  background-size:143px 124px,98px 113px,100% var(--yl-h,750px),100% var(--yl-h,750px),100% var(--yl-h,750px);
-  background-repeat:repeat,repeat,no-repeat,no-repeat,no-repeat;
+  --yl-horizon:var(--yl-h,750px);
+  background-image:var(--yl-stars),var(--yl-sky),linear-gradient(var(--yl-shore) var(--yl-horizon),transparent);
+  background-size:143px 124px,98px 113px,100% var(--yl-horizon),100% var(--yl-horizon),100% var(--yl-horizon),100% calc(var(--yl-horizon) + 128px);
+  background-repeat:repeat,repeat,no-repeat,no-repeat,no-repeat,no-repeat;
   background-color:var(--yl-paper);
+}
+/* On wide screens the illustration uses the whole grid track. Keep the
+   same 1500px reading column and gutters as .main on the ordinary desk. */
+@media (min-width:1500px) {
+  html[data-valley] #app .shell[data-space-view=today][data-turn]>.main {
+    max-width:none;--yl-gutter:max(28px,calc((100% - 1500px) / 2 + 28px));
+    padding-inline:max(var(--yl-gutter),env(safe-area-inset-left)) max(var(--yl-gutter),env(safe-area-inset-right));
+  }
 }
 html[data-valley] #app .shell[data-space-view=today][data-turn] .sidebar {
   background:linear-gradient(160deg,#f9f5ff,#fff9f3);
@@ -188,13 +203,18 @@ html[data-valley] #care-app .care-page[data-turn]>.view-picker button:focus-visi
   position:relative;isolation:isolate;display:grid;grid-column:1/-1;grid-row:3;
   min-width:0;min-height:clamp(190px,18vw,265px);align-content:start;
   padding:clamp(6px,1.2vw,17px) 0 82px;justify-items:center;box-sizing:border-box;
-  color:var(--yl-ink);text-align:center;
+  color:var(--yl-ink);text-align:center;--yl-paper:var(--yl-shore);
 }
 #care-app .care-page[data-turn] .care-portals>.year-view {grid-row:4}
 #care-app .care-page:not([data-view=overview]) .year-view {display:none}
 .year-hills {
   position:absolute;pointer-events:none;user-select:none;
   inset:0 var(--yl-r,0) -1px var(--yl-l,0);overflow:hidden;z-index:-1;
+  background:linear-gradient(transparent 78%,var(--yl-paper) 98%);
+}
+.year-view .year-hills {
+  -webkit-mask-image:linear-gradient(transparent,#000 14%);
+  mask-image:linear-gradient(transparent,#000 14%);
 }
 html body .year-hills>svg {
   width:100%;height:100%;display:block;max-width:none;max-height:none;overflow:hidden;stroke:none;
@@ -236,8 +256,31 @@ html[data-valley] [data-turn] :is(.daily-scenes,.care-portals,.presence-card) :i
     grid-row:4;min-height:180px;padding:4px 0 81px;
   }
   html[data-valley] body #care-app .care-page[data-turn][data-view=overview] .care-content .care-portals .words-entry {
-    grid-area:5/1/6/-1;color:#392442;--yl-ink:var(--orbit-ink,#3b2147);--yl-quiet:#625271;--yl-tint:#8042a511;
-    --orbit-ink:#362046;--yl-line:#9553a531;
+    grid-area:5/1/6/-1;display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px 7px;
+    border-top:0;padding-top:4px;color:var(--yl-inkpost);--yl-ink:var(--yl-inkpost);--yl-quiet:#60556d;
+    --yl-tint:#ffffffa8;--yl-line:#73538e38;--yl-accent:var(--yl-stamp);
+  }
+  #care-app .care-page[data-turn][data-view=overview] .words-entry .words-entry-icon {
+    display:grid;position:relative;z-index:1;width:24px;height:24px;border:0;background:none;color:var(--yl-stamp);
+  }
+  #care-app .care-page[data-turn] .words-entry-icon svg {width:24px;height:24px}
+  #care-app .care-page[data-turn] .words-entry-icon::before {
+    content:"";position:absolute;left:21px;bottom:100%;width:clamp(62px,23vw,135px);
+    height:21px;height:clamp(15px,5svh - 16px,26px);
+    border-top:2px dotted #ca8b39a1;border-radius:100% 0 0 0;pointer-events:none;
+    -webkit-mask-image:linear-gradient(100deg,#000,transparent 94%);
+    mask-image:linear-gradient(100deg,#000,transparent 94%);
+  }
+  #care-app .care-page[data-turn] .words-entry-icon::after {
+    content:"";position:absolute;right:-2px;top:-4px;width:9px;height:11px;background:#ca873c;
+    clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%);
+  }
+  #care-app .care-page[data-turn][data-view=overview] .words-entry .words-entry-copy {
+    grid-column:2;flex-wrap:wrap;gap:2px 10px;align-items:baseline;
+  }
+  #care-app .care-page[data-turn][data-view=overview] .words-entry .words-entry-copy span {font-size:13px}
+  #care-app .care-page[data-turn] .learn-actions .words-entry-action:is(:hover,:focus-visible,:active) {
+    --yl-tint:var(--yl-shore);--yl-line:var(--yl-stamp);
   }
   html body .year-view .year-title {font-size:clamp(22px,6vw,28px)}
   html body .year-intro .year-issue {font-size:12px;letter-spacing:.1em}
@@ -585,6 +628,9 @@ html[data-valley] body :is(.sync-entry-layer,#care-app .login-wrap):is([data-tur
 html[data-valley] body :is(#app,#care-app) [data-turn] .window-welcome,
 html[data-valley] body #app .shell[data-turn] .main .daily-scenes .christmas-card {
   --orbit-ink:#382441;--orbit-quiet:#62536b;--orbit-action:#68378c;
+}
+html[data-valley] #app .shell[data-turn=christmas] .daily-scenes .christmas-card {
+  border-block:0;padding-inline:0;background:none;
 }
 html body .year-letter-body .bridge-note {
   margin-top:11px;padding:9px 0 1px 12px;border-inline-start:2px solid #d8bde8;

@@ -135,7 +135,7 @@
     const [line,left,right]=otherWindow[key];
     return {...config[key],line,left,right};
   }
-  const art = f => issues[f.turn] ? import('./season-art.js?v=ink61') : import('./year-art.js?v=ink61');
+  const art = f => issues[f.turn] ? import('./season-art.js?v=shore62') : import('./year-art.js?v=shore62');
   let sky, post, tick, observed;
   const q = (node,selector) => node.querySelector(selector);
   const inbox = () => document.querySelector(owner ? '#care-app [data-care-letter]' : 'button.message-pill[data-message-action="open"]');
@@ -181,6 +181,13 @@
       if (!Number.isFinite(aspect) || !aspect || !view || Math.abs(aspect-size)<.018) return;
       size=aspect;
       hills.innerHTML=view.landscape(aspect, f.turn, dialog, owner, f.springDay);
+      // Anchor the painted bank even when text wraps. Absorb subpixel
+      // rounding at the sky, not as dark seams at the edges of the paper.
+      const scene=hills.firstElementChild, bounds=scene?.viewBox?.baseVal;
+      if (bounds) {
+        const fit=bounds.width/bounds.height/aspect;
+        scene.setAttribute('preserveAspectRatio',fit>1.02?'xMidYMax meet':fit<.98?'none':'xMidYMax slice');
+      }
     };
     const watch=new ResizeObserver(draw);
     watch.observe(hills);
