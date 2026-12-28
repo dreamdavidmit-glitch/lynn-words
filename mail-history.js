@@ -5,7 +5,12 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
   const rows = new Map(), boundaries = new Set(), nodes = new Map();
   let sequence = 0, cursor = 0, box, list, bar, resize, pending = 0, dirty = true;
   let latest = [], tail = true, unseen = 0, lastDay = '', failure = false, photos = 0;
-  let jumpVersion=0, finder;
+  let jumpVersion=0, finder, picker;
+  // A partially updated/offline page must still be able to display and search plain mail.
+  const renderBody=window.LynnMailFaces?.render || ((p,body,start=-1,end=-1)=>{
+    if (start<0) p.textContent=body;
+    else p.replaceChildren(body.slice(0,start),part('mark','',body.slice(start,end)),body.slice(end));
+  });
   const time = new Intl.DateTimeFormat('zh-CN', {hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const date = new Intl.DateTimeFormat('zh-CN', {year:'numeric',month:'long',day:'numeric'});
   const valid = id => Number.isSafeInteger(id) && id > 0;
@@ -216,7 +221,9 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
     const cls = owner ? 'owner-message '+(ours?'mine':'reply') : 'message-bubble '+(ours?'mine':'theirs');
     const el=part('article',cls,'');
     el.dataset.letterId=row.id;
-    el.append(part('span','',ours?'我':owner?'Lynn':'David'), part('p','',row.body));
+    const body=part('p','','');
+    renderBody(body,row.body);
+    el.append(part('span','',ours?'我':owner?'Lynn':'David'),body);
     if (valid(row.photoId)) {
       const link=part('button','daily-photo-link','查看记忆照片 →');
       link.type='button';link.dataset.memoryPhoto=row.photoId;el.append(link);
@@ -254,7 +261,7 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
       if(!marked)return;
       marked.removeAttribute('aria-current');
       const text=marked.querySelector('p');
-      if(text.querySelector('mark'))text.textContent=text.textContent;
+      if(text.querySelector('mark'))renderBody(text,text.textContent);
       marked=null;
     }
     function status(){
@@ -276,8 +283,7 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
           marked=node;node.setAttribute('aria-current','true');
           const p=node.querySelector('p'), text=p.textContent, lower=text.toLowerCase(), at=lower.indexOf(needle);
           if(needle && at>=0 && lower.length===text.length){
-            const end=at+needle.length;
-            p.replaceChildren(text.slice(0,at),part('mark','',text.slice(at,end)),text.slice(end));
+            renderBody(p,text,at,at+needle.length);
           }
         }
       }
@@ -382,7 +388,7 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
   function paint() {
     if (!list || !list.isConnected) return;
     const today=new Date(), day=today.toDateString();
-    if (!dirty && lastDay===day) {labelBar();return;}
+    if (!dirty && lastDay===day) {picker?.sync();labelBar();return;}
     const yesterday=new Date(today);
     yesterday.setDate(yesterday.getDate()-1);
     lastDay=day;dirty=false;
@@ -442,6 +448,7 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
       if (tail) list.scrollTop=list.scrollHeight;
       else list.scrollTop=oldHeight?oldTop:0;
     }
+    picker?.sync();
     finder.scan();
     labelBar();
   }
@@ -565,6 +572,7 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
       resize.observe(list);
       stopFitting=fitComposer();
       compose=mountLight();
+      picker=window.LynnMailFaces?.mount(box.closest('.message-dialog,.owner-chat-panel'));
     }
     compose?.sync();
     paint();
@@ -573,6 +581,7 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
   }
 
   function detach() {
+    picker?.stop();picker=null;
     compose?.stop();compose=null;
     sequence++;resize?.disconnect();stopFitting?.();stopFitting=null;
     if (box) {

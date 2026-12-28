@@ -292,3 +292,105 @@ html[data-valley=lynn] .message-dialog .message-privacy.window-foot {padding-bot
   .window-switch[aria-pressed=true] {outline:2px solid Highlight}
   .window-welcome .window-link {text-decoration:underline}
 }
+
+/* The palette is part of the paper footer, never an overlay over the send button. */
+html[data-valley=lynn] .message-dialog .message-privacy.window-foot,
+#care-app .owner-chat-panel .owner-chat-hint.window-foot {
+  flex-wrap:wrap;gap:4px 8px;scroll-margin-bottom:14px;
+}
+.window-foot .window-hint {flex:1 1 0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+/* The footer already says this is a local draft. Don't shift the keys on the first tap. */
+:is(#care-app,.message-dialog) .letter-draft-note:has(+.window-foot .face-deck:not([hidden])) {display:none}
+html[data-valley=lynn] .message-dialog .letter-draft-note+.window-foot:has(.face-deck:not([hidden])) {padding-top:0}
+#care-app .care-content .owner-chat-panel:has(.face-deck:not([hidden])) .mail-window {
+  max-height:clamp(116px,calc(100dvh - 440px),360px)
+}
+:is(#care-app,.message-dialog) .window-foot :is(.face-toggle,.face-tab,.face-pick,.face-erase) {
+  display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+  margin:0;padding:0;min-height:44px;min-width:0;gap:5px;border:none;border-radius:12px;
+  color:#644093;background:none;box-shadow:none;cursor:pointer;
+  font:650 14px/1.3 var(--v-text,system-ui);letter-spacing:0;white-space:nowrap;
+  touch-action:manipulation;transition:background-color .14s;
+}
+:is(#care-app,.message-dialog) .window-foot :is(.face-toggle,.face-erase) svg {
+  width:22px;height:22px;flex:none;display:block;color:inherit
+}
+:is(#care-app,.message-dialog) .window-foot .face-toggle {padding:0 6px;flex:none}
+:is(#care-app,.message-dialog) .window-foot .face-toggle:disabled {opacity:.6;cursor:wait}
+.window-foot .face-deck[hidden] {display:none}
+.window-foot .face-deck:not([hidden]) {
+  flex:0 0 100%;min-width:0;max-width:100%;box-sizing:border-box;container-type:inline-size;
+  display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;
+  background:linear-gradient(137deg,#fffaf6,#fcf8ff 62%,#f6f0ff);color:#58377e;
+  border:1px solid #e6d9ef;border-radius:18px;padding:3px 4px 6px;
+  box-shadow:inset 0 1px 0 #fff;
+}
+.face-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;min-width:0}
+.window-foot .face-erase {grid-column:2;grid-row:1}
+.window-foot .face-preview {display:flex;justify-content:end;align-items:center;margin-left:auto;gap:4px}
+.window-foot .face-preview:empty,.window-foot .window-hint:has(+.face-preview:not(:empty)) {display:none}
+.window-foot .face-preview .letter-face {
+  display:grid;place-items:center;width:27px;height:27px;line-height:1.1;text-align:center
+}
+.window-foot .face-preview .letter-face:not(.inked) {font-size:11px;overflow-wrap:anywhere}
+.window-foot .face-grid {
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:46px;
+  grid-column:1/-1;box-sizing:border-box;height:185px;max-height:clamp(93px,25dvh,185px);
+  min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  scrollbar-color:#c9b8dc transparent;scroll-padding-block:2px;
+  margin-top:3px;border-top:1px solid #eadff1;
+}
+@container (min-width:336px) {
+  .window-foot .face-grid {grid-template-columns:repeat(8,minmax(0,1fr));height:139px}
+}
+@container (min-width:504px) {
+  .window-foot .face-grid {grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:52px;height:105px}
+}
+:is(#care-app,.message-dialog) .window-foot .face-pick {
+  color:#603c84;font-size:12px;font-weight:500;white-space:normal;overflow-wrap:anywhere
+}
+.window-foot .face-pick .letter-face {
+  display:inline-grid;place-items:center;width:34px;max-width:100%;height:34px;
+  line-height:1.2;overflow-wrap:anywhere;text-align:center;
+}
+:is(#care-app,.message-dialog) .window-foot :is(.face-toggle,.face-tab,.face-pick,.face-erase):is(:hover,:active) {
+  background-color:#eee5fa;color:#51317f;
+}
+:is(#care-app,.message-dialog) .window-foot :is(.face-toggle[aria-expanded=true],.face-tab[aria-pressed=true]) {
+  color:#56308a;background:#eae0fa;
+}
+:is(#care-app,.message-dialog) .window-foot button:focus-visible {outline:2px solid #7341ae;outline-offset:-2px}
+.window-foot .face-status {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+/* Keep the UTF-8 code in the DOM for search/copy. Reserve the final size even
+   before the sheet arrives so the last message and a history anchor stay put. */
+.letter-face {position:relative}
+.letter-face.inked,.mail-window p .letter-face {font-size:0;line-height:0}
+.letter-face.inked canvas {position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+.mail-window p .letter-face {
+  display:inline-block;overflow:hidden;width:24px;height:24px;margin-inline:1px;vertical-align:-6px
+}
+.mail-window p.faces-only .letter-face {width:46px;height:46px;vertical-align:middle}
+.mail-window p .letter-face:not(.inked)::before {
+  content:attr(title);position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+  white-space:normal;overflow-wrap:anywhere;font:600 11px/1.05 var(--v-text,system-ui);
+  background:#bc95d338;border-radius:7px
+}
+.mail-window p.faces-only .letter-face:not(.inked)::before {font-size:14px;line-height:1.25;border-radius:14px}
+.mail-window p mark:has(.letter-face) {display:inline-block;border-radius:7px;outline:2px solid #ce873b}
+@media(max-width:960px) {
+  #care-app .owner-chat-panel .owner-chat-hint.window-foot {scroll-margin-bottom:calc(82px + env(safe-area-inset-bottom))}
+  #care-app .care-content .owner-chat-panel:has(.face-deck:not([hidden])) .mail-window {
+    max-height:clamp(116px,calc(100dvh - 642px - env(safe-area-inset-bottom)),370px)
+  }
+}
+@media(max-width:370px) {
+  html[data-valley=lynn] .message-dialog .message-privacy.window-foot,
+  #care-app .owner-chat-panel .owner-chat-hint.window-foot {column-gap:4px}
+  :is(#care-app,.message-dialog) .window-foot .window-switch {padding-right:2px}
+}
+@media(max-height:500px) {
+  html[data-valley=lynn] .message-dialog:has(.face-deck:not([hidden])) {overflow-y:auto}
+}
+@media(prefers-reduced-motion:reduce) {
+  :is(#care-app,.message-dialog) .window-foot :is(.face-toggle,.face-tab,.face-pick,.face-erase) {transition:none}
+}
