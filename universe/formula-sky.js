@@ -1,5 +1,5 @@
-import {cards} from '../math/cards.js';
-import {readProgress,progressId} from '../math/share.js?v=13';
+import {cards} from '../math/daily-formulas.js';
+import {readProgress,progressId} from '../math/share.js?v=math64';
 
 export function formulaPoints(items){
   const groups=[...new Set(cards.map(c=>c.group))];
@@ -11,8 +11,7 @@ export function formulaPoints(items){
     return [{card:c,group,xyz:[Math.cos(angle)*radius,Math.sin(angle)*radius,.29*Math.sin(angle*3)]}];
   });
 }
-// The local card IDs never leave David's device. Lynn can only reconstruct
-// an anonymous decoration from the totals already shared with her.
+// Only David's local copy maps IDs to cards. Lynn gets anonymous lights from totals.
 export async function formulasFor(c,entries){
   if(c.me==='david'){
     try{return formulaPoints(JSON.parse(localStorage.getItem('lynn:david:math:v1'))?.items||{});}
@@ -20,7 +19,8 @@ export async function formulasFor(c,entries){
   }
   if(!entries.some(o=>o.id===progressId&&o.author==='david'&&o.audience==='lynn'))return [];
   const summary=await readProgress();
-  const n=Number(summary.match(/已掌握 (\d+) \/ 50 题/)?.[1]||0);
+  const counts=summary.match(/已掌握\s+(\d+)\s*\/\s*(\d+)\s*题/);
+  const n=counts?Math.min(Number(counts[1]),Number(counts[2]),cards.length):0;
   return formulaPoints(Object.fromEntries(cards.slice(0,n).map(c=>[c.id,{streak:2}])))
     .map(({xyz,group})=>({xyz,group}));
 }

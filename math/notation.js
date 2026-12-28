@@ -1,3 +1,4 @@
+import {notation} from './check.js?v=math64';
 // Presentation only: preserve operation order. Never evaluate user input.
 const ns='http://www.w3.org/1998/Math/MathML';
 function m(tag,...children){
@@ -11,9 +12,7 @@ export function formula(raw){
   const box=document.createElement('span');
   box.className='fm-typeset';
   box.setAttribute('aria-label',raw);
-  const source=raw.replace(/²/g,'^2').replace(/³/g,'^3').replace(/⁻¹/g,'^(-1)')
-    .replace(/ˣ/g,'^x').replace(/ⁿ/g,'^n').replace(/−|–/g,'-').replace(/÷/g,'/')
-    .replace(/[·×⋅]/g,'*').replace(/\[/g,'(').replace(/\]/g,')').replace(/\s/g,'');
+  const source=notation(raw);
   const tokens=source.match(/sqrt|(?:arc)?(?:sin|cos|tan|cot|sec|csc)|ln|pi|\d+(?:\.\d+)?|[a-z][′']?|./giu)||[];
   let i=0;
   const peek=()=>tokens[i],take=()=>tokens[i++];
@@ -29,11 +28,16 @@ export function formula(raw){
     const t=take();
     if(!t)throw Error();
     if(t==='('||t==='|')return group(t==='('?')':'|');
-    if(t==='√'||/^sqrt$/i.test(t))return m('msqrt',bare(atom()));
+    if(t==='√'||/^sqrt$/i.test(t))return m('msqrt',bare(peek()==='('?atom():power()));
     if(functions.test(t)){
       let f=m('mi',t);
-      if(peek()==='^'){take();f=m('msup',f,bare(atom()));}
-      return row(f,op('⁡'),atom());
+      if(peek()==='^'){
+        take();const negative=peek()==='-';
+        if(negative)take();
+        const p=bare(atom());
+        f=m('msup',f,negative?row(op('−'),p):p);
+      }
+      return row(f,op('⁡'),peek()==='('||peek()==='|'?atom():power());
     }
     if(/^\d/.test(t))return m('mn',t);
     if(!/^(?:[a-z][′']?|π|pi|□)$/i.test(t))throw Error();

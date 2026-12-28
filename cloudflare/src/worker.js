@@ -3,6 +3,7 @@ import {together} from './together.js';
 import {writeDiary} from './diary.js';
 import {littleDays} from './little-days.js';
 import {universeRoute} from './universe.js';
+import {mathProgress} from './math.js';
 import {kitchenMail} from './kitchen-sharing.js';
 import {lynnListeningState,lynnListeningCatalog,listeningCareTrack,cet4CareTrack,listeningPack} from './listening-progress.js';
 const encoder = new TextEncoder();
@@ -294,9 +295,9 @@ class TextRequestError extends Error {
   }
 }
 
-async function writtenTextJSON(request) {
+async function writtenTextJSON(request,maxBytes=MAX_PAYLOAD) {
   const tooLarge=()=>new TextRequestError('提交内容超过了服务器的单次传输容量。',413);
-  if (Number(request.headers.get('Content-Length'))>MAX_PAYLOAD) throw tooLarge();
+  if (Number(request.headers.get('Content-Length'))>maxBytes) throw tooLarge();
   const reader=request.body?.getReader();
   if (!reader) throw new TextRequestError('请填写要提交的内容。',400);
   const utf8=new TextDecoder();
@@ -305,7 +306,7 @@ async function writtenTextJSON(request) {
     const {done,value}=await reader.read();
     if (done) break;
     total+=value.byteLength;
-    if (total>MAX_PAYLOAD) {
+    if (total>maxBytes) {
       await reader.cancel().catch(()=>{});
       throw tooLarge();
     }
@@ -1898,6 +1899,12 @@ export default {
         });
       }
       if (url.pathname==='/david/word-session' && request.method==='POST') return await careSession(request,env,true);
+      if (url.pathname==='/care/math-progress') {
+        if(!await careAuthorized(request,env))return json(request,env,{error:'请先登录关心面板。'},401);
+        if(!['GET','PUT'].includes(request.method))return json(request,env,{error:'操作不支持。'},405);
+        const packet=request.method==='PUT'?await writtenTextJSON(request,65536):null;
+        return await mathProgress(env.DB,packet,(data,status)=>json(request,env,data,status));
+      }
       if (url.pathname==='/care/david/words-link' && ['GET','POST'].includes(request.method)) {
         if(!await careAuthorized(request,env))return json(request,env,{error:'请先登录关心面板。'},401);
         const origin=env.DAVID_WORDS_ORIGIN;

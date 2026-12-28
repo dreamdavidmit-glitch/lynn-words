@@ -18,7 +18,7 @@
       signal:AbortSignal.timeout(25000),...options,
       headers:{Authorization:'Bearer '+current,...options.headers}
     });
-    if (!response.ok) throw Error((await response.json().catch(()=>null))?.error || '请求失败，请重试。');
+    if (!response.ok) throw Object.assign(Error((await response.json().catch(()=>null))?.error || '请求失败，请重试。'),{status:response.status});
     if (current!==token()) throw Error('登录状态已变化。');
     return response;
   }
@@ -543,15 +543,17 @@
         const old=wordsEntry.lastElementChild;
         link.className=math.className='words-entry-action';
         link.append(...old.childNodes);old.replaceWith(actions);actions.append(link,math);
+        const mathProgress=packet=>api('/care/math-progress',packet?
+          {method:'PUT',...jsonBody(packet),cache:'no-store'}:{cache:'no-store'});
         math.type='button';
         math.onclick=async()=>{
           try{
-            const {openMath}=await import('./math/practice.js?v=stack1');
-            openMath(()=>token()===auth);
+            const {openMath}=await import('./math/practice.js?v=math64');
+            openMath(()=>token()===auth,mathProgress);
           }catch{math.textContent='重试背数学';}
         };
         if(location.hash==='#math')math.click();
-        else import('./math/practice.js?v=stack1').then(m=>m.prepareMath(()=>token()===auth)).catch(()=>{});
+        else import('./math/practice.js?v=math64').then(m=>m.prepareMath(()=>token()===auth,mathProgress)).catch(()=>{});
         api('/care/david/words-link').then(({url})=>{
           if(!url||token()!==auth||!wordsEntry.contains(link))return;
           const target=new URL(url);
@@ -766,7 +768,7 @@
     stats.before(target,math);
     async function refreshMath(){
       try{
-        const {readProgress}=await import('./math/share.js');
+        const {readProgress}=await import('./math/share.js?v=math64');
         const text=await readProgress();
         if(!study.isConnected||!connected())return;
         math.hidden=!text;

@@ -276,6 +276,31 @@ dialog.formula{position:fixed;inset:0;margin:auto;width:min(760px,96vw);max-widt
 .formula .fm-paper:has(h2[hidden]){min-height:280px}
 .formula .fm-paper:has(h2[hidden]) h3{margin:36px 0}
 
+.formula .fm-sync,.formula .fm-share{background:#f3effb;border:1px solid #e6ddf6;border-radius:18px}
+.formula .fm-sync{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:0 0 12px;padding:14px 16px}
+.formula .fm-sync>div{flex:1 1 190px;min-width:0}
+.formula .fm-sync [role=status]{margin:0}
+.formula .fm-sync strong{font-size:15px;color:#493278}
+.formula .fm-sync strong::before{display:inline-block;content:"";width:.55em;height:.55em;background:#9577d3;border-radius:50%;margin-right:.55em;vertical-align:.09em}
+.formula .fm-sync small,.formula .fm-share small{margin:3px 0 0;color:#605679}
+.formula .fm-sync button,.formula .fm-share button{font-size:14px;background:#fff;border:1px solid #dfd4f1;padding:9px 14px}
+.formula .fm-warn{background:#fff5e9;border-color:#f3dfc7}
+.formula .fm-warn strong,.formula .fm-warn small{color:#714624}
+.formula .fm-warn strong::before{background:#c97534}
+.formula button:disabled{opacity:.62;cursor:wait}
+.formula .fm-share{padding:16px 18px;margin-top:16px}
+.formula .fm-share h3{margin:0;font-size:16px}
+.formula .fm-share p{margin:6px 0}
+.formula .fm-share button{margin-top:10px}
+.formula .fm-saved{text-align:center;min-height:1.65em}
+.formula .fm-special{width:100%;font-size:clamp(13px,3.85vw,16px);padding-inline:6px;text-wrap:balance}
+@media(max-width:420px){
+  .formula .fm-sync{padding:12px 14px}
+  .formula .fm-sync button{flex:1 0 auto}
+  .formula .fm-due{padding-inline:6px;gap:8px;overflow-wrap:anywhere}
+  .formula .fm-due small{max-width:42%;text-align:right}
+}
+
 /* Formula notebook: keep the editable source and its typeset reading together. */
 .formula .fm-typeset{display:block;max-width:100%;min-width:0;overflow-x:auto;padding:.28em .12em;font:clamp(25px,4vw,29px)/1.45 Georgia,serif;text-align:center;white-space:nowrap}
 .formula .fm-typeset math{font-family:math,"Cambria Math","STIX Two Math",serif;font-size:inherit;width:max-content;margin:auto;math-style:normal}
