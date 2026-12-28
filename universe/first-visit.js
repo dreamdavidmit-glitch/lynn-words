@@ -4,14 +4,36 @@ import {stamp} from './world.js?v=sky5';
 
 const memory=new Map();
 const keyFor=who=>'llu:'+who+':hands-on-v1';
+const legacyKey=who=>'llu:'+who+':first-visit-v1';
 function read(key){
-  try{return memory.get(key)??localStorage.getItem(key);}catch{return memory.get(key);}
+  // A different tab may have finished since this tab saved its chapter.
+  try{return localStorage.getItem(key)??memory.get(key);}catch{return memory.get(key);}
 }
-function write(key,value){
-  memory.set(key,value);
-  try{localStorage.setItem(key,value);}catch{}
+function isRemembered(who){
+  const key=keyFor(who);
+  return memory.get(key)==='done'||window.LynnMarks?.has(key,'done')||
+    read(key)==='done'||read(legacyKey(who))==='done';
 }
-export const completed=who=>read(keyFor(who))==='done';
+function remember(who){
+  const key=keyFor(who);
+  memory.set(key,'done');
+  if(window.LynnMarks)return window.LynnMarks.mark(key,'done');
+  try{localStorage.setItem(key,'done');return Promise.resolve(true);}catch{return Promise.resolve(false);}
+}
+export async function completed(who){
+  const key=keyFor(who);
+  if(isRemembered(who)){
+    if(read(key)!=='done')remember(who);
+    return true;
+  }
+  return !!(await window.LynnMarks?.restore(key,'done'))||isRemembered(who);
+}
+function checkpoint(who,lesson){
+  if(isRemembered(who))return;
+  const key=keyFor(who);
+  memory.set(key,lesson);
+  try{localStorage.setItem(key,lesson);}catch{}
+}
 
 export async function introduction({who,host,signal,loadScene,settings,exit,replay=false}){
   const key=keyFor(who),single=replay&&replay!=='practice';
@@ -26,7 +48,13 @@ export async function introduction({who,host,signal,loadScene,settings,exit,repl
   const page=document.createElement('section');page.className='workshop';
   page.innerHTML=`<div class="mentor">
     <div class="lesson-row"><button class="practice-out">${replay?'返回教程':'退出宇宙'}</button>
-      <b></b><button class="restart">重练本节</button></div>
+      <b></b><div class="lesson-tools">
+        <button class="restart" aria-label="重练本节" title="重练本节">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v6h6M3.6 10A8.5 8.5 0 1 1 6 18"/></svg>
+          <span>重练本节</span>
+        </button>
+        ${replay?'':'<button class="practice-skip">跳过教程</button>'}
+      </div></div>
     <div class="progress"><i></i></div>
     <div class="cue"><div aria-live="polite"><h2 class="instruction" id="guide" tabindex="-1"></h2>
       <p class="practice-note"></p></div><button class="primary use-example" hidden></button></div>
@@ -40,8 +68,9 @@ export async function introduction({who,host,signal,loadScene,settings,exit,repl
   let step,targets=[],busy=false,done=false,finished=false;
   const allowed=el=>targets.some(t=>t.contains(el)||t.closest('label')?.contains(el));
   function position(){
-    const box=get('#content'),focus=get('.practice-focus');
-    if(!focus||!box.contains(focus)||focus.closest('.save-row,.bar'))return;
+    const box=get('#content');
+    const focus=[...world.querySelectorAll('.practice-focus')].find(el=>el.getClientRects().length);
+    if(!focus||!box?.contains(focus)||focus.closest('.save-row,.bar'))return;
     const rect=focus.getBoundingClientRect(),area=box.getBoundingClientRect();
     const space=area.height-(get('.save-row')?.offsetHeight||0);
     if(rect.bottom>area.top+space-10||rect.top<area.top+10)
@@ -78,7 +107,7 @@ export async function introduction({who,host,signal,loadScene,settings,exit,repl
     if(!targets.length)note.textContent='页面没有打开，请点「重练本节」。';
   }
   function start(message){
-    index=0;if(!replay)write(key,course[chapter]);
+    index=0;if(!replay)checkpoint(who,course[chapter]);
     trial.reset();highlight(message);
   }
   async function advance(){
@@ -90,6 +119,13 @@ export async function introduction({who,host,signal,loadScene,settings,exit,repl
       if(++index<lessons[course[chapter]][1].length){highlight();return;}
       if(++chapter<course.length){start('✓ 上一节练好了，本节仍是模拟');return;}
       done=true;world.inert=true;get('.restart').hidden=true;
+      if(!replay){
+        get('.practice-skip').hidden=true;
+        // Completion belongs to the last action, not the subsequent navigation.
+        remember(who).then(saved=>{
+          if(!saved&&!finished)note.textContent='浏览器没能保存完成记录。下次可以直接点「跳过教程」。';
+        });
+      }
       courseTitle.textContent='练习完成';
       instruction.textContent=single?'练好了，随时可以回来再试。':'六节都练完了，去自己的宇宙看看吧。';
       note.textContent='练习内容已清空，没有寄信或发送邀请。';
@@ -104,7 +140,7 @@ export async function introduction({who,host,signal,loadScene,settings,exit,repl
       finished=true;signal.removeEventListener('abort',abort);resize.disconnect();
       viewport?.removeEventListener('resize',fit);
       viewport?.removeEventListener('scroll',fit);
-      if(ok&&!replay)write(key,'done');
+      if(ok&&!done&&!replay)remember(who);
       trial.destroy();layer.remove();host.hidden=false;host.inert=false;
       if(replay)prior?.focus({preventScroll:true});
       resolve(ok);
@@ -112,6 +148,7 @@ export async function introduction({who,host,signal,loadScene,settings,exit,repl
     const abort=()=>finish(false);
     signal.addEventListener('abort',abort,{once:true});
     get('.practice-out').onclick=()=>replay?finish(false):exit();
+    if(!replay)get('.practice-skip').onclick=()=>{if(!busy)finish(true);};
     get('.restart').onclick=()=>{if(!busy&&!done)start();};
     page.onkeydown=e=>{
       if(e.key==='Escape'&&replay){e.preventDefault();e.stopPropagation();finish(false);}

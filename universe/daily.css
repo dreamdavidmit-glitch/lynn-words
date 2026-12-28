@@ -161,6 +161,16 @@ main[aria-busy=true] #veil{background:linear-gradient(90deg,#09061a91,transparen
 .lesson-row,.cue{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .lesson-row b{font-weight:550;font-size:14px;color:#ffdc9e;text-align:center}
 .lesson-row button{padding:0;border:0;background:transparent;color:#c9bbde;font-size:13px;min-height:44px;flex:none}
+.lesson-tools,.lesson-tools .restart:not([hidden]){display:flex;align-items:center;gap:6px}
+.lesson-tools{flex:none;gap:14px}
+.lesson-row .practice-skip{color:#ffe3ac;font-weight:600}
+.lesson-row button:focus-visible{outline:2px solid #ffd891;outline-offset:1px;border-radius:6px}
+@media(max-width:560px){
+ .lesson-tools{gap:4px}
+ .lesson-tools .restart span{display:none}
+ .lesson-tools .restart{width:42px;justify-content:center}
+ .lesson-row b{line-height:1.35}
+}
 .progress{height:3px;border-radius:4px;background:#f4eaff1f;overflow:hidden}
 .progress i{display:block;height:100%;background:linear-gradient(90deg,#be9efc,#fad8a3)}
 .cue{padding-top:10px}.cue button{min-height:44px;flex:none}

@@ -166,11 +166,10 @@ function openingWelcome(){
 function deskLetters(){
   if(!window.LynnWelcome)return '';
   const release=window.LYNN_RELEASE;
-  let unread=false;
-  try{unread=!!release&&localStorage.getItem(LynnWelcome.RELEASE_STORAGE_KEY)!==release.id;}catch(_){}
+  const unread=!!release&&!LynnWelcome.hasSeenRelease?.(release);
   return `<div class="desk-letters" role="group" aria-label="小窝来信">
     <button type="button" data-action="show-greeting" aria-haspopup="dialog"><span aria-hidden="true">${navGlyph('together')}</span>今日问候</button>
-    ${release?`<button type="button" data-action="show-release" aria-haspopup="dialog"${unread?' data-unread':''}><span aria-hidden="true">${navGlyph('library')}</span>更新说明</button>`:''}
+    ${release?`<button type="button" data-action="show-release" aria-haspopup="dialog"${unread?' data-unread aria-description="有新内容，打开后标为已读"':''}><span aria-hidden="true">${navGlyph('library')}</span>更新说明</button>`:''}
   </div>`;
 }
 const POKES=['干嘛戳我！快去背单词 😤','我只是一只小怪兽，不会帮你背的','再戳我就把 abandon 念给你听','嘿嘿，痒～','你戳我十下，就要多背十个词哦','好啦好啦，陪你一起背 💜','Lynn 是全世界最棒的 Lynn！','我的角是用来顶住困意的'];
@@ -648,7 +647,7 @@ A.addEventListener('click',async e=>{let el=e.target.closest('[data-action]');if
 if(action==='show-greeting'||action==='show-release'){
   el.focus({preventScroll:true});
   if(action==='show-greeting')dailyWelcome(true);
-  else window.LynnWelcome?.showRelease?.(window.LYNN_RELEASE,()=>el.removeAttribute('data-unread'),{force:true});
+  else window.LynnWelcome?.showRelease?.(window.LYNN_RELEASE,null,{force:true});
   return;
 }
 if(action==='nav'){if(el.dataset.logo)tapLogo();

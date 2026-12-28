@@ -8,7 +8,7 @@ import {inspect} from './details.js?v=hands7';
 import * as panels from './panels.js?v=sky13';
 import {journeys} from './journeys.js?v=hands7';
 import {extended} from './coordinates.js?v=sky5';
-import {completed,introduction} from './first-visit.js?v=hands7';
+import {completed,introduction} from './first-visit.js?v=journal63';
 import {everyday,welcome,mapBodies} from './everyday.js?v=pair1';
 const loadScene=()=>import('./scene.js?v=sky13');
 const payload=(o)=>o.key||o.id;
@@ -21,7 +21,7 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
   dialog.append(shell);document.body.append(dialog);
   const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./universe.css?v=quiet1',import.meta.url);
   const ready=new Promise(done=>{css.onload=done;css.onerror=done;});
-  const basic=document.createElement('link');basic.rel='stylesheet';basic.href=new URL('./daily.css?v=days1',import.meta.url);
+  const basic=document.createElement('link');basic.rel='stylesheet';basic.href=new URL('./daily.css?v=journal63',import.meta.url);
   const basicReady=new Promise(done=>{basic.onload=done;basic.onerror=done;});
   root.append(css,basic);
   const el=document.createElement('main');el.innerHTML=top+welcome;el.className='simple';root.append(el);
@@ -476,7 +476,9 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
     sessionBusy=true;el.setAttribute('aria-busy','true');closePanel();bar.textContent='正在连接…';
     try{
       await refresh(true);if(!alive)return;
-      if(!completed(c.me)){
+      const trained=await completed(c.me);
+      if(!alive)return;
+      if(!trained){
         if(!await practice(false)||!alive)return false;
         if(!api.checked()){expire();return false;}
         // The user may have stayed in practice while a shared link was withdrawn.

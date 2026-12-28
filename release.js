@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  // 每次发布新版本时更新这里，并使用一个从未用过的 id。
+  // 正常入口使用下方的 timeline，旧房间预览保留独立内容。
   // 首页「更新说明」保留未读标记；主动打开，不在登录时抢焦点。
   const previewRelease = {
     id: '2026.11.18-3d-furniture-wishes',
@@ -17,7 +17,7 @@
     ],
     signOff: '想把这里布置成什么样，可以慢慢告诉我。'
   };
-  const release = {
+  const paperlight = {
     id:'2026.12.26-paperlight',
     version:'2026.12.26 · 一词一信',
     date:'2026年12月26日',
@@ -32,6 +32,97 @@
     ],
     signOff:'书签在这里，慢慢来就好。',
     easterEgg:{title:'翻到最后，还有一句话',text:'今天也给自己留一分钟，什么都不背，只看看窗外吧。—— David'}
+  };
+  // Published milestones, newest first. Group same-day changes into one entry.
+  // Keep date keys as Beijing calendar dates, without converting via the device timezone.
+  const timeline = [
+    {
+      day:'2026-12-28', title:'新手教程，只走一遍',
+      message:'练完六节或点「跳过教程」，下次就能直达星空。想再练，点小小宇宙首页的「新手教程」。',
+      items:[
+        {title:'小窝的更新时间线',text:'点日期，翻看以前的变化。打开这页，本次更新的小红点就会消失。'}
+      ]
+    },
+    {
+      day:'2026-12-27', title:'从雪桥走到书桌',
+      message:'圣诞的列车开过桥洞，积雪一直铺到书页上。不同节日也有自己的风景，点画面里的信封，就能拆开当天的信。'
+    },
+    {
+      day:'2026-12-26', title:'一词一信',
+      message:paperlight.message, items:paperlight.items, signOff:paperlight.signOff
+    },
+    {
+      day:'2026-12-25', title:'可以往前翻的信箱',
+      message:'留言里可以往前翻，找到更早的对话。以前已经删掉的消息不会重新出现。'
+    },
+    {
+      day:'2026-12-20', title:'把今天寄给未来',
+      items:[
+        {title:'每日星球',text:'在小小宇宙里选一天，看看那天留下的回忆。'},
+        {title:'时间胶囊',text:'写一封信，放一张照片，约好未来打开它的时间。'},
+        {title:'帮词卡纠错',text:'遇到不对的读音、释义或例句，点词卡上的小旗子就能告诉 David。'}
+      ]
+    },
+    {
+      day:'2026-12-18', title:'从阳台望向星空',
+      message:'阳台的望远镜通往小小宇宙。想翻翻以前的心情，也可以点窗外的月亮。'
+    },
+    {
+      day:'2026-12-14', title:'第一次装扮星球',
+      message:'可以在新手教程里试着给星球加上光环，或练习写一封彗星信。练习中的信不会真的寄出去。'
+    },
+    {
+      day:'2026-12-12', title:'日历和床边的灯',
+      message:'点心情日历上的日期，能补写那天的心情。房间里也多了一盏床头灯，点一下灯罩，想亮就亮。'
+    },
+    {
+      day:'2026-12-07', title:'小厨房的两副碗筷',
+      message:'沿着走廊走进小厨房，试着做一盘番茄炒蛋。想给对方留一份，就在餐桌边点「留给对方」。'
+    },
+    {
+      day:'2026-12-05', title:'听力练习开张了',
+      message:'听力和四级单词分开记录。可以一边听，一边写下听到的词，再回头练不熟的那些。'
+    },
+    {
+      day:'2026-11-29', title:'两个人的心情日历',
+      message:'点开日历里有颜色的那天，就能读到彼此分享的心情。有话就留一句，没话就让那一天空着。'
+    },
+    {
+      day:'2026-11-26', title:'每天一张小图',
+      message:'打卡和背词是两件事。今天不管学了多少，都可以点「今日打卡」收下一张图，还可以给自己设个提醒。'
+    },
+    {
+      day:'2026-11-25', title:'走廊那头是你的房间',
+      message:'穿过走廊可以按门铃、在白板上画画，或是一起坐在长椅上看日落。'
+    },
+    {
+      day:'2026-11-16', title:'照片住进了相框',
+      message:'相册等照片加载好再显示。没加载出来时，可以点重试，不用重新上传。'
+    },
+    {
+      day:'2026-11-11', title:'小紫怪有了自己的房间',
+      message:'从相册里挑一张照片，在房间里留个纪念。心情、惊喜信和私人纪念册也在这一天来到小窝。'
+    },
+    {
+      day:'2026-11-10', title:'能给彼此留言了',
+      message:'从这一天起，你和 David 可以在小词窝里互相留言，离线写下的话也可以等联网后再发出去。'
+    },
+    {
+      day:'2026-11-04', title:'给难记的词多一次机会',
+      message:'错词有了专门的练习，学习日历和周报也会帮你看见自己慢慢积累的进步。'
+    },
+    {
+      day:'2026-11-03', title:'第一封更新信',
+      message:'那时的小窝还很小。第一封信里写着：单词的读音响得更快了，答对以后能自动进入下一题了。'
+    }
+  ];
+  const [latest, ...history] = timeline;
+  const dateCode = latest.day.replaceAll('-', '.');
+  const release = {
+    ...latest, history,
+    id:dateCode+'-journal', version:dateCode+' · '+latest.title,
+    date:latest.day.replace(/^(\d{4})-0?(\d+)-0?(\d+)$/, '$1年$2月$3日'),
+    easterEgg:paperlight.easterEgg
   };
   Object.defineProperty(root,'LYNN_RELEASE',{configurable:true,get(){
     if(root.location?.pathname?.endsWith('/room-preview.html'))return previewRelease;

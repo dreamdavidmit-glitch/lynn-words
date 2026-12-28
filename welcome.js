@@ -126,87 +126,126 @@
     })[character]);
   }
 
+  // The desk is rendered again on navigation. Its dot is a view of the receipt,
+  // not a flag owned by the button that happened to open the journal.
+  function hasSeenRelease(release) {
+    if (!release?.id) return false;
+    if (root.LynnMarks) return root.LynnMarks.has(RELEASE_STORAGE_KEY, release.id);
+    try { return root.localStorage?.getItem(RELEASE_STORAGE_KEY) === release.id; }
+    catch { return false; }
+  }
+
+  function clearReleaseDot(id) {
+    if (id !== root.LYNN_RELEASE?.id) return;
+    root.document.querySelectorAll('[data-action="show-release"][data-unread]').forEach(button => {
+      button.removeAttribute('data-unread');
+      button.removeAttribute('aria-description');
+    });
+  }
+
+  function markRelease(release) {
+    if (!hasSeenRelease(release)) {
+      if (root.LynnMarks) root.LynnMarks.mark(RELEASE_STORAGE_KEY, release.id);
+      else try { root.localStorage?.setItem(RELEASE_STORAGE_KEY, release.id); } catch {}
+    }
+    clearReleaseDot(release.id);
+  }
+
+  if (root.document && root.LYNN_RELEASE?.id) {
+    const current = root.LYNN_RELEASE;
+    if (root.LynnMarks && !hasSeenRelease(current)) {
+      root.LynnMarks.restore(RELEASE_STORAGE_KEY, current.id).then(seen => {
+        if (seen) clearReleaseDot(current.id);
+      });
+    }
+    root.addEventListener('storage', event => {
+      if (event.key === RELEASE_STORAGE_KEY) clearReleaseDot(event.newValue);
+    });
+  }
+
+  function journalEntry(entry, index, entries) {
+    const day = entry.day || '';
+    const year = day.slice(0, 4);
+    const showYear = year && year !== entries[index - 1]?.day?.slice(0, 4);
+    const items = Array.isArray(entry.items) ? entry.items : [];
+    return `<li><details${index === 0 ? ' open' : ''}>
+      <summary>
+        <time${day ? ` datetime="${escapeHTML(day)}" aria-label="${escapeHTML(day)}"` : ''}>
+          ${escapeHTML(day ? day.slice(5).replace('-', '.') : entry.date || entry.version)}
+          ${showYear ? `<small>${escapeHTML(year)}</small>` : ''}
+        </time>
+        <span class="journal-pin" aria-hidden="true"></span>
+        <strong>${escapeHTML(entry.title)}</strong>
+        <svg viewBox="0 0 20 20" aria-hidden="true" width="18" height="18"><path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </summary>
+      <div class="journal-text">
+        ${entry.message ? `<p>${escapeHTML(entry.message)}</p>` : ''}
+        ${items.map(item => `<p><b>${escapeHTML(item.title)}</b>${escapeHTML(item.text)}</p>`).join('')}
+        ${entry.signOff ? `<p class="journal-ps">${escapeHTML(entry.signOff)}</p>` : ''}
+      </div>
+    </details></li>`;
+  }
+
   function showRelease(release, onClose, {force = false} = {}) {
     if (!release?.id || !root.document || root.document.querySelector('.daily-welcome')) return false;
-    if (release.level === 'minor') {
-      try { if (!force) root.localStorage?.setItem(RELEASE_STORAGE_KEY, release.id); } catch (_) {}
-      return false;
-    }
-    try { if (!force && root.localStorage?.getItem(RELEASE_STORAGE_KEY) === release.id) return false; }
-    catch (_) {}
-    const reduced = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!force && (release.level === 'minor' || hasSeenRelease(release))) return false;
     const previousFocus = root.document.activeElement;
-    const items = Array.isArray(release.items) ? release.items.slice(0, 20) : [];
-    const layer = root.document.createElement('div');
+    const entries = [release, ...(release.history || [])];
+    const layer = root.document.createElement('dialog');
     layer.className = 'daily-welcome release-welcome';
+    layer.setAttribute('aria-labelledby', 'release-welcome-title');
+    layer.setAttribute('aria-modal', 'true');
     layer.innerHTML = `
-      <div class="daily-welcome__paper release-welcome__paper" role="dialog" aria-modal="true" aria-labelledby="release-welcome-title" aria-describedby="release-welcome-message">
-        <section class="daily-welcome__copy release-welcome__copy">
-          <div class="daily-welcome__meta">
-            <span>LYNN’S LITTLE UPDATE</span>
-            <time>${escapeHTML(release.date || release.version)}</time>
-          </div>
-          <div class="release-welcome__badge">NEW · ${escapeHTML(release.version)}</div>
-          <h1 id="release-welcome-title"><span>版本更新信</span>${escapeHTML(release.title || '小词窝更新啦')}</h1>
-          <p id="release-welcome-message" class="daily-welcome__message">${escapeHTML(release.message || '')}</p>
-          <div class="release-welcome__list">
-            ${items.map(item => `<article><span aria-hidden="true">${escapeHTML(item.icon || '✦')}</span><div><h2>${escapeHTML(item.title)}</h2><p>${escapeHTML(item.text)}</p></div></article>`).join('')}
-          </div>
-          <button type="button" class="daily-welcome__start" data-release-close>
-            <span>读完了，回到书桌</span><span aria-hidden="true">→</span>
-          </button>
-          ${release.easterEgg ? `<footer class="release-welcome__ending" data-release-end aria-live="polite"><div data-release-egg hidden><strong>${escapeHTML(release.easterEgg.title)}</strong><p>${escapeHTML(release.easterEgg.text)}</p></div></footer>` : ''}
-        </section>
-        <aside class="daily-welcome__side release-welcome__side" aria-label="小紫怪的更新留言">
-          <span class="daily-welcome__number">NEW</span>
-          <img src="mascot.svg" alt="抱着单词本的小紫怪">
-          <p>${escapeHTML(release.signOff || '小紫怪会继续陪你认真背词。')}</p>
-          <small>在「今日学习」里可以重看这封信</small>
-        </aside>
+      <header class="journal-cover">
+        <span aria-hidden="true">LYNN’S JOURNAL</span>
+        <h2 id="release-welcome-title">更新说明</h2>
+        <button type="button" aria-label="关闭更新说明" data-release-close autofocus>
+          <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="journal-scroll" role="region" aria-label="更新时间线" tabindex="0">
+        <ol class="journal-line" role="list">${entries.map(journalEntry).join('')}</ol>
+        <footer class="journal-ending" data-release-end>
+          ${release.easterEgg ? `<div data-release-egg hidden>
+            <img src="mascot.svg" width="64" height="70" alt="">
+            <div><strong>${escapeHTML(release.easterEgg.title)}</strong><p>${escapeHTML(release.easterEgg.text)}</p></div>
+          </div>` : ''}
+          <button type="button" data-release-done>回到书桌</button>
+        </footer>
       </div>`;
 
-    const ending=layer.querySelector('[data-release-end]'),egg=ending?.querySelector('[data-release-egg]');
-    const reveal=()=>{if(egg?.hidden){egg.hidden=false;observer?.disconnect();}};
-    const observer=ending&&root.IntersectionObserver?new root.IntersectionObserver(entries=>{
-      if(entries.some(item=>item.isIntersecting&&item.intersectionRatio>=.99))reveal();
-    },{threshold:1}):null;
-    const fallback=()=>{const r=ending?.getBoundingClientRect();if(r&&r.top>=0&&r.bottom<=root.innerHeight)reveal();};
-
-    let closed = false;
-    const finish = () => {
-      layer.remove();
-      if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
-      if (typeof onClose === 'function') onClose();
-    };
-    const close = () => {
-      if (closed) return;
-      closed = true;
-      try { if (!force) root.localStorage?.setItem(RELEASE_STORAGE_KEY, release.id); }
-      catch (_) {}
-      layer.classList.add('is-leaving');
-      root.document.body.classList.remove('welcome-open');
-      root.document.removeEventListener('keydown', onKeydown, true);
-      observer?.disconnect();layer.removeEventListener('scroll',fallback,true);
-      root.setTimeout(finish, reduced ? 0 : 260);
-    };
-    const onKeydown = event => {
-      if (event.key === 'Escape') { event.preventDefault(); close(); return; }
-      if(event.key==='End'&&ending){event.preventDefault();reveal();ending.scrollIntoView({block:'end',behavior:'instant'});return;}
-      if (event.key === 'Tab') {
-        const button = layer.querySelector('[data-release-close]');
-        if (button) { event.preventDefault(); button.focus(); }
+    const scroll = layer.querySelector('.journal-scroll');
+    const egg = layer.querySelector('[data-release-egg]');
+    function showEnding() {
+      if (egg?.hidden) egg.hidden = false;
+      scroll.scrollTop = scroll.scrollHeight;
+    }
+    scroll.addEventListener('scroll', () => {
+      if (egg?.hidden && scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 12) showEnding();
+    }, {passive: true});
+    layer.addEventListener('keydown', event => {
+      if (event.key === 'End' || event.key === 'Home') {
+        event.preventDefault();
+        if (event.key === 'End') showEnding();
+        else scroll.scrollTop = 0;
       }
-    };
-    layer.querySelector('[data-release-close]').addEventListener('click', close);
-    root.document.addEventListener('keydown', onKeydown, true);
-    root.document.body.appendChild(layer);
-    if(observer)observer.observe(ending);
-    else if(ending){layer.addEventListener('scroll',fallback,true);root.requestAnimationFrame(fallback);}
-    root.document.body.classList.add('welcome-open');
-    root.requestAnimationFrame(() => {
-      layer.classList.add('is-ready');
-      layer.querySelector('[data-release-close]').focus({preventScroll: true});
     });
+    layer.addEventListener('close', () => {
+      layer.remove();
+      root.document.body.classList.remove('welcome-open');
+      const target = previousFocus?.isConnected && previousFocus !== root.document.body
+        ? previousFocus : root.document.querySelector('[data-action="show-release"]');
+      target?.focus?.({preventScroll: true});
+      onClose?.();
+    }, {once: true});
+    for (const button of layer.querySelectorAll('[data-release-close],[data-release-done]')) {
+      button.addEventListener('click', () => layer.close());
+    }
+    root.document.body.appendChild(layer);
+    layer.showModal();
+    root.document.body.classList.add('welcome-open');
+    // Force means "let me re-open the journal", not "leave it unread".
+    markRelease(release);
     return true;
   }
 
@@ -284,6 +323,6 @@
     return true;
   }
 
-  root.LynnWelcome = {STORAGE_KEY, RELEASE_STORAGE_KEY, dayKey, dailyContent, seenToday, show, showRelease};
+  root.LynnWelcome = {STORAGE_KEY, RELEASE_STORAGE_KEY, dayKey, dailyContent, seenToday, hasSeenRelease, show, showRelease};
   if (typeof module !== 'undefined' && module.exports) module.exports = root.LynnWelcome;
 })(typeof window !== 'undefined' ? window : globalThis);
