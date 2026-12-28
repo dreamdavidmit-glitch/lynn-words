@@ -25,7 +25,10 @@ def check(page, owner):
     }""", "owner" if owner else "lynn")
     toggle, field = page.locator(".face-toggle"), page.locator("textarea")
     expect(toggle).to_have_count(1)
+    hint, preview = page.locator(".window-hint"), page.locator(".face-preview")
+    expect(hint).to_have_text("仅彼此可见")
     field.fill("A_B")
+    expect(hint).to_have_text("本机草稿")
     field.evaluate("f=>f.setSelectionRange(1,2)")
     toggle.press("Enter")
     page.keyboard.press("ArrowRight")
@@ -33,8 +36,23 @@ def check(page, owner):
     expect(field).to_have_value("A[捂脸]B")
     page.locator('.face-pick[aria-label="爱心"]').click()
     expect(field).to_have_value("A[捂脸][爱心]B")
+    expect(preview).to_have_attribute("aria-hidden", "true")
+    assert preview.text_content() == "A[捂脸][爱心]B"
+    expect(preview.locator(".letter-face")).to_have_count(2)
+    assert preview.locator(".face-caret").evaluate("n=>n.previousSibling.textContent") == "A[捂脸][爱心]"
     page.locator(".face-erase").click()
     expect(field).to_have_value("A[捂脸]B")
+    page.keyboard.press("Escape")
+    expect(toggle).to_be_focused()
+    assert preview.text_content() == "A[捂脸]B"
+    field.focus()
+    expect(preview).to_be_empty()
+    assert field.get_attribute("data-face-preview") is None
+    field.fill("<b>原样</b>[未知][微笑]")
+    toggle.click()
+    assert preview.text_content() == "<b>原样</b>[未知][微笑]"
+    assert preview.locator("b").count() == 0
+    expect(preview.locator(".letter-face")).to_have_count(1)
     names = []
     for tab in ("笑脸", "动作", "生活"):
         page.locator(f'.face-tab[aria-label="{tab}"]').click()
@@ -57,8 +75,14 @@ def check(page, owner):
     page.locator("[data-find-close]").click()
     assert p.text_content() == text
     expect(p.locator(".letter-face")).to_have_count(147)
+    page.evaluate("document.querySelector('form').reset()")
+    expect(hint).to_have_text("仅彼此可见")
+    expect(preview).to_be_empty()
+    expect(field).to_have_value("")
     page.evaluate("mail.detach()")
     expect(toggle).to_have_count(0)
+    expect(preview).to_have_count(0)
+    assert field.get_attribute("data-face-preview") is None
 
 
 if __name__ == "__main__":

@@ -249,28 +249,54 @@ window.LynnMailFaces = (() => {
     foot.prepend(toggle);foot.append(preview,deck);
     const events=new AbortController();
     const on=(el,name,fn)=>el.addEventListener(name,fn,{signal:events.signal});
-    let active=-1, frame=0, visible=false;
+    let active=-1, visible=false, checkVisibility=0;
     const blocked=()=>field.disabled || field.readOnly;
-    // A short visual echo next to the controls, without replacing the native
-    // textarea, its IME, selection, or the plain-text local draft.
+    // Show intact stamps when the paper is at rest or choosing. Focus goes
+    // straight back to the native textarea for IME, copy, selection and undo.
+    function alignPreview() {
+      if (!preview.firstChild) return;
+      const paper=field.getBoundingClientRect(), anchor=foot.getBoundingClientRect();
+      if (!paper.width || !anchor.width) return;
+      Object.assign(preview.style,{
+        left:(paper.left-anchor.left)+'px',top:(paper.top-anchor.top)+'px',
+        width:paper.width+'px',height:paper.height+'px'
+      });
+      field.toggleAttribute('data-face-preview',true);
+      // Rotation reflows the native text independently of the shorter stamps.
+      // A tap on the final line must not jump halfway up a long draft.
+      if (field.selectionStart===field.value.length) field.scrollTop=field.scrollHeight;
+      const caret=preview.querySelector('.face-caret');
+      const lines=Math.max(1,Math.floor((preview.clientHeight-14)/24));
+      const line=Math.floor((caret.offsetTop-8)/24);
+      preview.scrollTop=Math.max(0,line+1-lines)*24;
+    }
     function echo() {
       preview.replaceChildren();
-      if (deck.hidden) return;
-      const end=field.selectionEnd;
-      const last=field.value.slice(Math.max(0,end-60),end);
-      const recent=Array.from(last.matchAll(pattern),m=>faces.get(m[1])).filter(Boolean).slice(-3);
-      for (const face of recent) {
-        const icon=stamp(face,true);
-        draw(icon,sheet.get(face.id));
-        preview.append(icon);
-      }
+      field.removeAttribute('data-face-preview');
+      if (field===document.activeElement || !field.value.includes('[')) return;
+      const value=field.value;
+      const [at]=range(value,field.selectionStart,field.selectionEnd);
+      // Only paint the neighbourhood of the caret, even in a very long letter.
+      const before=document.createElement('span'), after=document.createElement('span');
+      render(before,value.slice(Math.max(0,at-512),at));
+      render(after,value.slice(at,at+512));
+      if (!before.querySelector('.letter-face') && !after.querySelector('.letter-face')) return;
+      const caret=document.createElement('i');
+      caret.className='face-caret';
+      preview.append(before,caret,after);
+      alignPreview();
     }
+    const layout=new ResizeObserver(alignPreview);
+    for (const el of [form,field,foot]) layout.observe(el);
     on(field,'input',echo);
+    on(field,'focus',echo);
+    on(field,'blur',echo);
+    echo();
     function change(text,start,end) {
       if (blocked()) return;
       field.setRangeText(text,start,end,'end');
       field.dispatchEvent(new Event('input',{bubbles:true}));
-      if (field.selectionEnd===field.value.length) field.scrollTop=field.scrollHeight;
+      if (!preview.firstChild && field.selectionEnd===field.value.length) field.scrollTop=field.scrollHeight;
     }
     function remove(direction,fromKey=false) {
       if (blocked()) return false;
@@ -346,22 +372,23 @@ window.LynnMailFaces = (() => {
       echo();
       toggle.setAttribute('aria-expanded',String(open));
       if (focus) (open ? grid.querySelector('[tabindex="0"]') : toggle)?.focus({preventScroll:true});
-      cancelAnimationFrame(frame);
-      if (open) frame=requestAnimationFrame(()=>{
-        const vv=window.visualViewport;
-        const edge=(vv?.offsetTop||0)+(vv?.height||innerHeight)-(inCare && innerWidth<=960 ? 84 : 10);
-        if (foot.getBoundingClientRect().bottom>edge) foot.scrollIntoView({block:'nearest',behavior:'instant'});
-      });
     }
     on(toggle,'click',event=>show(deck.hidden,event.detail===0));
+    // WebKit can leave focus on <body> after a pointer click. Keep Escape
+    // scoped to this palette instead of bubbling straight to the mailbox.
+    on(foot,'click',event=>{
+      if (deck.hidden || document.activeElement!==document.body) return;
+      const key=event.target.closest('button');
+      if (key===toggle || deck.contains(key)) key.focus({preventScroll:true});
+    });
     on(panel,'keydown',event=>{
-      if (deck.hidden || event.key!=='Escape' || event.isComposing) return;
+      if (deck.hidden || event.key!=='Escape' || event.isComposing || event.keyCode===229) return;
       event.preventDefault();event.stopPropagation();show(false,true);
     });
     on(panel,'focusin',event=>{
       if (!deck.hidden && (event.target===field || event.target.matches('.mail-finder input'))) show(false);
     });
-    on(form,'reset',()=>show(false));
+    on(form,'reset',()=>queueMicrotask(()=>{if(!events.signal.aborted)show(false);}));
     function sync() {
       toggle.disabled=blocked();
       if (blocked() && !deck.hidden) show(false);
@@ -369,12 +396,19 @@ window.LynnMailFaces = (() => {
     }
     const observer=new IntersectionObserver(entries=>{
       visible=entries.at(-1).isIntersecting;
-      if (!visible && !deck.hidden) show(false);
+      // A rotation can report an offscreen letter before the viewport has
+      // refitted it. Only dismiss when the panel really left the screen.
+      cancelAnimationFrame(checkVisibility);
+      if (!visible && !deck.hidden) checkVisibility=requestAnimationFrame(()=>{
+        const rect=panel.getBoundingClientRect();
+        if (rect.bottom<=0 || rect.top>=innerHeight) show(false);
+      });
       sync();
     });
     observer.observe(panel);
     return {sync,stop(){
-      observer.disconnect();events.abort();cancelAnimationFrame(frame);
+      observer.disconnect();layout.disconnect();events.abort();cancelAnimationFrame(checkVisibility);
+      field.removeAttribute('data-face-preview');
       toggle.remove();preview.remove();deck.remove();
     }};
   }

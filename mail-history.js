@@ -175,11 +175,13 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
       const set=hasGreeting(field.value,mine);
       toggle.disabled=field.disabled || field.readOnly;
       const text=set?'取消留灯':lamps[other]&&!lamps[mine]?'也留一盏':'留一盏灯';
+      const note=set?'寄出后亮灯':field.value?'本机草稿':'仅彼此可见';
+      if (hint.textContent!==note) hint.textContent=note;
       if(label.textContent===text)return;
       label.textContent=text;
       toggle.setAttribute('aria-pressed',String(set));
       toggle.title=set?'只去掉灯，保留你写的字':'只修改草稿。寄出后，最近 100 条留言里的灯会在首页亮 24 小时。';
-      hint.textContent=set?'点'+(owner?'「送进小词窝」':'「回复」')+'才寄出，可添一句话':'草稿留在本机 · 仅彼此可见';
+      hint.title=set?'点'+(owner?'「送进小词窝」':'「回复」')+'才寄出，可添一句话':'草稿留在本机 · 仅彼此可见';
     }
     function resetDraft(){queueMicrotask(sync);}
     toggle.onclick=()=>{
@@ -494,7 +496,9 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
     const field=panel?.querySelector('form textarea');
     if (!field) return;
     const vv=window.visualViewport;
-    let frame=0;
+    const foot=panel.querySelector('.owner-chat-hint');
+    const nav=panel.closest('.care-page')?.querySelector('.view-picker');
+    let frame=0, moved=null;
     const update=()=>{
       frame=0;
       const zoomed=vv && Math.abs(vv.scale-1)>.02;
@@ -510,20 +514,35 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
       }
       panel.style.setProperty('--mail-inset',inset>95 ? inset+'px' : '0px');
       if(zoomed||!field.isConnected)return;
+      // Care's navigation is fixed in portrait but moves into the page in landscape.
+      const edge=Math.min(top+height,nav && getComputedStyle(nav).position==='fixed'
+        ? nav.getBoundingClientRect().top : Infinity)-10;
+      const choosing=foot?.querySelector('.face-deck:not([hidden])');
+      if (!choosing && moved) {
+        // Undo only our own displacement, never a scroll made by the reader.
+        if (Math.abs(window.scrollY-moved.to)<1) window.scrollTo({top:moved.from,behavior:'instant'});
+        moved=null;
+      }
       if(document.activeElement===finder.input){
         const rect=finder.panel.getBoundingClientRect();
-        if(rect.top<top+12||rect.bottom>top+height-96)window.scrollBy({top:rect.top-top-16,behavior:'instant'});
+        if(rect.top<top+12||rect.bottom>edge)window.scrollBy({top:rect.top-top-16,behavior:'instant'});
         return;
       }
-      if(document.activeElement!==field)return;
-      const form=field.form, rect=form.getBoundingClientRect();
-      // Leave room for Care's fixed bottom navigation on small layouts.
-      const edge=innerWidth<=960 ? 80 : 16;
-      if (rect.bottom<=top+height-edge && rect.top>=top+12) return;
-      if (inset>95) window.scrollBy({top:rect.bottom-top-height+edge,behavior:'instant'});
-      else form.scrollIntoView({block:'center',behavior:'instant'});
+      if(!choosing && document.activeElement!==field)return;
+      const rect=field.form.getBoundingClientRect(), bottom=foot?.getBoundingClientRect().bottom;
+      // Move only the obscured part. Centering the form can hide the last reply.
+      const end=bottom && bottom-rect.top<=edge-top-8 ? bottom : rect.bottom;
+      const heading=choosing && panel.querySelector('.owner-chat-heading')?.getBoundingClientRect();
+      const startY=heading && end-heading.top<=edge-top-8 ? heading.top : rect.top;
+      const delta=startY<top+8 ? startY-top-8 : Math.max(0,end-edge);
+      if (Math.abs(delta)<.75) return;
+      const start=window.scrollY;
+      window.scrollBy({top:delta,behavior:'instant'});
+      if (choosing) moved={from:moved?.from??start,to:window.scrollY};
     };
     const queue=()=>{if (!frame) frame=requestAnimationFrame(update);};
+    const footerSize=new ResizeObserver(queue);
+    if (foot) footerSize.observe(foot);
     field.addEventListener('focus',queue);
     finder.input.addEventListener('focus',queue);
     window.addEventListener('resize',queue);
@@ -531,7 +550,7 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
     if (modal) vv?.addEventListener('scroll',queue);
     queue();
     return ()=>{
-      cancelAnimationFrame(frame);
+      cancelAnimationFrame(frame);footerSize.disconnect();
       field.removeEventListener('focus',queue);
       finder.input.removeEventListener('focus',queue);
       window.removeEventListener('resize',queue);
