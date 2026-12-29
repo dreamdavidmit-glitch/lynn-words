@@ -348,13 +348,41 @@
     return localState;
   }
 
-  async function authenticate(password, claimToken = '') {
+  // Start verifying right away, but publish the session only once subscribers
+  // can receive the first sync and the workspace styles have arrived.
+  const entryReady = root.document && new Promise(resolve => {
+    const panels = [...root.document.querySelectorAll('link[data-panel]')];
+    const activate = () => {
+      // Images are not prerequisites for studying. Load is only the fallback
+      // if a blocked sheet never reports a successful load.
+      const check = () => {
+        if (panels.every(link => link.sheet)) resolve();
+      };
+      for (const link of panels) {
+        link.media = 'all';
+        link.addEventListener('load', check, {once:true});
+      }
+      if (root.document.readyState === 'complete') resolve();
+      else {
+        root.addEventListener('load', () => resolve(), {once:true});
+        root.requestAnimationFrame(check);
+      }
+    };
+    if (root.document.readyState === 'complete') activate();
+    else root.document.addEventListener('DOMContentLoaded', activate, {once:true});
+  });
+  async function authenticate(password, claimToken = '', onPreparing) {
     const claiming = !!claimToken || !!setupToken();
     const path = claiming ? '/claim' : '/session';
     const authorization = claiming ? (setupToken() || adminToken()) : '';
     const response = await api(path, {method: 'POST', auth: !claiming, tokenOverride: authorization, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(claiming ? {password, claimToken} : {password})});
     if (!response.ok) throw Object.assign(new Error(await errorMessage(response)), {status:response.status});
-    const result = await response.json(); accessToken = result.token; ready = true;
+    const result = await response.json();
+    if (entryReady) {
+      onPreparing?.();
+      await entryReady;
+    }
+    accessToken = result.token; ready = true;
     return result;
   }
 
@@ -618,7 +646,11 @@
         authenticateAdmin(password).then(async () => { if (adminMode === 'history') await loadAdminSnapshots(); open(); notify(adminMode === 'reset' ? '管理员身份已确认 ✓' : adminMode === 'history' ? '最近 7 次进度已经读取 ✓' : '管理员确认完成，请交给 Lynn 设置密码 ✓'); }).catch(error => { notify(error.message); submit.disabled = false; submit.textContent = adminMode === 'reset' ? '验证管理员身份' : adminMode === 'history' ? '验证并查看历史' : '管理员确认并继续'; });
         return;
       }
-      authenticate(password, mode === 'claim' ? claimTokenFromURL() : '').then(async () => {
+      authenticate(password, mode === 'claim' ? claimTokenFromURL() : '', () => {
+        if (loginStatus && root.document.readyState !== 'complete') {
+          loginStatus.textContent='密码已通过，正在准备学习区…';submit.textContent='正在准备…';
+        }
+      }).then(async () => {
         passwordVerified=true;
         if(loginStatus){loginStatus.textContent='密码已通过，正在读取学习进度…';submit.textContent='正在读取进度…';}
         if (mode === 'claim') {

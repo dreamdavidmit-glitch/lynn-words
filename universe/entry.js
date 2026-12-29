@@ -16,8 +16,18 @@ class WorldPortals extends HTMLElement{
     }
     if(!window.ResizeObserver)return;
     // Rejoin the live study meter and the planet after a font, layout or view change.
-    this.frame=new ResizeObserver(()=>this.trace(scene));
-    for(const node of [document.documentElement,scene,this.querySelector('nest-orbit'),
+    // Window width affects the edge curve; the document's full height does not.
+    // Avoid re-measuring the orbit whenever the mailbox or report grows.
+    this.queueTrace = () => {
+      if (this.traceFrame) return;
+      this.traceFrame=requestAnimationFrame(()=>{
+        this.traceFrame=0;
+        if(this.isConnected)this.trace(scene);
+      });
+    };
+    window.addEventListener('resize',this.queueTrace);
+    this.frame=new ResizeObserver(this.queueTrace);
+    for(const node of [scene.querySelector('.presence-card,.learning-focus'),this.querySelector('nest-orbit'),
       this.querySelector('.orbit-sky'),this.querySelector('.orbit-stops'),rail,scene.querySelector('.dual-study-rings'),
       ...this.querySelectorAll('.atlas-token')]){
       if(node)this.frame.observe(node);
@@ -25,6 +35,9 @@ class WorldPortals extends HTMLElement{
   }
   disconnectedCallback(){
     this.frame?.disconnect();
+    if(this.queueTrace)window.removeEventListener('resize',this.queueTrace);
+    cancelAnimationFrame(this.traceFrame);
+    this.traceFrame=0;
     this.earned?.disconnect();
   }
   // The illustrated stops use the same map as the planet. Track the unanimated
@@ -187,7 +200,7 @@ document.addEventListener('click',async e=>{
   opening=true;btn.setAttribute('aria-busy','true');
   try{
     if(document.fullscreenElement)await document.exitFullscreen();
-    const {openUniverse}=await import('./universe.js?v=polish67');
+    const {openUniverse}=await import('./universe.js?v=flow70');
     const deep=btn.dataset.star||location.hash.match(/^#u=([a-z0-9-]{1,48})$/)?.[1];
     const opened=await openUniverse(btn.dataset.universe==='room',deep,btn.dataset.trip);
     if(deep&&!btn.dataset.star&&opened!==false)history.replaceState(null,'',location.pathname+location.search);

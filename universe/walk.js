@@ -1,5 +1,5 @@
 import * as T from '../vendor/three/three.module.min.js';
-import {lens} from './scene.js';
+import {lens} from './scene.js?v=flow70';
 import {assets,photoBlob,retire} from './assets.js';
 import {dispose} from './objects.js';
 import {clamp} from './world.js';
@@ -10,6 +10,9 @@ export function createWalk(canvas,labels,settings,c,data,build){
   const pass=lens(renderer),abort=new AbortController(),opts={signal:abort.signal},keys=new Set(),touch=new Map();
   const photo={aperture:0,focus:7,filterId:0,paused:false,exposure:settings.exposure,bloom:settings.bloom};
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
+  let warming=!!pass.prepare&&!data.movie&&!data.resume&&!data.background&&renderer.extensions.has('KHR_parallel_shader_compile');
+  const priorFit=canvas.style.objectFit;
+  let warmUntil,hint,readyText;
   let live=true,frame,clock=0,last=0,yaw=0,pitch=0,journey=null,stickX=0,stickY=0,velocity=new V(),hands=0;
   const targets=[],sites=[],cleanup=[],toWorld=(p,q)=>p.localToWorld(new V(...q));
   const media=assets(c.api,()=>live);
@@ -20,14 +23,31 @@ export function createWalk(canvas,labels,settings,c,data,build){
   }
   function spot(name,p,where,aim,seated=false){sites.push({name,seated,where:toWorld(p,where),aim:toWorld(p,aim)});}
   const runtime={scene,cam,low,settings,renderer,data,hot,spot,texture:media.texture,model:media.model,own:x=>cleanup.push(x)};
+  function compiling(){
+    return performance.now()<warmUntil&&!renderer.getContext().isContextLost()&&
+      renderer.info.programs?.some(p=>p.program&&p.isReady?.()===false);
+  }
   function release(lose){
+    if(warming)canvas.style.objectFit=priorFit;
     live=false;cancelAnimationFrame(frame);abort.abort();resizeWatch.disconnect();
-    labels.replaceChildren();media.free();pass.free();cleanup.forEach(t=>t.dispose());dispose(scene);retire(renderer,lose);
+    labels.replaceChildren();media.free();pass.free();cleanup.forEach(t=>t.dispose());
+    if(!lose&&warming&&compiling()){
+      // Hand the canvas back now. Don't delete programs while the driver is still linking.
+      renderer.resetState();
+      function finish(){
+        if(compiling())return setTimeout(finish,50);
+        dispose(scene);renderer.dispose();
+      }
+      setTimeout(finish,50);
+    }else{dispose(scene);retire(renderer,lose);}
   }
   function resize(){
     const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
     const ratio=Math.min(devicePixelRatio,low?1.03:1.52,Math.sqrt((low?1.1e6:2.56e6)/(w*h)));
-    renderer.setSize(Math.round(w*ratio),Math.round(h*ratio),false);cam.aspect=w/h;cam.updateProjectionMatrix();
+    const width=Math.round(w*ratio),height=Math.round(h*ratio);
+    // Keep the previous image until the first real frame, even when rotating.
+    if(!warming&&(canvas.width!==width||canvas.height!==height))renderer.setSize(width,height,false);
+    cam.aspect=w/h;cam.updateProjectionMatrix();
   }
   const resizeWatch=new ResizeObserver(resize);resizeWatch.observe(canvas);resize();
   let zone,seated=false;try{zone=build(runtime);}catch(e){release(false);throw e;}
@@ -38,8 +58,11 @@ export function createWalk(canvas,labels,settings,c,data,build){
     const dest=site.where.clone();seated=site.seated;
     if(!seated)dest.y=Math.max(ground(dest.x,dest.z),dest.y);
     const aim=site.aim.clone().sub(dest).normalize(),dy=Math.atan2(aim.x,-aim.z)-yaw;
-    journey={from:cam.position.clone(),dest,yaw,pitch,delta:Math.atan2(Math.sin(dy),Math.cos(dy)),end:Math.asin(aim.y),t:instant||settings.reduce?1:0};
+    const delta=Math.atan2(Math.sin(dy),Math.cos(dy)),end=Math.asin(aim.y);
     velocity.set(0,0,0);
+    // A drag can cancel a journey before the first frame. Start at the actual landing site.
+    if(instant){cam.position.copy(dest);yaw+=delta;pitch=end;journey=null;return;}
+    journey={from:cam.position.clone(),dest,yaw,pitch,delta,end,t:settings.reduce?1:0};
   }
   visit(0,true);
   if(data.resume){cam.position.fromArray(data.resume);yaw=data.resume[3];pitch=data.resume[4];journey=null;}
@@ -75,21 +98,33 @@ export function createWalk(canvas,labels,settings,c,data,build){
   canvas.addEventListener('keydown',e=>{if(/^Key[WASD]|^Arrow|^Shift/.test(e.code)){e.preventDefault();keys.add(e.code);journey=null;}},opts);
   window.addEventListener('keyup',e=>keys.delete(e.code),opts);
   canvas.addEventListener('blur',()=>keys.clear(),opts);
+  const tagPoint=new V();
   function updateTags(){
-    const taken=[];
+    const taken=[],w=canvas.clientWidth,h=canvas.clientHeight;
     for(const {obj,btn,offset,distance} of targets){
-      const p=toWorld(obj,offset),far=p.distanceTo(cam.position)>distance;
+      const p=obj.localToWorld(tagPoint.fromArray(offset));
+      if(p.distanceTo(cam.position)>distance){
+        if(!btn.hidden)btn.hidden=true;
+        continue;
+      }
       p.project(cam);
-      const x=(.5+p.x*.5)*canvas.clientWidth,y=(.5-.5*p.y)*canvas.clientHeight;
-      btn.hidden=far||p.z<0||p.z>1||y<80||y>canvas.clientHeight-105||x<40||x>canvas.clientWidth-40||
+      const x=(.5+p.x*.5)*w,y=(.5-.5*p.y)*h;
+      const hidden=p.z<0||p.z>1||y<80||y>h-105||x<40||x>w-40||
         taken.some(a=>Math.abs(a.x-x)<123&&Math.abs(a.y-y)<41);
-      if(!btn.hidden){btn.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`;taken.push({x,y});}
+      if(btn.hidden!==hidden)btn.hidden=hidden;
+      if(!hidden){btn.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`;taken.push({x,y});}
     }
   }
   function draw(){pass.draw(scene,cam,photo);}
   function step(now){
     if(!live)return;frame=requestAnimationFrame(step);
     if(document.hidden||now-last<(low?32:15))return;
+    if(warming){
+      // Poll only the first unfinished program; this loop is cancelled with the view.
+      if(compiling())return;
+      warming=false;canvas.style.objectFit=priorFit;resize();
+      if(hint)hint.textContent=readyText;
+    }
     const dt=Math.min(.075,(now-last)/1000);last=now;
     if(!settings.reduce&&!photo.paused)clock+=dt*(photo.speed??1);
     if(journey){
@@ -104,6 +139,18 @@ export function createWalk(canvas,labels,settings,c,data,build){
     c.director?.frame?.(cam,photo,now,dt,null,data.place);
     cam.updateMatrixWorld();zone.update(clock,photo.paused||settings.reduce?0:dt);
     updateTags();draw();c.director?.paint?.(canvas);
+  }
+  if(warming){
+    canvas.style.objectFit='cover';
+    // Navigation mounts the controls immediately after creating this view.
+    queueMicrotask(()=>{
+      if(!live)return;
+      hint=canvas.parentElement.querySelector('#telemetry strong');
+      if(hint){readyText=hint.textContent;hint.textContent='正在抵达…';}
+    });
+    // compileAsync has its own uncancellable timer. Queue work, then use our frame instead.
+    warmUntil=performance.now()+2000;
+    try{pass.prepare(scene,cam);}catch{warmUntil=0;}
   }
   frame=requestAnimationFrame(step);
   return {local:data.place,data,photo,fov,sites,visit,

@@ -1,5 +1,16 @@
 (async function(){'use strict';
-const M=PublicModel,A=document.getElementById('app');let state,route='home',draft=null,editId=null,page=0,busy=false,controller,file,error='',saving=Promise.resolve(),partyDone=false,pokes=0,cheer='',logoTaps=0,logoTimer=0,mood='',advanceTimer=0,activeSince=Date.now(),questionKey='',questionStartedAt=Date.now(),installPrompt=null;
+const A=document.getElementById('app');
+// Do not fall through to the local study view if a required script was interrupted.
+if(!window.PublicModel || !window.StudyWeek || !window.LynnData || !window.LynnSync){
+  const wait=A.querySelector('.entry-wait');
+  if(wait){
+    wait.classList.add('failed');
+    wait.querySelector('[role=status]').textContent='入口没有加载完整，请检查网络后重试。';
+  }else A.textContent='入口没有加载完整，请刷新重试。';
+  return;
+}
+const M=window.PublicModel;
+let state,route='home',draft=null,editId=null,page=0,busy=false,controller,file,error='',saving=Promise.resolve(),partyDone=false,pokes=0,cheer='',logoTaps=0,logoTimer=0,mood='',advanceTimer=0,activeSince=Date.now(),questionKey='',questionStartedAt=Date.now(),installPrompt=null;
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const B=(text,action,attrs='',kind='')=>`<button type="button" class="btn ${kind}" data-action="${action}" ${attrs}>${text}</button>`;
 const pick=list=>list[Math.floor(Math.random()*list.length)];
@@ -84,6 +95,7 @@ function save(){
 async function replaceLocal(next,{upload=false,retry,success}={}){
   if(replacing)throw new Error('正在保存另一份记录，请稍候再试。');
   const candidate=M.validate(next);
+  const wasInert=A.inert;
   replacing=true;A.inert=true;clearAdvance();
   const base=JSON.stringify(state);
   try{
@@ -92,10 +104,11 @@ async function replaceLocal(next,{upload=false,retry,success}={}){
     const snapshot=await M.save(candidate);
     committed=snapshot;state=M.validate(snapshot);failedReplacement=null;
   }catch(e){failedReplacement={next:candidate,base,upload,retry,success,error:e};throw e;}
-  finally{replacing=false;A.inert=false;saveFeedback();}
+  finally{replacing=false;A.inert=wasInert;saveFeedback();}
   if(upload)window.LynnSync?.schedule(committed);
   if(success)success();
-  render();
+  // The initial sync is followed by the first home render, not a second mount.
+  if(renderedDay)render();
   return committed;
 }
 function visible(){let d=deck(),s=d?.session;if(route==='study'&&s){if(s.phase==='learn'&&s.revealed||s.phase==='quiz'&&s.selected!==null)M.see(d,s.ids[s.index],state.settings);if(s.phase==='repair')s.wrongIds.forEach(id=>M.see(d,id,state.settings));}}
@@ -282,10 +295,11 @@ function home(){
   window.dispatchEvent(new Event('lynn-home-rendered'));
   if(birthday()&&!partyDone){partyDone=true;setTimeout(confetti,300);}
 }
-function library(){
+function library(activeStats){
   const builtIn=state.decks.some(d=>d.sourceType==='builtin-cet4');
   const cards=state.decks.map(d=>{
-    const st=M.stats(d,state.settings), current=d.id===state.activeDeckId;
+    const current=d.id===state.activeDeckId;
+    const st=current?activeStats:M.stats(d,state.settings);
     const resume=d.session&&d.session.phase!=='done';
     const id=`data-id="${E(d.id)}"`;
     const action=resume?'继续练习':current?'回到学习':'选用这本';
@@ -305,9 +319,9 @@ function library(){
     </div>
     <div class="shelf-summary" role="status"></div>
     <div id="shelf-matches"></div>
-    <button type="button" class="btn secondary" data-shelf-more hidden>查看更多</button>
+    <button type="button" class="btn secondary" data-shelf-more aria-controls="shelf-matches" hidden>查看更多</button>
   </div>`:'';
-  shell(heading('Lynn 的词本书架','查词不计入练习，也不会打断上次的进度。','MY BOOKS')+lookup+
+  shell(heading('Lynn 的词本书架','查词不计入练习，进度不变。','MY BOOKS')+lookup+
     `<div class="shelf-books"><div class="shelf-heading"><h2>我的词本 <small>${state.decks.length} 本</small></h2><div class="toolbar">${builtIn?'':B('加入四级词库','cet4')}${B('导入 PDF 词表','nav','data-page="import"','secondary')}</div></div>
       <div class="deck-grid section-head">${cards}</div></div>`);
   if(lookup)bindShelf(A.querySelector('.shelf-find'));
@@ -319,11 +333,10 @@ function bindShelf(root){
   const results=root.querySelector('#shelf-matches'), more=root.querySelector('[data-shelf-more]');
   const hint=root.querySelector('[role=status]'), books=A.querySelector('.shelf-books');
   const fold=text=>String(text||'').normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();
-  let entries, lexicon, matches=[], count=0;
+  let entries, lexicon, query='', matches=[], count=0;
   const page=8;
-  function append(){
-    const start=count;
-    const html=matches.slice(start,start+page).map(({w,d},i)=>{
+  function append(rows,start){
+    const html=rows.map(({w,d},i)=>{
       const title=E(window.VocabUsage?.display(w.word)||w.word);
       return `<article class="shelf-match" data-shelf-index="${start+i}">
         <header><div><h3 lang="en">${title}</h3>${w.phonetic?`<span class="phonetic">/${E(w.phonetic)}/</span>`:''}</div>
@@ -334,15 +347,35 @@ function bindShelf(root){
       </article>`;
     }).join('');
     results.insertAdjacentHTML('beforeend',html);
-    count=Math.min(matches.length,start+page);
-    more.hidden=count>=matches.length;
-    hint.textContent=matches.length?`找到 ${matches.length} 条 · 已显示 ${count} 条`:'词本里没找到，试试更短的拼写或释义。';
+  }
+  function showMatches(next,start=0){
+    const rows=next.slice(start,start+page);
+    // An unchanged first page can keep its cards, but the next page may differ.
+    const reuse=!start && lexicon && count===rows.length && rows.every((item,i)=>item===matches[i]);
+    if(!reuse){
+      if(!start)results.replaceChildren();
+      if(rows.length)append(rows,start);
+    }
+    matches=next;
+    count=start+rows.length;
+    const left=matches.length-count;
+    more.hidden=!left;
+    if(left){
+      const label=left<=page?`查看剩余 ${left} 条`:`再看 ${page} 条`;
+      if(more.textContent!==label)more.textContent=label;
+    }
+    const summary=!query?'':!count?'词本里没找到，试试更短的拼写或释义。':
+      `找到 ${matches.length} 条`+(left?` · 已显示 ${count} 条`:'');
+    if(hint.textContent!==summary)hint.textContent=summary;
   }
   function find(){
     const q=fold(input.value);
-    clear.hidden=!input.value;books.hidden=!!q;
-    results.replaceChildren();more.hidden=true;hint.textContent='';count=0;matches=[];
-    if(!q)return;
+    clear.hidden=!input.value;
+    // Some IMEs send both compositionend and input. Keep retrying if usage hasn't loaded.
+    if(q===query && count<=page && lexicon && lexicon===window.VocabUsage)return;
+    query=q;
+    books.hidden=!!q;
+    if(!q)return showMatches([]);
     // Build once on first use. Prefer exact spelling and prefixes to substring matches.
     if(!entries||lexicon!==window.VocabUsage){
       lexicon=window.VocabUsage;
@@ -358,8 +391,7 @@ function bindShelf(root){
       else if(term.includes(q)||raw.includes(q))groups[2].push(item);
       else if(meaning.includes(q))groups[3].push(item);
     }
-    matches=groups.flat();
-    append();
+    showMatches(groups.flat());
   }
   input.addEventListener('input',e=>{if(!e.isComposing)find();});
   input.addEventListener('compositionend',find);
@@ -371,7 +403,7 @@ function bindShelf(root){
   clear.onclick=()=>{input.value='';find();input.focus();};
   more.onclick=()=>{
     const next=count;
-    append();
+    showMatches(matches,next);
     results.children[next]?.querySelector('button')?.focus({preventScroll:true});
     results.children[next]?.scrollIntoView({block:'nearest'});
   };
@@ -470,7 +502,7 @@ shell(heading(E(d.title),`${E(label)} · ${s.index+1} / ${s.ids.length}${s.allId
 function settings(){let v=state.settings; shell(heading('按你的节奏来','这里设置长期目标。每天的学习量仍可在首页调整。','PREFERENCES')+`<form id="settings-form" class="settings-grid"><section class="panel">${panelTitle('date','学习安排')}${[['dailyTarget','每日新词数',5,200],['batchSize','每组几个词',5,30],['delayMinutes','多少分钟后突击复测',5,120]].map(([k,l,min,max])=>`<label class="field">${l}<input name="${k}" type="number" inputmode="numeric" min="${min}" max="${max}" value="${k==='dailyTarget'?(state.wordGoal?.daily||v[k]):v[k]}" required></label>`).join('')}<p class="help"><label><input type="checkbox" name="fixedGoal" ${state.wordGoal?.daily?'checked':''}> 从今天起每天固定这个数量</label><br>不勾选时按学习情况推荐。只想今天加量，可以在首页「今天的节奏」修改。</p></section><section class="panel">${panelTitle('audio','读音')}<label class="check big-check"><input name="autoPlay" type="checkbox" ${v.autoPlay!==false?'checked':''}>翻到新词、答完题时自动读一遍</label><label class="field">口音<select name="accent"><option value="en-US" ${v.accent==='en-US'?'selected':''}>美式英语（用内置读音）</option><option value="en-GB" ${v.accent==='en-GB'?'selected':''}>英式英语（用浏览器自带朗读）</option></select></label><label class="field">语速<select name="rate">${[[.75,'慢一点'],[1,'正常'],[1.15,'快一点']].map(([r,n])=>`<option ${r===v.rate?'selected':''} value="${r}">${n}（${r} 倍）</option>`).join('')}</select></label><label class="field">浏览器朗读声音<select name="voiceURI"><option value="">自动选择</option>${Pronunciation.voices().map(w=>`<option value="${E(w.voiceURI)}" ${w.voiceURI===v.voiceURI?'selected':''}>${E(w.name)}</option>`).join('')}</select></label><p class="help">四级词库每个词都有内置美式读音；自己导入的词如果没有内置读音，会用浏览器自带的朗读。</p></section><div class="toolbar"><button type="submit" class="btn">保存设置</button>${B('试听一下','voice-test','','secondary')}</div></form><section class="panel" style="margin-top:25px">${panelTitle('save','备份你的词本')}<p class="help">云端同步会帮助 Lynn 在不同设备继续学习；也建议偶尔导出一份完整备份，把词本、设置、打卡和进度另外保存一份。${isIOS?'在 iPad 上导出时会弹出分享面板，选“存储到文件”就好。':''}</p><div class="toolbar" style="margin-top:17px">${B('导出完整备份','export')}${B('导入备份','import-backup','','secondary')}<input hidden type="file" id="backup-file" accept="application/json,.json"></div></section><div class="about"><p>中文释义和四级标记来自 ECDICT（MIT），内置四级词库 3,849 词，不代表所有考试资料完全一样。<a href="ECDICT-LICENSE.txt">词典许可</a>。读音是微软 Edge 朗读的 Emma 美式神经语音合成，不是真人录音。</p><p>复习用的是自适应间隔：刚学完过一会儿突击复测，隔天到期再测。同一天反复答对、刚看过答案就答对，都不会直接拉长复习间隔。</p></div>`);}
 const plainShell=shell;
 shell=function(content){let x=christmas(),f=x?null:festival();if(route==='home'){let active=deck(),settings=todaySettings(),stats=active&&M.stats(active,settings);const banner=x?window.LynnChristmas?.banner?.(stats,settings):f?window.LynnFestivals?.banner?.(stats,settings):'';if(banner)content=content.replace('<section class="hero home-hello">',()=>banner+'<section class="hero home-hello">');}return plainShell(content);};
- function companionContext(){const d=deck(),plan=d?planInfo():null,stats=d?M.stats(d,todaySettings()):null;return{route,lessonFinished:route==='study'&&d?.session?.phase==='done',date:M.day(),mood:state.moodLog?.[M.beijingDay(Date.now())]||null,plan:plan?{target:plan.target,selected:plan.selected,reason:plan.reason}:null,goalDone:!!(stats&&plan&&stats.newToday>=plan.target),newToday:stats?.newToday||0};}
+function companionContext(stats){const d=deck(),plan=d?planInfo():null;return{route,lessonFinished:route==='study'&&d?.session?.phase==='done',date:M.day(),mood:state.moodLog?.[M.beijingDay(Date.now())]||null,plan:plan?{target:plan.target,selected:plan.selected,reason:plan.reason}:null,goalDone:!!(stats&&plan&&stats.newToday>=plan.target),newToday:stats?.newToday||0};}
 let renderedDay='', renderedDue=0;
  // Keep home and report panels mounted while switching views so draft inputs survive.
 let homeView=new URLSearchParams(location.search).get('room-style')==='christmas'?'room':'today', reportView='week', studyOrigin='home';
@@ -627,7 +659,18 @@ A.addEventListener('click',event=>{
   for(const other of button.parentElement.children)other.setAttribute('aria-pressed',String(other===button));
   window.scrollTo(0,0);
 });
-function render(){renderedDay=M.day();renderedDue=deck()?M.stats(deck()).due:0;({home:homeV2,report:reportV2,library,import:importer,review:reviewV2,study,settings:settingsV2}[route]||homeV2)();A.querySelector('main .topline')?.after(saveNotice);if(route==='study')prefetchNext();trackQuestion();restoreStudyFocus();window.LynnCompanion?.render?.(companionContext());window.LynnDaily?.render(route);layoutPage();}
+function render(){
+  renderedDay=M.day();
+  // Only share this render's counts. The daily target still comes from planInfo().
+  const active=deck(), stats=active?M.stats(active,state.settings):null;
+  renderedDue=stats?.due??0;
+  ({home:homeV2,report:reportV2,library:()=>library(stats),import:importer,review:reviewV2,study,settings:settingsV2}[route]||homeV2)();
+  A.querySelector('main .topline')?.after(saveNotice);
+  if(route==='study')prefetchNext();
+  trackQuestion();restoreStudyFocus();
+  window.LynnCompanion?.render?.(companionContext(stats));
+  window.LynnDaily?.render(route);layoutPage();
+}
 function confetti(n=90){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let box=document.createElement('div');box.className='confetti';box.setAttribute('aria-hidden','true');let colors=['#b48fdc','#ff8fb8','#ffd27a','#9fd8ff','#c9a8ef','#fff'];for(let i=0;i<n;i++){let p=document.createElement('i');p.style.left=Math.random()*100+'vw';p.style.background=pick(colors);p.style.animationDelay=Math.random()*1.2+'s';p.style.animationDuration=2.6+Math.random()*2+'s';p.style.transform=`rotate(${Math.random()*360}deg)`;if(Math.random()<.3)p.style.borderRadius='50%';box.appendChild(p);}document.body.appendChild(box);setTimeout(()=>box.remove(),5500);}
 async function cet4(){let existing=state.decks.find(d=>d.sourceType==='builtin-cet4');if(existing){state.activeDeckId=existing.id;}else{let rows=await LynnData.json('cet4.json');let d=M.createDeck('大学英语四级 · CET-4',rows);d.sourceType='builtin-cet4';state.decks.push(d);state.activeDeckId=d.id;}const stored=await save();route='home';render();return stored;}
 async function fill(){let missing=draft.rows.filter(w=>!w.meaning&&w.word);if(!missing.length){ExtractWords.audit(draft.rows);return;}let results=await Dictionary.lookupMany(missing,{signal:controller?.signal,onProgress:p=>{let el=document.getElementById('job-message');if(el)el.textContent=`正在补充中文 ${p.completed} / ${p.total}`;}});missing.forEach((w,i)=>{if(results[i]){w.meaning=results[i].meaning;w.phonetic=results[i].phonetic;}});ExtractWords.audit(draft.rows);}
@@ -738,10 +781,27 @@ function renderAfterClockChange(){
       A.querySelector(slot)?.focus({preventScroll:true});
   });
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(replacing)return;questionStartedAt=null;captureStudyTime(true);visible();save();Pronunciation.stop();}else{activeSince=Date.now();if(route==='review'||route==='report'||(route==='home'&&(renderedDay!==M.day()||renderedDue!==(deck()?M.stats(deck()).due:0))))renderAfterClockChange();}});setInterval(()=>{if(replacing)return;if(!document.hidden&&route==='home'&&renderedDay!==M.day()&&homeView==='today'&&!A.querySelector('textarea:focus,input:focus,dialog[open]'))renderAfterClockChange();if(!document.hidden&&route==='study'){captureStudyTime();save();}else if(!document.hidden&&route==='review'&&!A.querySelector('details[open]'))render();},60000);
+// Until the first study render there is no session to save or redraw. In particular,
+// do not write the unopened snapshot on a tab switch while the password is pending.
+document.addEventListener('visibilitychange',()=>{
+  if(!renderedDay)return;
+  if(document.hidden){
+    if(replacing)return;
+    questionStartedAt=null;captureStudyTime(true);visible();save();window.Pronunciation?.stop();
+  }else{
+    activeSince=Date.now();
+    if(route==='review'||route==='report'||(route==='home'&&(renderedDay!==M.day()||renderedDue!==(deck()?M.stats(deck()).due:0))))renderAfterClockChange();
+  }
+});
+setInterval(()=>{
+  if(replacing||!renderedDay||document.hidden)return;
+  if(route==='home'&&renderedDay!==M.day()&&homeView==='today'&&!A.querySelector('textarea:focus,input:focus,dialog[open]'))renderAfterClockChange();
+  if(route==='study'){captureStudyTime();save();}
+  else if(route==='review'&&!A.querySelector('details[open]'))render();
+},60000);
 if(birthday())document.title='🎂 生日快乐 Lynn！· Lynn的小词窝';
-window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;if(state&&route==='home')render();});
-window.addEventListener('appinstalled',()=>{installPrompt=null;local.set('installTip',1);if(state)render();toast('小词窝已经安装到桌面啦 💜');});
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;if(renderedDay&&route==='home')render();});
+window.addEventListener('appinstalled',()=>{installPrompt=null;local.set('installTip',1);if(!renderedDay)return;render();toast('小词窝已经安装到桌面啦 💜');});
  window.addEventListener('lynn-mood-submit',async event=>{if(replacing)return;try{let {level,note,orbit}=event.detail||{};const moodDraft=window.LynnLetters?.read('mood'),now=Date.now(),date=M.beijingDay(now);let entry=M.recordMood(state,level,note,now,date),mode=M.moodMode(level);if(deck()&&planInfo().selected!=='custom')M.setDailyPlan(state,mode,deck(),state.settings);if(!await save())return;window.LynnLetters?.clear('mood',moodDraft);render();try{
     const saved=await window.LynnSync?.saveMood?.(level,entry.note,date);
     if(!saved)return toast('心情已保存在本机，登录后可在心情日历同步星星。');
@@ -845,7 +905,6 @@ function loadUsage(){
   document.head.append(script);
 }
 async function initSync(){
-  if(!window.LynnSync){loadUsage();return;}
   window.LynnSync.init({model:M,getState:()=>state,getSavedState:()=>replacing||failedReplacement||failedSave?null:committed,getPresence:()=>({studying:route==='study'}),applyState:replaceLocal,notify:toast});
   let warmed=false;
   const warm=event=>{
@@ -858,6 +917,6 @@ async function initSync(){
   finally { window.removeEventListener('lynn-sync-status',warm); }
   if(!warmed)loadUsage();
 }
-try{state=await M.load();committed=M.validate(state);await initSync();if(!state.decks.length)await cet4();render();openingWelcome();window.LynnSync?.showSetup?.();if(birthday()&&!window.LynnYearlight)toast('🎂 今天是 Lynn 的生日！小紫怪准备了一点小惊喜');if(!/Firefox/.test(navigator.userAgent))navigator.storage?.persist?.().catch(()=>{});}catch(err){state=state||M.fresh();error=why(err);try{await initSync();}catch(_){}render();openingWelcome();window.LynnSync?.showSetup?.();}
+try{state=await M.load();committed=M.validate(state);await initSync();if(!state.decks.length)await cet4();else render();openingWelcome();window.LynnSync?.showSetup?.();if(birthday()&&!window.LynnYearlight)toast('🎂 今天是 Lynn 的生日！小紫怪准备了一点小惊喜');if(!/Firefox/.test(navigator.userAgent))navigator.storage?.persist?.().catch(()=>{});}catch(err){state=state||M.fresh();error=why(err);try{await initSync();}catch(_){}render();openingWelcome();window.LynnSync?.showSetup?.();}
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){let reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});if(document.readyState==='complete')setTimeout(reg,1500);else window.addEventListener('load',()=>setTimeout(reg,1500),{once:true});}
 })();

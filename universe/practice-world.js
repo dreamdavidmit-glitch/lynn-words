@@ -1,9 +1,9 @@
 import {sceneData} from './world.js?v=sky5';
 import {top,button} from './components.js?v=quiet1';
 import {welcome,memories,more,mapBodies} from './everyday.js?v=hands7';
-import {construction,modes,postOffice,preferences} from './panels.js?v=sky5';
+import {construction,modes,postOffice,preferences} from './panels.js?v=sky13';
 import {edit} from './editor.js?v=polish67';
-import {inspect} from './details.js?v=polish67';
+import {inspect} from './details.js?v=flow70';
 
 // This context deliberately cannot use connect(), upload, messaging or account data.
 export function practiceWorld(world,me,settings,loadScene){

@@ -891,6 +891,7 @@ html[data-valley=lynn] dialog:has(>iframe[title="Lynn 的听力练习"])::backdr
 @media(max-width:450px){
   #app .main .shelf-match {padding:14px}
   #app .main .shelf-plays button {padding-inline:10px}
+  #app .shelf-find [data-shelf-more] {width:100%}
   #app .shell .main .study-layout .word-face .word-playback .btn {min-height:44px;padding-inline:14px;font-size:14px}
 }
 @media(forced-colors:active){#app .shelf-field input:focus {outline:2px solid Highlight}}

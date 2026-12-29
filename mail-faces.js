@@ -369,7 +369,8 @@ window.LynnMailFaces = (() => {
         loadSheet(true);
       }
       deck.hidden=!open;
-      echo();
+      // Focus, blur and edits already update the draft. Toggling only changes its geometry.
+      alignPreview();
       toggle.setAttribute('aria-expanded',String(open));
       if (focus) (open ? grid.querySelector('[tabindex="0"]') : toggle)?.focus({preventScroll:true});
     }
@@ -388,7 +389,10 @@ window.LynnMailFaces = (() => {
     on(panel,'focusin',event=>{
       if (!deck.hidden && (event.target===field || event.target.matches('.mail-finder input'))) show(false);
     });
-    on(form,'reset',()=>queueMicrotask(()=>{if(!events.signal.aborted)show(false);}));
+    on(form,'reset',()=>queueMicrotask(()=>{
+      if (events.signal.aborted) return;
+      echo();show(false);
+    }));
     function sync() {
       toggle.disabled=blocked();
       if (blocked() && !deck.hidden) show(false);

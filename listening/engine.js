@@ -237,12 +237,36 @@
   }
 
   // ---- Audio ------------------------------------------------------------------------
+  let pendingAudio = null, audioWarning = null;
+  function audioNotice(message) {
+    const row = app.querySelector('.study-main .phon-row, .study-main .dictation-audio');
+    if (!row) {
+      notify(message);
+      audioWarning = document.getElementById('toast');
+      audioWarning.classList.add('show');
+      return;
+    }
+    audioWarning = document.createElement('span');
+    audioWarning.dataset.audioError = '';
+    audioWarning.setAttribute('role', 'status');
+    audioWarning.textContent = message;
+    row.append(audioWarning);
+  }
   function stopAudio(keepBilingual = false) {
+    audioWarning?.remove();
+    audioWarning = null;
     if (!keepBilingual && bilingual) {
       const run = bilingual; bilingual = null;
       run.cancelSpeech?.(); updateBilingualButton();
     }
-    audioToken++; if (audio) { audio.pause(); audio = null; }
+    audioToken++;
+    if (audio) {
+      audio.pause();
+      // WebKit can still finish a pending load after pause(), even on another card.
+      if (pendingAudio) { audio.removeAttribute('src'); audio.load(); }
+      audio = null;
+    }
+    pendingAudio = null;
     if (window.speechSynthesis) speechSynthesis.cancel();
     document.documentElement.classList.remove('is-playing');
   }
@@ -290,15 +314,15 @@
     while (bilingual === run) {
       const heard = await speak(id, {forBilingual: true});
       if (bilingual !== run) return;
-      if (!heard) { stopAudio(); notify('英文读音未能播放，已停止英中循环。'); return; }
+      if (!heard) { stopAudio(); audioNotice('英文读音没播出来，循环已停。点读音重试。'); return; }
       await wait(250);
       if (bilingual !== run) return;
       const voice = await voiceReady;
       if (bilingual !== run) return;
-      if (!voice) { stopAudio(); notify('浏览器没有可用的离线中文语音。单词和中文释义仍留在卡片上。'); return; }
+      if (!voice) { stopAudio(); audioNotice('没有可用的离线中文语音，循环已停。'); return; }
       const said = await speakMeaning(w.meaning, voice, run);
       if (bilingual !== run) return;
-      if (!said) { stopAudio(); notify('中文读音未能播放，已停止英中循环。'); return; }
+      if (!said) { stopAudio(); audioNotice('中文读音没播出来，循环已停。'); return; }
       await wait(750);
     }
   }
@@ -308,7 +332,16 @@
   // one file per side, "<id>-a" / "<id>-b"). Resolves when playback ends.
   async function speak(id, {slow = false, auto = false, side = null, forBilingual = false} = {}) {
     const w = getWord(id); if (!w) return false;
-    stopAudio(forBilingual); const token = audioToken, rate = slow ? 0.75 : state.settings.rate;
+    let rate = slow ? 0.75 : state.settings.rate;
+    // A quick tap during startup changes speed without restarting the request.
+    // A later tap can still retry a stalled connection.
+    if (!forBilingual && !bilingual && !isPair(w) && pendingAudio?.id === id && !audio.error && performance.now() - pendingAudio.at < 1200) {
+      pendingAudio.manualRate = rate;
+      audio.playbackRate = rate;
+      return;
+    }
+    const replay = audio?.ended && !audio.error ? audio : null;
+    stopAudio(forBilingual); const token = audioToken;
     const part = isPair(w) ? (side === 'b' ? 'b' : 'a') : null, uk = w.track === 'listening';
     const questionKey = ui.autoKey;
     const heard = () => {
@@ -320,7 +353,10 @@
     if (byId.has(id)) sources.push(window.ListeningClient.audio(id));
     for (const src of sources) {
       try {
-        const a = new Audio(src); a.playbackRate = rate; audio = a;
+        const a = replay?.src === src ? replay : new Audio(src);
+        if (a === replay) a.currentTime = 0;
+        a.playbackRate = rate; audio = a;
+        pendingAudio = {id, at: performance.now()};
         a.addEventListener('playing',()=>{if(token===audioToken)window.WordReport?.heard(part?id+'-'+part:id,'本站录音 · '+LISTEN_AUDIO_V+' · '+src.split('/').pop());},{once:true});
         const ended = new Promise(res => {
           const finish = ok => { if (token === audioToken) document.documentElement.classList.remove('is-playing'); res(ok); };
@@ -333,14 +369,17 @@
         return ended;
       } catch (e) {
         if (token !== audioToken) return;
+        if (pendingAudio?.manualRate) { auto = false; rate = pendingAudio.manualRate; }
         // Autoplay before any tap is blocked by browsers; wait for the button.
-        if (e?.name === 'NotAllowedError') { if (!auto) notify('读音未开始，请再点一次播放。'); return false; }
+        if (e?.name === 'NotAllowedError') { if (!auto && !forBilingual) audioNotice('读音未开始，请再点一次播放。'); return false; }
+      } finally {
+        if (token === audioToken) pendingAudio = null;
       }
     }
     if (token !== audioToken || auto) return;
     const voices = (window.speechSynthesis?.getVoices() || []).filter(v => !forBilingual || v.localService);
     const voice = window.VocabUsage?.voice(voices, uk ? 'en-GB' : 'en-US') || voices.find(v => /^en(?:[-_]|$)/i.test(v.lang));
-    if (!voice) { notify('读音暂时无法播放，请检查网络后手动重试。'); return; }
+    if (!voice) { if (!forBilingual) audioNotice('读音没播出来，请检查网络后再点一次。'); return; }
     const u = new SpeechSynthesisUtterance(spoken); u.lang = voice.lang; u.voice = voice; u.rate = rate;
     return new Promise(res => {
       const run = forBilingual ? bilingual : null;
@@ -348,7 +387,7 @@
       if (run) run.cancelSpeech = () => finish(false);
       u.onstart=()=>window.WordReport?.heard(part?id+'-'+part:id,'系统语音 · '+u.lang);
       u.onend = () => { heard(); finish(true); };
-      u.onerror = () => { if (token === audioToken && !forBilingual) notify('朗读未成功，请检查设备声音设置。'); finish(false); };
+      u.onerror = () => { if (token === audioToken && !forBilingual) audioNotice('朗读没开始，请检查设备声音设置。'); finish(false); };
       try { speechSynthesis.speak(u); } catch (_) { finish(false); }
     });
   }
@@ -577,6 +616,8 @@
   // ---- Lists ----------------------------------------------------------------------------
   // The catalog has already been fetched through the signed-in gateway. Search is
   // transient: no extra requests, word records, or writes to the practice queue.
+  // The built-in units are fixed for the lifetime of this listening frame.
+  let unitSearchIndex;
   function bindUnitLookup(units) {
     const box = app.querySelector('.unit-lookup');
     if (!box || box.dataset.ready) return;
@@ -587,7 +628,7 @@
     const prev = nav.querySelector('[data-step="-1"]'), next = nav.querySelector('[data-step="1"]');
     const norm = s => s.normalize('NFKC').toLowerCase().replace(/[‘’]/g, "'").trim().replace(/\s+/g, ' ');
     const pageSize = 8;
-    let index, hits = [], offset = 0;
+    let hits = [], offset = 0;
     function draw() {
       const total = hits.length, end = Math.min(total, offset + pageSize);
       note.textContent = total ? (total <= pageSize ? `找到 ${total} 条` : `第 ${offset + 1}–${end} 条 · 共 ${total} 条`) : '没找到这个词，试试短一点的拼写或中文。';
@@ -613,11 +654,11 @@
         note.textContent = '可以直接试听，不计入练习进度。';
         return;
       }
-      index ||= units.flatMap(l => l.words.map((w, i) => ({
+      unitSearchIndex ||= units.flatMap(l => l.words.map((w, i) => ({
         w, group: Math.floor(i / 10), forms: [w.word, ...(w.alts || [])].map(norm), meaning: norm(w.meaning)
       })));
       const exact = [], prefix = [], rest = [];
-      for (const entry of index) {
+      for (const entry of unitSearchIndex) {
         if (entry.forms.includes(q)) exact.push(entry);
         else if (entry.forms.some(s => s.startsWith(q))) prefix.push(entry);
         else if (entry.meaning.includes(q) || entry.forms.some(s => s.includes(q))) rest.push(entry);
@@ -655,7 +696,7 @@
            <div id="unit-hits" class="unit-hits"></div>
            <div class="unit-pages" hidden><button type="button" data-step="-1">上一页</button><button type="button" data-step="1">下一页</button></div>
          </section>
-         <section class="section unit-catalog"><div class="section-head"><h2>按单元练习</h2><p class="muted">听写拼写 · 选择词义</p></div><div class="list-grid">${answers.map(l => listCard(l, todayKeys)).join('')}${inboxCard(t)}</div></section>`);
+         <section class="section unit-catalog"><div class="section-head"><h2>按单元练习</h2><p class="muted">听写单词 · 选词义</p></div><div class="list-grid">${answers.map(l => listCard(l, todayKeys)).join('')}${inboxCard(t)}</div></section>`);
       bindUnitLookup(answers);
       return;
     }
@@ -698,11 +739,18 @@
     const finalCard = `<section class="card final-card"><div><h2>${check}</h2><p class="muted">通过全部 ${l.groups} 个小组后，${pairs ? '把这' : '随机检测这'} ${l.words.length} ${unit}${pairs ? '全部做一遍配对' : ''}${mixIds.length ? `，以及穿插进来的 ${mixIds.length} 个生词` : ''}。大循环表第二轮起的“复习单元”就是做这一步。首次正确率与纠错结果分开记录。</p>${p.last !== null ? `<p class="score-line">${icon('check')}上次首次正确率 <strong>${p.last}%</strong> · 最佳 ${p.best}%${p.done ? ' · 错的已全部纠正' : ''}</p>` : ''}</div>${btn(p.done ? '重新检测' : '开始检测', 'final', `data-list="${l.key}" ${ready ? '' : 'disabled'}`, 'secondary')}</section>`;
     const mixed = mixIds.length ? `<section class="section"><div class="section-head"><h2>穿插进这个 list 的生词</h2><span class="muted">${mixIds.length} 词 · 会一起出现在整组检测里</span></div><div class="word-list">${mixIds.map(id => wordRow(getWord(id))).join('')}</div></section>` : '';
     const head = pageHead(`${esc(l.name)}${l.title ? ` <small>${esc(l.title)}</small>` : ''}`, `${l.words.length} ${unit} · 已通过 ${p.passed} / ${l.groups} 组${p.done ? ` · ${check}已完成` : ''}`, `${T.title} / ${esc(l.name)}`);
-    const how = pairs ? '先看懂成对的替换，再做配对' : l.track === 'listening' ? '先跟读拼写，再听写检验' : '先记忆，再测试';
+    const how = pairs ? '先看懂成对的替换，再做配对' : l.track === 'listening' ? '先听读音，再练听写' : '先记忆，再测试';
     shell(`${head}<div class="toolbar">${primary}${btn('返回词表', 'nav', 'data-page="lists"', 'ghost')}</div>
       <section class="section"><div class="section-head"><h2>${how}</h2><span class="muted">每组 10 ${unit}，可分几次完成${!pairs && state.settings.mix[l.track] && state.queue[l.track].length ? ` · 每组额外穿插 ${state.settings.mix[l.track]} 个生词` : ''}</span></div><div class="group-grid">${tiles}</div></section>
       ${finalCard}${mixed}
-      <details class="vocab-preview"><summary>${icon('eye')}浏览本单元的 ${l.words.length} ${unit}与中文</summary><div class="word-list">${l.words.map(w => wordRow(w)).join('')}</div></details>`);
+      <details class="vocab-preview"><summary>${icon('eye')}浏览本单元的 ${l.words.length} ${unit}与中文</summary><div class="word-list"></div></details>`);
+    // Build the preview on first expansion, independently of the study tracking listener.
+    const preview = app.querySelector('.vocab-preview');
+    preview.ontoggle = () => {
+      if (!preview.open) return;
+      preview.querySelector('.word-list').innerHTML = l.words.map(w => wordRow(w)).join('');
+      preview.ontoggle = null;
+    };
   }
   function pairRow(w, hide) {
     const {a, b, rel} = w.pair, due = state.words[w.id]?.due ? dueLabel(w.id, w.track) : '';
@@ -870,8 +918,11 @@
     if (legacyPairs(s)) {ui.page='home';return home();}
     const quiz = s.phase === 'quiz', listening = s.track === 'listening';
     if (quiz && !s.options) { s.options = C.choices(w, optionPool(s)); persist(); }
+    const listeningTip = quiz
+      ? (w.meaning ? '听写单词，再选词义。' : '听清每一位，写下答案。')
+      : (state.settings.copyTyping ? '听读音，看词义，照着拼一遍。' : '听读音，记住拼写和词义。');
     const mixedOld = Math.max(0, s.allIds.length - s.primaryIds.length), imported = s.mixIds?.length || 0;
-    const caption = s.round ? `第 ${s.round} 轮巩固 · ${s.ids.length} 个待加强的词` : quiz && mixedOld ? `本组 + 穿插 ${mixedOld} 个旧词，顺序已打乱` : s.kind === 'inbox' ? `从生词本取出 ${s.allIds.length} 个词，${quiz ? '检测' : '先记忆再检测'}。` : imported ? `本组 ${s.primaryIds.length - imported} 词 + 穿插 ${imported} 个生词` : listening ? (quiz ? '听读音，写出拼写，再选择意思。' : '听读音、看意思，照着拼一遍。') : (quiz ? '先在心里说出中文，再核对。' : '先听读音，再展开中文。');
+    const caption = s.round ? `第 ${s.round} 轮巩固 · ${s.ids.length} 个待加强的词` : quiz && mixedOld ? `本组 + 穿插 ${mixedOld} 个旧词，顺序已打乱` : s.kind === 'inbox' ? `从生词本取出 ${s.allIds.length} 个词，${quiz ? '检测' : '先记忆再检测'}。` : imported ? `本组 ${s.primaryIds.length - imported} 词 + 穿插 ${imported} 个生词` : listening ? listeningTip : (quiz ? '先在心里说出中文，再核对。' : '先听读音，再展开中文。');
     const phase = quiz ? (listening ? '02 · 听音写词' : '02 · 主动回想') : '01 · 记忆';
     const card = listening ? (quiz ? dictationCard(s, w) : listenLearnCard(s, w)) : (quiz ? recallCard(s, w) : readLearnCard(s, w));
     const pct = (s.index + (quiz && s.selected !== null ? 1 : 0)) / s.ids.length * 100;
@@ -880,7 +931,7 @@
       <div class="study-layout"><section class="study-main">${card}</section>${studySide(s, listening, quiz, mixedOld, imported)}</div>`);
   }
   function studySide(s, listening, quiz, mixedOld, imported) {
-    const tip = listening ? (quiz ? ['先写，再选意思', '听完直接拼写，不确定也先写下来。拼写和词义都正确才算记住，拼错的词会进入巩固轮。'] : ['读音、拼写、意思一起记', '每个词照着拼一遍，手写记忆比只看更牢。可以在设置里关闭跟写。'])
+    const tip = listening ? (quiz ? ['先写，再选意思', '听完直接拼写，不确定也先写下来。拼写和词义都正确才算记住，拼错的词会进入巩固轮。'] : ['读音、拼写、意思一起记', '点「读音」再听一遍，或点「慢速」听清细节。跟写可在设置里调整。'])
       : (quiz ? ['先自己想，再核对', '选项暂时隐藏。先在心里说出中文；只是凭印象猜的，请勾选「不太确定」。'] : ['读音、词形、意思一起记', '听一遍读音，展开中文，把词和意思联系起来。']);
     const keys = listening ? (quiz ? ['Enter 提交 / 继续', 'Shift+Enter 重播', '1–4 选择意思'] : ['Enter 下一个', 'Shift+Enter 重播', '空格 播放（输入框外）']) : (quiz ? ['空格 听读音', 'Enter 核对 / 继续', '1–4 选择答案'] : ['空格 听读音', 'Enter 展开 / 继续']);
     return `<aside class="study-side"><span class="chip">${listening ? '听写 + 词义' : '主动回想 + 延迟复测'}</span><h3>${tip[0]}</h3><p>${tip[1]}</p>
@@ -912,7 +963,7 @@
     let head, body;
     if (listening) {
       head = right ? '拼写和词义都正确。' : !s.spellOk && correct ? '词义对了，拼写还要再练。' : s.spellOk && !correct ? `拼写对了，意思是：${esc(w.meaning)}` : `${esc(w.word)} = ${esc(w.meaning)}`;
-      body = right ? '已记录本次练习。下次复习时间以复习页为准。' : '这个词会在本轮结束后重新记忆、重新听写。';
+      body = right ? '已记录本次练习。下次复习时间以复习页为准。' : '本轮结束后，再听写一次这个词。';
     } else {
       head = correct ? '核对正确。' : s.selected === w.id ? `正确意思：${esc(w.meaning)}` : `再记一下：${esc(w.word)} = ${esc(w.meaning)}`;
       body = correct ? '这次练习已记录，延迟复测会继续检查是否记住。' : s.guessed ? '本次没有独立回想出来，按需要复习记录，不会增加熟练度。' : '这个词会在本轮结束后重新出现。';
@@ -939,7 +990,7 @@
         <button type="button" class="text-link slow-link" data-action="speak-slow" data-id="${id}">${icon('slow')}<span>慢速 · 0.75×</span></button></div>
         <form class="spell-form" data-form="spell" autocomplete="off"><input id="spell-input" class="spell-input big" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" value="${esc(ui.draft)}" placeholder="写下听到的单词" aria-label="写下听到的单词"><button type="submit" class="btn primary">提交</button></form>
         <div class="card-actions">${btn('不会写，看答案', 'give-up', '', 'ghost')}</div>
-        <p class="hint">${w.meaning ? '' : '只考拼写 · '}Enter 提交 · Shift+Enter 重播 · 不区分大小写${state.settings.acceptVariants ? ' · 英式 / 美式拼写均可' : ''}${state.settings.slowMs ? ` · 听到后 ${state.settings.slowMs / 1000} 秒内没开始写记为难点` : ''}</p></article>`;
+        <p class="hint">${w.meaning ? '' : '只考拼写 · '}Enter 提交 · Shift+Enter 重播 · 不区分大小写${state.settings.acceptVariants ? ' · 英式 / 美式拼写均可' : ''}${state.settings.slowMs ? ` · 首次播完 ${state.settings.slowMs / 1000} 秒后才开始写，记为难点` : ''}</p></article>`;
     }
     const gaveUp = s.spellOk === false && !s.typed, last = s.index + 1 === s.ids.length;
     const check = s.typed ? spellingOk(s.typed, w) : {ok: false};
@@ -949,7 +1000,7 @@
     const top = `<article class="word-card dictation done">${wordTools(s, w)}<span class="card-label">听音写词</span>${listeningHeading(w.word)}<div class="phon-row">${phonetic(w)}${playBtn(w.id, '再听')}</div>${verdict}${practice}${s.selected !== null ? noteLine(w) : ''}</article>`;
     const next = `<div class="card-actions">${btn(last ? '查看本轮结果' : `下一题 ${icon('arrow')}`, 'quiz-next')}</div>`;
     if (!w.meaning) return top + `<div class="feedback ${s.spellOk ? 'success' : 'error'}" role="status"><strong>${s.spellOk ? '写对了。' : `正确答案：${esc(w.word)}`}</strong><p>${s.spellOk ? '数字和代码要听清每一位。' : '本轮结束后会重新听写。'}</p></div>${next}`;
-    if (gaveUp) return top + `<div class="feedback error" role="status"><strong>${esc(w.word)} = ${esc(w.meaning)}</strong><p>这个词会在本轮结束后重新记忆、重新听写。</p>${usageLine(w)}</div>${next}`;
+    if (gaveUp) return top + `<div class="feedback error" role="status"><strong>${esc(w.word)} = ${esc(w.meaning)}</strong><p>本轮结束后，再听写一次这个词。</p>${usageLine(w)}</div>${next}`;
     return top + choicesBlock(s, w, '这个词的意思是？');
   }
   function diffView(typed, target) {
@@ -1160,11 +1211,11 @@
         ${row('读音速度', '应用于听力资源的读音；慢速按钮固定为 0.75×。', sel('rate', [[0.75, '慢速 · 0.75×'], [1, '正常 · 1×'], [1.15, '稍快 · 1.15×']], st.rate, '读音速度'))}
         ${row('听力：自动播放', '听写时建议开启：出题即播放，可用 Shift+Enter 重播。', toggle('autoplay-listening', st.autoplay.listening, '听力自动播放'))}
       </section>
-      <section class="card settings-card"><h2>听力 · 听力方法</h2>
+      <section class="card settings-card"><h2>听力练习</h2>
         ${row('词汇复习大循环表', '书中的三张表：60 天、30 天（每天两个答案词单元）、15 天考前突击（只背答案词）。只安排答案词。', sel('plan-days', [[30, '30 天大循环'], [60, '60 天大循环'], [15, '15 天突击（只背答案词）'], [0, '不跟计划，自由学习']], st.plan.days, '大循环表'))}
         ${st.plan.days ? row('大循环开始日期', '今天是第几天由这个日期决定。改到更早的日期可以补上进度。', `<input id="plan-start" type="date" value="${esc(st.plan.start || C.day())}" aria-label="大循环开始日期">`) : ''}
-        ${row('反应慢算难点词汇', '书中要求：听到答案词后不能马上动笔，说明还没掌握。从出题开始计时，超过设定时间才开始写，就记为难点词汇。', sel('slow-ms', [[3000, '3 秒'], [5000, '5 秒'], [8000, '8 秒'], [0, '不计反应时间']], st.slowMs, '反应慢阈值'))}
-        ${row('记忆时跟写一遍', '听力记忆阶段要求照着拼一遍才能进入下一个词（书中：用手指或笔反复拼写）。', toggle('copy-typing', st.copyTyping, '记忆时跟写'))}
+        ${row('反应慢算难点词汇', '从读音第一次播完开始计时。超过设定时间才开始写，这个词会记为难点。', sel('slow-ms', [[3000, '3 秒'], [5000, '5 秒'], [8000, '8 秒'], [0, '不计反应时间']], st.slowMs, '反应慢阈值'))}
+        ${row('记忆时跟写一遍', '打开后，先照着单词拼一遍。想直接往下学，可以点「跳过跟写」。', toggle('copy-typing', st.copyTyping, '记忆时跟写'))}
         ${row('英式 / 美式拼写都算对', '雅思听力两种拼写都接受，例如 colour / color、centre / center、organise / organize。本书采用英式拼写。', toggle('accept-variants', st.acceptVariants, '英美拼写都算对'))}
       </section>
       <section class="card settings-card"><h2>外观</h2>
@@ -1297,7 +1348,12 @@
     const s = state.session, input = document.getElementById('spell-input');
     if (!s || !input || s.spellOk !== null) return;
     const typed = input.value.trim();
-    if (!typed) { input.classList.remove('shake'); void input.offsetWidth; input.classList.add('shake'); return; }
+    if (!typed) {
+      input.classList.add('shake');
+      input.setAttribute('aria-invalid', 'true');
+      input.focus({preventScroll: true});
+      return;
+    }
     const w = getWord(s.ids[s.index]), check = spellingOk(typed, w);
     // 9988 method: not starting to write promptly after hearing it = 难点词汇.
     const startedAt = ui.firstKey ?? Date.now(), heard = ui.qShown != null && startedAt >= ui.qShown;
@@ -1311,6 +1367,12 @@
     ui.draft = input.value;
     if (ok !== s.copied) { s.copied = ok; input.closest('.spell-field')?.classList.toggle('ok', ok); const next = document.getElementById('learn-next'); if (next) next.disabled = !ok; }
   }
+
+  // Preserve the typing caret on pointer replay, without changing keyboard navigation.
+  app.addEventListener('mousedown', e => {
+    if (e.button === 0 && document.activeElement?.matches('#copy-input, #spell-input') &&
+        e.target.closest('.study-main :is([data-action="speak"], [data-action="speak-slow"])')) e.preventDefault();
+  });
 
   app.addEventListener('click', e => {
     const el = e.target.closest('[data-action]');
@@ -1466,7 +1528,10 @@
       return;
     }
     if (el.id === 'nb-search') { ui.imp.filter = el.value; const html = notebook(impTarget()); const tmp = document.createElement('div'); tmp.innerHTML = html; const rows = tmp.querySelector('#nb-rows'); if (rows) document.getElementById('nb-rows').replaceWith(rows); return; }
-    if (el.classList.contains('spell-input')) el.classList.remove('shake');
+    if (el.classList.contains('shake')) {
+      el.classList.remove('shake');
+      el.removeAttribute('aria-invalid');
+    }
     if (el.id === 'spell-input') { ui.draft = el.value; if (ui.firstKey == null && el.value) ui.firstKey = Date.now(); return; }
     if (el.id === 'copy-input') { updateCopy(el); return; }
   });
@@ -1491,11 +1556,11 @@
       if (e.shiftKey) { speak(cur); return; }
       if (active.id === 'spell-input') submitSpelling();
       else if (s.copied) learnNext();
-      else { active.classList.remove('shake'); void active.offsetWidth; active.classList.add('shake'); }
+      else active.classList.add('shake');
       return;
     }
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(active?.tagName) && active.type !== 'checkbox') return;
-    if (e.code === 'Space' && active?.tagName !== 'BUTTON') { e.preventDefault(); speak(cur); return; }
+    if (e.code === 'Space' && active?.tagName !== 'BUTTON' && active?.type !== 'checkbox') { e.preventDefault(); speak(cur); return; }
     if (e.key === 'Enter' && active?.tagName !== 'BUTTON') {
       e.preventDefault();
       if (e.shiftKey) { speak(cur); return; }

@@ -36,6 +36,22 @@ html[data-valley] body:has(.shell,#care-app) {
     radial-gradient(80% 490px at 100% -140px,#ece3f9,transparent 84%),var(--v-light);
   font-family:var(--v-text);color:var(--v-ink);-webkit-font-smoothing:antialiased;
 }
+/* Stage the first paint without collapsing the app root or moving the sign-in form. */
+html[data-valley] .entry-wait {
+  min-height:100vh;min-height:100svh;display:grid;justify-items:center;align-content:center;
+  gap:14px;padding:24px;box-sizing:border-box;text-align:center;
+  font:500 15px/1.6 var(--v-text);color:var(--v-muted);
+  background:radial-gradient(ellipse 80% 65% at 25% 0%,#d7cafa,transparent),
+    linear-gradient(150deg,#eee8ff,#fff4ed 76%,#faf5ff);
+}
+html[data-valley] .entry-wait p {margin:0}
+html[data-valley] .entry-wait a {
+  color:var(--v-plum);display:inline-grid;place-items:center;min-height:44px;padding-inline:16px;
+  text-underline-offset:4px;animation:entry-retry 0s 8s both;
+}
+@keyframes entry-retry {from {visibility:hidden} to {visibility:visible}}
+html[data-valley] .entry-wait.failed a {animation:none}
+html[data-valley] body.sync-open #app .entry-wait {visibility:hidden}
 html[data-valley] :is(button,input,textarea,select) {font-family:inherit;letter-spacing:normal}
 html[data-valley] :is(h1,h2,h3,p) {overflow-wrap:anywhere}
 html[data-valley] button {touch-action:manipulation}

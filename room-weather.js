@@ -71,7 +71,8 @@ export function dressWindows(rooms,reduced){
       }
       geo.computeVertexNormals();
       const curtain=new T.Mesh(geo,cloth);curtain.raycast=()=>{};room.add(curtain);
-      curtains.push({geo,base:p.array.slice(),side,zone:room.name.toLowerCase()});
+      const twin=curtains.find(c=>c.side===side);
+      curtains.push({geo,base:twin?.base || p.array.slice(),side,zone:room.name.toLowerCase(),twin});
     }
   }
   let last=-1;
@@ -80,8 +81,16 @@ export function dressWindows(rooms,reduced){
     if(reduced||seconds-last<.05)return;
     last=seconds;
     if(wet)rain.uniforms.time.value=seconds;
-    for(const {geo,base,side,zone} of curtains){
+    for(const {geo,base,side,zone,twin} of curtains){
       const p=geo.attributes.position;
+      // Both rooms use the same local folds and clock. Only an open door
+      // changes the wave; keep separate buffers for independent door motion.
+      if(twin && !!open[zone]===!!open[twin.zone]){
+        p.array.set(twin.geo.attributes.position.array);
+        geo.attributes.normal.array.set(twin.geo.attributes.normal.array);
+        p.needsUpdate=geo.attributes.normal.needsUpdate=true;
+        continue;
+      }
       for(let i=0;i<p.count;i++){
         const k=i*3,v=1-geo.attributes.uv.getY(i);
         const wave=Math.sin(seconds*.89+side*1.78+v*3+base[k]*1.6)*v*v*(open[zone] ? .135 : .047);

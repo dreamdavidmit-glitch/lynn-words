@@ -384,6 +384,10 @@ html[data-valley=listen] #app .study-main .spell-form button[type=submit] {
 html[data-valley=listen] #app .study-main .spell-input.shake {
   border-color:#bb4870;outline:2px solid #bb4870;outline-offset:1px;
 }
+html[data-valley=listen] #app .study-main [data-audio-error] {
+  flex-basis:100%;grid-column:1/-1;text-align:center;line-height:1.5;
+  font-size:14px;color:var(--primary-deep);overflow-wrap:anywhere;
+}
 html[data-valley=listen] #app .study-main .dictation .card-label {
   font-size:14px;line-height:1.5;color:var(--muted);font-weight:600;
 }

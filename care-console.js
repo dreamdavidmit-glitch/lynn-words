@@ -25,29 +25,67 @@
     return response.json();
   }
 
-  function cardHTML(site) {
-    const state = site.ok ? 'ok' : 'down';
-    const label = site.ok ? '运行正常' : site.error || '暂时不可用';
-    return `<article class="site-card ${state}"><div class="site-state"><i></i><span>${label}</span></div><h3>${escape(site.name)}</h3><a href="${escape(site.url)}" target="_blank" rel="noopener noreferrer">${escape(host(site.url))}</a><div class="site-meta"><span>${site.status ? `HTTP ${site.status}` : '没有响应'}</span><span>${site.latency ? `${site.latency} ms` : '—'}</span><span>${checkedTime(site.checkedAt)}</span></div></article>`;
-  }
-
-  function panelHTML() {
-    const cards = loading && !statuses.length ? '<div class="site-loading">正在轻轻敲门检查这些网站…</div>' : statuses.length ? statuses.map(cardHTML).join('') : `<div class="site-empty">${escape(error || '还没有添加需要查看的网站。')}</div>`;
-    return `<section class="paper-panel sites-panel" id="sites"><div class="panel-heading"><div><span>SITE WATCH</span><h2>我的网站状态</h2></div><div class="site-actions"><small>${statuses.length ? `${statuses.filter(site => site.ok).length} / ${statuses.length} 正常` : '等待检查'}</small><button class="mini-button" data-console-action="refresh-sites" ${loading ? 'disabled' : ''}>${loading ? '检查中…' : '重新检查'}</button><button class="mini-button solid" data-console-action="open-settings">管理与密码</button></div></div>${error && statuses.length ? `<div class="site-warning">${escape(error)}</div>` : ''}<div class="site-grid">${cards}</div><p class="site-hint">状态检查只访问公开网址，不读取网站内容，也不会影响 Lynn 的学习进度。</p></section>`;
+  function setText(node, text) {
+    if (node.textContent !== text) node.textContent = text;
   }
 
   function injectPanel() {
-    const content = document.querySelector('.care-content');
-    const grid = content?.querySelector('.dashboard-grid');
-    if (!content || !grid) return;
-    let panel = content.querySelector('.sites-panel');
+    const anchor = document.querySelector('.care-content .dashboard-grid');
+    if (!anchor) return;
+    let panel = document.querySelector('.care-content .sites-panel');
     if (!panel) {
       panel = document.createElement('section');
-      grid.before(panel);
+      panel.className = 'paper-panel sites-panel';
+      panel.id = 'sites';
+      panel.innerHTML = `<div class="panel-heading"><div><span>SITE WATCH</span><h2>我的网站状态</h2></div><div class="site-actions"><small></small><button class="mini-button" data-console-action="refresh-sites"></button><button class="mini-button solid" data-console-action="open-settings">管理与密码</button></div></div><div class="site-warning" hidden></div><div class="site-grid"></div><p class="site-hint">状态检查只访问公开网址，不读取网站内容，也不会影响 Lynn 的学习进度。</p>`;
+      anchor.before(panel);
     }
-    const wrapper = document.createElement('div');
-    wrapper.innerHTML = panelHTML();
-    panel.replaceWith(wrapper.firstElementChild);
+    // Keep keyboard focus on the live controls. loadStatuses guards repeat clicks.
+    const check = panel.querySelector('[data-console-action="refresh-sites"]');
+    check.setAttribute('aria-disabled', String(loading));
+    setText(check, loading ? '检查中…' : '重新检查');
+    setText(panel.querySelector('.site-actions small'), statuses.length ? statuses.filter(site => site.ok).length+' / '+statuses.length+' 正常' : '等待检查');
+    const warning = panel.querySelector('.site-warning');
+    warning.hidden = !error || !statuses.length;
+    setText(warning, warning.hidden ? '' : error);
+
+    const grid = panel.querySelector('.site-grid');
+    if (!statuses.length) {
+      grid.innerHTML = loading ? '<div class="site-loading">正在轻轻敲门检查这些网站…</div>' : '<div class="site-empty">'+escape(error || '还没有添加需要查看的网站。')+'</div>';
+      return;
+    }
+    // A check normally changes only the badge and metrics, not the link being read.
+    if (loading && grid.querySelector('.site-card')) return;
+    grid.querySelector('.site-loading,.site-empty')?.remove();
+    // Remove obsolete rows first: moving a surviving link with insertBefore blurs it.
+    const siteKey = site => String(site.id ?? site.url);
+    const ids = new Set(statuses.map(siteKey));
+    const cards = new Map();
+    for (const card of [...grid.children]) {
+      if (ids.has(card.dataset.site)) cards.set(card.dataset.site, card);
+      else card.remove();
+    }
+    for (const [index, site] of statuses.entries()) {
+      const id = siteKey(site);
+      let card = cards.get(id);
+      if (!card) {
+        card = document.createElement('article');
+        card.dataset.site = id;
+        card.innerHTML = '<div class="site-state"><i></i><span></span></div><h3></h3><a target="_blank" rel="noopener noreferrer"></a><div class="site-meta"><span></span><span></span><span></span></div>';
+      }
+      if (grid.children[index] !== card) grid.insertBefore(card, grid.children[index] || null);
+      const state = site.ok ? 'site-card ok' : 'site-card down';
+      if (card.className !== state) card.className = state;
+      setText(card.querySelector('.site-state span'), site.ok ? '运行正常' : site.error || '暂时不可用');
+      setText(card.querySelector('h3'), site.name);
+      const link = card.querySelector('a');
+      if (link.getAttribute('href') !== site.url) link.setAttribute('href', site.url);
+      setText(link, host(site.url));
+      const [status, latency, time] = card.querySelectorAll('.site-meta span');
+      setText(status, site.status ? 'HTTP '+site.status : '没有响应');
+      setText(latency, site.latency ? site.latency+' ms' : '—');
+      setText(time, checkedTime(site.checkedAt));
+    }
   }
 
   async function loadStatuses(force = false) {
@@ -85,8 +123,8 @@
   }
 
   window.addEventListener('lynn-care-rendered', () => {
-    injectPanel();
     if (!statuses.length && !loading) loadStatuses();
+    else if (!document.querySelector('.care-content .sites-panel')) injectPanel();
   });
 
   document.addEventListener('click', async event => {

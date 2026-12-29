@@ -36,17 +36,27 @@
     frame.style.cssText='display:block;width:100%;height:100%;min-height:0;border:0';
     overlay.append(frame);document.body.append(overlay);overlay.showModal();remember(true);
   }
-  let scheduled=false;
+  // Home owns the button. Watch modal removal only while a deep link is
+  // waiting, not every message, animation and word shown during the visit.
+  let waiting;
   function scan(){
-    scheduled=false;
+    waiting?.disconnect();
     const box=document.querySelector('.learning-focus .focus-actions');if(!available||!box)return;
     let button=box.querySelector('[data-lynn-listening]');
     if(!button){button=document.createElement('button');button.type='button';button.className='btn secondary';button.dataset.lynnListening='';
       button.textContent='听力练习';button.onclick=()=>open(button);box.append(button);}
-    if(new URL(location.href).searchParams.get('module')==='listening')open(button);
+    if(overlay || new URL(location.href).searchParams.get('module')!=='listening')return;
+    open(button);
+    if(!overlay && document.querySelector('.daily-welcome,.sync-modal,[aria-modal="true"]')){
+      waiting ??= new MutationObserver(scan);
+      waiting.observe(document.body,{childList:true});
+    }
   }
-  new MutationObserver(()=>{if(!scheduled){scheduled=true;requestAnimationFrame(scan);}}).observe(document.body,{subtree:true,childList:true});
+  window.addEventListener('lynn-home-rendered',scan);
   fetch(new URL('resource.json',moduleUrl),{cache:'no-store'})
     .then(r=>r.ok?r.json():null).then(config=>{available=!!config?.pack;scan();}).catch(()=>{});
-  window.addEventListener('lynn-sync-status',()=>{if(overlay&&!window.LynnSync?.connected())close();});
+  window.addEventListener('lynn-sync-status',()=>{
+    if(overlay && !window.LynnSync?.connected())close();
+    else if(!overlay && available && new URL(location.href).searchParams.get('module')==='listening')scan();
+  });
 })();

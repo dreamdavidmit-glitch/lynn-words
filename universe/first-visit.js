@@ -1,5 +1,5 @@
 import {lessons} from './tutorial.js?v=hands7';
-import {practiceWorld} from './practice-world.js?v=polish67';
+import {practiceWorld} from './practice-world.js?v=flow70';
 import {stamp} from './world.js?v=sky5';
 
 const memory=new Map();
@@ -39,7 +39,9 @@ export async function introduction({who,host,signal,loadScene,settings,exit,repl
   const key=keyFor(who),single=replay&&replay!=='practice';
   const course=single?[replay]:Object.keys(lessons).filter(k=>k!=='settings');
   let chapter=replay?0:Math.max(0,course.indexOf(read(key))),index=0;
-  const live=host.getRootNode(),prior=live.activeElement;
+  const live=host.getRootNode();
+  // A tap does not always focus the lesson button in WebKit.
+  const prior=replay&&host.querySelector('#panel.tutorial [data-u=lesson][data-id="'+CSS.escape(replay)+'"]')||live.activeElement;
   const layer=document.createElement('div'),sandbox=layer.attachShadow({mode:'open'});
   // Reusing the real panels in a separate tree keeps their ids and events isolated.
   const ready=Array.from(live.querySelectorAll('link[rel=stylesheet]'),link=>new Promise(resolve=>{

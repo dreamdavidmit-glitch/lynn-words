@@ -123,14 +123,38 @@ function dyeUpholstery(map,tint,sofa) {
   map.needsUpdate=true;
 }
 
-function loadRealModel(parent, url, options = {}) {
-  return new Promise((resolve, reject) => {
-    gltfLoader.load(url, gltf => {
-      const root = gltf.scene;
+// The two rooms use the same static models, never the same transforms or
+// upholstery. Share geometry and read-only maps within this mount only.
+function furnitureInstance(scene, dye) {
+  const root=scene.clone();
+  const palette=new Map();
+  function repaint(mat) {
+    if (!palette.has(mat)) {
+      const local=mat.clone();
+      if (dye && mat.map) {
+        local.map=mat.map.clone();
+        // Texture.clone() shares its Source. Dyeing replaces the image.
+        local.map.source=new THREE.Source(mat.map.image);
+      }
+      palette.set(mat,local);
+    }
+    return palette.get(mat);
+  }
+  root.traverse(node=>{
+    if (node.isMesh) node.material=Array.isArray(node.material) ? node.material.map(repaint) : repaint(node.material);
+  });
+  return root;
+}
+
+function loadRealModel(parent, url, options = {}, furniture) {
+    const shared=furniture && (options.name==='real-sofa' || options.name==='real-coffee-table');
+    const request=(shared && furniture.get(url)) || gltfLoader.loadAsync(url);
+    if (shared) furniture.set(url,request);
+    return request.then(({scene}) => {
+      const root=shared ? furnitureInstance(scene,options.dye) : scene;
       if (options.canAttach && !options.canAttach()) {
         disposeObject(root);
-        resolve(null);
-        return;
+        return null;
       }
       root.name = options.name || 'real-furniture';
       root.rotation.y = options.rotationY || 0;
@@ -177,9 +201,8 @@ function loadRealModel(parent, url, options = {}) {
       root.position.set(x-center.x,y-box.min.y,z-center.z);
       prepareRoomLighting(root);
       parent.add(root);
-      resolve(root);
-    }, undefined, reject);
-  });
+      return root;
+    });
 }
 
 function trimFrame(group, x, y, width, height, z, mat) {
@@ -1654,9 +1677,9 @@ export function mountRoom3D(stage, options = {}) {
     }
   };
   stage.dataset.roomAssets='loading';
-  const modelLoads=[];
+  const modelLoads=[], furniture=new Map();
   const placeModel=(url,settings,fallback,parent=room) => {
-    const request=loadRealModel(parent,url,settings).catch(reason => {
+    const request=loadRealModel(parent,url,settings,furniture).catch(reason => {
       fallback?.();
       console.warn('[Lynn room] Model unavailable:',url,reason);
       throw reason;
@@ -1741,6 +1764,7 @@ export function mountRoom3D(stage, options = {}) {
     // The render loop places the body at the camera on its first frame.
   },()=>{});
   Promise.allSettled(modelLoads).then(results => {
+    furniture.clear();
     if (destroyed || !stage.isConnected) return;
     addFloorContacts(room);
     addFloorContacts(davidRoom);
@@ -2325,6 +2349,8 @@ export function mountRoom3D(stage, options = {}) {
   const resize = () => {
     lastDensity=devicePixelRatio;
     const rect = stage.getBoundingClientRect();
+    // A hidden home tab reports 0×0, not a new drawing-buffer size.
+    if (!rect.width || !rect.height) return;
     const nextWidth = Math.max(1, Math.round(rect.width));
     const nextHeight = Math.max(1, Math.round(rect.height));
     const fullQuality = !mobile && windowQuality.uhd && document.fullscreenElement === stage;
@@ -2342,8 +2368,7 @@ export function mountRoom3D(stage, options = {}) {
     width = nextWidth; height = nextHeight;
     stage.style.setProperty('--room-stage-height',height+'px');
     // Limit pixel count on high-density devices while keeping hardware edge smoothing.
-    if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
-    renderer.setSize(width, height, false);
+    renderer.setDrawingBufferSize(width, height, ratio);
     for(const snow of snowfall) snow.pixels.value=height*ratio;
     fireworks?.resize(height*ratio);
     teaSteam?.resize(height*ratio);
@@ -2391,8 +2416,10 @@ export function mountRoom3D(stage, options = {}) {
       if (!destroyed) {renderer.shadowMap.needsUpdate=true;start();}
     }
   }
+  const covered = () => document.hidden || document.documentElement.classList.contains('in-universe') || document.body.classList.contains('message-open');
+  const setHidden = (node, value) => { if (node.hidden !== value) node.hidden = value; };
   const draw = now => {
-    if (destroyed || !visible || document.hidden || document.documentElement.classList.contains('in-universe') || document.body.classList.contains('message-open')) { frame = 0; return; }
+    if (destroyed || !visible || covered()) { frame = 0; return; }
     if (!primed) {
       frame=0;
       if (!preparing) primeScene();
@@ -2509,23 +2536,24 @@ export function mountRoom3D(stage, options = {}) {
     nearSofa=!rest && !seated && available && available.exit.distanceTo(camera.position)<2.25;
     if (incomingGesture && now-incomingGesture.at>5400) incomingGesture=null;
     const pointing=incomingGesture?.kind==='point';
-    peerActions.hidden=!latestPeer || !!rest;
-    followButton.hidden=!pointing;
+    setHidden(peerActions,!latestPeer || !!rest);
+    setHidden(followButton,!pointing);
     const gestureLabel=incomingGesture ? `${guestName()}${pointing ? ' 想给你看这里' : ' 在向你挥手'}` : '';
     if(notice.value!==gestureLabel) notice.value=gestureLabel;
-    noteMarker.hidden=true;
+    let showMarker=false;
     if(pointing) {
       aimPoint.fromArray(incomingGesture.target);
       if(gestureRay.ray.direction.set(0,0,-1).applyQuaternion(camera.quaternion)
         .dot(gestureRay.ray.origin.copy(aimPoint).sub(camera.position))>0) {
         aimPoint.project(camera);
         if(Math.abs(aimPoint.x)<.97 && Math.abs(aimPoint.y)<.94) {
-          noteMarker.hidden=false;
+          showMarker=true;
           noteMarker.style.left=(50+50*aimPoint.x)+'%';
           noteMarker.style.top=(50-50*aimPoint.y)+'%';
         }
       }
     }
+    setHidden(noteMarker,!showMarker);
     const pose=[
       camera.position.x-lateralSway,camera.position.y-verticalSway,camera.position.z-forwardSway,yaw%(Math.PI*2),gaitPhase,gaitWeight,seatWeight
     ];
@@ -2553,8 +2581,8 @@ export function mountRoom3D(stage, options = {}) {
     nearBalcony=zone!=='hall' && camera.position.z>3.12 && camera.position.z<5.98
       && localX>doorLeft-1.28 && localX<doorRight+1.10 && !seated ? zone : null;
     thresholds.step(delta,!rest&&!seated&&!seatMotion);board.step(!rest&&!seated&&!seatMotion,hallLight.intensity/14);
-    scopeButton.hidden=seated||camera.position.z<4.94||Math.abs(localX-.84)>1.42;
-    balconyButton.hidden=!nearBalcony||!scopeButton.hidden;
+    setHidden(scopeButton,seated||camera.position.z<4.94||Math.abs(localX-.84)>1.42);
+    setHidden(balconyButton,!nearBalcony||!scopeButton.hidden);
     balconyButton.disabled=!!nearBalcony && openDoors[nearBalcony] && occupiedDoor(nearBalcony);
     const doorLabel=nearBalcony && openDoors[nearBalcony] ? '关闭阳台门' : '打开阳台门';
     if(balconyButton.textContent!==doorLabel) balconyButton.textContent=doorLabel;
@@ -2572,13 +2600,13 @@ export function mountRoom3D(stage, options = {}) {
         return distance<.8 || -dx*Math.sin(yaw)-dz*Math.cos(yaw)>.42*Math.hypot(dx,dz);
       })
       : null;
-    seatButton.hidden=!!rest || (!seated && !pendingSeat && !nearSofa);
+    setHidden(seatButton,!!rest || (!seated && !pendingSeat && !nearSofa));
     seatButton.disabled=!!(pendingSeat || seatMotion);
     const onTerrace=camera.position.z>4.93;
     const together=latestPeer?.seat?.startsWith(zone+'-')&&latestPeer.seat.includes('-terrace-')===onTerrace;
     const seatLabel=seated ? '起身' : pendingSeat ? '正在找座位…' : together ? `坐在 ${guestName()} 旁边` : onTerrace?'坐上阳台长椅':'坐上沙发';
     if(seatButton.textContent!==seatLabel) seatButton.textContent=seatLabel;
-    bedButton.hidden = !rest && !nearBed;
+    setHidden(bedButton,!rest && !nearBed);
     bedButton.disabled = !!rest?.direction;
     const bedLabel=rest ? (rest.direction>0 ? '正在上床…' : rest.direction<0 ? '正在起身…' : '起身') : '躺到床上';
     if(bedButton.textContent!==bedLabel) bedButton.textContent=bedLabel;
@@ -2639,7 +2667,7 @@ export function mountRoom3D(stage, options = {}) {
     frame = requestAnimationFrame(draw);
   };
 
-  const start = () => { if (!frame && !destroyed) { lastFrame = performance.now(); frame = requestAnimationFrame(draw); } };
+  const start = () => { if (!frame && !destroyed && visible && !covered()) { lastFrame = performance.now(); frame = requestAnimationFrame(draw); } };
   const openFocusedPhoto = () => { if (nearPhoto) options.onPhoto?.(nearPhoto); };
   let pressX=0, pressY=0;
   const onPointerDown = event => {
@@ -2790,7 +2818,7 @@ export function mountRoom3D(stage, options = {}) {
   const endStick=e=>{if(e.pointerId===stickPointer)resetStick();};
   const stickEvents=[['pointerdown',startStick],['pointermove',moveJoystick],['pointerup',endStick],['pointercancel',endStick],['lostpointercapture',endStick]];
   const onVisibility = () => {
-    if(document.hidden || document.body.classList.contains('message-open') || document.documentElement.classList.contains('in-universe')) {
+    if(covered()) {
       if (frame) cancelAnimationFrame(frame);
       frame=0;
       onBlur();
@@ -2854,10 +2882,12 @@ export function mountRoom3D(stage, options = {}) {
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(stage);
   const intersection = new IntersectionObserver(entries => {
-    visible = entries[0]?.isIntersecting ?? true;
+    // Preload is handled by the host. Only draw when pixels are in view.
+    const latest=entries[entries.length-1];
+    visible=latest.isIntersecting && latest.intersectionRatio>0;
     if (visible) start();
     else if (frame) { cancelAnimationFrame(frame); frame = 0; }
-  }, {rootMargin:'160px'});
+  }, {threshold:Number.EPSILON});
   intersection.observe(stage);
   prepareRoomLighting(scene);
   resize();

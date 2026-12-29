@@ -4,13 +4,13 @@ import {top,button as b,note} from './components.js?v=quiet1';
 import {connect} from './api.js';
 import {soundscape} from './audio.js';
 import {edit} from './editor.js?v=polish67';
-import {inspect} from './details.js?v=polish67';
+import {inspect} from './details.js?v=flow70';
 import * as panels from './panels.js?v=sky13';
-import {journeys} from './journeys.js?v=polish67';
+import {journeys} from './journeys.js?v=flow70';
 import {extended} from './coordinates.js?v=sky5';
-import {completed,introduction} from './first-visit.js?v=polish67';
+import {completed,introduction} from './first-visit.js?v=flow70';
 import {everyday,welcome,mapBodies} from './everyday.js?v=pair1';
-const loadScene=()=>import('./scene.js?v=sky13');
+const loadScene=()=>import('./scene.js?v=flow70');
 const payload=(o)=>o.key||o.id;
 const wait=n=>new Promise(resolve=>setTimeout(resolve,n));
 export async function openUniverse(fromRoom=false,deep='',trip=''){

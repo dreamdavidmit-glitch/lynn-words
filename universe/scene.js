@@ -20,6 +20,23 @@ import {pilot} from './flight.js';
 import {genesis,festival} from './phenomena.js';
 import {companion} from './craft.js?v=quiet1';
 import {coords,track} from './coordinates.js?v=sky5';
+// The home button and travel readout share the top corner on narrow screens.
+function watchTravel(canvas){
+  const host=canvas.parentElement;
+  if(!host||host.classList.contains('training'))return;
+  const home=host.querySelector('.explore-home'),hud=host.querySelector('#travel');
+  if(!home||!hud)return;
+  const observer=new ResizeObserver(()=>{
+    const info=hud.querySelector('#telemetry');
+    if(!info||!hud.clientWidth)return;
+    info.style.marginTop='';
+    const a=home.getBoundingClientRect(),b=info.getBoundingClientRect();
+    if(a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top)
+      info.style.marginTop=Math.ceil(a.bottom-b.top+6)+'px';
+  });
+  observer.observe(hud);
+  return observer;
+}
 export function lens(renderer){
   const target=new T.WebGLRenderTarget(1,1,{type:renderer.extensions.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType,
     depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType)});
@@ -30,14 +47,20 @@ export function lens(renderer){
     uniforms,depthTest:false,depthWrite:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:post
   }));
   screen.add(quad);
-  return {draw(scene,cam,values){
+  const travel=watchTravel(renderer.domElement);
+  // Compile for the same offscreen color space as draw(), not the output canvas.
+  return {prepare(scene,cam){
+    const prior=renderer.getRenderTarget();
+    try{renderer.setRenderTarget(target);renderer.compile(scene,cam);}
+    finally{renderer.setRenderTarget(prior);}
+  },draw(scene,cam,values){
     const w=renderer.domElement.width,h=renderer.domElement.height;
     target.setSize(w,h);
     for(const k of ['exposure','bloom','aperture','focus','filterId'])uniforms[k].value=values[k];
     uniforms.aspect.value=w/h;
     renderer.setRenderTarget(target);renderer.render(scene,cam);
     renderer.setRenderTarget(null);renderer.render(screen,camera);
-  },free(){target.dispose();dispose(quad);}};
+  },free(){travel?.disconnect();target.dispose();dispose(quad);}};
 }
 export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null) {
   const low=settings.quality==='low'||(settings.quality!=='high'&&matchMedia('(pointer:coarse)').matches);
@@ -96,7 +119,7 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
     helm=pilot({parent:scene,cam,center,catalog,keys,settings,...options});
     return helm;
   }
-  let time=0,last=performance.now(),frame,selected=null,animation,mode='orbit',tracking=false,freeze=false,
+  let time=0,last=performance.now(),frame=null,selected=null,animation,mode='orbit',tracking=false,freeze=false,
     lastTick=0,manual=false,zoom=1,pointerOrigin,routeKey='',destroyed=false,guide=null,guideStep=0,nextStop=0;
   let otherPose=null,lastFocus=zero(),surface=[],offsetX=0,offsetY=0,offsetStamp='';
   function dates(list=[],select){
@@ -111,13 +134,15 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
       return {tag,dir:new V(x,y,Math.sqrt(Math.max(.08,1-x*x-y*y)))};
     });
   }
-  function positionDates(){
+  const projected=zero(),gap=zero();
+  function positionDates(w,h){
     const obj=catalog.get('mood');if(!obj||!surface.length)return;
     const face=new T.Quaternion().setFromUnitVectors(new V(0,0,1),cam.position.clone().sub(obj.group.position).normalize());
     for(const pt of surface){
-      const p=pt.dir.clone().applyQuaternion(face).multiplyScalar(obj.r*1.055).add(obj.group.position).project(cam);
-      pt.tag.hidden=p.z>1||p.z<0||cam.position.distanceTo(obj.group.position)>obj.r*12;
-      pt.tag.style.transform='translate('+((p.x*.5+.5)*canvas.clientWidth)+'px,'+((.5-p.y*.5)*canvas.clientHeight)+'px) translate(-50%,-50%)';
+      const p=projected.copy(pt.dir).applyQuaternion(face).multiplyScalar(obj.r*1.055).add(obj.group.position).project(cam);
+      const hidden=p.z>1||p.z<0||cam.position.distanceTo(obj.group.position)>obj.r*12;
+      if(pt.tag.hidden!==hidden)pt.tag.hidden=hidden;
+      pt.tag.style.transform='translate('+((p.x*.5+.5)*w)+'px,'+((.5-p.y*.5)*h)+'px) translate(-50%,-50%)';
     }
   }
   const quiet=()=>!!ctx?.simple;
@@ -132,17 +157,17 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
     }
     else for(const o of catalog.values()){o.mapPosition=null;o.group.scale.setScalar(1);}
   }
-  function composition(){
+  function composition(w,h){
     if(preview)return;
     const panel=canvas.parentElement.querySelector('#panel');
     let x=0,y=0;
     if(!cover()&&!panel.hidden&&!panel.matches('.atlas,.camera,.editing')){
-      if(canvas.clientWidth>700)x=panel.offsetWidth*.53;
+      if(w>700)x=panel.offsetWidth*.53;
       else y=panel.offsetHeight*.48;
     }
     if(settings.reduce||cover()){offsetX=x;offsetY=y;}
     offsetX+=(x-offsetX)*.14;offsetY+=(y-offsetY)*.14;
-    const w=canvas.clientWidth,h=canvas.clientHeight,stamp=[w,h,offsetX|0,offsetY|0].join(':');
+    const stamp=[w,h,offsetX|0,offsetY|0].join(':');
     if(stamp!==offsetStamp){cam.setViewOffset(w,h,offsetX|0,offsetY|0,w,h);offsetStamp=stamp;}
   }
   const wide=()=>cam.aspect>=.92;
@@ -150,12 +175,13 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
     memory:[2.83,-5.12,1.65],lynn:[-.6,9.62,-2.2],david:[-4.63,-4.9,-1],dawn:[-5.4,10.6,1.6],haven:[-4.2,-9.34,-4]};
   const anchor=id=>wide()||travel?position[id]:portrait[id]||position[id];
   function resize(){
-    if(!canvas.clientWidth||!canvas.clientHeight)return;
-    const scale=Math.min(devicePixelRatio,preview?1.4:low?1.12:1.72,
-      Math.sqrt((low?1350000:3400000)/(canvas.clientWidth*canvas.clientHeight)));
-    renderer.setSize(Math.round(scale*canvas.clientWidth),Math.round(scale*canvas.clientHeight),false);
+    const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+    const scale=Math.min(devicePixelRatio,preview?1.4:low?1.12:1.72,Math.sqrt((low?1350000:3400000)/(w*h)));
+    const width=Math.round(scale*w),height=Math.round(scale*h);
+    // The HUD can resize without changing the drawing buffer.
+    if(canvas.width!==width||canvas.height!==height)renderer.setSize(width,height,false);
     const previous=wide();
-    cam.aspect=canvas.clientWidth/canvas.clientHeight;cam.updateProjectionMatrix();
+    cam.aspect=w/h;cam.updateProjectionMatrix();
     if(previous!==wide())routeKey='';
     if(cover())arrangeMap();
     if(cover()&&!manual&&!selected){cam.position.set(0,0,mapDistance);center.set(0,0,0);animation=null;}
@@ -285,11 +311,14 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
     const keep=new Set(items.map(o=>o.id));
     for(const key of catalog.keys())if(!keep.has(key))remove(key);
     const dense=cover()&&items.filter(d=>d.kind==='star'&&!d.base).length>24;
+    let previousLabel=null;
     for(const d of items){
       const batched=dense&&d.kind==='star'&&!d.base;
-      const mark=JSON.stringify([d.kind,d.style,d.name,batched]);
+      // The editor preview has no label. Typing a name must not rebuild its meshes.
+      const mark=JSON.stringify([d.kind,d.style,preview?null:d.name,batched]);
       if(catalog.get(d.id)?.mark===mark){
         const existing=catalog.get(d.id);existing.data=d;
+        if(existing.label)previousLabel=existing.label;
         if(quiet())existing.group.position.copy(axis(existing,time));
         continue;
       }
@@ -311,7 +340,10 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
       });
       if(!preview){
         const tag=document.createElement('button');tag.type='button';tag.className='sky-label';tag.textContent=d.name;
-        tag.style.setProperty('--star',d.style.color);tag.onclick=()=>onPick(d.id);labels.append(tag);o.label=tag;
+        tag.style.setProperty('--star',d.style.color);tag.onclick=()=>onPick(d.id);
+        // Restore the chart's Tab order around any body retained from a solo view.
+        labels.insertBefore(tag,previousLabel?previousLabel.nextSibling:labels.firstChild);
+        previousLabel=o.label=tag;
         if(born===d.id&&['star','planet','moon','personal','occasion'].includes(d.kind))birth(d.id);
       }
       o.group.position.copy(axis(o,time));
@@ -322,9 +354,9 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
     if(preview&&items.length){focus(items[0].id);skip();}
     else if(selected&&!keep.has(selected))full();
   }
-  function project(o,places){
+  function project(o,places,w,h){
     if(!o.label)return;
-    const pos=o.group.position.clone(),p=pos.clone().project(cam),w=canvas.clientWidth,h=canvas.clientHeight;
+    const pos=o.group.position,p=projected.copy(pos).project(cam);
     const rad=o.r*o.group.scale.x/Math.max(.01,cam.position.distanceTo(pos))*h*.5/Math.tan(deg(cam.fov/2));
     const map=cover(),x=(p.x*.5+.5)*w,y=(.5-p.y*.5)*h+rad*(o.data.style.rings&&!map?1.26:1)+(map?1:9);
     const tag=o.label;
@@ -336,7 +368,8 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
       places.push([x,y]);tag.style.transform=`translate3d(${Math.round(clamp(x,52,w-52))}px,${Math.round(y)}px,0) translateX(-50%)`;
       tag.classList.toggle('chosen',selected===o.id);
     }
-    tag.hidden=!show;
+    const hidden=!show;
+    if(tag.hidden!==hidden)tag.hidden=hidden;
   }
   function aim(){
     if(cover())canvas.parentElement.classList.add('manual-view');
@@ -416,13 +449,15 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
   function step(now){
     if(destroyed)return;
     frame=requestAnimationFrame(step);
-    if(document.hidden||!canvas.clientWidth)return;
     const idleCover=quiet()&&!animation&&!pointers.size&&!ceremony;
-    if(now-lastTick<(preview?50:idleCover?(canvas.parentElement.classList.contains('open')?70:32):low?30:13))return;
+    const panelOpen=quiet()&&canvas.parentElement.classList.contains('open');
+    if(now-lastTick<(preview?50:idleCover?(panelOpen?70:32):low?30:13))return;
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    if(!w||!h)return;
     lastTick=now;
     const dt=Math.min(.065,(now-last)*.001);last=now;
     if(!photo.paused&&!freeze&&!settings.reduce)time+=dt*(photo.speed??1);
-    const elapsed=time;composition();
+    const elapsed=time;composition(w,h);
     for(const o of catalog.values()){
       if(o.batched)continue;
       o.group.position.copy(axis(o,elapsed));
@@ -471,7 +506,8 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
     if(!freeze&&!preview&&!helm){
       for(const body of catalog.values()){
         if(['ring','belt','nebula'].includes(body.data.kind))continue;
-        const gap=cam.position.clone().sub(body.group.position),bound=body.r*body.group.scale.x*1.11;
+        gap.subVectors(cam.position,body.group.position);
+        const bound=body.r*body.group.scale.x*1.11;
         if(gap.lengthSq()<bound*bound)cam.position.copy(body.group.position).add(gap.lengthSq()?gap.setLength(bound):new V(0,0,bound));
       }
       if(cam.position.length()>220)cam.position.setLength(220);
@@ -499,14 +535,18 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
       line.material.opacity=(cover()?.35:1)*(l.draft?1:l.alpha*clamp(1.5-dist/l.pairs.length/98,.1,1))*(connections.userData.fade??1);
     }
     if(!preview){
-      positionDates();const places=[];
+      positionDates(w,h);
+      const places=[];
       if(cover()){
-        for(const o of catalog.values())if(o.data.base)project(o,places);
-        for(const o of catalog.values())if(!o.data.base)project(o,places);
-      }else if(quiet()){for(const o of catalog.values())o.label.hidden=true;}
-      else{
-        if(target)project(target,places);
-        for(const o of catalog.values())if(o!==target)project(o,places);
+        if(!panelOpen){
+          for(const o of catalog.values())if(o.data.base)project(o,places,w,h);
+          for(const o of catalog.values())if(!o.data.base)project(o,places,w,h);
+        }
+      }else if(quiet()){
+        for(const o of catalog.values())if(!o.label.hidden)o.label.hidden=true;
+      }else{
+        if(target)project(target,places,w,h);
+        for(const o of catalog.values())if(o!==target)project(o,places,w,h);
       }
     }
     const exposure=photo.exposure,bloom=photo.bloom;
@@ -516,7 +556,21 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
   function capture(w,h){
     return photoBlob(renderer,low,cam,()=>pass.draw(scene,cam,photo),()=>{offsetStamp='';resize();},w,h);
   }
-  full(!preview);frame=requestAnimationFrame(step);
+  // Pause the covered chart and scrolled-out editor without losing their WebGL state.
+  let inView=true;
+  function syncLoop(){
+    if(destroyed)return;
+    if(document.hidden||!inView){
+      if(frame!==null)cancelAnimationFrame(frame);
+      frame=null;
+    }else if(frame===null)frame=requestAnimationFrame(step);
+  }
+  const visibility=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+    inView=entries[entries.length-1].isIntersecting;syncLoop();
+  }):null;
+  visibility?.observe(canvas);
+  document.addEventListener('visibilitychange',syncLoop,opts);
+  full(!preview);syncLoop();
   return {set,mathStars,focus,full,skip,photo,capture,enter,dates,flyShip,stopFlight,
     get helm(){return helm;},
     stick(x,y){helm?.stick(x,y);},
@@ -532,6 +586,6 @@ export function createScene(canvas,labels,settings,onPick,preview=false,ctx=null
     pose(){return [...cam.position.toArray(),...center.toArray()];},
     follow(p){otherPose=p;if(p){tracking=false;animation=null;}},
     color(id,value){const o=catalog.get(id);if(o)o.u.tint.value.set(value);},
-    destroy(lose=true){destroyed=true;endBirth();cache.free();cancelAnimationFrame(frame);abort.abort();observer.disconnect();map.dispose();pass.free();dispose(scene);retire(renderer,lose);labels?.replaceChildren();}
+    destroy(lose=true){destroyed=true;endBirth();cache.free();cancelAnimationFrame(frame);abort.abort();observer.disconnect();visibility?.disconnect();map.dispose();pass.free();dispose(scene);retire(renderer,lose);labels?.replaceChildren();}
   };
 }

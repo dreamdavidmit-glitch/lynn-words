@@ -2,7 +2,7 @@ import {day,names,escape as E,kinds,sceneData,stamp} from './world.js?v=sky5';
 import {directors,surfaces,docked,season,coords,catalogNo} from './coordinates.js?v=sky5';
 import {frameFor} from './composer.js?v=polish67';
 import {button as b,select,group,note,row} from './components.js?v=quiet1';
-import {list,atlas,photography} from './panels.js?v=sky5';
+import {list,atlas,photography} from './panels.js?v=sky13';
 import {edit} from './editor.js?v=polish67';
 import {videoType} from './recording.js';
 const point=o=>coords(o).map(n=>n.toFixed(2)).join('   ');
@@ -124,7 +124,7 @@ export function journeys(c,el,signal){
     if(!opts.background)c.closePanel();
     c.switching=true;el.classList.add('crossing');
     try{
-      const [lib,builder]=local?await Promise.all([import('./walk.js'),surfaces[place]?import('./land.js?v=sky5'):import('./station.js')]):[await c.loadScene()];
+      const [lib,builder]=local?await Promise.all([import('./walk.js?v=flow70'),surfaces[place]?import('./land.js?v=sky5'):import('./station.js')]):[await c.loadScene()];
       if(!alive||turn!==serial)return;
       releaseMode();old?.destroy(false);c.scene=null;
       if(local){

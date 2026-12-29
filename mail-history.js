@@ -3,7 +3,10 @@
 window.LynnMailbox = function createMailbox({mine, earlier}) {
   const owner = mine === 'owner';
   const rows = new Map(), boundaries = new Set(), nodes = new Map();
-  let sequence = 0, cursor = 0, box, list, bar, resize, pending = 0, dirty = true;
+  let sequence = 0, cursor = 0, box, list, bar, resize, pending = 0;
+  // Only an uninterrupted run of new IDs can extend the rendered tail.
+  // null means the order, gaps or existing bubbles need a full reconciliation.
+  let additions=null, lastLit={};
   let latest = [], tail = true, unseen = 0, lastDay = '', failure = false, photos = 0;
   let jumpVersion=0, finder, picker;
   // A partially updated/offline page must still be able to display and search plain mail.
@@ -15,6 +18,26 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
   const date = new Intl.DateTimeFormat('zh-CN', {year:'numeric',month:'long',day:'numeric'});
   const valid = id => Number.isSafeInteger(id) && id > 0;
 
+  function receipt(el,row,when=new Date(row.createdAt)) {
+    const status=row.sender!==mine?'':row.readAt?(owner?' · Lynn 已读':' · 已读'):owner?' · 等待查看':'';
+    el.lastElementChild.textContent=time.format(when)+status;
+  }
+
+  function store(row) {
+    const prev=rows.get(row.id);
+    if (prev && prev.body===row.body && (prev.photoId||0)===(row.photoId||0) &&
+        prev.sender===row.sender && prev.createdAt===row.createdAt) {
+      if (prev.readAt===row.readAt) return;
+      rows.set(row.id,row);
+      const el=nodes.get(row.id);
+      if (el && row.sender===mine) receipt(el,row);
+      return;
+    }
+    if (prev) {nodes.delete(row.id);additions=null;}
+    else additions?.push(row.id);
+    rows.set(row.id,row);
+  }
+
   function merge(page, before = 0) {
     const batch = page.messages || [], receipts = page.receipts || [];
     const first = receipts[0]?.[0] || batch[0]?.id;
@@ -24,7 +47,7 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
       // A stale server returning the latest page is not a successful history load.
       if (batch.some(row => !valid(row.id) || row.id >= before)) throw Error('cursor');
       boundaries.delete(before);
-      dirty = true;
+      additions=null;
     } else {
       photos = page.unreadPhotos ?? batch.filter(m=>m.sender!==mine && m.photoId && !m.readAt).length;
       if (valid(last)) cursor = last;
@@ -36,20 +59,18 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
       if (!page.nextBefore || rows.has(first-1)) boundaries.delete(first);
       else if (!rows.has(first)) boundaries.add(first);
     }
-    if (boundaries.size!==oldCount) dirty=true;
+    if (boundaries.size!==oldCount) additions=null;
     for (const [id,readAt,photoId] of receipts) {
       const prev=rows.get(id);
       if (prev && (readAt!==prev.readAt || photoId!==(prev.photoId||0))) {
-        rows.set(id,{...prev,readAt,photoId});dirty = true;
+        store({...prev,readAt,photoId});
       }
     }
     for (const row of batch) {
       if (!valid(row.id)) continue;
       const prev = rows.get(row.id);
       if (!prev && !before && !tail && row.sender !== mine) unseen++;
-      if (prev && prev.readAt === row.readAt && prev.photoId === row.photoId && prev.body === row.body) continue;
-      if (prev && (prev.body!==row.body || prev.photoId!==row.photoId)) nodes.delete(row.id);
-      rows.set(row.id,row);dirty = true;
+      store(row);
     }
     if(!before)lightPage(latest);
   }
@@ -58,11 +79,10 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
     finder?.close(false);
     if (valid(message?.id)) {
       if (!rows.has(message.id) && !rows.has(message.id-1) && message.id>1) boundaries.add(message.id);
-      rows.set(message.id,message);
+      store(message);
       // A second POST can succeed before the inbox GET recovers. Include both
       // acknowledgements without advancing the inbox cursor past unseen mail.
       lightPage([...lightIds,message.id].slice(-100));
-      dirty = true;
     }
     jumpVersion++;tail = true;unseen = 0;
   }
@@ -218,7 +238,7 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
       (who==='owner'?'David 的蓝屋':'Lynn 的紫屋')+'亮了灯');
   }
 
-  function bubble(row) {
+  function bubble(row,when) {
     const ours = row.sender === mine;
     const cls = owner ? 'owner-message '+(ours?'mine':'reply') : 'message-bubble '+(ours?'mine':'theirs');
     const el=part('article',cls,'');
@@ -231,6 +251,7 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
       link.type='button';link.dataset.memoryPhoto=row.photoId;el.append(link);
     }
     el.append(document.createElement('small'));
+    receipt(el,row,when);
     return el;
   }
 
@@ -354,7 +375,8 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
       const loaded=await previous(before);
       if(!panel.isConnected||panel.hidden||failure||was!==needle||mode!==lightsOnly)return;
       if(!loaded)return;
-      if(more.hidden&&document.activeElement===document.body)input.focus({preventScroll:true});
+      if (more.hidden && (document.activeElement===more || document.activeElement===document.body))
+        input.focus({preventScroll:true});
       if(current!=null&&current!==matches[index])return;
       const added=new Set(loaded.map(item=>item.id));
       const found=matches.findIndex(id=>added.has(id));
@@ -390,20 +412,22 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
   function paint() {
     if (!list || !list.isConnected) return;
     const today=new Date(), day=today.toDateString();
-    if (!dirty && lastDay===day) {picker?.sync();labelBar();return;}
+    if (additions?.length===0 && lastDay===day) {picker?.sync();labelBar();return;}
     const yesterday=new Date(today);
     yesterday.setDate(yesterday.getDate()-1);
-    lastDay=day;dirty=false;
-    const oldTop=list.scrollTop, oldHeight=list.scrollHeight;
-    const batch=[...rows.values()].sort((a,b)=>a.id-b.id);
-    const parts=[];
-    let priorDay='', prior, lit={};
+    const last=rows.get(Number(list.lastElementChild?.dataset.letterId));
+    const append=additions && last && lastDay===day && additions.every(id=>id>last.id);
+    const batch=(append ? additions.map(id=>rows.get(id)) : [...rows.values()]).sort((a,b)=>a.id-b.id);
+    lastDay=day;additions=[];
+    const oldTop=list.scrollTop, parts=[];
+    let prior=append ? last : null, priorDay=prior ? new Date(prior.createdAt).toDateString() : '';
+    let lit=append ? lastLit : {};
     for (const item of batch) {
       const when=new Date(item.createdAt);
       const group=when.toDateString(), gap=boundaries.has(item.id) && !!prior;
       let el=nodes.get(item.id);
-      if (!el || (el.querySelector('[data-memory-photo]')?.dataset.memoryPhoto||'')!==String(item.photoId||'')) {
-        el=bubble(item);nodes.set(item.id,el);
+      if (!el) {
+        el=bubble(item,when);nodes.set(item.id,el);
       }
       if(gap)lit={};
       const stamp=lampTime(item);
@@ -427,32 +451,44 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
       const quick=group===priorDay && !gap && prior?.sender===item.sender &&
         Math.abs(when-new Date(prior.createdAt))<300000;
       el.classList.toggle('mail-continuation',quick && !stamp);
-      const receipt=item.sender!==mine?'':item.readAt?(owner?' · Lynn 已读':' · 已读'):owner?' · 等待查看':'';
-      const line=time.format(when)+receipt;
-      if (el.lastElementChild.textContent!==line) el.lastElementChild.textContent=line;
       parts.push(el);priorDay=group;prior=item;
     }
     if (!batch.length) parts.push(part('div',owner?'owner-chat-empty':'message-empty','信箱还是空的。写下第一句吧。'));
+    lastLit=lit;
+    if (append) list.append(...parts);
+    else reconcile(parts);
+    // The first batch makes the history toolbar visible, reducing the list height.
+    labelBar();
+    if (list.clientHeight) {
+      if (tail) list.scrollTop=list.scrollHeight;
+      else if (!append) list.scrollTop=oldTop;
+    }
+    picker?.sync();
+    finder.scan();
+  }
+
+  function reconcile(parts) {
     // Keep old bubbles in the DOM. In particular, a receipt should not
     // interrupt text selection, keyboard navigation or a focused photo link.
     const keep=new Set(parts);
     for (let child=list.firstElementChild;child;) {
       const next=child.nextElementSibling;
-      if (!keep.has(child)) child.remove();
+      if (!keep.has(child)) {
+        if (child.contains(document.activeElement)) list.focus({preventScroll:true});
+        child.remove();
+      }
       child=next;
     }
+    // Batch adjacent insertions without disconnecting the bubbles being read.
+    const insert=document.createDocumentFragment();
     let anchor=list.firstElementChild;
     for (const child of parts) {
-      if (child===anchor) anchor=anchor.nextElementSibling;
-      else list.insertBefore(child,anchor);
+      if (child===anchor) {
+        if (insert.firstChild) list.insertBefore(insert,anchor);
+        anchor=anchor.nextElementSibling;
+      } else insert.append(child);
     }
-    if (list.clientHeight) {
-      if (tail) list.scrollTop=list.scrollHeight;
-      else list.scrollTop=oldHeight?oldTop:0;
-    }
-    picker?.sync();
-    finder.scan();
-    labelBar();
+    if (insert.firstChild) list.append(insert);
   }
 
   async function previous(id) {
@@ -466,8 +502,9 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
     try {
       const page=await earlier(id);
       if (current!==sequence) return;
-      const target=nodes.get(id);
-      // Anchor by ID, not a guessed bubble height. New arrivals can overlap this request.
+      // Joining a previous page may hide the first sender label. Anchor a search
+      // to the text itself, not the changing top of the bubble.
+      const node=nodes.get(id), target=finder.filtering ? node?.querySelector('p') : node;
       const offset=target?.getBoundingClientRect().top-list.getBoundingClientRect().top;
       const atStart=offset>=-60 && offset<=list.clientHeight;
       merge(page,id);
@@ -475,10 +512,11 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
       // always wins over a slower history request.
       if (position!==jumpVersion) {paint();return;}
       tail=false;paint();
-      if(finder.filtering)return page.messages||[];
-      if (target?.isConnected && list.clientHeight) {
+      // Prepending a page with no search hit must not move the reader.
+      // A newly selected match, like any newer explicit jump, takes priority.
+      if (position===jumpVersion && target?.isConnected && list.clientHeight) {
         const now=target.getBoundingClientRect().top-list.getBoundingClientRect().top;
-        list.scrollTop+=now-(atStart?offset:list.clientHeight*.62);
+        list.scrollTop+=now-(finder.filtering || atStart ? offset : list.clientHeight*.62);
       }
       return page.messages||[];
     } catch (_) {
@@ -595,7 +633,7 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
     }
     compose?.sync();
     paint();
-    const empty=list.querySelector('.owner-chat-empty,.message-empty');
+    const empty=!rows.size && list.querySelector('.owner-chat-empty,.message-empty');
     if (empty) empty.textContent=loading?'正在打开信箱…':'信箱还是空的。写下第一句吧。';
   }
 
@@ -608,7 +646,7 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
       bar.remove();list.onscroll=list.onclick=null;list.replaceChildren();
     }
     box=list=bar=null;nodes.clear();
-    dirty=tail=true;unseen=pending=0;failure=false;
+    additions=null;lastLit={};tail=true;unseen=pending=0;failure=false;
   }
   function reset() {
     detach();rows.clear();boundaries.clear();latest=[];cursor=photos=0;

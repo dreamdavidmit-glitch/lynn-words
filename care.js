@@ -200,6 +200,18 @@
   app.addEventListener('focusin', revealEntryField);
   window.visualViewport?.addEventListener('resize', revealEntryField);
 
+  function setText(node, text) {
+    if (node.textContent !== text) node.textContent = text;
+  }
+
+  function updateGoalPreview(form) {
+    const {count, scope} = form.elements;
+    const left = count.valueAsNumber - Number(form.dataset.done);
+    setText(form.querySelector('output'), scope.value === '恢复智能推荐' ? '取消固定目标，以后按学习情况推荐'
+      : !count.validity.valid ? '请填写 5 到 200 之间的整数'
+      : '按 '+count.value+' 个算，'+(left > 0 ? '今天还剩 '+left+' 个' : '今天已达标，已学进度保留'));
+  }
+
   function mountWordGoal(target,done) {
     let form=app.querySelector('.care-word-goal');
     if(!form){
@@ -226,16 +238,16 @@
       });};
       form.after(reports);
       const count=form.elements.count,scope=form.elements.scope,info=form.querySelector('small'),submit=form.querySelector('[type=submit]');
-      const restore=form.querySelector('[data-restore]'),preview=form.querySelector('output');
+      const restore=form.querySelector('[data-restore]');
       function edit(){
         form.dataset.edited='1';submit.disabled=false;
         const auto=scope.value==='恢复智能推荐';
         count.disabled=auto;
         form.querySelector('.goal-steps').hidden=auto;
         for(const button of form.querySelectorAll('[data-delta]'))button.disabled=auto;
-        preview.textContent=auto?'取消固定目标，以后按学习情况推荐':count.validity.valid
-          ? scope.value+'共 '+count.value+' 个 · '+(count.valueAsNumber>Number(form.dataset.done)?'今天还剩 '+(count.valueAsNumber-Number(form.dataset.done))+' 个':'今天已达标，已学进度保留')
-          : '请填写 5 到 200 之间的整数';
+        // Only a successful overview refresh can advance the draft to a new day.
+        form.dataset.date=beijingDay(lastLoadedAt);
+        updateGoalPreview(form);
         info.textContent='通过留言发送给 Lynn，连网后自动更新。';
       }
       form.oninput=edit;scope.onchange=edit;
@@ -249,8 +261,15 @@
       form.onsubmit=async e=>{
         e.preventDefault();
         if(submit.disabled||!token()||!form.reportValidity())return;
-        const date=new Date(Date.now()+28800000).toISOString().slice(0,10);
-        if(form.dataset.date!==date){info.textContent='已跨日，请刷新后重新确认目标。';return;}
+        const date=today();
+        if (form.dataset.date !== date) {
+          if (beijingDay(lastLoadedAt) !== date) info.textContent='已跨日，请先刷新面板，再核对目标。';
+          else {
+            form.dataset.date = date;
+            info.textContent='已跨日，草稿已保留。核对后再点一次发送。';
+          }
+          return;
+        }
         const auto=scope.value==='恢复智能推荐';
         const text='【小词窝·新词目标】'+date+' '+scope.value+(auto?'':' '+Number(count.value)+' 个');
         const previous=form.dataset.target;
@@ -274,7 +293,7 @@
       };
     }
     form.dataset.target=String(target);form.dataset.done=String(done);
-    const currentDay=new Date(Date.now()+28800000).toISOString().slice(0,10);
+    const currentDay=beijingDay(lastLoadedAt);
     if(form.dataset.date&&form.dataset.date!==currentDay&&!form.dataset.edited){
       form.querySelector('[type=submit]').disabled=false;
       form.dataset.pending='';form.elements.scope.value='仅今天';form.elements.count.disabled=false;
@@ -291,12 +310,44 @@
     }
     if(!form.dataset.edited&&!form.dataset.pending&&document.activeElement!==form.elements.count){
       form.elements.count.value=target;
-      form.dataset.date=new Date(Date.now()+28800000).toISOString().slice(0,10);
+      form.dataset.date=currentDay;
     }
-    form.querySelector('[data-summary]').textContent='今天已学 '+done+' / '+target+' 个 · '+(done>=target?'已达标':'还剩 '+(target-done)+' 个');
+    if (form.dataset.edited || form.dataset.pending) updateGoalPreview(form);
+    else setText(form.querySelector('output'), '');
+    setText(form.querySelector('[data-summary]'), '今天已学 '+done+' / '+target+' 个 · '+(done>=target?'已达标':'还剩 '+(target-done)+' 个'));
   }
 
+  // Compare the actual rendered content, not just revision: time and presence change too.
+  const renderedPage = new WeakMap();
+  // The overview fetch can start before the other deferred panels are ready.
+  // Don't miss their first render event, or mount on top of unfinished styles.
+  const panels = [...document.querySelectorAll('link[data-panel]')];
+  let panelsReady = false;
+  function mountPanels() {
+    if (panelsReady) return;
+    panelsReady = true;
+    if (token()) renderDashboard();
+  }
+  function activatePanels() {
+    // WebKit can request a sheet again as its media starts matching.
+    // Wait for those styles, not decorative images. Load covers a failed sheet.
+    const check = () => {
+      if (panels.every(link => link.sheet)) mountPanels();
+    };
+    for (const link of panels) {
+      link.media = 'all';
+      link.addEventListener('load', check, {once:true});
+    }
+    if (document.readyState === 'complete') mountPanels();
+    else {
+      window.addEventListener('load', mountPanels, {once:true});
+      requestAnimationFrame(check);
+    }
+  }
+  if (document.readyState === 'complete') activatePanels();
+  else document.addEventListener('DOMContentLoaded', activatePanels, {once:true});
   function renderDashboard() {
+    if (!panelsReady) return;
     if (!overview) {
       const leavingLogin = !!app.querySelector('.login-wrap');
       app.innerHTML = `<section class="loading-card"><span class="pulse">●</span><p>${error ? escape(error) : '小紫怪正在翻找学习脚印…'}</p>${error ? '<button class="secondary" data-action="refresh">再试一次</button>' : ''}</section>`;
@@ -321,50 +372,75 @@
     const warmLine = weekDays >= 5 ? '她这周来得很稳定。不是每一天都要很用力，愿意一次次回来就已经很好。' : weekDays >= 2 ? '这一周已经留下了好几枚脚印，每一次打开小词窝都算数。' : '这一周还很轻，小紫怪会在这里安静等她，不催促。';
 
     const pageHTML = `<div class="care-page" data-view="overview"><header class="care-header"><a class="brand" href="care.html"><span class="brand-mark">L</span><span><strong>Lynn的小词窝</strong><small>CARE · 关心面板</small></span></a><div class="header-actions"><button type="button" class="universe-room" data-universe="care" aria-label="小小宇宙" title="小小宇宙">✧ 小小宇宙</button><a class="text-button care-room-link" href="david-room.html${window.LynnFestivals?.previewQuery?.() || ''}" aria-label="3D 房间" title="3D 房间">3D 房间</a><span class="cloud-note">云端版本 ${overview.revision}</span><button class="round-button" data-action="refresh" aria-label="刷新数据" title="刷新数据" aria-disabled="${busy}">↻</button><button class="text-button" data-action="logout" aria-label="退出" title="退出">退出</button></div></header>${careNavigation()}${error ? `<div class="error page-error" role="alert">${escape(error)}</div>` : ''}<main class="care-content"><section class="presence-card ${presence.kind}"><div class="presence-copy"><span class="presence-kicker"><i></i>${presence.eyebrow}</span><h1>${presence.title}</h1><p>${presence.note}</p><div class="presence-actions"><span class="last-seen" title="北京时间">${presence.time}</span><button type="button" class="presence-write" data-care-letter>给 Lynn 留言<span aria-hidden="true">→</span></button></div></div><span class="speech" hidden>${presence.kind === 'online' ? '嘘，她正在认真。' : presence.kind === 'away' ? '刚刚还在这里。' : '等她下次回来。'}</span><div class="today-ring"><svg viewBox="0 0 140 140" role="img" aria-label="今日新词目标完成 ${todayProgress}%"><defs><linearGradient id="ring-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#76549d"/><stop offset=".58" stop-color="#a77aca"/><stop offset="1" stop-color="#e78bab"/></linearGradient></defs><circle class="ring-track" cx="70" cy="70" r="56" pathLength="100"/><circle class="ring-progress" cx="70" cy="70" r="56" pathLength="100" style="--offset:${100 - todayProgress}"/></svg><div class="ring-copy"><small>今日新词</small><strong>${todayData.newWords}<span> / ${todayTarget}</span></strong><em>${todayProgress}%</em></div><span class="ring-note">做到这里就可以休息</span></div></section><div class="care-portals"><world-portals destination="care"><span class="presence-friend" aria-hidden="true"><img src="mascot-room-3d-v1.webp" alt="抱着单词本的小紫怪"></span></world-portals></div><section class="today-strip"><article><span>今天学习</span><strong>${todayData.activeMinutes}<small>分钟</small></strong><em>${todayData.studied ? '认真出现过就算数' : '今天还没有新记录'}</em></article><article><span>完成练习</span><strong>${todayData.attempts}<small>次</small></strong><em>正确率 ${percent(todayData.correct, todayData.attempts)}</em></article><article><span>真正记住</span><strong>${todayData.remembered}<small>个</small></strong><em>经过复习验证的词</em></article><article><span>本周出现</span><strong>${weekDays}<small>天</small></strong><em>没有排名，只有脚印</em></article></section><div class="dashboard-grid"><section class="paper-panel week-panel"><div class="panel-heading"><div><span>THIS WEEK</span><h2>这一周的节奏</h2></div><strong>${weekMinutes}<small> 分钟</small></strong></div><div class="week-chart">${week.map(item => { const score = item.attempts + item.newWords * 2 + item.activeMinutes / 2; const height = Math.max(item.studied ? 10 : 3, Math.round(score / maxScore * 100)); return `<article class="day-column ${item.date === key ? 'today' : ''} ${item.studied ? 'studied' : 'rest'}"><div class="day-bar"><i style="height:${height}%"></i>${item.studied ? '<b>✦</b>' : ''}</div><strong>${new Date(`${item.date}T12:00:00`).toLocaleDateString('zh-CN', {weekday:'short'})}</strong><small>${item.attempts ? `${item.attempts}题` : '休息'}</small></article>`; }).join('')}</div><p class="warm-line">${warmLine}</p></section><section class="paper-panel book-panel"><span class="panel-label">CURRENT BOOK</span><h2>${activeDeck ? escape(activeDeck.title) : '还没有词本'}</h2>${activeDeck ? `<div class="book-progress"><div><i style="width:${activeDeck.words ? Math.min(100, activeDeck.seen / activeDeck.words * 100) : 0}%"></i></div><span>${activeDeck.seen} / ${activeDeck.words}</span></div><div class="book-numbers"><p><strong>${overview.totals.seen}</strong><span>见过的词</span></p><p><strong>${overview.totals.remembered}</strong><span>真正记住</span></p></div>` : '<p class="empty-copy">云端还没有词本记录。</p>'}<div class="week-note"><strong>本周小结</strong><p>新认识 ${weekNew} 个词，完成 ${weekAttempts} 次练习，记住 ${weekRemembered} 个。</p></div></section><section class="paper-panel footprints-panel"><div class="panel-heading"><div><span>LITTLE FOOTPRINTS</span><h2>最近七天的脚印</h2></div><small>空白不是失败，只是休息。</small></div><div class="footprint-list">${[...week].reverse().map(item => `<article><time><strong>${formatDate(item.date)}</strong><small>${item.date}</small></time><div class="footprint-line"><i class="${item.studied ? 'active' : ''}"></i><span></span></div><div class="footprint-detail">${item.studied ? `<strong>${item.activeMinutes} 分钟</strong><span>${item.attempts} 次练习 · ${item.newWords} 个新词${item.rescueDone ? ` · 急救 ${item.rescueDone} 个` : ''}</span>` : '<strong>好好休息</strong><span>这一天安静留白</span>'}</div></article>`).join('')}</div></section></div><footer><span>💜</span><p>这里只收好学习时间和数量，不记录位置、设备，也不展示具体答案。</p><small>最后刷新 ${friendlyTime(overview.updatedAt) || '暂无时间记录'}</small></footer></main></div>`;
-    if (app.querySelector('.care-page')) {
-      // Editors are siblings of these sections. Keep their live DOM and IME selection.
+    const separate = !!(overview.studyTracks?.cet4 && overview.studyTracks?.listening);
+    let page = app.querySelector('.care-page');
+    let rings = page?.querySelector('.dual-study-rings');
+    if (!page) {
+      app.innerHTML = pageHTML;
+      page = app.querySelector('.care-page');
+    } else if (renderedPage.get(page) !== pageHTML || separate !== !!rings) {
       const next = document.createElement('template');
       next.innerHTML = pageHTML;
-      // The greeting can change at midnight or on a silent refresh. Keep an
-      // unchanged, focused write action, never take focus from a live draft.
-      const write = app.querySelector('.presence-write:focus');
-      const fresh = next.content.querySelector('.presence-write');
-      if (write && fresh?.isEqualNode(write)) fresh.replaceWith(write);
-      // Keep the header, including keyboard focus, across refreshes.
-      const header = app.querySelector('.care-header');
-      header.querySelector('.cloud-note').textContent = next.content.querySelector('.cloud-note').textContent;
-      header.querySelector('[data-action="refresh"]').setAttribute('aria-disabled', String(busy));
-      for (const selector of ['.presence-card','.today-strip','.dashboard-grid','.care-content > footer']) {
-        app.querySelector(selector).replaceWith(next.content.querySelector(selector));
+      const fresh = selector => next.content.querySelector(selector);
+      for (const selector of ['.cloud-note','.care-content > footer small','.presence-card .last-seen']) {
+        setText(page.querySelector(selector), fresh(selector).textContent);
       }
-      if (write?.isConnected && document.activeElement===document.body && !document.hidden)
-        write.focus({preventScroll:true});
-      app.querySelector('.page-error')?.remove();
-      const notice = next.content.querySelector('.page-error');
-      if (notice) app.querySelector('.care-header').after(notice);
-    } else app.innerHTML = pageHTML;
+
+      // Leave the write action, live drafts and unchanged selections in place.
+      const card = page.querySelector('.presence-card');
+      const classes = fresh('.presence-card').className + (separate ? ' presence-separated-rings' : '');
+      if (card.className !== classes) card.className = classes;
+      if (!separate && !card.querySelector('.today-ring')) card.append(fresh('.today-ring'));
+      // The summary, seven chart columns and seven footprints have fixed slots.
+      for (const selector of ['.presence-kicker','.presence-copy h1','.presence-copy p',
+        '.presence-card .speech','.today-ring','.today-strip > article','.week-panel .panel-heading > strong',
+        '.week-chart > article','.week-panel .warm-line','.book-panel','.footprint-list > article']) {
+        const replacements = next.content.querySelectorAll(selector);
+        page.querySelectorAll(selector).forEach((current, index) => {
+          const replacement = replacements[index];
+          if (replacement && !current.isEqualNode(replacement)) current.replaceWith(replacement);
+        });
+      }
+      const notice = fresh('.page-error'), previous = page.querySelector('.page-error');
+      if (!notice) previous?.remove();
+      else if (!previous) page.querySelector('.care-header').after(notice);
+      else setText(previous, notice.textContent);
+    }
+    renderedPage.set(page, pageHTML);
+    page.querySelector('.care-header [data-action="refresh"]').setAttribute('aria-disabled', String(busy));
     decorateCare();
-    app.querySelector('.dual-study-rings')?.remove();
-    if (overview.studyTracks?.cet4 && overview.studyTracks?.listening) {
-      const presenceCard=app.querySelector('.presence-card');
-      presenceCard.querySelector('.today-ring')?.remove();
-      presenceCard.classList.add('presence-separated-rings');
-      const section=document.createElement('section');
-      section.className='dual-study-rings';
-      section.setAttribute('aria-label','Lynn 的学习进度');
+
+    // Listening can change without a new overview revision. Update each meter independently.
+    if (!separate) rings?.remove();
+    else {
+      if (!rings) {
+        const presenceCard = page.querySelector('.presence-card');
+        presenceCard.querySelector('.today-ring')?.remove();
+        presenceCard.classList.add('presence-separated-rings');
+        rings = document.createElement('section');
+        rings.className = 'dual-study-rings';
+        rings.setAttribute('aria-label','Lynn 的学习进度');
+        presenceCard.after(rings);
+      }
       for (const [key,name] of [['listening','听力'],['cet4','四级单词']]) {
         const tracked=overview.studyTracks[key];
         const done=Math.max(0,Math.trunc(Number(tracked.done)||0)),total=Math.max(0,Math.trunc(Number(tracked.total)||0));
         const percent=total?Math.min(100,Math.round(done*100/total)):0;
-        const article=document.createElement('article');
-        article.className='port-ring';
-        article.dataset.track=key;
-        article.innerHTML='<span class="track-meter" aria-hidden="true"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17"/><circle cx="22" cy="22" r="17" pathLength="100" stroke-dasharray="'+percent+' 100"/></svg><span>'+(total?percent+'%':'—')+'</span></span><div><h3></h3><b>'+done+' / '+total+'</b><small></small></div>';
-        article.querySelector('h3').textContent=name;
-        article.querySelector('small').textContent=tracked.label||'学习进度';
-        section.append(article);
+        let article = rings.querySelector('[data-track="'+key+'"]');
+        if (!article) {
+          article=document.createElement('article');
+          article.className='port-ring';
+          article.dataset.track=key;
+          article.innerHTML='<span class="track-meter" aria-hidden="true"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17"/><circle cx="22" cy="22" r="17" pathLength="100"/></svg><span></span></span><div><h3></h3><b></b><small></small></div>';
+          article.querySelector('h3').textContent=name;
+          rings.append(article);
+        }
+        const arc = article.querySelector('circle:last-child');
+        if (arc.getAttribute('stroke-dasharray') !== percent+' 100') arc.setAttribute('stroke-dasharray',percent+' 100');
+        setText(article.querySelector('.track-meter span'), total?percent+'%':'—');
+        setText(article.querySelector('b'), done+' / '+total);
+        setText(article.querySelector('small'), tracked.label||'学习进度');
       }
-      presenceCard.after(section);
     }
     const track=overview.studyTracks?.cet4;
     mountWordGoal(track?.total||todayTarget,track?.done??todayData.newWords);
@@ -467,6 +543,7 @@
     button.firstChild.nodeValue = '正在验证…';
     try {
       await login(field.value);
+      if (!panelsReady) button.firstChild.nodeValue = '正在打开面板…';
       field.value = '';
       overview = null;
       await load();
