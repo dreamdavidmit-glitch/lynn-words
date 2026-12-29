@@ -1,4 +1,4 @@
-import {tokenize} from './check.js?v=math69';
+import {tokenize} from './check.js?v=math71';
 // Presentation only: preserve operation order. Never evaluate user input.
 const ns='http://www.w3.org/1998/Math/MathML';
 function m(tag,...children){

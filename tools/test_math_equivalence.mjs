@@ -150,3 +150,78 @@ cases('Real log identities and principal inverses keep their scope',[
   ['ic',['ln|tan(x/2)|+C'],['ln(tan(x/2))+C','ln|tan(x/2+π/4)|+C','ln|csc x−cot y|+C']],
   ['is',['ln|tan(π/4+x/2)|+C'],['ln|tan(x/2)|+C','ln(tan(x/2+π/4))+C','ln|tan(x/2-π/4)|+C','ln|sec x+tan y|+C']]
 ]);
+
+cases('Principal inverses respect reflection, coefficients and domain holes',[
+  ['iasin',['-asin(-x)+C','C+acos(-x)','-sin⁻¹(-x)+C','π/2+acos(-x)+C'],
+    ['asin(-x)+C','-acos(-x)+C','-sin(-x)⁻¹+C','-asin(-x)','acos(-x)-C','asin(1/(1/x))+C']],
+  ['iacos',['asin(-x)+C','C-acos(-x)','π/2+asin(-x)+C'],['acos(-x)+C','-asin(-x)+C']],
+  ['iroot',['acos(-x/a)+C','-asin(x/(-a))+C'],['-acos(-x/a)+C','asin(1/(a/x))+C']],
+  ['inu',['atan(-x/a)/(-a)+C','C-atan(-x/a)/a'],['atan(-x/a)/a+C','atan(1/(a/x))/a+C']],
+  ['bc-itan',['-tan^{-1}(-x)+C'],['atan(-x)+C','-tan(-x)^(-1)+C','-atan(-x)+2C']],
+  ['i-arcsin',['-x*(acos(x)-π/2)+√(1-x²)+C','C+√(1-x²)+x*(acos(-x)-π/2)'],
+    ['x*acos(-x)+√(1-x²)+C','x*(acos(x)-π/2)+√(1-x²)+C','x*(C-acos(x))+√(1-x²)+C']],
+  ['sin',['cos(-x)'],['-cos(-x)']],['cos',['sin(-x)'],['-sin(-x)']],
+  ['sec',['-tan(-x)*sec(-x)'],['tan(-x)*sec(-x)']],
+  ['csc',['-cot(-x)csc(-x)'],['cot(-x)csc(-x)']],
+  ['is',['ln|tan(x)+sec(-x)|+C'],['ln|tan(-x)+sec(x)|+C']],
+  ['ic',['ln|tan(-x/2)|+C'],['ln|csc x-cot(-x)|+C']]
+]);
+
+cases('Real absolute values, not signed square roots or cancellation',[
+  ['bc-speed',['|-5|','abs(-10/2)','||−5||','|v(t)|=5'],['-5','-|-5|','v(t)=5','|5x|']],
+  ['bc-iabs',['ln||x||+C','ln(√(x²))+C','ln|x²|/2+C','ln(|x|²)/2+C'],
+    ['ln(-x)+C','ln|x²|+C','ln(√x)+C','ln(√(-x²))+C','ln|x|+C+0/x']],
+  ['bc-sepint',['ln(abs(-abs(y)))+C','ln((y²)^(1/2))+C'],['ln(y)+C','|ln y|+C']],
+  ['bc-flat',[],['√(x²)','|x|','(x*x)^(1/2)','1/(1/x)']],
+  ['bc-implicit',['-x/y'],['-1/(y/x)']],
+  ['atan',['1/(1+|x|²)'],['1/(1+|x|)','1/(1+(1/(1/x))²)']]
+]);
+
+cases('Match only the displayed quantity and its approximation sign',[
+  ['bc-step',['Δy≈f(x,y)h','Δy=h*f(x,y)'],['Δx≈h*f(x,y)','Δy≈h*f(y,x)','Δy≈h*f(x,y)=1']],
+  ['bc-width',['Δx=(b-a)/n'],['Δy=(b-a)/n','Δx≈(b-a)/n','Δx=(a-b)/n']],
+  ['bc-rateavg',['Δy/Δx=(f(a)-f(b))/(a-b)'],['Δx/Δy=(f(a)-f(b))/(a-b)']],
+  ['bc-rate',['max P′=32'],['P′=32']],['bc-e1',['y(0.5)≈3/2'],['y(0 .5)=1.5','y(1)≈1.5']],
+  ['bc-e2',['y[1]≈5/2'],['y(1]=5/2','y[1)=5/2']],
+  ['bc-approx',['f(2.1)≈53/10'],['f(2. 1)=5.3','f(2.1)≈5.31']],
+  ['bc-partial',['½','1×½','1*\\frac{1}{2}'],['1\\,½','１\\;½','1 \\frac{1}{2}','1\\tfrac{1}{2}']]
+]);
+
+test('The visible sign and the accepted prefix agree on every card',()=>{
+  for(const c of deck.values())assert.equal(matches(c,'≈'+c.answer),problem(c).sign==='≈',c.id);
+  assert.match(problem(deck.get('rt')).title,/sin x ≠ 0.*cos x ≠ 0/);
+  assert.match(problem(deck.get('inv')).title,/f′ ≠ 0/);
+  assert.match(problem(byParts).title,/\|x\| < 1/);
+});
+
+cases('Equivalent squares and half angles keep the sign and the original poles',[
+  ['is',['ln((sec x+tan x)²)/2+C','-ln|tan(π/4-x/2)|+C','-ln((tan x-sec x)²)/2+C'],
+    ['ln|tan(π/4-x/2)|+C','-ln|tan(π/4+x/2)|+C','ln((sec x-tan x)²)/2+C','-ln(tan(π/4-x/2))+C']],
+  ['ic',['ln((cot x-csc x)²)/2+C','-ln|cot(-x/2)|+C','-ln((csc x+cot x)²)/2+C'],
+    ['ln|cot(x/2)|+C','ln((csc x+cot x)²)/2+C','-ln|cot(x/2+π/4)|+C','-ln(cot(x/2))+C']],
+  ['atan',['1/(1+abs(x)*abs(-x))'],['1/(1-|x|*|x|)','1/(1+abs(x)*x)','1/(1+abs(x)*abs(y))']],
+  ['bc-iabs',['ln(abs(x)*abs(-x))/2+C'],['ln(-abs(x)*abs(x))/2+C','ln(x*abs(x))/2+C']]
+]);
+
+cases('Exact arithmetic, real scalar roots and non-square neighbours',[
+  ['bc-speed',['√25','√(3²+4²)','sqrt(100/4)','√(25.0000)','|v(t)|=sqrt(0.25)*10'],
+    ['√24','√(25.0000000000000000001)','√(-25)','-√25','5x/x','5+(1/0)','5.00000000000000001']],
+  ['bc-partial',['√(1/4)','0.1+0.4','(1/3)+(1/6)'],['√(1/2)','1/(2-2)','1 ½','0.499999999999999999999']],
+  ['bc-e1',['y(0.5)≈1+0.5','1+1/2'],['1/1+2','1.50000000000000001']],
+  ['bc-rate',['2^5','2⁵'],['5²','-2^5','√(-1024)']]
+]);
+cases('Scaled complements are exact without dropping a coefficient or changing the root',[
+  ['i-arcsin',['πx/2-x arccos(x)+√(1-x²)+C','C+sqrt(1-x^2)-acos(x)*x+x*pi/2',
+    'x*acos(-x)-π*x/2+√(1-x²)+C','C+√(1-x²)-(x acos(x)-xπ/2)'],
+    ['π/2-x arccos(x)+√(1-x²)+C','πx/2-x arccos(x)-√(1-x²)+C',
+    'πx/2-y arccos(x)+√(1-x²)+C','πx/2+x arccos(x)+√(1-x²)+C',
+    'πx/2-x arccos(x)+√(1-x²)','πx/2-x arccos(x)+√(1-x²)+x+C',
+    'πx/2-x arccos(x)+√(1-x²)+1/x+C','πx/2-x arccos(y)+√(1-x²)+C']]
+]);
+cases('A reciprocal logarithm needs the right sign, modulus, variable and domain',[
+  ['bc-iabs',['-ln|1/x|+C','C-ln(abs(-1/x))','-ln(1/|x|)+C'],
+    ['ln|1/x|+C','-ln(1/x)+C','-ln|1/y|+C','-ln|1/(x+1)|+C','-ln|1/x|','-ln|1/(x/(1/y))|+C']],
+  ['bc-sepint',['-ln|1/y|+C'],['ln|1/y|+C','-ln|1/x|+C']],
+  ['bc-implicit',['-x/y'],['-1/(y/x)']],
+  ['bc-flat',['x'],['1/(1/x)']]
+]);

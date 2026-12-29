@@ -1,6 +1,6 @@
 // The left side of the page is a problem, not a transcript of its pronunciation.
 // These are display instructions only; grading and saved card IDs stay separate.
-import {m,op,row,expression as expr,typeset} from './notation.js?v=math69';
+import {m,op,row,expression as expr,typeset} from './notation.js?v=math71';
 import {question} from './coach.js?v=math69';
 
 // An untracked application of the integration-by-parts card. It has no server ID.
@@ -10,6 +10,8 @@ export const byParts={
   voice:'Find the indefinite integral of arcsin(x).',
   cue:'令 u = arcsin(x)，dv = dx。分部积分后，第二项的两个负号相抵，所以根号前是加号。'
 };
+// These are function values, not a variable times a parenthesized factor.
+const at=(name,x)=>row(m('mi',name),op('⁡'),expr('('+x+')'));
 const d=()=>m('mi','d');
 const differential=v=>row(d(),m('mi',v));
 const derivative=x=>row(m('mfrac',d(),differential('x')),op('['),x,op(']'));
@@ -22,7 +24,7 @@ function integral(f,v='x',lo,hi){
 }
 function limit(v,to,f){
   const approach=row(expr(v),op('→'),to==='∞'?row(op('+'),m('mi','∞')):expr(to));
-  return row(m('munder',m('mi','lim'),approach),expr(f));
+  return row(m('munder',m('mi','lim'),approach),typeof f==='function'?f():expr(f));
 }
 // Keep the signs visible: ∫ v du is already negative.
 export function partsWork(){
@@ -36,11 +38,12 @@ const limits={
   elim:['x','∞','(1+1/x)ˣ'],llim:['t','0','ln(1+t)/t'],
   'bc-cont':['x','a','f(x)'],'bc-hole':['x','2','(x²−4)/(x−2)'],
   'bc-squeeze':['x','0','f(x)'],'bc-hop':['x','0','(e^(2x)−1)/x'],
-  'bc-capacity':['t','∞','P(t)']
+  'bc-capacity':['t','∞',()=>at('P','t')]
 };
 const conditions={
   constant:'C is constant',expa:'a > 0',log:'x > 0, b > 0, b ≠ 1',ln:'x > 0',natural:'x > 0',
   asin:'|x| < 1',acos:'|x| < 1',iasin:'|x| < 1',iacos:'|x| < 1','bc-sepint':'y ≠ 0',
+  inv:'f′ ≠ 0 at the preimage',rt:'sin x ≠ 0, cos x ≠ 0','i-arcsin':'|x| < 1',
   'bc-quot':'v ≠ 0','bc-logcos':'cos x > 0','bc-power':'n ≠ −1',
   'bc-iabs':'x ≠ 0',ia:'a > 0, a ≠ 1',inu:'a > 0',iroot:'a > 0, |x| < a',powerlim:'n > 0',
   'bc-cont':'f is continuous at a','bc-squeeze':'−x² ≤ f(x) ≤ x²',
@@ -55,7 +58,7 @@ const identities={
 // actual quantity to find; no misleading "=" after a yes/no or theorem question.
 const applied={
   inv:['Differentiate the inverse function.',()=>row(m('msup',expr('(f⁻¹)'),op('′')),expr('(x)'))],
-  linear:['Linearize f at x = a.','L(x)'],
+  linear:['Linearize f at x = a.',()=>at('L','x')],
   natural:['Write as a natural logarithm.',()=>log('e','x')],
   diff:['Write the difference quotient in h.',()=>row(expr('f′(x)'),op('='),limit('h','0','□')),'→'],
   'bc-def':['Write the difference quotient in x and a.',()=>row(expr('f′(a)'),op('='),limit('x','a','□')),'→'],
@@ -72,13 +75,13 @@ const applied={
   'bc-slope':['For y′ = x − y, find the slope at (2, 3).','y′'],
   'bc-flat':['Where does y′ = x − y give a horizontal segment?','y'],
   'bc-sep':['Separate y′ = 2xy for y ≠ 0. Fill in the box.',()=>row(m('mfrac',differential('y'),expr('y')),op('='),expr('□'),differential('x')),'→'],
-  'bc-ivp':['Solve y′ = 2xy with y(0) = 3.','y(x)'],
+  'bc-ivp':['Solve y′ = 2xy with y(0) = 3.',()=>at('y','x')],
   'bc-check':['For y = x² + C and y(2) = 7, find C.','C'],
   'bc-step':['Euler’s method: y′ = f(x, y), step size h.',()=>row(m('mi','Δ'),expr('y')),'≈'],
-  'bc-e1':['Euler’s method: y′ = x + y, y(0) = 1, h = 0.5.','y(0.5)','≈'],
-  'bc-e2':['Euler’s method: y′ = x + y, y(0.5) = 1.5, h = 0.5.','y(1)','≈'],
-  'bc-back':['Take one step to the left from (2, 5) with slope 3.','y(1.8)','≈'],
-  'bc-growth':['Solve dy/dt = ky with y(0) = A.','y(t)'],
+  'bc-e1':['Euler’s method: y′ = x + y, y(0) = 1, h = 0.5.',()=>at('y','0.5'),'≈'],
+  'bc-e2':['Euler’s method: y′ = x + y, y(0.5) = 1.5, h = 0.5.',()=>at('y','1'),'≈'],
+  'bc-back':['Take one step to the left from (2, 5) with slope 3.',()=>at('y','1.8'),'≈'],
+  'bc-growth':['Solve dy/dt = ky with y(0) = A.',()=>at('y','t')],
   'bc-double':['For dy/dt = ky, k > 0 and y(0) > 0, find the doubling time.','T'],
   'bc-logistic':['Fill in the remaining capacity when the limit is M.',()=>row(expr('P′'),op('='),expr('kP(□)')),'→'],
   'bc-peak':['For P′ = kP(M − P), k, M > 0, where is growth fastest?','P'],
@@ -86,7 +89,7 @@ const applied={
   'bc-ivt':['f is continuous on [a, b] and f(a) < 0 < f(b). Which theorem guarantees a zero?'],
   'bc-rateavg':['Find the average rate of change of f on [a, b].',()=>m('mfrac',row(m('mi','Δ'),expr('y')),row(m('mi','Δ'),expr('x')))],
   'bc-implicit':['Differentiate x² + y² = 25 for y ≠ 0.',()=>m('mfrac',differential('y'),differential('x'))],
-  'bc-speed':['Find the speed when v(t) = −5.','|v(t)|'],
+  'bc-speed':['Find the speed when v(t) = −5.',()=>row(op('|'),at('v','t'),op('|'))],
   'bc-faster':['If v < 0 and a < 0, is speed increasing or decreasing?'],
   'bc-approx':['Use the tangent line at x = 2. Given f(2) = 5, f′(2) = 3.','f(2.1)','≈'],
   'bc-mvt':['Apply the Mean Value Theorem on [a, b].','f′(c)'],

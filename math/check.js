@@ -19,11 +19,14 @@ function invalid(){throw new SyntaxError('Incomplete or unsupported formula');}
 export function tokenize(raw,display=false){
   // Preserve token boundaries and delimiter types BEFORE folding display glyphs.
   // In particular, "a sin(x)" is a product, "asin(x)" an inverse function.
-  if(/[\u2080-\u209f]|[\d０-９.．]\s*[¼½¾⅐-⅞]/u.test(raw))invalid();
-  const source=raw.replace(/[¼½¾⅐-⅞]/gu,s=>'('+s+')').replace(/[^\s[\]［］]+/gu,notation)
+  if(/[\u2080-\u209f]/u.test(raw))invalid();
+  const source=raw.replace(/[¼½¾⅐-⅞]/gu,s=>'\\frac{'+s.normalize('NFKC').replace('⁄','}{')+'}')
+    .replace(/[^\s[\]［］]+/gu,notation)
     .replace(/［/g,'[').replace(/］/g,']').replace(/[⁄∕]/g,'/').replace(/∙/g,'*')
     .replace(/[’‘]/g,"'").replace(/\\(?:left|right)(?=\s*[()[\]|])/g,'')
     .replace(/\\[,;! ]/g,' ');
+  // A mixed numeral isn't implicit multiplication. Check after folding TeX spacing.
+  if(/[\d.]\s*\\[dt]?frac\s*\{\s*\d+\s*\}\s*\{\s*\d+\s*\}/i.test(source))invalid();
   const parts=source.match(/\\[a-z]+|arc\s*(?:sin|cos|tan)|a?(?:sin|cos|tan)|sec|csc|cot|sqrt|abs|exp|ln|pi|(?:\d*\.)?\d+|[a-z]'?|\S/giu)||[];
   const tokens=[];
   for(const part of parts){
@@ -70,28 +73,60 @@ function factors(list){
 const key=x=>x.n+'/'+x.d+'['+factors(x.top)+']['+factors(x.bottom)+']';
 const call=(fn,...args)=>atom(fn+'('+args.map(key).join(',')+')',{fn,arg:args[0]});
 const single=x=>unit(x)&&!x.bottom.length&&x.top.length===1?x.top[0]:null;
-const piOver=d=>product(1n,d,[{name:'pi'}]);
+const symbol=(x,name)=>!x.bottom.length&&x.top.length===1&&x.top[0].name===name;
+const plusC=x=>x.n===1n&&x.d===1n&&symbol(x,'c');
+const halfPi=x=>x.d===2n&&(x.n===1n||x.n===-1n)&&symbol(x,'pi');
+const quarterPi=product(1n,4n,[{name:'pi'}]);
 function summands(x){
   const parts=single(x)?.terms;
   return parts?(x.n<0n?parts.map(neg):parts):[x];
 }
 
-// Real principal inverses: π/2 - acos(u) = asin(u) and conversely.
-// C - acos(u) is equivalent to C + asin(u) ONLY as an entire primitive,
-// not under a coefficient, function or power (in particular not x*asin(x)).
+// On the real principal branches, asin and atan are odd; acos is neither.
+function trigCall(fn,x){
+  if(x.n>=0n||fn==='arccos')return call(fn,x);
+  const reflected=call(fn,neg(x));
+  return fn==='cos'||fn==='sec'?reflected:neg(reflected);
+}
+
+// Keep the sign of both π/2 − acos(u) and acos(u) − π/2.
+// Only a whole primitive with +C may discard the π/2 offset.
 function complement(terms,primitive=false){
   if(terms.length!==2)return;
-  const [a,b]=terms[0].n<0n?terms:[terms[1],terms[0]];
-  const f=single(a);
-  if(a.n!==-1n||!(f?.fn==='arccos'||f?.fn==='arcsin'))return;
-  if(key(b)!==key(primitive?atom('c'):piOver(2n)))return;
-  const other=call(f.fn==='arccos'?'arcsin':'arccos',f.arg);
-  return primitive?add([b,other]):other;
+  const i=terms.findIndex(primitive?plusC:halfPi);
+  if(i<0)return;
+  const a=terms[1-i],b=terms[i],f=single(a);
+  if(f?.fn!=='arccos'&&f?.fn!=='arcsin')return;
+  if(primitive?f.fn!=='arccos':a.n!==-b.n)return;
+  const other=trigCall(f.fn==='arccos'?'arcsin':'arccos',f.arg);
+  const signed=a.n<0n?other:neg(other);
+  return primitive?add([b,signed]):signed;
+}
+
+// Recognise u·π/2 − u·acos(t) after a learner distributes u. Only factor a
+// single common symbol; don't expand products, or cancel any denominator.
+function foldArcProduct(terms){
+  const pi=terms.find(t=>t.d===2n&&!t.bottom.length&&t.top.length===2&&t.top.some(f=>f.name==='pi'));
+  if(!pi)return;
+  const common=pi.top.find(f=>/^[a-z]$/.test(f.name));
+  if(!common)return;
+  const mate=terms.find(t=>unit(t)&&t.n===-pi.n&&!t.bottom.length&&t.top.length===2&&
+    t.top.some(f=>f.name===common.name)&&t.top.some(f=>f.fn==='arccos'||f.fn==='arcsin'));
+  if(!mate)return;
+  const rest=t=>product(t.n,t.d,t.top.filter(f=>f.name!==common.name));
+  const folded=complement([rest(pi),rest(mate)]);
+  if(folded){
+    terms.splice(terms.indexOf(pi),1);
+    terms[terms.indexOf(mate)]=product(folded.n,folded.d,[common,...folded.top],folded.bottom);
+  }
 }
 
 function add(items){
   if(items.length===1)return items[0];
+  if(items.every(scalar))return items.reduce((a,b)=>product(a.n*b.d+b.n*a.d,a.d*b.d));
   const terms=items.flatMap(summands);
+  foldArcProduct(terms);
+  if(terms.length===1)return terms[0];
   const arc=complement(terms);
   if(arc)return arc;
   // Choose one orientation for a sum and keep its sign OUTSIDE the factor.
@@ -101,29 +136,66 @@ function add(items){
   return a<=b?atom('sum('+a+')',{terms}):neg(atom('sum('+b+')',{terms:flipped}));
 }
 
-const absolute=x=>call('abs',x.n<0n?neg(x):x);
-function logarithm(x){
-  // ln(u²) = 2 ln|u| for real nonzero u, NOT (ln u)².
-  if(x.n===1n&&x.d===1n&&!x.bottom.length&&x.top.length===2&&x.top[0].name===x.top[1].name){
-    const u=product(1n,1n,[x.top[0]]);
-    return {...call('ln',absolute(u)),n:2n};
+function squareBase(x){
+  if(x.n===1n&&x.d===1n&&!x.bottom.length&&x.top.length===2&&x.top[0].name===x.top[1].name)
+    return product(1n,1n,[x.top[0]]);
+}
+function absolute(x){
+  if(x.n<0n)x=neg(x);
+  return scalar(x)||single(x)?.fn==='abs'||squareBase(x)?x:call('abs',x);
+}
+// Do not approximate a radical: only an exact integer square can collapse.
+function exactRoot(n){
+  if(n<2n)return n;
+  let k=1n<<BigInt(Math.ceil(n.toString(2).length/2));
+  for(let y=(k+n/k)/2n;y<k;y=(k+n/k)/2n)k=y;
+  return k*k===n?k:null;
+}
+function squareRoot(x){
+  if(scalar(x)){
+    if(x.n<0n)invalid();
+    const a=exactRoot(x.n),b=exactRoot(x.d);
+    if(a!==null&&b!==null)return product(a,b);
   }
+  const u=squareBase(x);
+  return u?absolute(u):call('sqrt',x); // √(u²) = |u|, not u
+}
+function logarithm(x,nonzero){
+  // ln(1/|u|) and −ln|u| have the same holes. Never drop the modulus.
+  if(x.n===1n&&x.d===1n&&!x.top.length&&x.bottom.length===1&&x.bottom[0].fn==='abs')
+    return neg(logarithm(product(1n,1n,x.bottom),nonzero));
+  // ln(u²) = 2 ln|u| for real nonzero u, NOT (ln u)².
+  const base=squareBase(x);
+  if(base)x=absolute(base);
   // Half-angle forms only inside ln|...|: the log excludes the extra zeros
-  // of tan(u/2) and tan(u/2+π/4) at poles of the original expressions.
+  // of tan(u/2), cot(u/2) and tan(π/4 ± u/2) at the original poles.
   const arg=single(x);
   if(x.n===1n&&arg?.fn==='abs'){
-    const pair=summands(arg.arg);
+    const u=arg.arg;
+    if(unit(u)&&u.top.length+u.bottom.length===1){
+      const variable=u.top[0]||u.bottom[0];
+      if(/^[a-z]$/.test(variable.name)){
+        nonzero.add(variable.name);
+        if(u.bottom.length){
+          const inverted=call('ln',absolute(product(1n,1n,[variable])));
+          return {...inverted,n:base?-2n:-1n};
+        }
+      }
+    }
+    const pair=summands(u);
     if(pair.length===2){
       const [a,b]=['csc','sec'].includes(single(pair[0])?.fn)?pair:[pair[1],pair[0]];
       const f=single(a),g=single(b);
       if(f?.arg&&g?.arg&&key(f.arg)===key(g.arg)){
         const u=f.arg,half=product(u.n,u.d*2n,u.top,u.bottom);
-        if(f.fn==='csc'&&g.fn==='cot'&&a.n!==b.n)x=absolute(call('tan',half));
-        if(f.fn==='sec'&&g.fn==='tan'&&a.n===b.n)x=absolute(call('tan',add([half,piOver(4n)])));
+        const same=a.n===b.n;
+        if(f.fn==='csc'&&g.fn==='cot')x=absolute(trigCall(same?'cot':'tan',half));
+        if(f.fn==='sec'&&g.fn==='tan')x=absolute(trigCall('tan',add([quarterPi,same?half:neg(half)])));
       }
     }
   }
-  return call('ln',x);
+  const value=call('ln',x);
+  return base?{...value,n:2n}:value;
 }
 
 function canonical(raw,primitive){
@@ -133,8 +205,14 @@ function canonical(raw,primitive){
   function multiply(a,b,divide=false){
     if(divide){
       // Keep even the inner domain restriction of a/(b/c): c must be nonzero.
-      for(const f of b.top)nonzero.add(f.name);
+      for(const f of b.top)nonzero.add(f.fn==='abs'&&single(f.arg)?single(f.arg).name:f.name);
       return product(a.n*b.d,a.d*b.n,a.top.concat(b.bottom),a.bottom.concat(b.top));
+    }
+    // |u|·|u| = u². Use the same bounded rule as powers; never cancel a divisor.
+    const f=a.top[0];
+    if(f?.fn==='abs'&&single(a)===f&&single(b)?.name===f.name){
+      const square=raised(f.arg,product(2n));
+      return a.n===b.n?square:neg(square);
     }
     return product(a.n*b.n,a.d*b.d,a.top.concat(b.top),a.bottom.concat(b.bottom));
   }
@@ -142,7 +220,11 @@ function canonical(raw,primitive){
     if(scalar(p)){
       if(p.n<0n)return multiply(product(1n),raised(x,neg(p)),true);
       if(p.n===1n&&p.d===1n)return x;
-      if(p.n===1n&&p.d===2n)return call('sqrt',x);
+      if(p.n===1n&&p.d===2n)return squareRoot(x);
+      // Bound both the exponent and the resulting work for nested powers.
+      if(scalar(x)&&p.d===1n&&p.n>=2n&&p.n<=10n&&
+          Math.max(x.n.toString(2).length,x.d.toString(2).length)*Number(p.n)<=512)
+        return product(x.n**p.n,x.d**p.n);
       // Only small powers of a single unit factor, never arbitrary expansion.
       if(p.d===1n&&(p.n===2n||p.n===3n)&&unit(x)&&x.top.length+x.bottom.length===1){
         const square=multiply(x,x);
@@ -181,10 +263,11 @@ function canonical(raw,primitive){
       // sin x² means sin(x²); sin² x and sin(x)² square the function.
       const arg=open(peek())||peek()==='|'?group():power();
       if(t==='abs')return absolute(arg);
-      if(t==='ln')return logarithm(arg);
+      if(t==='sqrt')return squareRoot(arg);
+      if(t==='ln')return logarithm(arg,nonzero);
       if(t==='exp')return raised(atom('e'),arg);
-      if(p&&inverse(p)&&/^(sin|cos|tan)$/.test(t))return call('arc'+t,arg);
-      const fn=call(t,arg);
+      if(p&&inverse(p)&&/^(sin|cos|tan)$/.test(t))return trigCall('arc'+t,arg);
+      const fn=trigCall(t,arg);
       return p?raised(fn,p):fn;
     }
     if(!/^(?:[a-zF]'?|pi)$/.test(t))invalid();
@@ -225,8 +308,8 @@ function canonical(raw,primitive){
     // A standalone numeric offset is absorbed only if +C is present.
     // Never remove a coefficient of x, a domain restriction, or a nested term.
     const terms=summands(result);
-    if(terms.some(t=>key(t)===key(atom('c')))){
-      const kept=terms.filter(t=>!scalar(t)&&!(t.top.length===1&&t.top[0].name==='pi'&&!t.bottom.length));
+    if(terms.some(plusC)){
+      const kept=terms.filter(t=>!scalar(t)&&!symbol(t,'pi'));
       shape=complement(kept,true)??add(kept);
     }
   }
@@ -248,12 +331,17 @@ const leftSides={
   'bc-e1':['y(0.5)'],'bc-e2':['y(1)'],'bc-back':['y(1.8)'],'bc-peak':['P'],
   'bc-partial':['A'],'bc-approx':['f(2.1)'],'bc-implicit':['dy/dx',"y'"],
   'bc-mvt':["f'(c)"],'bc-rolle':["f'(c)"],linear:['L(x)'],
-  'bc-double':['T'],'bc-slope':["y'"],
+  'bc-double':['T'],'bc-slope':["y'"],'bc-step':['Δy'],'bc-width':['Δx'],
+  'bc-rateavg':['Δy/Δx'],'bc-rate':["maxP'"],'bc-speed':['|v(t)|'],
   secva:['x'],cscva:['x'],cotzero:['x'],secperiod:['T'],cscperiod:['T'],cotperiod:['T']
 };
+const estimates=new Set(['bc-step','bc-e1','bc-e2','bc-back','bc-approx','bc-trap']);
 export function rightSide(card,input){
-  const parts=input.normalize('NFC').split(/[=＝]/);
+  const parts=input.normalize('NFC').split(/[=＝≈]/);
   if(parts.length===1)return input;
+  if(input.includes('≈')&&!estimates.has(card.id))return null;
+  // Don't repair a split decimal or mismatched brackets while normalizing labels.
+  if(/[\d.]\s+[\d.]|\([^)]*\]|\[[^\]]*\)/.test(parts[0].normalize('NFKC')))return null;
   const label=notation(parts[0]);
   if(parts.length===2&&(!label||leftSides[card.id]?.includes(label)))return parts[1].trim();
   return null;

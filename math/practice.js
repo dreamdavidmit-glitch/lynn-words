@@ -1,10 +1,10 @@
 import {plan,due,when} from './schedule.js';
 import {hint} from './coach.js?v=math69';
-import {byParts,partsWork,problem} from './paper.js?v=math69';
+import {byParts,partsWork,problem} from './paper.js?v=math71';
 import {units} from './ap7.js';
 import {cards,daily,specials} from './daily-formulas.js';
-import {formula,templates} from './notation.js?v=math69';
-import {matches,rightSide,readableFormula} from './check.js?v=math69';
+import {formula,templates} from './notation.js?v=math71';
+import {matches,rightSide,readableFormula} from './check.js?v=math71';
 import {attempt,stamp} from './progress.js';
 import {notebook} from './transfer.js';
 const day=()=>stamp(Date.now());
