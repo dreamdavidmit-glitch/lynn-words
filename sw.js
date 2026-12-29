@@ -3,11 +3,11 @@
 // 词典分片和识别组件体积大、基本不变，用缓存优先。
 // 读音 mp3 不经过这里，交给浏览器自己处理（iPad Safari 播放音频需要分段请求）。
 // 如果以后改了 dictionary/ 或 vendor/ 里的文件，把下面的 VERSION 改一下即可清掉旧缓存。
-const VERSION = 'lynn-orbit-67';
+const VERSION = 'lynn-orbit-68';
 // Static code shared by both home pages. Do not cache any Care response at runtime.
 const SHARED_WISH_SCRIPT = 'care-furniture.js?v=oneMoon1';
 const CORE = [
-  'valley.css?v=polish67','study-desk.css?v=polish67','listening/notebook.css?v=polish67',
+  'valley.css?v=align68','study-desk.css?v=polish67','listening/notebook.css?v=polish67',
   'assets/valley-dawn.webp','assets/valley-dusk.webp','assets/valley-room.webp','assets/valley-letter.webp',
   'orbit.css?v=voyage1','assets/atlas-stops.svg?v=port1','assets/windowlight.svg?v=lamp1','assets/desk-weather.svg?v=post1','orbit.js?v=orbit1',
   'together.js?v=letters2','curve.js?v=pair1','two-stars.js?v=sealed2','together.css?v=diary1','capsule-glass.js','sea-capsule.js?v=moon1','room-keepsakes.js?v=dine1','room-dinner.js?v=dine1','listening/gifts.js?v=pair1', 'folio.css?v=desk4', 'word-report.js?v=desk4', 'universe/little-days.js?v=pair1', './', 'index.html', 'nest.css?v=20261213-week1', 'assets/checkin/checkin-11.webp', 'assets/iris-valley.svg', 'mascot-room-3d-v1.webp', 'assets/checkin/checkin-03.webp', 'assets/checkin/checkin-07.webp', 'assets/checkin/checkin-12.webp', 'daily.css?v=polish67', 'daily.js?v=polish67', SHARED_WISH_SCRIPT, 'app.css', 'lynn.css?v=journal63', 'noel.css?v=apple18', 'assets/christmas/winter-hill.svg', 'assets/christmas/peace-apple.svg', 'assets/christmas/lynn-mascot-christmas.webp', 'dataload.js', 'weekly.css?v=20261213-week1', 'weekly.js?v=weektrail1', 'model.js?v=pair1', 'sync.js?v=polish67', 'letter-drafts.js?v=paper1','mail-faces.js?v=mail66','mail-history.js?v=mail66','mail-history.css?v=mail66', 'messages.js?v=keepsake1', 'paper-post.js?v=paper1','paper-post.css?v=paper1','companion.js?v=almanac1', 'room-controls.css?v=polish67', 'room-photo-upload.js?v=1', 'room-speech.css?v=polish67', 'room-photo-dates.js', 'room-album.js?v=photos9', 'extract.js', 'dictionary.js', 'speech.js?v=days1', 'importer.js', 'christmas.js?v=almanac1', 'festival.js?v=ink61', 'yearlight.css?v=shore62', 'yearlight.js?v=shore62', 'year-art.js?v=shore62','season-art.js?v=shore62','season-marks.js?v=almanac1',

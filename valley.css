@@ -113,8 +113,8 @@ html[data-valley] #care-app .login-copy>p,html[data-valley] #sync-login-descript
 }
 /* One rhythm for both entrances. Feedback occupies the same two lines as
    the privacy note, so validation doesn't move a button under a fingertip. */
-html[data-valley] :is(.sync-required,#care-app .login-copy) :is(#sync-login-description,p:first-of-type) {
-  text-wrap:pretty;
+html[data-valley] :is(.sync-required,#care-app .login-copy)>:is(#sync-login-description,p:first-of-type) {
+  text-wrap:balance;
 }
 html[data-valley] :is(.sync-entry-layer .sync-required,#care-app .login-copy) :is(#login-form,.sync-login-form) {
   display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-block:23px 0;max-width:none;
@@ -189,7 +189,8 @@ html[data-valley] .sync-entry-layer .sync-required .sync-login-help summary {
     margin-top:14px;gap:11px;
   }
   html[data-valley] .sync-entry-layer .sync-required #sync-login-description,html[data-valley] #care-app .login-copy>p {
-    margin:0;font-size:14px;line-height:1.6;
+    /* Keep the same side gutters when the keyboard shortens the viewport. */
+    margin-block:0;font-size:14px;line-height:1.6;
   }
 }
 @media(max-height:480px) {
