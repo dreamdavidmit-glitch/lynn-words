@@ -87,30 +87,60 @@
 
   async function login(password) {
     const response = await fetch(`${ENDPOINT}/care/session`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({password})});
-    if (!response.ok) throw new Error(await message(response));
+    if (!response.ok) throw Object.assign(new Error(await message(response)), {status:response.status});
     const result = await response.json();
     setToken(result.token);
+    if (!token()) throw new Error('浏览器未能保存本次登录，请允许网站使用会话存储后重试。');
+  }
+
+  function connectionError(reason) {
+    return ['TypeError','NetworkError','AbortError','TimeoutError'].includes(reason?.name);
+  }
+
+  // A late overview (including a 401) belongs to the session that requested it.
+  let overviewRequest = 0;
+  function leaveCare(notice = '') {
+    ++overviewRequest;
+    busy = false; overview = null; error = notice;
+    setToken('');
+    renderLogin();
   }
 
   async function load({silent = false} = {}) {
-    if (!token()) return renderLogin();
+    const session = token();
+    if (!session) {
+      busy = false;
+      return renderLogin();
+    }
+    const request = ++overviewRequest;
+    const current = () => request === overviewRequest && session === token();
     busy = true; error = '';
-    if (!silent) renderDashboard();
+    if (!silent) {
+      if (!overview) renderDashboard();
+      else app.querySelector('.care-header [data-action="refresh"]')?.setAttribute('aria-disabled','true');
+    }
     try {
-      const response = await fetch(`${ENDPOINT}/care/overview`, {headers:{Authorization:`Bearer ${token()}`}, cache:'no-store'});
-      if (response.status === 401) { setToken(''); throw new Error('管理员验证已过期，请重新输入密码。'); }
+      const response = await fetch(`${ENDPOINT}/care/overview`, {headers:{Authorization:`Bearer ${session}`}, cache:'no-store'});
+      if (!current()) return;
+      if (response.status === 401) return leaveCare('验证已过期，请重新输入密码。');
       if (!response.ok) throw new Error(await message(response));
-      overview = await response.json();
+      const result = await response.json();
+      if (!current()) return;
+      overview = result;
       lastLoadedAt = Date.now();
     } catch (reason) {
-      error = reason.message || '暂时无法读取学习概况。';
-      if (!token()) return renderLogin();
-    } finally { busy = false; }
+      if (!current()) return;
+      error = connectionError(reason) ? '暂时连不上服务，请检查网络后重试。' : reason.message || '暂时无法读取学习概况。';
+    } finally {
+      if (request === overviewRequest) busy = false;
+    }
     renderDashboard();
   }
 
   function renderLogin() {
-    app.innerHTML = `<main class="login-wrap"><section class="login-paper"><div class="login-brand"><div class="brand-mark">L</div><div><strong>Lynn的小词窝</strong><small>PRIVATE CARE · 关心面板</small></div></div><div class="login-copy"><span class="paper-label">只给你看的私人入口</span><h1>欢迎回来，David</h1><p>看看 Lynn 的学习进度，留一句想说的话。这里只显示统计，不展示具体答案。</p><form id="login-form"><label class="field">进入密码<input name="password" type="password" maxlength="128" autocomplete="current-password" required ${busy ? '' : 'autofocus'}></label>${error ? `<div class="error" role="alert">${escape(error)}</div>` : ''}<button class="primary" type="submit" ${busy ? 'disabled' : ''}>${busy ? '小紫怪正在开门…' : '进入关心面板'}<span>→</span></button></form><small class="privacy-note">第一次可由管理员进入并设置独立密码；设置完成后只接受这里自己的密码。</small></div><div class="login-friend" aria-hidden="true"><nest-orbit tone="indigo"></nest-orbit></div></section></main>`;
+    app.innerHTML = `<main class="login-wrap"><section class="login-paper"><div class="login-brand"><div class="brand-mark">L</div><div><strong>Lynn的小词窝</strong><small>PRIVATE CARE · 关心面板</small></div></div><div class="login-copy"><span class="paper-label">只给你看的私人入口</span><h1>欢迎回来，David</h1><p>看看 Lynn 的学习进度，给她留句话。这里只显示统计，不展示具体答案。</p><form id="login-form"><label class="field">进入密码<input name="password" type="password" maxlength="128" autocomplete="current-password" enterkeyhint="go" aria-describedby="care-login-error" required autofocus></label>
+          <button class="primary" type="submit">进入关心面板<span aria-hidden="true">→</span></button>
+          <div class="gate-reply"><div class="error" id="care-login-error" role="alert">${escape(error)}</div><small class="privacy-note">首次进入由管理员设置密码。之后，请使用 Care 的独立密码。</small></div></form></div><div class="login-friend" aria-hidden="true"><nest-orbit tone="indigo"></nest-orbit></div></section></main>`;
     decorateCare();
   }
 
@@ -149,6 +179,26 @@
     for(const other of button.parentElement.children)other.setAttribute('aria-pressed',String(other===button));
     window.scrollTo(0,0);
   });
+
+  // WebKit can scroll the caret into view while the bottom of the note is still under the dock.
+  function revealEntryField() {
+    const field = document.activeElement;
+    if (!field?.matches('#care-app .care-page[data-view=mood] .daily-care textarea, #care-app .care-word-goal .goal-controls input')) return;
+    requestAnimationFrame(() => {
+      if (field !== document.activeElement || !field.getClientRects().length) return;
+      const dock = app.querySelector('.care-page > .view-picker');
+      const dockTop = dock && getComputedStyle(dock).position === 'fixed' ? dock.getBoundingClientRect().top : Infinity;
+      const viewport = window.visualViewport;
+      if (viewport?.scale > 1.05) return;
+      const top = viewport?.offsetTop || 0;
+      const bottom = Math.min(dockTop, top + (viewport?.height || innerHeight));
+      const rect = field.getBoundingClientRect();
+      if (rect.bottom + 10 > bottom && rect.height + 20 <= bottom - top)
+        window.scrollBy({top:Math.ceil(rect.bottom + 10 - bottom), behavior:'instant'});
+    });
+  }
+  app.addEventListener('focusin', revealEntryField);
+  window.visualViewport?.addEventListener('resize', revealEntryField);
 
   function mountWordGoal(target,done) {
     let form=app.querySelector('.care-word-goal');
@@ -270,7 +320,7 @@
     const presence = presenceView();
     const warmLine = weekDays >= 5 ? '她这周来得很稳定。不是每一天都要很用力，愿意一次次回来就已经很好。' : weekDays >= 2 ? '这一周已经留下了好几枚脚印，每一次打开小词窝都算数。' : '这一周还很轻，小紫怪会在这里安静等她，不催促。';
 
-    const pageHTML = `<div class="care-page" data-view="overview"><header class="care-header"><a class="brand" href="care.html"><span class="brand-mark">L</span><span><strong>Lynn的小词窝</strong><small>CARE · 关心面板</small></span></a><div class="header-actions"><button type="button" class="universe-room" data-universe="care" aria-label="小小宇宙" title="小小宇宙">✧ 小小宇宙</button><a class="text-button care-room-link" href="david-room.html${window.LynnFestivals?.previewQuery?.() || ''}" aria-label="3D 房间" title="3D 房间">3D 房间</a><span class="cloud-note">云端版本 ${overview.revision}</span><button class="round-button" data-action="refresh" aria-label="刷新数据" title="刷新数据" ${busy ? 'disabled' : ''}>↻</button><button class="text-button" data-action="logout" aria-label="退出" title="退出">退出</button></div></header>${careNavigation()}${error ? `<div class="error page-error" role="alert">${escape(error)}</div>` : ''}<main class="care-content"><section class="presence-card ${presence.kind}"><div class="presence-copy"><span class="presence-kicker"><i></i>${presence.eyebrow}</span><h1>${presence.title}</h1><p>${presence.note}</p><div class="presence-actions"><span class="last-seen" title="北京时间">${presence.time}</span><button type="button" class="presence-write" data-care-letter>给 Lynn 留言<span aria-hidden="true">→</span></button></div></div><span class="speech" hidden>${presence.kind === 'online' ? '嘘，她正在认真。' : presence.kind === 'away' ? '刚刚还在这里。' : '等她下次回来。'}</span><div class="today-ring"><svg viewBox="0 0 140 140" role="img" aria-label="今日新词目标完成 ${todayProgress}%"><defs><linearGradient id="ring-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#76549d"/><stop offset=".58" stop-color="#a77aca"/><stop offset="1" stop-color="#e78bab"/></linearGradient></defs><circle class="ring-track" cx="70" cy="70" r="56" pathLength="100"/><circle class="ring-progress" cx="70" cy="70" r="56" pathLength="100" style="--offset:${100 - todayProgress}"/></svg><div class="ring-copy"><small>今日新词</small><strong>${todayData.newWords}<span> / ${todayTarget}</span></strong><em>${todayProgress}%</em></div><span class="ring-note">做到这里就可以休息</span></div></section><div class="care-portals"><world-portals destination="care"><span class="presence-friend" aria-hidden="true"><img src="mascot-room-3d-v1.webp" alt="抱着单词本的小紫怪"></span></world-portals></div><section class="today-strip"><article><span>今天学习</span><strong>${todayData.activeMinutes}<small>分钟</small></strong><em>${todayData.studied ? '认真出现过就算数' : '今天还没有新记录'}</em></article><article><span>完成练习</span><strong>${todayData.attempts}<small>次</small></strong><em>正确率 ${percent(todayData.correct, todayData.attempts)}</em></article><article><span>真正记住</span><strong>${todayData.remembered}<small>个</small></strong><em>经过复习验证的词</em></article><article><span>本周出现</span><strong>${weekDays}<small>天</small></strong><em>没有排名，只有脚印</em></article></section><div class="dashboard-grid"><section class="paper-panel week-panel"><div class="panel-heading"><div><span>THIS WEEK</span><h2>这一周的节奏</h2></div><strong>${weekMinutes}<small> 分钟</small></strong></div><div class="week-chart">${week.map(item => { const score = item.attempts + item.newWords * 2 + item.activeMinutes / 2; const height = Math.max(item.studied ? 10 : 3, Math.round(score / maxScore * 100)); return `<article class="day-column ${item.date === key ? 'today' : ''} ${item.studied ? 'studied' : 'rest'}"><div class="day-bar"><i style="height:${height}%"></i>${item.studied ? '<b>✦</b>' : ''}</div><strong>${new Date(`${item.date}T12:00:00`).toLocaleDateString('zh-CN', {weekday:'short'})}</strong><small>${item.attempts ? `${item.attempts}题` : '休息'}</small></article>`; }).join('')}</div><p class="warm-line">${warmLine}</p></section><section class="paper-panel book-panel"><span class="panel-label">CURRENT BOOK</span><h2>${activeDeck ? escape(activeDeck.title) : '还没有词本'}</h2>${activeDeck ? `<div class="book-progress"><div><i style="width:${activeDeck.words ? Math.min(100, activeDeck.seen / activeDeck.words * 100) : 0}%"></i></div><span>${activeDeck.seen} / ${activeDeck.words}</span></div><div class="book-numbers"><p><strong>${overview.totals.seen}</strong><span>见过的词</span></p><p><strong>${overview.totals.remembered}</strong><span>真正记住</span></p></div>` : '<p class="empty-copy">云端还没有词本记录。</p>'}<div class="week-note"><strong>本周小结</strong><p>新认识 ${weekNew} 个词，完成 ${weekAttempts} 次练习，记住 ${weekRemembered} 个。</p></div></section><section class="paper-panel footprints-panel"><div class="panel-heading"><div><span>LITTLE FOOTPRINTS</span><h2>最近七天的脚印</h2></div><small>空白不是失败，只是休息。</small></div><div class="footprint-list">${[...week].reverse().map(item => `<article><time><strong>${formatDate(item.date)}</strong><small>${item.date}</small></time><div class="footprint-line"><i class="${item.studied ? 'active' : ''}"></i><span></span></div><div class="footprint-detail">${item.studied ? `<strong>${item.activeMinutes} 分钟</strong><span>${item.attempts} 次练习 · ${item.newWords} 个新词${item.rescueDone ? ` · 急救 ${item.rescueDone} 个` : ''}</span>` : '<strong>好好休息</strong><span>这一天安静留白</span>'}</div></article>`).join('')}</div></section></div><footer><span>💜</span><p>这里只收好学习时间和数量，不记录位置、设备，也不展示具体答案。</p><small>最后刷新 ${friendlyTime(overview.updatedAt) || '暂无时间记录'}</small></footer></main></div>`;
+    const pageHTML = `<div class="care-page" data-view="overview"><header class="care-header"><a class="brand" href="care.html"><span class="brand-mark">L</span><span><strong>Lynn的小词窝</strong><small>CARE · 关心面板</small></span></a><div class="header-actions"><button type="button" class="universe-room" data-universe="care" aria-label="小小宇宙" title="小小宇宙">✧ 小小宇宙</button><a class="text-button care-room-link" href="david-room.html${window.LynnFestivals?.previewQuery?.() || ''}" aria-label="3D 房间" title="3D 房间">3D 房间</a><span class="cloud-note">云端版本 ${overview.revision}</span><button class="round-button" data-action="refresh" aria-label="刷新数据" title="刷新数据" aria-disabled="${busy}">↻</button><button class="text-button" data-action="logout" aria-label="退出" title="退出">退出</button></div></header>${careNavigation()}${error ? `<div class="error page-error" role="alert">${escape(error)}</div>` : ''}<main class="care-content"><section class="presence-card ${presence.kind}"><div class="presence-copy"><span class="presence-kicker"><i></i>${presence.eyebrow}</span><h1>${presence.title}</h1><p>${presence.note}</p><div class="presence-actions"><span class="last-seen" title="北京时间">${presence.time}</span><button type="button" class="presence-write" data-care-letter>给 Lynn 留言<span aria-hidden="true">→</span></button></div></div><span class="speech" hidden>${presence.kind === 'online' ? '嘘，她正在认真。' : presence.kind === 'away' ? '刚刚还在这里。' : '等她下次回来。'}</span><div class="today-ring"><svg viewBox="0 0 140 140" role="img" aria-label="今日新词目标完成 ${todayProgress}%"><defs><linearGradient id="ring-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#76549d"/><stop offset=".58" stop-color="#a77aca"/><stop offset="1" stop-color="#e78bab"/></linearGradient></defs><circle class="ring-track" cx="70" cy="70" r="56" pathLength="100"/><circle class="ring-progress" cx="70" cy="70" r="56" pathLength="100" style="--offset:${100 - todayProgress}"/></svg><div class="ring-copy"><small>今日新词</small><strong>${todayData.newWords}<span> / ${todayTarget}</span></strong><em>${todayProgress}%</em></div><span class="ring-note">做到这里就可以休息</span></div></section><div class="care-portals"><world-portals destination="care"><span class="presence-friend" aria-hidden="true"><img src="mascot-room-3d-v1.webp" alt="抱着单词本的小紫怪"></span></world-portals></div><section class="today-strip"><article><span>今天学习</span><strong>${todayData.activeMinutes}<small>分钟</small></strong><em>${todayData.studied ? '认真出现过就算数' : '今天还没有新记录'}</em></article><article><span>完成练习</span><strong>${todayData.attempts}<small>次</small></strong><em>正确率 ${percent(todayData.correct, todayData.attempts)}</em></article><article><span>真正记住</span><strong>${todayData.remembered}<small>个</small></strong><em>经过复习验证的词</em></article><article><span>本周出现</span><strong>${weekDays}<small>天</small></strong><em>没有排名，只有脚印</em></article></section><div class="dashboard-grid"><section class="paper-panel week-panel"><div class="panel-heading"><div><span>THIS WEEK</span><h2>这一周的节奏</h2></div><strong>${weekMinutes}<small> 分钟</small></strong></div><div class="week-chart">${week.map(item => { const score = item.attempts + item.newWords * 2 + item.activeMinutes / 2; const height = Math.max(item.studied ? 10 : 3, Math.round(score / maxScore * 100)); return `<article class="day-column ${item.date === key ? 'today' : ''} ${item.studied ? 'studied' : 'rest'}"><div class="day-bar"><i style="height:${height}%"></i>${item.studied ? '<b>✦</b>' : ''}</div><strong>${new Date(`${item.date}T12:00:00`).toLocaleDateString('zh-CN', {weekday:'short'})}</strong><small>${item.attempts ? `${item.attempts}题` : '休息'}</small></article>`; }).join('')}</div><p class="warm-line">${warmLine}</p></section><section class="paper-panel book-panel"><span class="panel-label">CURRENT BOOK</span><h2>${activeDeck ? escape(activeDeck.title) : '还没有词本'}</h2>${activeDeck ? `<div class="book-progress"><div><i style="width:${activeDeck.words ? Math.min(100, activeDeck.seen / activeDeck.words * 100) : 0}%"></i></div><span>${activeDeck.seen} / ${activeDeck.words}</span></div><div class="book-numbers"><p><strong>${overview.totals.seen}</strong><span>见过的词</span></p><p><strong>${overview.totals.remembered}</strong><span>真正记住</span></p></div>` : '<p class="empty-copy">云端还没有词本记录。</p>'}<div class="week-note"><strong>本周小结</strong><p>新认识 ${weekNew} 个词，完成 ${weekAttempts} 次练习，记住 ${weekRemembered} 个。</p></div></section><section class="paper-panel footprints-panel"><div class="panel-heading"><div><span>LITTLE FOOTPRINTS</span><h2>最近七天的脚印</h2></div><small>空白不是失败，只是休息。</small></div><div class="footprint-list">${[...week].reverse().map(item => `<article><time><strong>${formatDate(item.date)}</strong><small>${item.date}</small></time><div class="footprint-line"><i class="${item.studied ? 'active' : ''}"></i><span></span></div><div class="footprint-detail">${item.studied ? `<strong>${item.activeMinutes} 分钟</strong><span>${item.attempts} 次练习 · ${item.newWords} 个新词${item.rescueDone ? ` · 急救 ${item.rescueDone} 个` : ''}</span>` : '<strong>好好休息</strong><span>这一天安静留白</span>'}</div></article>`).join('')}</div></section></div><footer><span>💜</span><p>这里只收好学习时间和数量，不记录位置、设备，也不展示具体答案。</p><small>最后刷新 ${friendlyTime(overview.updatedAt) || '暂无时间记录'}</small></footer></main></div>`;
     if (app.querySelector('.care-page')) {
       // Editors are siblings of these sections. Keep their live DOM and IME selection.
       const next = document.createElement('template');
@@ -280,7 +330,11 @@
       const write = app.querySelector('.presence-write:focus');
       const fresh = next.content.querySelector('.presence-write');
       if (write && fresh?.isEqualNode(write)) fresh.replaceWith(write);
-      for (const selector of ['.care-header','.presence-card','.today-strip','.dashboard-grid','.care-content > footer']) {
+      // Keep the header, including keyboard focus, across refreshes.
+      const header = app.querySelector('.care-header');
+      header.querySelector('.cloud-note').textContent = next.content.querySelector('.cloud-note').textContent;
+      header.querySelector('[data-action="refresh"]').setAttribute('aria-disabled', String(busy));
+      for (const selector of ['.presence-card','.today-strip','.dashboard-grid','.care-content > footer']) {
         app.querySelector(selector).replaceWith(next.content.querySelector(selector));
       }
       if (write?.isConnected && document.activeElement===document.body && !document.hidden)
@@ -381,23 +435,70 @@
     });
   }
 
+  function keepLoginVisible() {
+    const form = document.getElementById('login-form'), view = window.visualViewport;
+    if (!form?.contains(document.activeElement) || (view && view.scale > 1.05)) return;
+    const bounds = form.getBoundingClientRect(), top = view?.offsetTop || 0;
+    const bottom = top + (view?.height || innerHeight) - 10;
+    const first = form.elements.password.getBoundingClientRect().top;
+    const end = bounds.bottom - first < bottom - top - 8 ? bounds.bottom : form.querySelector('button').getBoundingClientRect().bottom;
+    if (end > bottom && end - first < bottom - top - 8) window.scrollBy({top:end-bottom,behavior:'instant'});
+  }
+  window.visualViewport?.addEventListener('resize',keepLoginVisible);
+  app.addEventListener('focusin',event => {
+    if (event.target.form?.id === 'login-form') requestAnimationFrame(keepLoginVisible);
+  });
+  app.addEventListener('input',event => {
+    if (event.target.form?.id !== 'login-form') return;
+    event.target.removeAttribute('aria-invalid');
+    event.target.form.querySelector('[role=alert]').textContent = '';
+  });
+
   app.addEventListener('submit', async event => {
     if (event.target.id !== 'login-form') return;
     event.preventDefault();
-    const password = new FormData(event.target).get('password');
-    busy = true; error = ''; renderLogin();
-    try { await login(password); overview = null; await load(); }
-    catch (reason) { error = reason.message || '验证失败。'; busy = false; renderLogin(); }
+    if (busy) return;
+    const form = event.target, field = form.elements.password, button = form.querySelector('button');
+    const label = button.firstChild.nodeValue, feedback = form.querySelector('[role=alert]');
+    busy = true; error = ''; feedback.textContent = '';
+    field.removeAttribute('aria-invalid');
+    field.readOnly = button.disabled = true;
+    form.setAttribute('aria-busy','true');
+    button.firstChild.nodeValue = '正在验证…';
+    try {
+      await login(field.value);
+      field.value = '';
+      overview = null;
+      await load();
+    } catch (reason) {
+      busy = false;
+      if (!form.isConnected) return;
+      field.readOnly = button.disabled = false;
+      button.firstChild.nodeValue = label;
+      form.removeAttribute('aria-busy');
+      const rejected = reason.status === 401 || reason.status === 403;
+      if (rejected) {
+        field.value = '';
+        field.setAttribute('aria-invalid','true');
+      }
+      // A network interruption is not a bad password. Keep the native field
+      // in place for a retry, without persisting or copying its contents.
+      feedback.textContent = connectionError(reason) ? '连接中断，请检查网络后重试。' : reason.message || '验证失败，请重试。';
+      if (document.activeElement === document.body || form.contains(document.activeElement)) {
+        (rejected ? field : button).focus({preventScroll:true});
+        keepLoginVisible();
+      }
+    }
   });
 
   app.addEventListener('click', event => {
     const action = event.target.closest('[data-action]')?.dataset.action;
     if (action === 'refresh' && !busy) load();
-    else if (action === 'logout') { for (const name of ['owner','schedule','surprise']) LynnLetters.clear(name); setToken(''); overview = null; error = ''; renderLogin(); }
+    else if (action === 'logout') { for (const name of ['owner','schedule','surprise']) LynnLetters.clear(name); leaveCare(); }
   });
 
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && token() && Date.now() - lastLoadedAt > 30_000) load({silent:true});
+    if (!document.hidden && !busy && token() && Date.now() - lastLoadedAt > 30_000) load({silent:true});
   });
   setInterval(() => { if (!document.hidden && token() && !busy) load({silent:true}); }, 45_000);
 

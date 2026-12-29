@@ -355,3 +355,137 @@ html[data-valley=listen] #app .plan-choices .btn:focus-visible {outline:3px soli
   html[data-valley=listen] #app .hero .hero-main .plan-choices .on-accent-ghost:hover {background:#534172}
   html[data-valley=listen] #app .main .list-card:hover {border-color:#b69acb;box-shadow:0 7px 22px -12px #5839785c}
 }
+
+/* Listening practice: keep playback, writing and the next action together. */
+html[data-valley=listen] #app .main .study-main .word-card {min-height:0}
+html[data-valley=listen] #app .main .study-main .word-card h2.word.long-word {
+  font-size:clamp(22px,7vw,35px);overflow-wrap:anywhere;
+}
+html[data-valley=listen] #app .main .study-main .word-card h2.word.long-word::before,
+html[data-valley=listen] #app .main .study-main .word-card h2.word.long-word::after {display:none}
+html[data-valley=listen] #app .main .study-main .word-card .spell-field {width:100%}
+html[data-valley=listen] #app .study-main .card-actions .btn {min-width:0;font-size:14px;padding-inline:13px}
+html[data-valley=listen] #app .study-main .card-actions .btn.primary {background:var(--v-primary)}
+html[data-valley=listen] #app .study-main .card-actions #learn-next:disabled {
+  color:var(--muted);background:var(--soft);box-shadow:none;opacity:1;
+}
+html[data-valley=listen] #app .study-main .dictation :is(.dictation-audio,.spell-form) {
+  width:min(100%,28rem);display:grid;gap:10px;
+}
+html[data-valley=listen] #app .study-main .dictation .dictation-audio {
+  grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0 16px;
+}
+html[data-valley=listen] #app .study-main .dictation .spell-form {
+  grid-template-columns:minmax(0,1fr) auto;
+}
+html[data-valley=listen] #app .study-main .spell-form button[type=submit] {
+  min-width:4rem;padding-inline:14px;font-size:15px;
+}
+html[data-valley=listen] #app .study-main .spell-input.shake {
+  border-color:#bb4870;outline:2px solid #bb4870;outline-offset:1px;
+}
+html[data-valley=listen] #app .study-main .dictation .card-label {
+  font-size:14px;line-height:1.5;color:var(--muted);font-weight:600;
+}
+html[data-valley=listen] #app .study-main .card-tags .chip {
+  font-size:13px;color:var(--primary-deep);background:var(--soft);border-radius:8px;padding:3px 8px;
+}
+html[data-valley=listen].is-playing #app .study-main .dictation .card-label::before {
+  content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;
+  background:var(--primary);box-shadow:0 0 0 4px var(--soft);vertical-align:2px;
+}
+html[data-valley=listen] #app .study-main .dictation .card-actions {margin-top:8px}
+html[data-valley=listen] #app .study-main .dictation .hint {line-height:1.6;margin-top:6px;text-wrap:pretty}
+
+/* Keep corrections aligned even when a spelling is longer than one line. */
+html[data-valley=listen] #app .main .study-main .dictation.done {padding:6px 12px 14px}
+html[data-valley=listen] #app .study-main .dictation.done .verdict {margin:8px 0 0}
+html[data-valley=listen] #app .study-main .verdict svg {vertical-align:-.16em;margin-right:4px}
+html[data-valley=listen] #app .study-main .diff {
+  width:min(100%,30rem);padding:9px 12px;margin-top:10px;text-align:start;
+  background:var(--soft);border-radius:12px;line-height:1.5;
+}
+html[data-valley=listen] #app .study-main .diff>div {display:flex;align-items:baseline;flex-wrap:wrap;gap:0 12px}
+html[data-valley=listen] #app .study-main .diff>div+div {margin-top:6px}
+html[data-valley=listen] #app .study-main .diff small {font-size:13px;color:var(--muted)}
+html[data-valley=listen] #app .study-main .diff code {min-width:0;font-size:15px;overflow-wrap:anywhere}
+html[data-valley=listen] #app .study-main .diff :is(.bad,.gap) {background:#ffdae4;color:#8c1c43}
+html[data-valley=listen] #app .study-main .diff .fix {background:#cbf1df;color:#175a3c;text-decoration:underline}
+html[data-valley=listen] #app .study-main .choices-wrap {padding:14px}
+html[data-valley=listen] #app .study-main .choices-title {font-size:16px;margin:0 0 10px}
+html[data-valley=listen] #app .study-main .choices {margin:0;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-valley=listen] #app .study-main .choice {min-height:50px;padding:9px 12px;gap:9px;font-size:15px;line-height:1.5}
+html[data-valley=listen] #app .study-main .choice-text {min-width:0;display:block;overflow:visible;overflow-wrap:anywhere}
+html[data-valley=listen] #app .study-main .answer-letter {
+  flex:none;display:grid;place-items:center;width:25px;height:25px;
+  font-weight:650;font-size:14px;background:var(--soft);color:var(--primary-deep);border-radius:50%;
+}
+html[data-valley=listen] #app .study-main .choice.correct {color:#205e45}
+html[data-valley=listen] #app .study-main .choice.wrong {color:#922d52}
+html[data-valley=listen] #app .study-main .choice:is(.correct,.wrong) .answer-letter {background:#fff;color:inherit}
+html[data-valley=listen] #app .study-main .choice .icon {flex:none;margin-left:auto}
+html[data-valley=listen] #app .study-main .guess-check {
+  display:flex;align-items:center;gap:8px;margin:6px 0 0;min-height:44px;cursor:pointer;font-size:14px;color:var(--muted);
+}
+html[data-valley=listen] #app .study-main .guess-check input {flex:none;width:19px;height:19px;margin:0;accent-color:var(--primary)}
+html[data-valley=listen] #app .study-main .feedback {margin-top:12px;padding:13px 15px;line-height:1.55;overflow-wrap:anywhere}
+html[data-valley=listen] #app .study-main .feedback p {font-size:14px;color:inherit}
+html[data-valley=listen] #app .study-main .feedback+.card-actions {margin-top:12px}
+@media(max-width:450px) {
+  html[data-valley=listen] #app .main .study-main .dictation.done {margin-bottom:8px;padding-bottom:10px}
+  html[data-valley=listen] #app .study-main .dictation.done .word {margin-block:3px}
+  html[data-valley=listen] #app .study-main .dictation.done .verdict {margin-top:3px}
+  html[data-valley=listen] #app .main .study-main .verdict small {margin-top:3px}
+  html[data-valley=listen] #app .study-main .diff {margin-top:6px}
+  html[data-valley=listen] #app .study-main .choices-wrap {padding:10px}
+  html[data-valley=listen] #app .study-main .choices-title {margin-bottom:7px}
+  html[data-valley=listen] #app .study-main .choices {grid-template-columns:minmax(0,1fr);gap:6px}
+  html[data-valley=listen] #app .study-main .choice {min-height:46px;padding-block:7px}
+  html[data-valley=listen] #app .study-main .guess-check {margin-top:2px}
+}
+@media(max-width:450px), (min-width:560px) and (max-height:450px) {
+  html[data-valley=listen] #app .study-main .word-card:has(.spell-field) .card-actions {
+    display:grid;width:100%;gap:8px;grid-template-columns:minmax(0,1fr) auto;
+  }
+  html[data-valley=listen] #app .study-main .card-actions :is([data-action=bilingual],#learn-next:last-child) {grid-column:1/-1}
+  html[data-valley=listen] #app .study-main .word-card .card-actions .btn {padding-inline:8px}
+}
+
+@media(max-width:559px) and (max-height:550px) {
+  html[data-valley=listen] #app .study-main .word-card:has(.spell-field) .word-usage {order:1;margin-top:8px}
+  html[data-valley=listen] #app .study-main .choice {min-height:44px;padding-block:7px}
+  html[data-valley=listen] #app .study-main .diff {padding:7px 8px}
+  html[data-valley=listen] #app .study-main .diff>div {column-gap:7px}
+  html[data-valley=listen] #app .study-main .diff>div+div {margin-top:3px}
+  html[data-valley=listen] #app .study-main .diff code {font-size:14px}
+}
+
+/* Short landscape frames: the word stays next to its controls, not above them. */
+@media(min-width:560px) and (max-height:450px) {
+  html[data-valley=listen] #app .sidebar {overflow-y:auto}
+  html[data-valley=listen] #app .main:has(.study-head) {padding-block:10px}
+  html[data-valley=listen] #app .main .study-head>div {display:flex;align-items:baseline;gap:0 10px;flex-wrap:wrap}
+  html[data-valley=listen] #app .main .study-head :is(.page-title,.subtitle) {margin:0}
+  html[data-valley=listen] #app .main .session-bar {margin:5px 0}
+  html[data-valley=listen] #app .main .study-main .word-card {padding:6px 12px 12px;margin-bottom:8px}
+  html[data-valley=listen] #app .study-main .word-card:has(.spell-field),
+  html[data-valley=listen] #app .study-main:has(>.choices-wrap) {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;align-items:start;
+  }
+  html[data-valley=listen] #app .study-main .word-card:has(.spell-field) {justify-items:center;align-items:center}
+  html[data-valley=listen] #app .study-main .word-card:has(.spell-field)>* {grid-column:1/-1}
+  html[data-valley=listen] #app .study-main .word-card:has(.spell-field)>:is(.word,.phon-row,.meaning,.hint) {grid-column:1}
+  html[data-valley=listen] #app .main .study-main .word-card .word-tools {margin:0}
+  html[data-valley=listen] #app .main .study-main .word-card :is(h2.word,.meaning,.spell-field) {margin:0;padding:0}
+  html[data-valley=listen] #app .main .study-main .word-card h2.word {font-size:28px}
+  html[data-valley=listen] #app .main .study-main .word-card h2.word.long-word {font-size:22px}
+  html[data-valley=listen] #app .main .study-main .word-card .phon-row {max-width:100%;overflow:clip;overflow-clip-margin:6px}
+  html[data-valley=listen] #app .main .study-main .word-card #copy-input {font-size:16px;padding-inline:10px 34px}
+  html[data-valley=listen] #app .study-main:has(>.choices-wrap .feedback) .dictation.done {position:sticky;top:6px}
+  html[data-valley=listen] #app .main .study-main .word-card .spell-field {grid-column:2;grid-row:2}
+  html[data-valley=listen] #app .main .study-main .word-card:has(.spell-field) .card-actions {grid-column:2;grid-row:3 / 5;margin:0}
+  html[data-valley=listen] #app .study-main .choices-wrap {padding:10px}
+  html[data-valley=listen] #app .study-main .choices {grid-template-columns:minmax(0,1fr);gap:6px}
+  html[data-valley=listen] #app .study-main .choice {min-height:44px;padding:6px 9px}
+  html[data-valley=listen] #app .study-main .dictation .dictation-audio {margin:8px 0 12px}
+}

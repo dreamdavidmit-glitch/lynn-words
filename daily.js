@@ -548,12 +548,12 @@
         math.type='button';
         math.onclick=async()=>{
           try{
-            const {openMath}=await import('./math/practice.js?v=math64');
+            const {openMath}=await import('./math/practice.js?v=polish67');
             openMath(()=>token()===auth,mathProgress);
           }catch{math.textContent='重试背数学';}
         };
         if(location.hash==='#math')math.click();
-        else import('./math/practice.js?v=math64').then(m=>m.prepareMath(()=>token()===auth,mathProgress)).catch(()=>{});
+        else import('./math/practice.js?v=polish67').then(m=>m.prepareMath(()=>token()===auth,mathProgress)).catch(()=>{});
         api('/care/david/words-link').then(({url})=>{
           if(!url||token()!==auth||!wordsEntry.contains(link))return;
           const target=new URL(url);
@@ -672,12 +672,13 @@
     window.addEventListener('pageshow',touchCare);
     window.addEventListener('online',()=>{lastTouch=-Infinity;touchCare();});
     setInterval(()=>{touchCare();davidCalendar?.refresh();sharedInbox?.refreshShared();},60_000);
-    let panel, activeToken, card, running=false;
+    let panel, activeToken;
     function mountCare() {
       const area=document.querySelector('.care-content'), auth=token();
       if (!area || !auth) return;
       if (!panel || activeToken!==auth) {
-        panel?.remove();card=null;activeToken=auth;
+        panel?.remove();activeToken=auth;
+        let card=null,running=false;
         const section=node('section');section.className='paper-panel daily-card daily-care';
         section.innerHTML='<div class="daily-eyebrow">A LITTLE GIFT FOR TOMORROW</div><h2>明天的打卡图片</h2><details><summary>设置或预览</summary><p class="daily-date"></p><p>不设置就自动轮换小紫怪插画。Lynn 点「今日打卡」后才会看到。</p><img class="daily-art" alt="明天的打卡图预览" hidden><p class="daily-image-status" role="status"></p><form><fieldset disabled><label>选一张默认插画 <select name="template"></select></label><label>或从相册上传 <input name="image" type="file" accept="image/*"></label><div class="daily-actions"><button type="submit">设为明天的打卡图</button><button type="button" data-clear>恢复自动轮换</button></div></fieldset></form><button type="button" data-reload>刷新明日设置</button><p class="daily-status" role="status"></p></details>';
         const form=section.querySelector('form'), fields=form.querySelector('fieldset');
@@ -687,6 +688,11 @@
         const show=imageViewer(section.querySelector('img'));
         const showCard=()=>show(card,'/care/daily/card',section.querySelector('.daily-image-status'));
         function apply(next) {
+          // Do not discard the selected photo until the server confirms a usable card.
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(next?.day) || !Number.isInteger(next.template) ||
+              next.template<1 || next.template>names.length || typeof next.custom!=='boolean') {
+            throw Error('还没收到完整的打卡图信息，请刷新明日设置。');
+          }
           card=next;
           section.querySelector('.daily-date').textContent='北京时间 '+next.day+' · '+(next.configured?'已设置':'自动轮换');
           select.value=String(next.template);
@@ -694,16 +700,22 @@
         }
         async function act(action) {
           if (running) return;
-          running=true;const account=activeToken;
+          running=true;
           fields.disabled=true;notice.textContent='正在处理…';
           try {
-            const [next,text]=await action();
-            if (account!==token()) return;
-            apply(next);notice.textContent=text;
-          } catch (error) {notice.textContent=error.message || '操作没完成，请重试。';}
-          finally {running=false;fields.disabled=!card;}
+            const [next,text,clearPhoto]=await action();
+            if (auth!==token() || auth!==activeToken) return;
+            apply(next);
+            if (clearPhoto) form.elements.image.value='';
+            notice.textContent=text;
+          } catch (error) {
+            if (auth!==token() || auth!==activeToken) return;
+            if (error.name==='SyntaxError') notice.textContent='打卡图信息没读完整，请刷新明日设置。';
+            else if (['TypeError','TimeoutError','AbortError'].includes(error.name)) notice.textContent='暂时没连上，请检查网络后重试。';
+            else notice.textContent=error.message || '操作没完成，请重试。';
+          } finally {running=false;fields.disabled=!card;}
         }
-        const loadCard=()=>act(async()=>[(await api('/care/daily/card')).card,'']);
+        const loadCard=()=>act(async()=>[(await api('/care/daily/card'))?.card,'']);
         section.querySelector('details').ontoggle=e=>{if(e.target.open)loadCard();};
         section.querySelector('[data-reload]').onclick=loadCard;
         select.onchange=()=>show({...card,custom:false,template:Number(select.value)},'/care/daily/card',section.querySelector('.daily-image-status'));
@@ -714,16 +726,14 @@
             const data=file ? await window.LynnCarePhotos.compress(file) : null;
             const options=data ? {headers:{'Content-Type':data.type},body:data} : jsonBody({template:Number(select.value)});
             const next=await api('/care/daily/card'+dateQuery(card.day),{method:'PUT',...options});
-            form.elements.image.value='';
-            return [next.card,'已设好，明天打卡时会显示。'];
+            return [next?.card,'已设好，明天打卡时会显示。',true];
           });
         };
         section.querySelector('[data-clear]').onclick=()=>{
           if(!card)return;
           act(async()=>{
             const next=await api('/care/daily/card'+dateQuery(card.day),{method:'DELETE'});
-            form.elements.image.value='';
-            return [next.card,'已恢复自动轮换。'];
+            return [next?.card,'已恢复自动轮换。',true];
           });
         };
         panel=section;

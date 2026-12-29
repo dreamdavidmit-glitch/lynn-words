@@ -5,7 +5,13 @@ function m(tag,...children){
   const n=document.createElementNS(ns,tag);
   n.append(...children);return n;
 }
-const row=(...nodes)=>m('mrow',...nodes),op=t=>m('mo',t);
+const row=(...nodes)=>m('mrow',...nodes);
+function op(t){
+  const sign=m('mo',t);
+  // Keep function names distinct from their arguments in compact MathML.
+  if(t==='\u2061'||t==='\u2062')sign.setAttribute('rspace',t==='\u2061'?'0.14em':'0.1em');
+  return sign;
+}
 const bare=n=>n.group||n;
 const functions=/^(?:arc)?(?:sin|cos|tan|cot|sec|csc)$|^ln$/i;
 export function formula(raw){
@@ -139,6 +145,7 @@ export function templates(input,button,preview){
     advance=()=>active===top?place(bottom):leave();
     input.hidden=true;active=top;update();
     place(top.value&&!top.value.includes('□')?bottom:top);
+    if(before)line.firstChild.scrollLeft=line.firstChild.scrollWidth;
   }
   function focusBlank(){
     if(active===input){place(input);return;}
@@ -188,8 +195,21 @@ export function templates(input,button,preview){
     key.prepend(formula(expr));key.onmousedown=e=>e.preventDefault();
     key.setAttribute('aria-label',label);bar.append(key);
   }
+  // The preview is replaced on every keystroke. Keep the edited end in view.
+  function follow(){
+    const view=preview.firstElementChild;
+    if(active!==input||!view)return;
+    if(input.selectionEnd===input.value.length)view.scrollLeft=view.scrollWidth;
+    else if(!input.selectionStart)view.scrollLeft=0;
+  }
+  input.addEventListener('selectionchange',follow);
   function refresh(){
-    if(active===input)preview.replaceChildren(input.value.trim()?formula(input.value):'输入后，这里会显示公式');
+    if(active===input){
+      const offset=preview.firstElementChild?.scrollLeft;
+      preview.replaceChildren(input.value.trim()?formula(input.value):'输入后，这里会显示公式');
+      if(offset&&preview.firstElementChild)preview.firstElementChild.scrollLeft=offset;
+      follow();
+    }
     const more=active.value.includes('□'),key=bar.lastChild;
     const first=active===preview.querySelector('input');
     const hasClose=active.value.slice(active.selectionEnd).includes(')');

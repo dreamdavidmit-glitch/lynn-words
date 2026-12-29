@@ -200,7 +200,7 @@ function navGlyph(id) {
 function mainNavigation(due){
   const active=route==='study'?'home':route;
   const item=([id,label,short],extra='')=>`<button type="button" class="${active===id?'active ':''}${extra}" data-action="nav" data-page="${id}" ${active===id?'aria-current="page"':''} aria-label="${label}${id==='review'&&due?`，${due} 个待复习`:''}"><span class="nav-icon" aria-hidden="true">${navGlyph(id)}</span><span class="nav-label"><span class="nav-long">${label}</span><span class="nav-short">${short}</span></span>${id==='review'&&due?`<span class="badge" aria-hidden="true">${Math.min(due,99)}${due>99?'+':''}</span>`:''}</button>`;
-  return `<nav class="nav" aria-label="学习导航">${NAV.slice(0,4).map(x=>item(x)).join('')}${NAV.slice(4).map(x=>item(x,'nav-desktop')).join('')}<div class="side-spaces"><span>小窝</span><button type="button" data-space="together">${navGlyph('together')}彼此</button><button type="button" data-space="room">${navGlyph('room')}3D 房间</button><button type="button" data-universe="home"><span>✧</span>小小宇宙</button></div><details class="nav-more"><summary class="${active==='import'||active==='settings'?'active':''}"><span class="nav-icon" aria-hidden="true">···</span><span>更多</span></summary><div class="nav-extra">${NAV.slice(4).map(x=>item(x)).join('')}</div></details></nav>`;
+  return `<nav class="nav" aria-label="学习导航">${NAV.slice(0,4).map(x=>item(x)).join('')}${NAV.slice(4).map(x=>item(x,'nav-desktop')).join('')}<div class="side-spaces"><span>小窝</span><button type="button" data-space="together">${navGlyph('together')}彼此</button><button type="button" data-space="room">${navGlyph('room')}3D 房间</button><button type="button" data-universe="home"><span>✧</span>小小宇宙</button></div><details class="nav-more"><summary class="${active==='import'||active==='settings'?'active':''}"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.85"/><circle cx="12" cy="12" r="1.85"/><circle cx="19" cy="12" r="1.85"/></svg></span><span>更多</span></summary><div class="nav-extra">${NAV.slice(4).map(x=>item(x)).join('')}</div></details></nav>`;
 }
 function shell(content){let x=window.LynnChristmas?.apply?.(),f=window.LynnFestivals?.apply?.(),soon=daysToBirthday(),due=renderedDue,st=M.streak(state),note=x?`<strong>${x.label}</strong>${x.signOff}`:f?`<strong>${f.icon} ${f.label}</strong>${f.signOff}`:birthday()?'<strong>🎂 今天是你的生日！</strong>小紫怪戴上了派对帽，今天你最大。':soon<=14?`<strong>🤫 小紫怪有个秘密</strong>还有 ${soon} 天，就是某个很重要的日子了……`:st.count>=2?`<strong>🔥 已经连续打卡 ${st.count} 天</strong>${st.today?'今天也打卡啦，真棒！':'今天也可以从一小组开始。'}`:'<strong>再背一个，就奖励自己一下。</strong>词本和进度会先保存在这台设备，再同步到云端。';
 A.innerHTML=`<div data-route="${route}" class="shell ${birthday()?'is-birthday':''}"><aside class="sidebar"><button class="brand" data-action="nav" data-page="home" data-logo="1"><span class="brand-mark" aria-hidden="true"></span><span><strong>Lynn的小词窝</strong><small>WORDS & LITTLE MONSTERS</small></span></button>${mainNavigation(due)}<div class="sidebar-note"><img src="${mascot()}" width="120" height="120" loading="lazy" decoding="async" alt="小紫怪"><p>${note}</p></div></aside><main class="main"><div class="topline"><span class="study-signature">Lynn’s <em>Little World</em></span><span class="edition">${E(greeting())}</span></div>${error?`<div class="saving-warning notice error">${E(error)}</div>`:''}${content}<footer class="footer"><span>For Lynn · 认真背词，也要开心生活 💜</span><span>小紫怪陪你背单词 · 原创形象</span></footer></main></div>`;}
@@ -651,10 +651,16 @@ if(action==='show-greeting'||action==='show-release'){
   return;
 }
 if(action==='nav'){if(el.dataset.logo)tapLogo();
+const fromKeyboardNav=keyboardUI && el.closest('nav.nav');
 if(el.dataset.page==='home')homeView='today';
 if(el.dataset.page==='report' && route!=='study') weekView.offset=0;
 if(el.dataset.page==='report')reportView=el.hasAttribute('data-open-mood')?'mood':el.hasAttribute('data-log-link')?'activity':'week';
 route=el.dataset.page;Pronunciation.stop();save();render();if(!el.dataset.logo)window.scrollTo(0,0);
+if(fromKeyboardNav){
+  // Rendering replaces the whole sidebar. Continue at the chosen page, not the logo.
+  const start=A.querySelector('main .page-heading h1')||A.querySelector('main');
+  if(start){start.tabIndex=-1;start.focus({preventScroll:true});}
+}
 if(el.hasAttribute('data-show-makeup')){
   const card=A.querySelector('.makeup-card');
   if(card){
@@ -696,6 +702,10 @@ document.addEventListener('drop',e=>{if(route!=='import'||busy||draft)return;e.p
 let keyboardUI=false;
 document.addEventListener('keydown',e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey)keyboardUI=true;},true);
 document.addEventListener('pointerdown',e=>{keyboardUI=false;const more=A.querySelector('.nav-more[open]');if(more&&!more.contains(e.target))more.open=false;},true);
+document.addEventListener('focusin',e=>{
+  const more=A.querySelector('.nav-more[open]');
+  if(more&&!more.contains(e.target))more.open=false;
+});
 function restoreStudyFocus(){
   if(!keyboardUI||route!=='study')return;
   const next=['reveal','learn-next','recall','quiz-next','answer','self-right','retry'].map(a=>A.querySelector(`[data-action="${a}"]:not(:disabled)`)).find(Boolean);

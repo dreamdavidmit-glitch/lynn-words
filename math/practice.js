@@ -2,7 +2,7 @@ import {plan,due,when} from './schedule.js';
 import {question,hint,speak,stopAudio} from './coach.js?v=ap7';
 import {units} from './ap7.js';
 import {cards,daily,specials} from './daily-formulas.js';
-import {formula,templates} from './notation.js?v=math64';
+import {formula,templates} from './notation.js?v=polish67';
 import {matches} from './check.js?v=math64';
 import {attempt,stamp} from './progress.js';
 import {notebook} from './transfer.js';
@@ -67,10 +67,11 @@ function showStatus(refresh=false){
 let homeTimer;
 function page(title,back){
   clearInterval(homeTimer);stopAudio();
-  const head=el('header'),body=el('div',null,'fm-body');
-  head.append(back?button('‹ 首页',home):el('strong','背数学'),el('small',title),button('关闭',()=>dialog.close()));
+  const head=el('header'),body=el('div',null,'fm-body'),step=el('small',title);
+  head.append(back?button('‹ 首页',home):el('strong','背数学'),step,button('关闭',()=>dialog.close()));
   dialog.replaceChildren(head,body);
   dialog.scrollTop=0;
+  if(back){step.tabIndex=-1;step.focus({preventScroll:true});}
   return body;
 }
 const byId=id=>cards.find(c=>c.id===id);
@@ -93,7 +94,7 @@ function home(){
   hero.append(el('small','DAVID   /   DAILY RECALL'),el('h2',title),el('p',detail));
   if(resume||list.length)hero.append(button(resume?'继续学习':dueNow?'复习到期题':reviewFirst?(task.catchUp?'补一次复习':'复习昨天'):'开始带背',
     ()=>resume?run():start(list,!reviewFirst&&!dueNow),'fm-main'));
-  const picks=el('div',null,'fm-actions');
+  const picks=el('div',null,'fm-actions fm-pace');
   for(const n of [1,2]){
     const opt=button('每天 '+n+' 条',()=>{state.dailyLimit=n;book.changed('pace');home();},limit===n?'fm-main':'');
     opt.setAttribute('aria-pressed',String(limit===n));picks.append(opt);
@@ -165,9 +166,9 @@ function start(list,learn=true){
   state.round=round(list.map(c=>c.id),learn);
   book.changed('move');run();
 }
-function bilingual(c,onTranslate){
-  const block=el('div'),en=el('h3',question(c)),zh=el('p');
-  en.lang='en';block.style.overflowWrap='anywhere';
+function bilingual(c,onTranslate,read){
+  const block=el('div',null,'fm-prompt'),en=el('h3',question(c)),zh=el('p');
+  en.lang='en';
   const integral=c.question.startsWith('∫');
   zh.textContent=integral?'求不定积分：'+c.question+'，记得写积分常数。':
     c.question.startsWith('d/dx')?'对 x 求导：'+c.question.slice(4).trim():c.question;
@@ -182,7 +183,9 @@ function bilingual(c,onTranslate){
     translate.setAttribute('aria-expanded',String(!zh.hidden));onTranslate?.(!zh.hidden);
   });
   translate.setAttribute('aria-expanded','false');
-  block.append(en,translate,zh);
+  block.append(en,translate);
+  if(read)block.append(read);
+  block.append(zh);
   return block;
 }
 function run(){
@@ -194,25 +197,29 @@ function run(){
   const meter=el('progress');
   meter.max=r.ids.length;meter.value=r.index+1;
   meter.setAttribute('aria-label','本组进度');
-  root.append(meter,el('small',c.group+'　·　'+source(c)));
-  if(!learn){dictate(root,c,r);return;}
+  const entry=learn?root:el('div',null,'fm-entry');
+  entry.append(meter,el('small',c.group+'　·　'+source(c)));
+  if(!learn){root.append(entry);dictate(root,entry,c,r);return;}
   const paper=el('div',null,'fm-paper'),answer=el('h2'),cue=el('p',hint(c));
   answer.append(formula(c.answer));
   const recall=button('遮住答案，试着背',()=>{
     const hide=!answer.hidden;
     answer.hidden=cue.hidden=hide;
     recall.textContent=hide?'对照答案':'遮住答案，试着背';
+    recall.setAttribute('aria-expanded',String(!hide));
     lead.textContent=hide?'Recall it from memory.':c.pair?'Memory cue':'记住这一点';
   });
+  recall.setAttribute('aria-expanded','true');
   const lead=el('strong',c.pair?'Memory cue':'记住这一点');
   const line=el('div',c.question),audioHint=el('small');
   line.style.overflowWrap=answer.style.overflowWrap='anywhere';
   if(c.pair)cue.textContent=c.pair.cue+(c.question.startsWith('∫')?' Add + C.':'');
+  const read=button('▶ 跟读英文题目',()=>speak(c,()=>audioHint.textContent='设备暂时无法朗读，请看英文题目。'));
+  audioHint.role='status';
   const bilingualCard=bilingual(c,translated=>{
     if(c.pair)cue.textContent=translated?c.pair.tip:c.pair.cue+(c.question.startsWith('∫')?' Add + C.':'');
-  });
-  paper.append(bilingualCard,button('▶ 跟读英文题目',()=>speak(c,()=>audioHint.textContent='设备暂时无法朗读，请看英文题目。')),
-    audioHint,line,answer,lead,cue,recall);
+  },read);
+  paper.append(bilingualCard,audioHint,line,answer,lead,cue,recall);
   const last=r.index===r.ids.length-1;
   const forward=button(last?'背好了，开始听写':'记住了，下一题',()=>{
     if(last){
@@ -248,7 +255,7 @@ function review(){
     }
   }
 }
-function keyboard(root,editor){
+function keyboard(root,editor,actions){
   const pad=el('div',null,'fm-pad'),edit=el('details'),extra=el('input');
   function render(){
     pad.replaceChildren();
@@ -273,24 +280,30 @@ function keyboard(root,editor){
       state.keys=keys;render();book.save();edit.open=false;
     }),button('恢复默认',()=>{state.keys=[...defaults];extra.value=defaults.join(' ');render();book.save();edit.open=false;}));
   extra.oninput=()=>extra.setCustomValidity('');
-  render();root.append(pad,edit);
+  render();root.append(pad,actions,edit);
 }
-function dictate(root,card,r){
+function dictate(root,entry,card,r){
   const input=el('input'),feedback=el('div',null,'fm-result'),actions=el('div',null,'fm-actions');
   feedback.role='status';input.maxLength=128;input.spellcheck=false;input.autocapitalize='off';input.autocomplete='off';
   input.setAttribute('aria-label','默写答案');
-  const prompt=bilingual(card),audio=el('div',null,'fm-audio'),note=el('small');
-  const show=button('看题',()=>{prompt.hidden=!prompt.hidden;show.textContent=prompt.hidden?'看题':'隐藏题目';});
+  input.setAttribute('autocorrect','off');input.enterKeyHint='done';
+  feedback.id='fm-feedback';input.setAttribute('aria-describedby',feedback.id);
+  const task=el('div',null,'fm-task'),prompt=bilingual(card),audio=el('div',null,'fm-audio'),note=el('small');
+  const show=button('看题',()=>displayPrompt(prompt.hidden));
+  function displayPrompt(visible){
+    prompt.hidden=!visible;show.textContent=visible?'隐藏题目':'看题';
+    show.setAttribute('aria-expanded',String(visible));
+  }
   function play(){
     note.textContent='';
-    speak(card,()=>{prompt.hidden=false;show.textContent='隐藏题目';note.textContent='暂时无法朗读，可以看题默写。';});
+    speak(card,()=>{displayPrompt(true);note.textContent='暂时无法朗读，可以看题默写。';});
   }
   const mode=button('',()=>{
     state.silent=!state.silent;book.save();configure();
   });
   function configure(){
     stopAudio();note.textContent='';
-    prompt.hidden=!state.silent;show.hidden=!!state.silent;show.textContent='看题';
+    displayPrompt(!!state.silent);show.hidden=!!state.silent;
     mode.textContent=state.silent?'开启听写':'静音看题';
     repeat.hidden=!!state.silent;
     if(!state.silent)play();
@@ -300,23 +313,30 @@ function dictate(root,card,r){
   const preview=el('div',null,'fm-preview');
   const editor=templates(input,button,preview),tools=editor.bar;
   input.placeholder='写下答案，或点下方符号';
-  root.append(audio,note,prompt,preview,input,tools);
+  task.append(prompt,audio,note);
+  entry.append(task,preview,input,feedback);root.append(tools);
   input.addEventListener('input',()=>{feedback.textContent='';});
-  configure();keyboard(root,editor);
-  root.append(feedback,actions,status);
+  configure();keyboard(root,editor,actions);
+  root.append(status);
+  function warn(message){
+    feedback.textContent=message;
+    feedback.scrollIntoView({block:'nearest'});
+  }
   let graded=false;
   function grade(reveal){
     if(graded||!book.auth())return;
-    if(!reveal&&!input.value.trim()){input.focus();feedback.textContent='先写下答案，再核对。';return;}
-    if(!reveal&&input.value.length>input.maxLength){feedback.textContent='公式过长，请精简后再核对。';return;}
+    if(!reveal&&!input.value.trim()){input.focus();warn('先写下答案，再核对。');return;}
+    if(!reveal&&input.value.length>input.maxLength){warn('公式过长，请精简后再核对。');return;}
     if(!reveal&&/\(\s*\)/.test(input.value)){
-      feedback.textContent='括号里还是空的，请填完再核对。';
+      warn('括号里还是空的，请填完再核对。');
       if(input.hidden){editor.focusBlank();return;}
       const pos=input.value.search(/\(\s*\)/)+1;input.focus();input.setSelectionRange(pos,pos);return;
     }
     if(!reveal&&input.value.includes('□')){
-      feedback.textContent='还有空格没填。点「下一格」继续。';
-      editor.focusBlank();return;
+      editor.focusBlank();
+      const part=editor.field();
+      warn(part!==input&&!part.value.trim()?'还有空格没填，请补全'+part.placeholder+'。':'还有空格没填，请填完再核对。');
+      return;
     }
     graded=true;input.remove();preview.remove();tools.remove();
     stopAudio();audio.remove();note.remove();prompt.hidden=false;
@@ -348,7 +368,8 @@ function dictate(root,card,r){
     }
     feedback.append(el('small','下次复习 · '+when(due(stat(card)))));
     const advance=button(last?'查看本轮结果':'下一题 →',last?()=>finish(r):run,'fm-main');
-    actions.replaceChildren(advance);advance.focus();
+    actions.replaceChildren(advance);
+    dialog.scrollTop=0;advance.focus();
   }
   input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();grade(false);}};
   actions.append(button('核对答案',()=>grade(false),'fm-main'),button('不会，查看答案',()=>grade(true)));

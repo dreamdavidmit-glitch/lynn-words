@@ -6,7 +6,7 @@ html[data-valley=care] body::before,html[data-valley=care] .ambient {display:non
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap;
   position:static;min-height:var(--care-header-height);height:auto;padding-block:12px;
 }
-#care-app .care-header .brand {gap:10px;min-width:0}
+#care-app .care-header .brand {gap:10px;min-width:0;min-height:44px}
 #care-app .care-header .brand strong {color:var(--v-ink);font-size:19px;letter-spacing:.005em;line-height:1.4}
 #care-app .care-header .brand small {font-size:11px;letter-spacing:.075em;font-weight:550;color:#6a577c;line-height:1.3;margin-top:3px}
 #care-app .care-page .header-actions {display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
@@ -86,6 +86,12 @@ html[data-valley=care] body::before,html[data-valley=care] .ambient {display:non
 @media(hover:hover) {
   #care-app .care-header .header-actions :is(button,a):hover,
   #care-app .care-page>.view-picker [aria-pressed=false]:hover {background:var(--v-lilac);color:var(--v-plum)}
+}
+
+#care-app .care-header [data-action=refresh][aria-disabled=true] {opacity:.56;cursor:progress}
+@media(prefers-reduced-motion:no-preference) {
+  #care-app .care-header [data-action=refresh][aria-disabled=true] {animation:care-turn .85s linear infinite}
+  @keyframes care-turn {to{rotate:360deg}}
 }
 
 /* In short landscape, don't cover the first row of the chart or the message composer. */
@@ -268,6 +274,20 @@ html[data-valley=care] #care-app .care-content .dual-study-rings [data-track=lis
 #care-app .care-content .today-strip article>span {font-size:14px;font-weight:600}
 #care-app .care-content .today-strip strong {color:var(--v-ink);font:660 30px/1.3 var(--v-book);margin:5px 0 2px}
 #care-app .care-content .dashboard-grid {gap:var(--v-gap)}
+/* Keep seven columns even when larger counts need a second line. */
+#care-app [data-view=overview] .week-chart {height:auto;align-items:start;margin-top:22px}
+#care-app [data-view=overview] .day-column {grid-template-columns:minmax(0,1fr);gap:7px;text-align:center}
+#care-app [data-view=overview] .dashboard-grid :is(.day-column small,.panel-heading small,.book-progress span,.book-numbers span,.footprint-list time small,.footprint-detail span) {
+  font-size:12px;line-height:1.45;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
+#care-app [data-view=overview] .dashboard-grid :is(.day-column strong,.footprint-list strong,.week-note strong,.week-note p) {font-size:13px}
+#care-app [data-view=overview] .day-column.today strong {color:var(--v-plum);font-weight:750}
+#care-app [data-view=overview] .care-word-goal output:not(:empty) {
+  border-inline-start:3px solid #a689cf;padding:5px 10px;color:var(--v-plum);background:var(--v-wash);
+}
+#care-app [data-view=overview] .goal-controls input:disabled {
+  background:var(--v-wash);color:var(--v-muted);border-style:dashed;opacity:1;
+}
 #care-app .care-content .paper-panel {padding:var(--v-edge);min-width:0}
 #care-app .paper-panel :is(h2,.panel-heading h2,.owner-chat-heading h2) {
   color:var(--v-ink);font:720 clamp(20px,1.8vw,26px)/1.4 var(--v-text);letter-spacing:.005em;
@@ -292,7 +312,9 @@ html[data-valley=care] #care-app .care-content .dual-study-rings [data-track=lis
 #care-app .care-content :is(.daily-care,.care-companion-panel) :is(.mood-orbit,.care-mood,.care-milestones) {background:var(--v-wash);border-color:var(--v-line)}
 #care-app .care-content .care-soft-form .mood-orbit small {font-size:13px;color:var(--v-muted)}
 #care-app .care-page[data-view=mood] .daily-care:has(.david-mood-picker)>p {font-size:14px;color:var(--v-muted)}
-#care-app .care-page[data-view=mood] .daily-care .mood-calendar {margin-top:22px}
+@media(max-width:969px) {
+  #care-app .care-page[data-view=mood] .care-content>.daily-care:has(.david-mood-picker) .mood-calendar {margin-top:18px;padding-top:20px}
+}
 #care-app .daily-care .care-soft-form .david-mood-options {gap:9px;grid-template-columns:repeat(3,minmax(0,1fr))}
 #care-app .daily-care .david-mood-options label>span {
   display:flex;align-items:center;justify-content:center;min-height:66px;border:1px solid #ece4f3;
@@ -307,8 +329,45 @@ html[data-valley=care] #care-app .care-content .dual-study-rings [data-track=lis
 #care-app .daily-care .david-mood-options label:has(input[value=okay]) {--mood:#e1f2f4}
 #care-app .daily-care .david-mood-options label:has(input[value=good]) {--mood:#fff0cd}
 #care-app .daily-care .david-mood-options label:has(input[value=excited]) {--mood:#ffe3ec}
-#care-app .care-page .daily-care .mood-calendar .mood-cal-grid {gap:5px}
-#care-app .care-content .daily-care .mood-calendar .mood-cal-grid button {font-size:15px}
+/* Save stays primary. Withdrawing an existing note is a separate, quieter action. */
+#care-app .care-page[data-view=mood] .daily-care .daily-actions button {
+  min-height:45px;font-size:15px;line-height:1.4;border-radius:12px;
+}
+#care-app .care-page[data-view=mood] .daily-care .daily-actions button[type=button] {
+  color:var(--v-plum);background:transparent;border:1px solid #cfc0e0;box-shadow:none;font-weight:550;
+}
+#care-app .care-page[data-view=mood] .daily-care .daily-actions button:disabled {
+  opacity:1;background:#eeeaf2;color:var(--v-muted);box-shadow:none;
+}
+#care-app [data-view=mood] .daily-care .daily-actions {justify-content:flex-start}
+#care-app [data-view=mood] .daily-care .care-soft-form textarea::placeholder,
+#care-app [data-view=mood] .calendar-editor textarea::placeholder {color:var(--v-muted);opacity:1}
+#care-app [data-view=mood] .mood-calendar>p:first-of-type {text-wrap:balance}
+#care-app [data-view=mood] .mood-calendar :is(.mood-cal-head,.mood-cal-legend) button {
+  min-height:44px;background:var(--v-lilac);color:var(--v-plum);border:1px solid #ded2ed;
+}
+#care-app [data-view=mood] .mood-cal-head button {width:44px}
+#care-app [data-view=mood] .mood-cal-head button:disabled {color:var(--v-muted);background:transparent;border-color:var(--v-line)}
+#care-app [data-view=mood] .mood-cal-legend {font-size:13px;gap:14px;flex-wrap:wrap}
+#care-app [data-view=mood] .mood-cal-legend>span {display:inline-flex;align-items:center;gap:6px}
+#care-app [data-view=mood] .mood-cal-days {font-size:13px;color:var(--v-muted);opacity:1}
+#care-app [data-view=mood] .mood-calendar :is(.mood-cal-grid,.mood-cal-days) {gap:4px 0}
+#care-app [data-view=mood] .daily-care .mood-calendar .mood-cal-grid button {
+  min-height:44px;font-variant-numeric:tabular-nums;border-radius:10px;
+}
+#care-app [data-view=mood] .daily-care .mood-calendar .mood-cal-grid button:is([aria-pressed=true],[aria-current=date])::before {
+  box-sizing:border-box;width:min(40px,100% - 4px);height:auto;aspect-ratio:1;
+}
+#care-app [data-view=mood] .mood-calendar .mood-cal-grid button:focus-visible {
+  outline:2px solid var(--v-accent);outline-offset:-1px;z-index:1;
+}
+#care-app [data-view=mood] .calendar-editor .mood-orbit {margin:0}
+#care-app [data-view=mood] .calendar-editor>div:has(>button) {display:flex;gap:10px;flex-wrap:wrap}
+#care-app [data-view=mood] .calendar-editor button {margin:0;font-size:14px;border-radius:12px}
+#care-app [data-view=mood] .calendar-editor button[type=submit] {background:var(--v-primary)}
+@media(max-width:540px) {
+  #care-app [data-view=mood] .calendar-editor button {flex:1}
+}
 @media(min-width:970px) {
   #care-app .care-page[data-view=mood] .care-content>.daily-care:has(.david-mood-picker) {
     display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto 1fr;align-items:start;column-gap:36px;
@@ -369,7 +428,48 @@ html[data-valley=care] #care-app .care-content .dual-study-rings [data-track=lis
 #care-app .care-content .wish-admin-head button {flex:none;min-width:65px;white-space:nowrap;min-height:44px;border-radius:12px;font-size:14px}
 #care-app .care-content .wish-admin-head p,#care-app .care-content :is(.site-hint,.care-david-album>details>p) {font-size:13px;color:var(--v-muted)}
 #care-app .care-page[data-view=manage] .care-content .panel-heading {gap:8px;align-items:center;flex-wrap:wrap}
-#care-app .care-page[data-view=manage] .care-content .panel-heading :is(button,a) {min-height:42px;font-size:14px;line-height:1.5;display:inline-flex;align-items:center}
+#care-app .care-page[data-view=manage] .care-content .panel-heading :is(button,a) {min-height:44px;font-size:14px;line-height:1.5;display:inline-flex;align-items:center}
+#care-app [data-view=manage] .wish-admin-head {margin-bottom:12px}
+#care-app [data-view=manage] .wish-admin form :is(button,input) {min-height:44px;border-radius:12px}
+#care-app [data-view=manage] .wish-admin form label {font-size:14px}
+#care-app [data-view=manage] .wish-admin input::placeholder {color:var(--v-muted);opacity:1}
+#care-app [data-view=manage] .sites-panel :is(.site-actions small,.site-state,.site-meta,.site-empty,.site-loading,.site-warning) {
+  font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums;
+}
+#care-app [data-view=manage] .site-card h3 {margin:9px 0 0;font:650 17px/1.5 var(--v-text)}
+#care-app [data-view=manage] .site-card>a {
+  min-height:44px;padding-block:10px;font-size:14px;line-height:24px;color:var(--v-plum);
+  text-decoration:underline;text-underline-offset:3px;
+}
+#care-app [data-view=manage] .site-meta {margin-top:0;flex-wrap:wrap;gap:4px 10px}
+#care-app [data-view=manage] .site-card.ok .site-state {color:#336954}
+#care-app [data-view=manage] .site-card.down .site-state {color:#934165}
+@media(max-width:430px) {
+  #care-app [data-view=manage] .wish-admin-head {display:grid;grid-template-columns:1fr auto;gap:4px 8px}
+  #care-app [data-view=manage] .wish-admin-head>div {display:contents}
+  #care-app [data-view=manage] .wish-admin-head button {grid-area:1/2}
+  #care-app [data-view=manage] .wish-admin-head p {grid-column:1/-1}
+  #care-app [data-view=manage] .wish-admin form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #care-app [data-view=manage] .wish-admin form label {grid-column:1/-1;grid-template-columns:auto 1fr;align-items:center;gap:12px}
+  #care-app [data-view=manage] .wish-admin form input {width:100%;min-width:0}
+  #care-app [data-view=manage] .sites-panel .panel-heading {grid-template-columns:minmax(0,1fr)}
+  #care-app [data-view=manage] .site-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #care-app [data-view=manage] .site-actions small {grid-column:1/-1}
+  #care-app [data-view=manage] .site-actions button {justify-content:center}
+}
+#care-app .care-page[data-view=manage] .care-content>:is(.daily-care,.care-david-album) details :is(select,input[type=file],button),
+#care-app .care-page[data-view=mood] .daily-care>button {
+  min-height:44px;scroll-margin-block:88px;
+}
+#care-app .care-page[data-view=manage] .care-content>:is(.daily-care,.care-david-album) details button,
+#care-app .care-page[data-view=mood] .daily-care>button {font-size:14px;line-height:1.45;border-radius:12px}
+#care-app .care-page[data-view=manage] .daily-care fieldset label {font-size:14px;gap:6px}
+#care-app .care-page[data-view=manage] .daily-care fieldset select {min-width:0}
+#care-app .care-page[data-view=manage] .daily-care .daily-status {overflow-wrap:anywhere}
+@media(max-width:550px) {
+  #care-app .care-page[data-view=manage] .daily-care fieldset :is(label,.daily-actions) {width:100%}
+  #care-app .care-page[data-view=manage] .daily-care .daily-actions button {flex:auto}
+}
 #care-app .care-content .care-david-album .panel-heading {margin:0}
 #care-app .care-content .care-david-album details {margin-top:13px;border-top:1px solid var(--v-line)}
 #care-app .care-page[data-view=manage] .care-content>.daily-care {background:linear-gradient(118deg,#fffdfc 30%,#fff6ef)}
@@ -441,7 +541,6 @@ html[data-valley=care] #care-app .care-content .dual-study-rings [data-track=lis
   border-color:#8252b8;box-shadow:inset 0 0 0 1px #8252b8,0 3px 10px #68429421;
 }
 #care-app .care-content .daily-care .david-mood-options label>span {cursor:pointer}
-#care-app .care-content .daily-care .mood-calendar .mood-cal-grid button {font-variant-numeric:tabular-nums}
 @media(hover:hover) {
   #care-app .daily-care .david-mood-options input:not(:checked)+span:hover {
     border-color:#b19ac8;background:#faf7ff;

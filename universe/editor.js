@@ -1,6 +1,6 @@
 import {uid,escape as E,day,stamp,names,kinds,regions,categories,freshStyle,structures,initial,hash} from './world.js?v=sky5';
 import {button as b,field,area,select,range,toggle,row,note,group,palette,read} from './components.js?v=quiet1';
-import {journal,safeModel} from './composer.js';
+import {journal,safeModel} from './composer.js?v=polish67';
 import {directors} from './coordinates.js?v=sky5';
 import {quickForm} from './quick-form.js?v=hands7';
 const nameBank={
@@ -145,7 +145,8 @@ export function edit(ctx,kind,original=null,seed={}){
       if(key==='tags')input.value=style.tags.join(' ');
       else{
         const v=['text','url'].includes(key)?doc.detail[key]:key in style?style[key]:doc[key];
-        if(input.type==='checkbox')input.checked=!!v;else input.value=v??'';
+        if(input.type==='checkbox')input.checked=!!v;
+        else input.value=v??addon.controlDefaults[key]??'';
         if(input.type==='range')input.previousElementSibling.value=input.value;
       }
     }

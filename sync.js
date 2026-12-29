@@ -442,7 +442,7 @@
       const resetting = !!setupToken();
       return `<form class="sync-dialog" data-sync-form="claim" role="dialog" aria-modal="true" aria-labelledby="sync-title"><button type="button" class="sync-close" data-sync-action="close" aria-label="关闭">×</button><div class="sync-cloud">☁️</div><span class="tag">${resetting ? '重新设置' : '第二步 · Lynn 设置'}</span><h2 id="sync-title">${resetting ? '设置新的同步密码' : '开启 Lynn 的云端进度'}</h2><p>请由 Lynn 设置一个至少 8 位的同步密码。以后换设备时，用它就能接着学习。</p><label class="field">设置同步密码<input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label><label class="field">再输入一次<input name="confirm" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label><button class="btn" type="submit">保存密码并同步这台设备的进度</button><small>管理员验证已经通过；两个密码彼此独立。</small></form>`;
     }
-    if (!token()) return `<section class="sync-dialog sync-required" role="dialog" aria-modal="true" aria-labelledby="sync-title" aria-describedby="sync-login-description">${accessRequired ? '' : '<button type="button" class="sync-close" data-sync-action="close" aria-label="关闭">×</button>'}<div class="nest-sky" aria-hidden="true"><nest-orbit tone="plum"></nest-orbit></div><div class="sync-entry-brand"><span aria-hidden="true">L</span> Lynn 的小词窝</div><h2 id="sync-title">欢迎回来，Lynn</h2><p id="sync-login-description">从上次停下的地方继续吧。每次打开都需要验证，设备不会保存密码。</p><form class="sync-login-form" data-sync-form="login"><label class="field">同步密码<input name="password" type="password" minlength="8" maxlength="128" autocomplete="current-password" aria-describedby="sync-login-error" enterkeyhint="go" required autofocus></label><button class="btn sync-login-main" type="submit">进入小词窝　→</button><p class="sync-login-status" data-sync-login-status role="status">等待验证</p><p class="sync-login-error" id="sync-login-error" data-sync-login-error role="alert"></p></form><details class="sync-login-help"><summary>遇到问题？管理员帮助</summary><p>下面的操作仍需验证管理员身份。</p><div><button class="sync-admin-link" type="button" data-sync-action="admin-history-open">管理员恢复历史进度</button><button class="sync-admin-link" type="button" data-sync-action="admin-reset-open">管理员重置同步密码</button></div></details></section>`;
+    if (!token()) return `<section class="sync-dialog sync-required" role="dialog" aria-modal="true" aria-labelledby="sync-title" aria-describedby="sync-login-description">${accessRequired ? '' : '<button type="button" class="sync-close" data-sync-action="close" aria-label="关闭">×</button>'}<div class="nest-sky" aria-hidden="true"><nest-orbit tone="plum"></nest-orbit></div><div class="sync-entry-brand"><span aria-hidden="true">L</span> Lynn 的小词窝</div><h2 id="sync-title">欢迎回来，Lynn</h2><p id="sync-login-description">从上次停下的地方继续吧。每次进入都要验证密码。</p><form class="sync-login-form" data-sync-form="login"><label class="field">同步密码<input name="password" type="password" minlength="8" maxlength="128" autocomplete="current-password" aria-describedby="sync-login-error" enterkeyhint="go" required autofocus></label><button class="btn sync-login-main" type="submit">进入小词窝　→</button><div class="gate-reply"><p class="sync-login-status" data-sync-login-status role="status">等待验证</p><p class="sync-login-error" id="sync-login-error" data-sync-login-error role="alert"></p></div></form><details class="sync-login-help"><summary>遇到问题？管理员帮助</summary><p>下面的操作仍需验证管理员身份。</p><div><button class="sync-admin-link" type="button" data-sync-action="admin-history-open">管理员恢复历史进度</button><button class="sync-admin-link" type="button" data-sync-action="admin-reset-open">管理员重置同步密码</button></div></details></section>`;
     const old = meta();
     return `<div class="sync-dialog" role="dialog" aria-modal="true" aria-labelledby="sync-title"><button class="sync-close" data-sync-action="close" aria-label="关闭">×</button><div class="sync-cloud">${status.kind === 'synced' ? '☁️✓' : '☁️'}</div><h2 id="sync-title">云端进度已连接</h2><p>${escapeHTML(status.text)}${old.revision ? ` · 云端版本 ${old.revision}` : ''}</p><div class="sync-choice"><button class="btn" data-sync-action="sync-now">立即同步</button><button class="btn secondary" data-sync-action="restore">从云端恢复</button></div><button class="sync-admin-link" data-sync-action="admin-history-open">管理员恢复最近 7 次进度</button><button class="sync-admin-link" data-sync-action="admin-reset-open">管理员重置同步密码</button><button class="sync-disconnect" data-sync-action="disconnect">断开这台设备</button><small>本地记录始终保留；断网时会等网络恢复后再上传。</small></div>`;
   }
@@ -458,12 +458,29 @@
       const viewport=root.visualViewport;
       const keepVisible=el=>root.requestAnimationFrame(()=>{
         if(!el||!dialog.contains(el)||!el.isConnected)return;
-        const control=el.getBoundingClientRect(),box=dialog.getBoundingClientRect();
+        // This theme scrolls the outer layer, not the paper. If possible,
+        // show the action and its result along with the focused field.
+        if(viewport?.scale>1.05)return;
+        const scroller=dialog.scrollHeight>dialog.clientHeight && getComputedStyle(dialog).overflowY==='auto'?dialog:layer;
+        const box=scroller.getBoundingClientRect(), control=el.getBoundingClientRect();
+        const top=Math.max(box.top,viewport?.offsetTop||0)+8;
         const bottom=Math.min(box.bottom,viewport?viewport.offsetTop+viewport.height:root.innerHeight)-8;
-        if(control.bottom>bottom)dialog.scrollTop+=control.bottom-bottom;
-        else if(control.top<box.top+8)dialog.scrollTop-=box.top+8-control.top;
+        const group=el.closest('.sync-login-form');
+        const first=group?.querySelector('input').getBoundingClientRect().top;
+        const end=group?.getBoundingClientRect().bottom;
+        const fits=group && end-first<=bottom-top;
+        const startY=fits?first:control.top, endY=fits?end:control.bottom;
+        if(startY<top)scroller.scrollTop+=startY-top;
+        else if(endY>bottom)scroller.scrollTop+=endY-bottom;
       });
       layer.addEventListener('focusin',event=>keepVisible(event.target));
+      const form=dialog.querySelector('.sync-login-form');
+      form?.addEventListener('input',event=>{
+        if(!form.querySelector('[data-sync-login-error]').textContent)return;
+        event.target.removeAttribute('aria-invalid');
+        form.querySelector('[data-sync-login-error]').textContent='';
+        form.querySelector('[data-sync-login-status]').textContent='等待验证';
+      });
       const app=root.document.getElementById('app'),wasInert=app?.inert;
       if(app)app.inert=true;
       layer.addEventListener('keydown',event=>{
@@ -587,6 +604,7 @@
     });
     root.document.addEventListener('submit', event => {
       const form = event.target.closest('[data-sync-form]'); if (!form) return; event.preventDefault();
+      if (form.querySelector('[type="submit"]')?.disabled) return;
       const data = new FormData(form), password = String(data.get('password') || ''), mode = form.dataset.syncForm;
       if (mode === 'claim' && password !== String(data.get('confirm') || '')) { notify('两次输入的密码不一样。'); return; }
       const submit = form.querySelector('[type="submit"]'); submit.disabled = true; submit.textContent = '正在连接…';
@@ -628,11 +646,15 @@
         const feedback=visibleForm.querySelector('[data-sync-login-error]'),progress=visibleForm.querySelector('[data-sync-login-status]');
         const network=error?.name==='TypeError'||error?.name==='NetworkError'||error?.name==='AbortError'||error?.name==='TimeoutError';
         const rejected=!passwordVerified&&[401,403].includes(error?.status);
-        progress.textContent='可以重新验证';
-        feedback.textContent=network?(passwordVerified?'密码已通过，但暂时连不上同步服务来读取进度。请检查网络后重试。':'暂时连不上同步服务，密码还没有验证。请检查网络后重试。'):
-          rejected?`密码验证未通过。${error.message}`:passwordVerified?`密码已通过，但进度暂时没有读到。${error.message}`:error.message;
-        if(rejected)visibleForm.querySelector('[name="password"]').setAttribute('aria-invalid','true');
-        visibleForm.querySelector('[type="submit"]').textContent='进入小词窝　→';
+        const input=visibleForm.querySelector('[name="password"]'),retry=visibleForm.querySelector('[type="submit"]');
+        progress.textContent='';
+        feedback.textContent=network?(passwordVerified?'验证已通过，但进度未加载。请检查网络后重试。':'连接中断，尚未验证。请检查网络后重试。'):
+          passwordVerified?'验证已通过，但进度未加载。'+error.message:error.message||'验证未通过，请重试。';
+        if(rejected)input.setAttribute('aria-invalid','true');
+        retry.textContent='进入小词窝　→';
+        const active=root.document.activeElement;
+        if(active===root.document.body || active===retry || rejected && active===input)
+          (rejected?input:retry).focus({preventScroll:true});
       });
     });
     root.addEventListener('online', () => { schedule(getState(), true); reportPresence('online'); });

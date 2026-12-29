@@ -1,5 +1,5 @@
 import {lessons} from './tutorial.js?v=hands7';
-import {practiceWorld} from './practice-world.js?v=hands7';
+import {practiceWorld} from './practice-world.js?v=polish67';
 import {stamp} from './world.js?v=sky5';
 
 const memory=new Map();

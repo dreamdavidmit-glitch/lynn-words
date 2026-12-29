@@ -111,21 +111,52 @@ html[data-valley] body .sync-entry-layer .sync-required #sync-title {
 html[data-valley] #care-app .login-copy>p,html[data-valley] #sync-login-description {
   color:var(--v-muted);font-size:15px;line-height:1.76;margin-block:10px 0;
 }
-html[data-valley] :is(#login-form,.sync-login-form) .field {font-size:15px;color:var(--v-ink);font-weight:600}
+/* One rhythm for both entrances. Feedback occupies the same two lines as
+   the privacy note, so validation doesn't move a button under a fingertip. */
+html[data-valley] :is(.sync-required,#care-app .login-copy) :is(#sync-login-description,p:first-of-type) {
+  text-wrap:pretty;
+}
+html[data-valley] :is(.sync-entry-layer .sync-required,#care-app .login-copy) :is(#login-form,.sync-login-form) {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-block:23px 0;max-width:none;
+}
+html[data-valley] :is(#login-form,.sync-login-form) .field {
+  display:grid;gap:8px;margin:0;font:620 15px/1.45 var(--v-text);color:var(--v-ink);
+}
 html[data-valley] :is(#login-form,.sync-login-form) input {
-  padding:11px 15px;font-size:17px;min-height:49px;border:1px solid #dcd3e5;border-radius:13px;
-  color:var(--v-ink);background:#fcfbfe;
+  box-sizing:border-box;min-width:0;min-height:50px;width:100%;padding:11px 15px;margin:0;
+  font:500 17px/1.45 var(--v-text);letter-spacing:.08em;caret-color:var(--v-accent);
+  border:1px solid #cfc4df;border-radius:14px;color:var(--v-ink);background:#fffefdde;
+}
+html[data-valley] :is(#login-form,.sync-login-form) input:focus {
+  border-color:#825ab8;outline:2px solid transparent;box-shadow:0 0 0 4px #7341b019;
+}
+html[data-valley] :is(#login-form,.sync-login-form) input[aria-invalid=true] {
+  border-color:#b44663;box-shadow:0 0 0 3px #ad305016;
 }
 html[data-valley] #care-app #login-form .primary,html[data-valley] body .sync-required .sync-login-form .sync-login-main {
-  min-height:50px;font-size:16px;border-radius:13px;letter-spacing:.03em;font-weight:680;
+  min-height:50px;font-size:17px;border-radius:14px;letter-spacing:.035em;font-weight:680;
+  margin:0;justify-content:center;gap:14px;padding-inline:15px;
 }
-html[data-valley] #care-app .login-copy .privacy-note,html[data-valley] .sync-entry-layer .sync-required .sync-login-status {
-  font-size:13px;line-height:1.6;color:var(--v-muted);
+html[data-valley] :is(#login-form,.sync-login-form) :is(.primary,.sync-login-main):focus-visible {
+  outline:2px solid var(--v-plum);outline-offset:3px;
 }
-html[data-valley] .sync-entry-layer .sync-login-status:is(.error,.is-error),
-html[data-valley] #care-app .login-copy .error {color:#a92c53;font-size:15px}
+html[data-valley] :is(#login-form,.sync-login-form) .gate-reply {
+  display:grid;align-content:start;min-height:3em;font:400 14px/1.5 var(--v-text);
+  text-align:left;overflow-wrap:anywhere;
+}
+html[data-valley] :is(#login-form,.sync-login-form) .gate-reply > * {
+  margin:0;color:var(--v-muted);font:inherit;text-wrap:pretty;
+}
+html[data-valley] :is(#login-form,.sync-login-form) .gate-reply [role=alert] {
+  color:#93284c;font-weight:550;background:none;padding:0 0 0 10px;
+  border:0;border-left:3px solid #be486f;border-radius:0;
+}
+html[data-valley] .gate-reply > :empty,html[data-valley] #care-app .gate-reply .error:not(:empty)+.privacy-note {display:none}
 html[data-valley] .sync-entry-layer .sync-required .sync-login-help {
-  border-color:var(--v-line);font-size:14px;color:var(--v-plum);
+  border-color:var(--v-line);font-size:14px;color:var(--v-plum);margin-top:0;
+}
+html[data-valley] .sync-entry-layer .sync-required .sync-login-help summary {
+  font:550 14px/1.5 var(--v-text);padding:12px 0;
 }
 @media(min-width:741px) and (min-height:620px) {
   html[data-valley] body .sync-entry-layer .sync-dialog.sync-required,html[data-valley] #care-app .login-paper {
@@ -141,12 +172,59 @@ html[data-valley] .sync-entry-layer .sync-required .sync-login-help {
   html[data-valley] #care-app .login-copy>p,html[data-valley] #sync-login-description {font-size:14px}
   html[data-valley] .sync-entry-layer .sync-required #sync-title,html[data-valley] #care-app .login-copy h1 {font-size:28px}
 }
-@media(max-height:640px) and (max-width:740px),(max-height:560px) {
+/* On a short phone, spend the vertical space on the form, not the sky. */
+@media(max-width:740px) {
+  html[data-valley] :is(.sync-entry-layer,#care-app .login-wrap) {
+    padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));
+  }
+  html[data-valley] .sync-required>:is(.sync-entry-brand,h2,#sync-login-description,.sync-login-form,.sync-login-help),
+  html[data-valley] #care-app .login-paper>:is(.login-copy,.login-brand) {
+    margin-inline:clamp(10px,5vw,24px);
+  }
+}
+@media(max-height:640px) and (max-width:740px),(max-height:610px) {
   html[data-valley] .sync-entry-layer .sync-required .nest-sky,html[data-valley] #care-app .login-paper .login-friend {height:64px}
-  html[data-valley] .sync-required .sync-entry-brand,html[data-valley] #care-app .login-brand {margin-block:16px 12px}
+  html[data-valley] .sync-required .sync-entry-brand,html[data-valley] #care-app .login-brand {margin-block:12px}
+  html[data-valley] :is(.sync-entry-layer .sync-required,#care-app .login-copy) :is(#login-form,.sync-login-form) {
+    margin-top:14px;gap:11px;
+  }
+  html[data-valley] .sync-entry-layer .sync-required #sync-login-description,html[data-valley] #care-app .login-copy>p {
+    margin:0;font-size:14px;line-height:1.6;
+  }
 }
 @media(max-height:480px) {
   html[data-valley] .sync-entry-layer .sync-required .nest-sky,html[data-valley] #care-app .login-paper .login-friend {display:none}
+  html[data-valley] body .sync-entry-layer .sync-dialog.sync-required {padding:0}
+}
+/* One column per task: the welcome stays on the left, all actions and
+   their actual feedback on the right. Details may still grow and scroll. */
+@media(min-width:560px) and (max-height:610px) {
+  html[data-valley] body .sync-entry-layer .sync-dialog.sync-required,
+  html[data-valley] body #care-app .login-wrap .login-paper {
+    display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);grid-template-rows:auto auto auto 1fr;
+    align-content:center;align-items:start;column-gap:clamp(22px,5vw,76px);
+    max-width:900px;width:93%;min-height:0;max-height:none;padding:12px 0;
+  }
+  html[data-valley] #care-app .login-paper .login-copy {display:contents}
+  html[data-valley] :is(.sync-entry-layer .sync-required,#care-app .login-paper) :is(.sync-entry-brand,.login-brand) {
+    grid-area:1/1;margin:0 0 16px;align-self:start;
+  }
+  html[data-valley] :is(.sync-entry-layer .sync-required,#care-app .login-paper) :is(#sync-title,h1) {
+    grid-area:2/1;margin:0 0 10px;font-size:clamp(23px,4vw,32px);
+  }
+  html[data-valley] .sync-entry-layer .sync-required #sync-login-description,html[data-valley] #care-app .login-copy>p {
+    grid-area:3/1;margin:0;
+  }
+  html[data-valley] :is(.sync-entry-layer .sync-required,#care-app .login-copy) :is(#login-form,.sync-login-form) {
+    grid-area:1/2/4/3;align-self:start;margin:0;min-width:0;
+  }
+  html[data-valley] .sync-entry-layer .sync-required .sync-login-help {grid-area:4/2;margin:0}
+}
+@media(max-height:480px) and (max-width:559px) {
+  html[data-valley] .sync-entry-layer .sync-required #sync-login-description,html[data-valley] #care-app .login-copy>p {
+    margin-bottom:0;
+  }
+  html[data-valley] :is(.sync-entry-layer,#care-app .login-wrap) .field {scroll-margin-block:12px}
 }
 
 /* Illustrated room entrances. Narrow cards keep both memory actions as independent targets. */

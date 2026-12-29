@@ -2,6 +2,11 @@ import {directors,props,surfaces,hulls,presets,coords,charted,canonical} from '.
 import {field,select,group,row,toggle,button as b,note,range,read,choices} from './components.js';
 import {escape as E,day} from './world.js';
 import {decodeModel} from './model-data.js';
+// Optional controls must have the same initial and redisplayed values, without adding fields to saved items.
+const controlDefaults={
+  rotationX:0,rotationY:0,inclination:11.86,atmosphere:1,
+  roughness:.72,metalness:.05,emissive:0,lamp:'#fff9f1',lux:1
+};
 export function journal(c,kind,a,doc,id){
   const director=directors.includes(kind),flight=kind==='vessel',land=kind==='landmark';
   const advanced=['star','planet','moon','personal','station','ship','satellite','ring','belt','nebula','building','occasion'].includes(kind);
@@ -39,24 +44,25 @@ export function journal(c,kind,a,doc,id){
       note('每年按北京时间的月日显示特别星座。仅在你选择分享后，对方才会看到这个纪念日星球。');
   }
   if(advanced||flight||custom){
+    const setting=key=>a[key]??controlDefaults[key];
     const num=(key,label,v,min,max,step=.01)=>field(label,key,v,'number',`min="${min}" max="${max}" step="${step}"`);
     const axis=origin.map((v,i)=>num('axis'+i,'XYZ'[i],+v.toFixed(3),-70,70,.001));
     const coordsUI=advanced?toggle('使用精确起始坐标','precise',!!a.xyz)+row(...axis)
       +note('以标准星图为准。勾选后可沿三个轴调节，公转会从此处开始。')
-      +row(range('俯仰 °','rotationX',a.rotationX??0,-180,180,1),range('偏航 °','rotationY',a.rotationY??0,-180,180,1))
-      +range('轨道倾角 °','inclination',a.inclination??11.86,-90,90,.01)
+      +row(range('俯仰 °','rotationX',setting('rotationX'),-180,180,1),range('偏航 °','rotationY',setting('rotationY'),-180,180,1))
+      +range('轨道倾角 °','inclination',setting('inclination'),-90,90,.01)
       +row(num('period','公转周期（秒）',a.period??'',12,86400,1),num('dayLength','自转周期（秒）',a.dayLength??'',5,86400,1))
       +note('周期留空时使用普通速度。周期优先于速度。')
       +row(num('seed','地形种子',a.seed??'',0,65535,1),num('count','星尘数量',a.count??'',12,400,1))
-      +range('大气厚度','atmosphere',a.atmosphere??1,.1,2.5):'';
+      +range('大气厚度','atmosphere',setting('atmosphere'),.1,2.5):'';
     html+=group('高级设计 · 轨道与材质',field('自定义编号','serial',a.serial??'','text','maxlength="16"')+coordsUI+
-      row(range('粗糙度','roughness',a.roughness??.72,.15,1),range('金属度','metalness',a.metalness??.05,0,.82))+
-      range('自发光','emissive',a.emissive??0)+row(field('灯色','lamp',a.lamp??'#fff9f1','color'),range('光照强度','lux',a.lux??1,0,3))+
+      row(range('粗糙度','roughness',setting('roughness'),.15,1),range('金属度','metalness',setting('metalness'),0,.82))+
+      range('自发光','emissive',setting('emissive'))+row(field('灯色','lamp',setting('lamp'),'color'),range('光照强度','lux',setting('lux'),0,3))+
       (custom?'<label class="upload">导入静态模型<input name="modelFile" type="file" accept=".glb,.gltf"></label>'+note('单网格 GLB 或内嵌 glTF，4 MB，最多 4 万三角面。仅导入几何，使用当前颜色。'):'')+
       (texture?'<label class="upload">上传球面贴图<input name="textureFile" type="file" accept="image/*"></label>':''));
   }
   html+=extra;
-  return {html,attach(section,ops){
+  return {html,controlDefaults,attach(section,ops){
     const form=section.querySelector('form'),get=k=>form.elements.namedItem(k);
     function render(){
       if(!director)return;

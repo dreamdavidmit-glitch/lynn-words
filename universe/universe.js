@@ -3,12 +3,12 @@ import {initial,names,kinds,defaults,sceneData,day,stamp,historical,uid,escape a
 import {top,button as b,note} from './components.js?v=quiet1';
 import {connect} from './api.js';
 import {soundscape} from './audio.js';
-import {edit} from './editor.js?v=days1';
-import {inspect} from './details.js?v=hands7';
+import {edit} from './editor.js?v=polish67';
+import {inspect} from './details.js?v=polish67';
 import * as panels from './panels.js?v=sky13';
-import {journeys} from './journeys.js?v=hands7';
+import {journeys} from './journeys.js?v=polish67';
 import {extended} from './coordinates.js?v=sky5';
-import {completed,introduction} from './first-visit.js?v=journal63';
+import {completed,introduction} from './first-visit.js?v=polish67';
 import {everyday,welcome,mapBodies} from './everyday.js?v=pair1';
 const loadScene=()=>import('./scene.js?v=sky13');
 const payload=(o)=>o.key||o.id;
@@ -21,12 +21,14 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
   dialog.append(shell);document.body.append(dialog);
   const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./universe.css?v=quiet1',import.meta.url);
   const ready=new Promise(done=>{css.onload=done;css.onerror=done;});
-  const basic=document.createElement('link');basic.rel='stylesheet';basic.href=new URL('./daily.css?v=journal63',import.meta.url);
+  const basic=document.createElement('link');basic.rel='stylesheet';basic.href=new URL('./daily.css?v=polish67',import.meta.url);
   const basicReady=new Promise(done=>{basic.onload=done;basic.onerror=done;});
   root.append(css,basic);
   const el=document.createElement('main');el.innerHTML=top+welcome;el.className='simple';root.append(el);
   const get=selector=>root.querySelector(selector);
   const panel=get('#panel'),canvas=get('#cosmos'),notice=get('#notice'),bar=get('#status');
+  const heading=get('#heading'),caption=get('#kicker'),panelBody=get('#content');
+  let shelfOrigin=null;
   const settings={...defaults,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches};
   const audio=soundscape(settings);
   const abort=new AbortController(),opts={signal:abort.signal},urls=new Set();
@@ -84,7 +86,8 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
   function closePanel(){
     c.dayDispose?.();c.dayDispose=null;trips.beforeClose();notice.hidden=true;
     c.scene?.dates();clearMedia();c.viewing=null;c.panelUpdate=null;
-    get('#content').replaceChildren();panel.hidden=true;
+    if(heading.parentNode!==caption.parentNode)caption.after(heading);
+    panelBody.replaceChildren();panel.hidden=true;
     el.classList.remove('open','folded');panel.className='';
     canvas.focus({preventScroll:true});
   }
@@ -98,10 +101,12 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
   function show(title,kicker,html,kind=''){
     if(!alive)return document.createElement('div');
     closePanel();panel.className=kind;
-    get('#heading').textContent=title;get('#kicker').textContent=kicker;
-    const content=document.createElement('div');content.innerHTML=html;get('#content').append(content);
-    panel.hidden=false;el.classList.add('open');get('#content').scrollTop=0;
-    get('#heading').focus({preventScroll:true});return content;
+    heading.textContent=title;caption.textContent=kicker;
+    const content=document.createElement('div');content.innerHTML=html;panelBody.append(content);
+    // A memory's full title reads with the story, not in the two-line navigation slot.
+    if(c.simple&&kind==='detail'&&kicker===kinds.star)content.prepend(heading);
+    panel.hidden=false;el.classList.add('open');panelBody.scrollTop=0;
+    heading.focus({preventScroll:true});return content;
   }
   function fold(place){
     c.placing=place;panel.hidden=true;el.classList.remove('open');el.classList.add('folded');
@@ -292,7 +297,19 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
       if(!available)return exit();
       if(a==='dismiss'&&!c.simple)return dismiss();
       if(!canLeave())return;
-      return c.daily.handle(a==='dismiss'?'back':a,id);
+      if(a==='homePage')shelfOrigin=null;
+      const handled=await c.daily.handle(a==='dismiss'?'back':a,id);
+      if(shelfOrigin&&panel.classList.contains('library')){
+        // Use the same row, even if a hint disappeared or another memory arrived.
+        const {star,offset}=shelfOrigin;shelfOrigin=null;
+        const row=get('#shelf .memory-item[data-id="'+CSS.escape(star)+'"]');
+        if(row){
+          const targetY=Math.max(0,Math.min(offset,panelBody.clientHeight-row.offsetHeight));
+          panelBody.scrollTop+=row.getBoundingClientRect().top-panelBody.getBoundingClientRect().top-targetY;
+          row.focus({preventScroll:true});
+        }
+      }
+      return handled;
     }
     if(a==='unfold'){
       c.editor?.capture?.();c.placing=false;draw();el.classList.remove('folded');el.classList.add('open');
@@ -335,7 +352,12 @@ export async function openUniverse(fromRoom=false,deep='',trip=''){
       c.scene?.follow(null);closePanel();el.classList.remove('readable');get('#flight').hidden=true;c.following=false;
       if(c.scene)c.scene.full();else panels.atlas(c);return;
     }
-    if(a==='open')return pick(id);
+    if(a==='open'){
+      if(btn?.matches('#shelf .memory-item')){
+        shelfOrigin={star:id,offset:btn.getBoundingClientRect().top-panelBody.getBoundingClientRect().top};
+      }
+      return pick(id);
+    }
     if(a==='orbit'||a==='free'||a==='freePhoto'){
       if(a==='freePhoto'&&(c.scene?.local||c.scene?.helm)){c.scene.helm?.camera('camera');canvas.focus();return;}
       changeMode(a==='orbit'?'orbit':'free');if(a!=='freePhoto')closePanel();canvas.focus();return;

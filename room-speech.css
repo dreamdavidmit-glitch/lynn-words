@@ -1,15 +1,75 @@
 .room-speech-bubble{position:absolute;z-index:6;pointer-events:none;max-inline-size:min(70%,20rem);margin:0;padding:.5rem .8rem;transform:translate(-50%,-105%);border-radius:.85rem;background:#332440f5;color:#fff;border:1px solid #ffffff80;box-shadow:0 2px 14px #1e10295c;text-shadow:none;overflow-wrap:anywhere;font:600 .875rem/1.4 system-ui,sans-serif}
-.room-speech-self{left:50%;top:61%}
+/* Leave room for the toolbar even when a long sentence needs multiple lines. */
+.room-3d-stage .room-3d-hud .room-speech-bubble.room-speech-self:not([hidden]) {
+  --speech-gap:60px;
+  inset:max(calc(var(--top) + var(--speech-gap)),50% - 130px) var(--right) auto var(--left);
+  margin:0 auto;transform:none;width:max-content;
+  max-width:min(380px,calc(100% - var(--left) - var(--right)));
+}
+@container (max-width:350px) {
+  .room-3d-stage .room-3d-hud .room-speech-bubble.room-speech-self:not([hidden]) {--speech-gap:93px}
+}
+@container (max-height:365px) {
+  .room-3d-stage .room-3d-hud .room-speech-bubble.room-speech-self:not([hidden]) {
+    padding:4px 9px;font-size:13px;line-height:1.25;
+  }
+}
+@container (max-height:240px) {
+  .room-3d-stage .room-3d-hud .room-speech-bubble.room-speech-self:not([hidden]) {
+    left:auto;max-width:min(380px,calc(100% - var(--left) - var(--right) - 72px));
+  }
+  .room-3d-hud:has(>.room-speech-self:not([hidden]))>small.room-directions {visibility:hidden}
+}
 .room-speech-trigger{white-space:nowrap}
-.room-speech-dialog{position:fixed;box-sizing:border-box;inline-size:min(26rem,calc(100vw - 1.5rem));max-block-size:65dvh;overflow:auto;color:#3f2e4f;background:#fff9ff;border:1px solid #dbc8e9;border-radius:1rem;padding:.9rem 1rem;box-shadow:0 10px 50px #301c444d;text-align:left;text-shadow:none}
-.room-speech-dialog::backdrop{background:#20172b75}
-.room-speech-dialog header,.room-speech-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
-.room-speech-dialog header{justify-content:space-between}
-.room-speech-dialog p{margin:.45em 0;font-size:.875rem}
-.room-speech-dialog textarea{display:block;box-sizing:border-box;width:100%;min-height:3rem;margin:.35rem 0 .6rem;padding:.45rem;border:1px solid #8b6e9e;border-radius:.5rem;color:#3f2e4f;background:#fff;font:400 16px/1.35 system-ui,sans-serif}
-.room-speech-dialog button{color:#43285e;background:#f0e3fb;border:1px solid #bca4d1;border-radius:.6rem;padding:.35rem .75rem;min-height:40px;cursor:pointer}
-.room-speech-dialog button:disabled{opacity:.6;cursor:default}
-.room-speech-dialog :focus-visible,.room-speech-trigger:focus-visible{outline:2px solid #9256c0;outline-offset:2px}
+.room-speech-dialog {
+  box-sizing:border-box;position:fixed;margin:auto;inline-size:min(26rem,calc(100vw - 1.5rem));
+  max-inline-size:calc(100vw - 1.5rem);max-block-size:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding:12px 18px 16px;overflow:auto;overscroll-behavior:contain;
+  border:1px solid #dbc8e9;border-radius:20px;background:#fffaff;color:#3f2e4f;
+  font:500 14px/1.45 var(--room-face);box-shadow:0 10px 50px #301c444d;text-align:left;text-shadow:none;
+}
+.room-speech-dialog::backdrop {background:#20172b75}
+.room-speech-dialog form {display:grid;gap:10px;margin:0}
+.room-speech-dialog form header,.room-speech-actions {display:flex;align-items:center;gap:8px}
+.room-speech-dialog form header {justify-content:space-between;margin:0}
+.room-speech-dialog strong {font-size:18px}
+.room-speech-dialog form p {margin:0;font:inherit;color:#675575}
+.room-speech-dialog header+p {margin-top:-8px;text-wrap:pretty}
+.room-speech-dialog label {display:grid;gap:6px;font-weight:600}
+.room-speech-dialog textarea {
+  box-sizing:border-box;display:block;width:100%;min-height:60px;padding:9px 11px;
+  border:1px solid #b69aca;border-radius:12px;background:#fff;color:#3f2e4f;
+  font:400 16px/1.35 var(--room-face);resize:vertical;
+}
+.room-speech-dialog button {
+  min-height:44px;min-width:44px;padding:8px 16px;cursor:pointer;touch-action:manipulation;
+  border:1px solid #e3d4f1;border-radius:13px;background:#f1e9fa;color:#553078;
+  font:600 15px/1.35 var(--room-face);
+}
+.room-speech-dialog [data-speech-close] {font-size:23px;font-weight:400;padding:0;border-color:transparent;background:transparent}
+.room-speech-actions {justify-content:flex-end}
+.room-speech-dialog .room-speech-actions button:enabled {min-width:96px;background:#694292;border-color:transparent;color:white}
+.room-speech-dialog button:disabled {opacity:.6;cursor:default}
+.room-speech-dialog form [role=status]:empty {display:none}
+.room-speech-dialog form [role=status] {color:#813f5f}
+.room-speech-dialog button:enabled:is(:active,:focus-visible) {box-shadow:inset 0 0 0 2px #c2a3df}
+.room-speech-dialog :focus-visible,.room-speech-trigger:focus-visible {outline:2px solid #9256c0;outline-offset:2px}
+.room-3d-stage .room-speech-dialog form textarea:focus-visible {outline:2px solid #8055a8;outline-offset:1px}
+@media (hover:hover) {
+  .room-speech-dialog [data-speech-close]:hover {background:#f1e9fa}
+  .room-speech-dialog .room-speech-actions button:enabled:hover {background:#58357f}
+}
+@media (max-width:440px) {
+  .room-speech-dialog {padding:8px 14px 14px}
+  .room-speech-actions button {flex:1}
+}
+@media (max-height:440px) {
+  .room-speech-dialog {padding:6px 14px 10px}
+  .room-speech-dialog form {gap:6px}
+  .room-speech-dialog form p {font-size:13px}
+  .room-speech-dialog label {gap:5px}
+  .room-speech-dialog textarea {padding-block:6px;min-height:54px}
+}
 .room-speech-dialog [hidden],.room-speech-bubble[hidden]{display:none!important}
 .room-scene-tools:has(.room-speech-trigger){flex-wrap:wrap;max-inline-size:calc(100% - 20px)}
 

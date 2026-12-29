@@ -387,7 +387,31 @@
     </div>`;
     if (html === lastHtml) return;
     lastHtml = html; app.innerHTML = html;
+    if (ui.page === 'study' && t === 'listening') revealListeningStep();
   }
+
+  // A replaced card inherits the previous question's scroll offset. Move the
+  // iframe only as far as needed; never move focus or scroll while typing.
+  let studyFrame;
+  function revealListeningStep() {
+    cancelAnimationFrame(studyFrame);
+    studyFrame = requestAnimationFrame(() => {
+      const panel = app.querySelector('.study-main');
+      if (!panel) return;
+      const feedback = panel.querySelector('.feedback');
+      const first = feedback || panel.querySelector('h2.word, .dictation-audio');
+      const last = panel.querySelector('[data-action="quiz-next"], .guess-check, .spell-form, #learn-next');
+      if (!first || !last) return;
+      const top = first.getBoundingClientRect().top - 10;
+      const diff = !feedback && panel.querySelector('.diff');
+      const bottom = Math.max(last.getBoundingClientRect().bottom, diff ? diff.getBoundingClientRect().bottom : 0) + 10;
+      if (top < 0) window.scrollBy(0, top);
+      else if (bottom > innerHeight) window.scrollBy(0, Math.min(top, bottom - innerHeight));
+    });
+  }
+  window.addEventListener('resize', () => {
+    if (ui.page === 'study' && track() === 'listening') revealListeningStep();
+  });
 
   // ---- Home ---------------------------------------------------------------------------
   function home() {
@@ -895,11 +919,15 @@
     }
     return `<section class="choices-wrap">${opts}<div class="feedback ${right ? 'success' : 'error'}" role="status"><strong>${head}</strong><p>${body}</p>${usageLine(w)}${w.detail && w.detail !== w.meaning ? `<p>${esc(w.detail)}</p>` : ''}</div><div class="card-actions">${btn(last ? '查看本轮结果' : `下一题 ${icon('arrow')}`, 'quiz-next')}</div></section>`;
   }
+  function listeningHeading(word) {
+    const size = /\S{17}/u.test(word) ? ' long-word' : '';
+    return `<h2 lang="en" class="word${size}">${esc(word)}</h2>`;
+  }
   function listenLearnCard(s, w) {
     const last = s.index + 1 === s.ids.length, copy = state.settings.copyTyping;
     const field = copy ? `<label class="spell-field ${s.copied ? 'ok' : ''}"><span>照着拼一遍</span><input id="copy-input" class="spell-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" value="${esc(ui.draft)}" placeholder="${esc(w.word)}" aria-label="照着输入 ${esc(w.word)}">${icon('check')}</label>` : '';
     const meaning = w.meaning ? `<div class="meaning">${w.pos ? `<span class="pos-chip">${esc(w.pos)}</span>` : ''}${esc(w.meaning)}</div>` : `<p class="hint">数字 / 代码类答案：听清每一位，只考拼写。</p>`;
-    return `<article class="word-card">${wordTools(s, w)}<h2 class="word">${esc(w.word)}</h2><div class="phon-row">${phonetic(w)}${playBtn(w.id, '读音')}<button type="button" class="play-chip" data-action="speak-slow" data-id="${esc(w.id)}">${icon('slow')}<span>慢速</span></button></div>
+    return `<article class="word-card">${wordTools(s, w)}${listeningHeading(w.word)}<div class="phon-row">${phonetic(w)}${playBtn(w.id, '读音')}<button type="button" class="play-chip" data-action="speak-slow" data-id="${esc(w.id)}">${icon('slow')}<span>慢速</span></button></div>
       ${meaning}${w.detail && w.detail !== w.meaning ? `<p class="word-detail">${esc(w.detail)}</p>` : ''}${noteLine(w)}${usageLine(w)}${field}
       <div class="card-actions">${bilingualButton(w)}${btn(last ? `开始听写检测 ${icon('arrow')}` : `下一个 ${icon('arrow')}`, 'learn-next', copy && !s.copied ? 'disabled id="learn-next"' : 'id="learn-next"')}${copy && !s.copied ? btn('跳过跟写', 'skip-copy', '', 'ghost') : ''}</div></article>`;
   }
@@ -918,7 +946,7 @@
     const slowNote = s.slow ? `<small>反应偏慢：听到后超过 ${state.settings.slowMs / 1000} 秒才开始写，已记为难点词汇，明天先复习。</small>` : '';
     const practice = s.spellEvidence === 'practice' ? '<p class="hint">作答前未完整播放读音；本题仅计练习，不计作听写记忆证据。</p>' : '';
     const verdict = s.spellOk ? `<p class="verdict ${s.slow ? 'warn' : 'ok'}">${icon('check')}拼写正确${check.note ? `<small>${esc(check.note)}</small>` : ''}${slowNote}</p>` : `<p class="verdict bad">${icon('x')}${gaveUp ? '这次没写出来' : '拼写有误'}<small>已记为难点词汇，明天先复习。</small></p>${gaveUp ? '' : diffView(s.typed, w.word)}`;
-    const top = `<article class="word-card dictation done">${wordTools(s, w)}<span class="card-label">听音写词</span><h2 class="word">${esc(w.word)}</h2><div class="phon-row">${phonetic(w)}${playBtn(w.id, '再听')}</div>${verdict}${practice}${s.selected !== null ? noteLine(w) : ''}</article>`;
+    const top = `<article class="word-card dictation done">${wordTools(s, w)}<span class="card-label">听音写词</span>${listeningHeading(w.word)}<div class="phon-row">${phonetic(w)}${playBtn(w.id, '再听')}</div>${verdict}${practice}${s.selected !== null ? noteLine(w) : ''}</article>`;
     const next = `<div class="card-actions">${btn(last ? '查看本轮结果' : `下一题 ${icon('arrow')}`, 'quiz-next')}</div>`;
     if (!w.meaning) return top + `<div class="feedback ${s.spellOk ? 'success' : 'error'}" role="status"><strong>${s.spellOk ? '写对了。' : `正确答案：${esc(w.word)}`}</strong><p>${s.spellOk ? '数字和代码要听清每一位。' : '本轮结束后会重新听写。'}</p></div>${next}`;
     if (gaveUp) return top + `<div class="feedback error" role="status"><strong>${esc(w.word)} = ${esc(w.meaning)}</strong><p>这个词会在本轮结束后重新记忆、重新听写。</p>${usageLine(w)}</div>${next}`;
@@ -1438,6 +1466,7 @@
       return;
     }
     if (el.id === 'nb-search') { ui.imp.filter = el.value; const html = notebook(impTarget()); const tmp = document.createElement('div'); tmp.innerHTML = html; const rows = tmp.querySelector('#nb-rows'); if (rows) document.getElementById('nb-rows').replaceWith(rows); return; }
+    if (el.classList.contains('spell-input')) el.classList.remove('shake');
     if (el.id === 'spell-input') { ui.draft = el.value; if (ui.firstKey == null && el.value) ui.firstKey = Date.now(); return; }
     if (el.id === 'copy-input') { updateCopy(el); return; }
   });

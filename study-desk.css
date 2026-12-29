@@ -67,9 +67,23 @@ html[data-valley=lynn] body:has(.shell) .message-pill b {
   #app .shell .nav {
     background:#fffefd;border-top:1px solid var(--v-line);box-shadow:0 -6px 24px #3e254408;
   }
-  #app .shell .nav :is(button,.nav-more summary) {font-weight:550}
+  #app .shell .nav :is(button,.nav-more summary) {font-size:13px;font-weight:550;gap:4px}
+  #app .shell .nav .nav-icon {display:grid;place-items:center;width:20px;height:20px}
+  #app .shell .nav button:has(.badge) .nav-icon {margin-right:20px}
+  #app .shell .nav .badge {
+    right:auto;left:50%;top:4px;font-size:10px;font-variant-numeric:tabular-nums;
+    border-radius:10px;padding:0 3px;min-width:17px;line-height:17px;
+  }
+  #app .shell .nav :is(button,.nav-more summary):focus-visible {outline-offset:-1px}
+  #app .shell .nav .nav-more[open] summary {color:var(--v-plum);background:var(--v-lilac)}
   #app .shell .nav .nav-more:not([open]) .nav-extra {display:none}
-  #app .shell .nav .nav-extra {border-radius:16px;background:#fff;box-shadow:0 8px 30px #32204320}
+  #app .shell .nav .nav-extra {
+    min-width:min(174px,90vw);max-height:calc(100dvh - 80px - env(safe-area-inset-bottom));overflow:auto;
+    border-radius:18px;padding:6px;background:var(--v-paper,#fff);border:1px solid var(--v-line);
+    box-shadow:0 8px 30px #32204320;
+  }
+  #app .shell .nav .nav-extra button {font-size:15px;padding:0 12px;gap:12px;min-height:48px}
+  #app .shell .nav .nav-extra button + button {margin-top:2px}
   #app .shell .main .view-picker {position:static;gap:6px;margin-top:0}
   #app .shell .main .view-picker button {font-size:14px;padding-inline:2px}
   #app .main .view-picker svg {height:16px;width:16px}
@@ -245,11 +259,40 @@ html[data-valley=lynn] #app .shell .main .learning-focus .focus-actions .btn.sec
   #app .shell .main .daily-scenes .learning-focus {gap:12px;padding:17px 14px 14px}
   #app .shell .main .learning-focus #learning-title {font-size:22px}
   #app .shell .main .learning-focus .focus-copy {width:73%}
-  #app .shell .main .learning-focus .title-code {font-size:12px}
+  #app .shell .main .learning-focus .title-code {font-size:16px}
   #app .shell .main .learning-focus .focus-context {font-size:13px}
   #app .shell .main .study-desk .learning-focus .focus-actions .btn {padding-inline:7px;font-size:14px}
   #app .shell .main .learning-focus .focus-actions .btn::before {display:none}
   #app .shell .main .learning-focus .focus-cta::after {display:none}
+}
+
+/* When review, new words and listening coexist, keep one unambiguous first step. */
+@media (max-width:460px) {
+  #app .shell[data-route=home] .main .learning-focus .focus-actions:has(> :nth-child(3)) {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;
+  }
+  #app .shell[data-route=home] .main .study-desk .learning-focus .focus-actions:has(> :nth-child(3)) .focus-cta {
+    grid-column:1/-1;font-size:16px;
+  }
+  #app .shell[data-route=review] .review-queue [data-action=review-start] {width:100%;min-height:48px;font-size:16px}
+  #app .shell[data-route=review] .review-queue .word-row {padding-block:10px}
+}
+
+
+/* Short portrait phones: keep the four destinations above the fixed dock. */
+@media (max-width:390px) and (max-height:620px) and (orientation:portrait) {
+  #app .shell[data-space-view=today] .main>.view-picker {margin-bottom:6px}
+  #app .shell[data-space-view=today] .main .daily-scenes .learning-focus {
+    min-height:254px;gap:8px;padding-block:6px 3px
+  }
+  #app .shell[data-space-view=today] .main .learning-focus #learning-title {margin:4px 0;font-size:clamp(20px,6.25vw,23px);letter-spacing:-.01em}
+  #app .shell[data-space-view=today] .main .learning-focus:has(.focus-actions>:nth-child(3)) .title-code {
+    display:inline;font-size:13px;margin-left:0;letter-spacing:0
+  }
+  #app .shell[data-space-view=today] .study-desk .daily-scenes .learning-focus .focus-actions .btn.secondary {min-height:44px;padding-block:7px}
+  #app .shell[data-space-view=today] .main .daily-scenes .orbit-stops {padding-top:0}
+  #app .shell[data-space-view=today] .main .orbit-stops [data-trip=memories] {--drop:19px}
+  #app .shell[data-space-view=today] .main .orbit-stops [data-trip=write] {--drop:13px}
 }
 
 /* On a landscape phone keep the primary action above the fixed navigation. */
@@ -342,6 +385,15 @@ html[data-valley=lynn] #app .shell .main .learning-focus .focus-actions .btn.sec
 #app .daily-planner .plan-option strong {font-size:20px;margin:0}
 #app .daily-planner .plan-option small {font-size:13px;color:var(--v-muted)}
 #app .shell .main .daily-home {margin-block:var(--v-gap);padding:var(--v-edge)}
+#app .main .how-to {padding-block:4px}
+#app .main .how-to[open] {padding-bottom:16px}
+#app .main .how-to .steps {margin-top:8px}
+#app .main :is(.how-to,.paste-area)>summary {
+  box-sizing:border-box;min-height:44px;padding-block:11px;font-size:14px;line-height:1.55;
+  color:var(--v-plum);font-weight:650;scroll-margin-block:90px;
+}
+#app .main :is(.how-to,.paste-area)>summary:focus-visible {outline:3px solid var(--v-plum);outline-offset:3px;border-radius:8px}
+#app .shell[data-route=import] .main>.btn[data-page=library] {min-height:44px;font-size:14px}
 #app .shell .main .home-hello {
   background:linear-gradient(115deg,#fff1e4 0%,#fbf3ec 35%,#f2e8f9);
   border:1px solid var(--v-line);box-shadow:none;border-radius:var(--v-radius);
@@ -467,8 +519,11 @@ html[data-valley=lynn] #app .shell .main .learning-focus .focus-actions .btn.sec
 @media(max-width:355px) {
   #app .main .deck-card .toolbar {gap:5px}
   #app .main .deck-card .toolbar .btn {font-size:13px;padding:9px 7px}
-  #app .main .week-report .wk-toolbar strong {font-size:13px}
-  #app .main .week-report .wk-toolbar button {min-width:38px;padding-inline:6px}
+  /* Keep both years readable without shrinking the arrow targets. */
+  #app .main .week-report .wk-toolbar {margin-inline:-6px}
+  #app .main .week-report .wk-toolbar strong {font-size:13px;letter-spacing:0;text-align:center;text-wrap:balance}
+  #app .main .week-report .wk-toolbar button {padding-inline:6px}
+  #app .main .week-report .wk-toolbar button:last-child {flex:none}
 }
 
 /* Keep temporary feedback readable without covering “查看释义” on short phones. */
@@ -560,6 +615,97 @@ html[data-valley=lynn] #toast {
   #app .shell .study-layout .word-face :is([data-gift],.cx-flag) {padding:6px 9px;min-height:40px;font-size:13px}
 }
 
+/* The word gets half a page on wide displays. Size it against its own column,
+   not the viewport; longer imported phrases can still wrap naturally. */
+@supports (font-size:1cqi) {
+  #app .shell[data-route=study] .study-layout .word-face {container-type:inline-size}
+  #app .shell[data-route=study] .main .study-layout .word-face h2.word {
+    font-size:clamp(1.6rem,11cqi,clamp(46px,4.65vw,78px));
+  }
+}
+#app .shell[data-route=study] .study-layout .choice .choice-text {
+  display:block;min-width:0;overflow:visible;-webkit-line-clamp:unset;
+  overflow-wrap:anywhere;text-wrap:pretty;font-weight:500;
+}
+#app .shell[data-route=study] .study-layout :is(.meaning-lines,.word-usage) {min-width:0;overflow-wrap:anywhere}
+
+@media (max-width:900px) {
+  #app .shell[data-route=study] .study-layout .recall-card {margin-top:10px;padding:16px}
+  #app .shell[data-route=study] .recall-card h3 {margin:0;font-size:18px;line-height:1.4}
+  #app .shell[data-route=study] .recall-card > p {margin:4px 0 0;font-size:14px;line-height:1.5}
+  #app .shell[data-route=study] .recall-card .card-actions {margin-top:13px}
+  #app .shell[data-route=study] .study-layout .choices {margin-top:10px;gap:8px}
+  #app .shell[data-route=study] .study-layout .choice {padding:9px 11px;gap:9px;font-size:15px}
+  #app .shell[data-route=study] .study-layout .choice .letter {width:30px;height:30px}
+  #app .shell[data-route=study] .study-layout .guess-check {margin:8px 0;min-height:44px}
+  #app .shell[data-route=study] .study-layout .feedback {padding:13px 15px;line-height:1.5}
+  #app .shell[data-route=study] .study-layout .feedback .meaning-lines {font-size:16px;gap:4px;align-content:start}
+  #app .shell[data-route=study] .study-layout .feedback + .card-actions {margin-top:12px}
+}
+
+/* Keep both recall actions within thumb reach on a short screen. */
+@media (max-width:900px) and (max-height:650px) {
+  #app .shell[data-route=study] .main:has(.study-layout) .study-path {margin-bottom:2px}
+  #app .shell[data-route=study] .main:has(.study-layout) .study-path li {padding:1px 0 6px}
+  #app .shell[data-route=study] .main .session-progress {margin:0}
+  #app .shell[data-route=study] .main .study-layout[data-phase] .word-card .word-face {
+    padding:0 4px 4px;min-height:0;gap:1px;
+  }
+  #app .shell[data-route=study] .main .study-layout .word-face :is(.word-tools,h2.word) {margin-block:0}
+  #app .shell[data-route=study] .main .study-layout .word-card .word-face .word-playback {margin-top:4px}
+  #app .shell[data-route=study] .main .study-layout .word-face .phonetic {font-size:17px;line-height:1.25}
+  #app .shell[data-route=study] .study-layout .recall-card {padding:8px 12px;margin-top:6px}
+  #app .shell[data-route=study] .recall-card h3 {font-size:16px}
+  #app .shell[data-route=study] .recall-card > p {margin:1px 0 0;font-size:13px}
+  #app .shell[data-route=study] .recall-card .card-actions {gap:6px;margin-top:7px}
+  #app .shell[data-route=study] .recall-card .card-actions .btn {min-height:44px;padding:8px;font-size:15px}
+}
+
+/* A short landscape viewport can show the word and response side by side.
+   Only the task is split; feedback continues below both columns. */
+@media (min-width:550px) and (max-width:900px) and (max-height:480px) and (orientation:landscape) {
+  #app .shell[data-route=study] .main:has(.study-layout) .page-heading {
+    display:flex;align-items:center;gap:8px;float:inline-start;max-width:60%;min-height:40px;margin:0 14px 0 0;
+  }
+  #app .shell[data-route=study] .main .page-heading:has(+ .session-progress) h1 {font-size:16px;line-height:1.3;margin:0}
+  #app .shell[data-route=study] .main .page-heading:has(+ .session-progress) p {margin:0;font-size:13px;line-height:1.4}
+  #app .shell[data-route=study] .main .study-layout {display:block;clear:both}
+  #app .shell[data-route=study] .main .study-layout .word-face .word-tools .word-label {font-size:13px;padding-inline:0}
+  #app .shell[data-route=study] .study-layout[data-phase=quiz] > section,
+  #app .shell[data-route=study] .main .study-layout[data-phase=learn] .word-card {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:start;gap:6px 14px;
+  }
+  #app .shell[data-route=study] .study-layout[data-phase=quiz] .word-card,
+  #app .shell[data-route=study] .study-layout[data-phase=learn] .word-face {grid-area:1/1/3/2}
+  #app .shell[data-route=study] .study-layout :is(.recall-card,.choices,.guess-check,.meaning),
+  #app .shell[data-route=study] .study-layout[data-phase=learn] .card-actions {grid-column:2;margin:0}
+  #app .shell[data-route=study] .study-layout[data-phase=learn] .word-card:not(:has(.meaning)) .card-actions {
+    grid-row:1/3;align-self:center;
+  }
+  #app .shell[data-route=study] .study-layout[data-phase=quiz] > section > :is(.feedback,.card-actions,.kbd-hint) {
+    grid-column:1/-1;margin:0;
+  }
+  #app .shell[data-route=study] .study-layout .recall-card .card-actions {display:grid;grid-template-columns:minmax(0,1fr)}
+  #app .shell[data-route=study] .study-layout .choices {grid-template-columns:minmax(0,1fr)}
+  #app .shell[data-route=study] .study-layout .feedback:has(.word-usage) {
+    display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto 1fr;column-gap:12px;
+  }
+  #app .shell[data-route=study] .study-layout .feedback .word-usage {grid-area:1/2/3/3;margin:0;padding:8px 12px}
+  #app .shell[data-route=study] .study-layout .feedback + .card-actions .btn {width:min(100%,340px)}
+}
+
+/* On the shortest landscape phones, let the phase and deck share a line. */
+@media (min-width:550px) and (max-width:800px) and (max-height:360px) {
+  #app .shell[data-route=study] .main:has(.study-layout) .study-path {float:inline-start;width:36%;margin:6px 12px 0 0}
+  #app .shell[data-route=study] .main:has(.study-layout) .page-heading {flex-direction:column;align-items:start;gap:0;max-width:32%}
+  #app .shell[data-route=study] .main .page-heading:has(+ .session-progress) p {max-width:none}
+  #app .shell[data-route=study] .main .study-layout[data-phase] .word-card .word-face {gap:0}
+  #app .shell[data-route=study] .main .study-layout .word-card .word-face .word-playback {margin-top:0}
+  #app .shell[data-route=study] .main .study-layout .word-face .phonetic {font-size:16px;line-height:1.15}
+  #app .shell[data-route=study] .study-layout .recall-card .card-actions {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #app .shell[data-route=study] .recall-card .card-actions .btn {padding:6px 4px;white-space:normal;text-wrap:balance}
+}
+
 /* The other side of the valley. Presence states and the reading goal are supplied by daily.js. */
 #app .shell .main[data-view=together] .david-home-overview {
   display:grid;gap:var(--v-gap);margin:0;align-items:start;
@@ -602,6 +748,9 @@ html[data-valley=lynn] #toast {
 #app .shell .main .david-home-overview :is(.david-mood-home,.david-study,.shared-care) h2,
 #app .shell .main .companion-space>.mood-card h2 {font-size:clamp(19px,1.55vw,24px);margin:5px 0 11px;line-height:1.38;color:var(--v-ink)}
 #app .shell .main[data-view=together] :is(.daily-card,.mood-card) button {font-size:14px;border-radius:12px;min-height:44px}
+@media(max-width:420px) {
+  #app .main .together-actions .btn {font-size:clamp(13px,3.95vw,14px);padding-inline:clamp(4px,calc(8vw - 21px),10px)}
+}
 #app .david-home-overview .david-study-goal {background:#f6f1fb;border-radius:15px;padding:14px;gap:13px}
 #app .david-home-overview .david-study-stats>div {border-color:var(--v-line);padding:13px;border-radius:13px}
 #app .david-home-overview .david-study-stats strong {font-variant-numeric:tabular-nums}

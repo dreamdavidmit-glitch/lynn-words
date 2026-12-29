@@ -52,6 +52,7 @@ main.simple #panel.sealed-letter,main #panel.sealed-letter{background:#191830}
 #content .filters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #shelf .memory-item{display:flex;width:100%;align-items:center;justify-content:flex-start;text-align:left;gap:15px;padding:15px 5px;border:0;border-bottom:1px solid var(--edge);border-radius:0;background:transparent;color:#f8dab5}
 #shelf .memory-item:hover{background:#ffffff09}
+#shelf .memory-item:focus{background:#cab6fa1a;border-radius:12px;outline-offset:-2px}
 #shelf .memory-item span{flex:1;min-width:0;color:#fff;font-size:16px}
 #shelf small{display:block;padding-top:3px}
 #shelf i{width:13px;height:13px;margin:6px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#fff,var(--light) 55%,#87536a);box-shadow:0 0 17px var(--light)}
@@ -62,6 +63,9 @@ main.simple #panel.sealed-letter,main #panel.sealed-letter{background:#191830}
 .simple #ritual{pointer-events:none;left:18px;transform:none;max-width:49%;bottom:22px;top:auto}
 .simple #ritual button{pointer-events:auto}
 .simple.text-only:not(.open) #veil{background:linear-gradient(90deg,#09061a91,transparent),url(halo.webp) 70% center/cover}
+.simple .detail #kicker:only-child{font-size:14px;color:var(--lilac)}
+.simple .detail #content #heading{display:block;-webkit-line-clamp:unset;text-align:left;margin-bottom:8px;color:#f3e9ff;
+  font:500 20px/1.55 'Songti SC','STSong','SimSun',serif;letter-spacing:.02em;text-wrap:pretty}
 .simple .story p{font-size:16px;line-height:1.85}
 main.reduced *,main.reduced *:before,main.reduced *:after{transition:none!important;animation:none!important}
 main.reduced #cosmos{transition:opacity .15s ease!important}
