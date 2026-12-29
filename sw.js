@@ -3,14 +3,14 @@
 // 词典分片和识别组件体积大、基本不变，用缓存优先。
 // 读音 mp3 不经过这里，交给浏览器自己处理（iPad Safari 播放音频需要分段请求）。
 // 如果以后改了 dictionary/ 或 vendor/ 里的文件，把下面的 VERSION 改一下即可清掉旧缓存。
-const VERSION = 'lynn-orbit-68';
+const VERSION = 'lynn-orbit-69';
 // Static code shared by both home pages. Do not cache any Care response at runtime.
 const SHARED_WISH_SCRIPT = 'care-furniture.js?v=oneMoon1';
 const CORE = [
   'valley.css?v=align68','study-desk.css?v=polish67','listening/notebook.css?v=polish67',
   'assets/valley-dawn.webp','assets/valley-dusk.webp','assets/valley-room.webp','assets/valley-letter.webp',
   'orbit.css?v=voyage1','assets/atlas-stops.svg?v=port1','assets/windowlight.svg?v=lamp1','assets/desk-weather.svg?v=post1','orbit.js?v=orbit1',
-  'together.js?v=letters2','curve.js?v=pair1','two-stars.js?v=sealed2','together.css?v=diary1','capsule-glass.js','sea-capsule.js?v=moon1','room-keepsakes.js?v=dine1','room-dinner.js?v=dine1','listening/gifts.js?v=pair1', 'folio.css?v=desk4', 'word-report.js?v=desk4', 'universe/little-days.js?v=pair1', './', 'index.html', 'nest.css?v=20261213-week1', 'assets/checkin/checkin-11.webp', 'assets/iris-valley.svg', 'mascot-room-3d-v1.webp', 'assets/checkin/checkin-03.webp', 'assets/checkin/checkin-07.webp', 'assets/checkin/checkin-12.webp', 'daily.css?v=polish67', 'daily.js?v=polish67', SHARED_WISH_SCRIPT, 'app.css', 'lynn.css?v=journal63', 'noel.css?v=apple18', 'assets/christmas/winter-hill.svg', 'assets/christmas/peace-apple.svg', 'assets/christmas/lynn-mascot-christmas.webp', 'dataload.js', 'weekly.css?v=20261213-week1', 'weekly.js?v=weektrail1', 'model.js?v=pair1', 'sync.js?v=polish67', 'letter-drafts.js?v=paper1','mail-faces.js?v=mail66','mail-history.js?v=mail66','mail-history.css?v=mail66', 'messages.js?v=keepsake1', 'paper-post.js?v=paper1','paper-post.css?v=paper1','companion.js?v=almanac1', 'room-controls.css?v=polish67', 'room-photo-upload.js?v=1', 'room-speech.css?v=polish67', 'room-photo-dates.js', 'room-album.js?v=photos9', 'extract.js', 'dictionary.js', 'speech.js?v=days1', 'importer.js', 'christmas.js?v=almanac1', 'festival.js?v=ink61', 'yearlight.css?v=shore62', 'yearlight.js?v=shore62', 'year-art.js?v=shore62','season-art.js?v=shore62','season-marks.js?v=almanac1',
+  'together.js?v=letters2','curve.js?v=pair1','two-stars.js?v=sealed2','together.css?v=diary1','capsule-glass.js','sea-capsule.js?v=moon1','room-keepsakes.js?v=dine1','room-dinner.js?v=dine1','listening/gifts.js?v=pair1', 'folio.css?v=desk4', 'word-report.js?v=desk4', 'universe/little-days.js?v=pair1', './', 'index.html', 'nest.css?v=20261213-week1', 'assets/checkin/checkin-11.webp', 'assets/iris-valley.svg', 'mascot-room-3d-v1.webp', 'assets/checkin/checkin-03.webp', 'assets/checkin/checkin-07.webp', 'assets/checkin/checkin-12.webp', 'daily.css?v=math69', 'daily.js?v=math69', SHARED_WISH_SCRIPT, 'app.css', 'lynn.css?v=journal63', 'noel.css?v=apple18', 'assets/christmas/winter-hill.svg', 'assets/christmas/peace-apple.svg', 'assets/christmas/lynn-mascot-christmas.webp', 'dataload.js', 'weekly.css?v=20261213-week1', 'weekly.js?v=weektrail1', 'model.js?v=pair1', 'sync.js?v=polish67', 'letter-drafts.js?v=paper1','mail-faces.js?v=mail66','mail-history.js?v=mail66','mail-history.css?v=mail66', 'messages.js?v=keepsake1', 'paper-post.js?v=paper1','paper-post.css?v=paper1','companion.js?v=almanac1', 'room-controls.css?v=polish67', 'room-photo-upload.js?v=1', 'room-speech.css?v=polish67', 'room-photo-dates.js', 'room-album.js?v=photos9', 'extract.js', 'dictionary.js', 'speech.js?v=days1', 'importer.js', 'christmas.js?v=almanac1', 'festival.js?v=ink61', 'yearlight.css?v=shore62', 'yearlight.js?v=shore62', 'year-art.js?v=shore62','season-art.js?v=shore62','season-marks.js?v=almanac1',
   'assets/festivals/mascot-laba.svg', 'assets/festivals/mascot-valentine.svg', 'assets/festivals/mascot-may20.svg', 'assets/festivals/mascot-halloween.svg', 'assets/festivals/mascot-thanks.svg', 'device-marks.js?v=journal63', 'release.js?v=journal63', 'welcome.js?v=journal63', 'app.js?v=polish67', 'universe/entry.js?v=polish67', 'universe/entry.css?v=sky15', 'universe/halo.webp', 'assets/dusk-room.svg', 'assets/nest-mark.svg', 'studio.css?v=studio8', 'mascot.svg', 'mascot-bday.svg', 'word-usage.js?v=ink1', 'cet4.json', 'audio/index.json?v=emma-1', 'manifest.webmanifest', 'apple-touch-icon.png', 'listening-entry.js?v=listen-layout-1', 'listening/', 'listening/module.css?v=flow-1', 'listening/boot.js?v=polish67', 'listening/engine.js?v=polish67', 'listening/core.js?v=pair1', 'listening/importer.js?v=2'];
 
 self.addEventListener('install', event => {
@@ -33,6 +33,9 @@ async function clean(response) {
 }
 
 async function fromCache(cache, request) {
+  // Math imports must come from one generation; never combine stale exports.
+  if (/^(?:math\/[^/]+\.js|daily\.(?:js|css))$/.test(request.url.slice(self.registration.scope.length).split('?')[0]))
+    return cache.match(request);
   return (await cache.match(request)) || (await cache.match(request, {ignoreSearch: true})) ||
     (/\/listening\/(?:index\.html)?$/.test(new URL(request.url).pathname) ? await cache.match('listening/') : undefined) ||
     (request.mode === 'navigate' ? (await cache.match('index.html')) || (await cache.match('./')) : undefined);

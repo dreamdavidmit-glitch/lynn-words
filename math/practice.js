@@ -1,9 +1,10 @@
 import {plan,due,when} from './schedule.js';
-import {question,hint,speak,stopAudio} from './coach.js?v=ap7';
+import {hint} from './coach.js?v=math69';
+import {byParts,partsWork,problem} from './paper.js?v=math69';
 import {units} from './ap7.js';
 import {cards,daily,specials} from './daily-formulas.js';
-import {formula,templates} from './notation.js?v=polish67';
-import {matches} from './check.js?v=math64';
+import {formula,templates} from './notation.js?v=math69';
+import {matches,rightSide,readableFormula} from './check.js?v=math69';
 import {attempt,stamp} from './progress.js';
 import {notebook} from './transfer.js';
 const day=()=>stamp(Date.now());
@@ -12,8 +13,9 @@ const catalog=order.map(unit=>({
   unit,title:(unit?'U'+unit+' · ':'')+units[unit],
   list:cards.filter(c=>c.unit===unit)
 }));
-const source=c=>(c.voice?'老师公式表':'原笔记')+'第 '+c.page+' 页';
-const defaults='1 + x ² − ( ) / ^ √ sin cos tan sec csc cot ln π 2 ′'.split(' ');
+const source=c=>c===byParts?'独立加练':(c.voice?'老师公式表':'原笔记')+'第 '+c.page+' 页';
+const defaults='1 + x ² − ( ) π C 2 sin cos tan sec csc cot ln arc e ′'.split(' ');
+const oldLayout='1 + x ² − ( ) / ^ √ sin cos tan sec csc cot ln π 2 ′';
 const dialog=document.createElement('dialog');
 dialog.className='formula';
 dialog.setAttribute('aria-label','背数学');
@@ -62,13 +64,27 @@ function showStatus(refresh=false){
     state.shared?'Lynn 只能看到练习次数与掌握总数。':'首次练习后自动向 Lynn 分享统计。');
   status.textContent=local||((problem?headline+' · '+problem:busy?'':headline)+(shareProblem?'　'+shareProblem:''));
   // Never rebuild the editor or discard an answer when a request completes.
-  if(refresh&&dialog.open&&syncBar.isConnected)home();
+  if(refresh&&dialog.open&&syncBar.isConnected){
+    const focused=document.activeElement,fromSync=syncBar.contains(focused);
+    home();
+    if(fromSync&&focused.isConnected&&!focused.hidden&&!focused.disabled)focused.focus();
+  }
 }
-let homeTimer;
+// Unsubmitted work is held only while the private dialog is open.
+// Keep the untracked integral apart from the scheduled question.
+const sheets=new Map();
+let homeTimer,onHome;
+function sheet(card,r){
+  const slot=r?'round':'extra';
+  const key=JSON.stringify([card.id,r?.phase,r?.index,r?.ids,stat(card).tries]);
+  if(sheets.get(slot)?.key!==key)sheets.set(slot,{key});
+  return sheets.get(slot);
+}
 function page(title,back){
-  clearInterval(homeTimer);stopAudio();
+  clearInterval(homeTimer);
   const head=el('header'),body=el('div',null,'fm-body'),step=el('small',title);
-  head.append(back?button('‹ 首页',home):el('strong','背数学'),step,button('关闭',()=>dialog.close()));
+  onHome=null;
+  head.append(back?button('‹ 首页',()=>{onHome?.();home();}):el('strong','背数学'),step,button('关闭',()=>dialog.close()));
   dialog.replaceChildren(head,body);
   dialog.scrollTop=0;
   if(back){step.tabIndex=-1;step.focus({preventScroll:true});}
@@ -87,10 +103,10 @@ function home(){
   const list=reviewFirst?task.review:dueNow?ready.slice(0,batch):task.fresh;
   const pair=list[0]?.pair;
   const title=resume?'Continue':dueNow?'Ready for review':reviewFirst?(task.catchUp?'Catch up':'Yesterday’s review'):!list.length?'All done for today':pair?.en||'Today’s formulas';
-  const detail=resume?'继续上次的'+(resume.phase==='learn'?'带背':'听写')+' · '+byId(resume.ids[resume.index]).group:
+  const detail=resume?'继续上次的'+(resume.phase==='learn'?'带背':'默写')+' · '+byId(resume.ids[resume.index]).group:
     dueNow?'今天的新公式学完了，另有 '+ready.length+' 条到了复习时间。':
     reviewFirst?(task.catchUp?'补背之前漏掉的 ':'先默写昨天新学的 ')+list.length+' 条，再学今天的。':
-    list.length?'今天新学 '+list.length+' 条 · 先跟读，再遮住答案默写。':'今天的任务完成了。明天先复习，再学新的。';
+    list.length?'今天新学 '+list.length+' 条 · 先看公式，再凭记忆写出答案。':'今天的任务完成了。明天先复习，再学新的。';
   hero.append(el('small','DAVID   /   DAILY RECALL'),el('h2',title),el('p',detail));
   if(resume||list.length)hero.append(button(resume?'继续学习':dueNow?'复习到期题':reviewFirst?(task.catchUp?'补一次复习':'复习昨天'):'开始带背',
     ()=>resume?run():start(list,!reviewFirst&&!dueNow),'fm-main'));
@@ -110,7 +126,7 @@ function home(){
     el('p','每天先复习前一天新学的公式。其他旧题可在这里加练。首次答对后，隔 10 分钟、1 天、3 天、7 天、14 天、30 天复习。到期答对才延长间隔，写错或看答案后改为 10 分钟。连续独立答对两次计为掌握。时间按北京时间显示。'));
   if(ready.length)schedule.append(button('复习到期题',()=>start(ready.slice(0,batch),false),'fm-main'));
   for(const c of [...ready,...upcoming]){
-    const row=button(c.question,()=>start([c],false),'fm-due');
+    const row=promptButton(c,()=>start([c],false));
     row.append(el('small',when(due(stat(c)))));schedule.append(row);
   }
   const grid=el('div',null,'fm-grid');
@@ -126,12 +142,16 @@ function home(){
   lessons.append(el('h3','按单元学习'),button('公式速览',review));
   const shortcuts=el('div',null,'fm-actions');
   if(misses.length)shortcuts.append(button('错题重练 · '+misses.length,()=>start(misses,false)));
-  shortcuts.append(button('自由听写',()=>start([...new Set([...task.review,...ready,...task.fresh,...fresh,...upcoming])].slice(0,5),false)));
+  shortcuts.append(button('自由默写',()=>start([...new Set([...task.review,...ready,...task.fresh,...fresh,...upcoming])].slice(0,5),false)));
   const later=el('details',null,'fm-notes');
   later.append(el('summary','还没学到 · 暂不出题'),el('p','U8 积分应用与体积 · U9 参数、极坐标与向量 · U10 无穷级数与泰勒展开。老师表中的这些内容不计入当前进度。'));
   const sharePanel=el('section',null,'fm-share');
   sharePanel.append(el('h3','分享给 Lynn'),el('p','只在关心面板和数学手记显示统计。停止分享不影响自己换设备续练。'),shareStatus,toggle,retryShare);
-  root.append(hero,syncBar,picks,priority,counts,schedule,shortcuts,lessons,grid,later,sharePanel);
+  root.append(hero,picks,priority,quickPractice(),counts,schedule,shortcuts,lessons,grid,later,syncBar,sharePanel);
+  if(syncBar.classList.contains('fm-warn')||book.view.merge)hero.after(syncBar);
+  const primary=hero.querySelector('button')||priority;
+  primary.autofocus=true;
+  if(dialog.open)primary.focus({preventScroll:true});
   // A due time may pass while the home screen is open.
   {
     homeTimer=setInterval(()=>{
@@ -142,18 +162,42 @@ function home(){
     },15000);
   }
 }
+function quickPractice(){
+  const b=button('',practiceByParts,'fm-extra');
+  const copy=el('span','分部积分');
+  copy.append(el('small','加练 · 不计进度'));
+  b.append(copy,problem(byParts).face(),el('span','试写 →'));
+  b.setAttribute('aria-label','加练：∫ arcsin(x) dx，不计进度');
+  return b;
+}
+function promptButton(c,run){
+  const p=problem(c),b=button('',run,'fm-due');
+  b.setAttribute('aria-label',c.question);
+  const text=el('span',null,'fm-brief');
+  if(p.face&&/^(?:∫|d\/dx|lim\s*\()/.test(c.question))text.append(p.face());
+  else text.textContent=c.question;
+  b.append(text);
+  return b;
+}
 function topic(group,list){
   const root=page('专项练习',true);
-  root.append(el('h2',group),el('p','每次最多带背三题，背完一组就听写一组。也可以点一道题单独练。'),
-    button('带背这一组',()=>start(list),'fm-main'),button('直接听写',()=>start(list,false)));
-  for(const group of new Set(list.map(c=>c.group))){
-    const part=list.filter(c=>c.group===group);
+  root.append(el('h2',group),el('p','点题目直接默写，或选「带背」先看公式。每次带背最多三题。'));
+  const both=el('div',null,'fm-actions');
+  both.append(button('带背这一组',()=>start(list),'fm-main'),button('直接默写',()=>start(list,false)));
+  root.append(both);
+  if(list===specials||list.some(c=>c.id==='bc-parts'))root.append(quickPractice());
+  for(const section of new Set(list.map(c=>c.group))){
+    const part=list.filter(c=>c.group===section);
     const heading=el('div',null,'fm-heading');
-    heading.append(el('h3',group),button('练这 '+part.length+' 题',()=>start(part)));
+    heading.append(el('h3',section),button('练这 '+part.length+' 题',()=>start(part)));
     root.append(heading);
     for(const c of part){
-    const b=button(c.pair?question(c):c.question,()=>start([c]),'fm-due');
-    b.append(el('small',stat(c).tries?when(due(stat(c)))+' 复习':'未练习'));root.append(b);
+      const line=el('div',null,'fm-choose');
+      const b=promptButton(c,()=>start([c],false));
+      b.append(el('small',stat(c).tries?when(due(stat(c)))+' 复习':'默写'));
+      const learn=button('带背',()=>start([c]));
+      learn.setAttribute('aria-label','带背：'+c.question);
+      line.append(b,learn);root.append(line);
     }
   }
 }
@@ -163,36 +207,44 @@ function round(ids,learn=true){
 }
 function start(list,learn=true){
   if(state.round&&!confirm('开始新一轮？已作答的进度会保留。'))return;
+  sheets.delete('round');
   state.round=round(list.map(c=>c.id),learn);
   book.changed('move');run();
 }
-function bilingual(c,onTranslate,read){
-  const block=el('div',null,'fm-prompt'),en=el('h3',question(c)),zh=el('p');
-  en.lang='en';
-  const integral=c.question.startsWith('∫');
-  zh.textContent=integral?'求不定积分：'+c.question+'，记得写积分常数。':
-    c.question.startsWith('d/dx')?'对 x 求导：'+c.question.slice(4).trim():c.question;
-  if(c.pair){
-    const terms={atan:'反正切',asin:'反正弦',acos:'反余弦',tan:'正切',sec:'正割',cot:'余切',csc:'余割',sin:'正弦',cos:'余弦',ln:'自然对数',expa:'指数'};
-    if(terms[c.id])zh.textContent='求'+terms[c.id]+'函数 '+c.question.slice(4).trim()+' 对 x 的导数。';
-    if(integral)zh.textContent=c.pair.zh+' · '+zh.textContent;
-  }
-  zh.hidden=true;
+function bilingual(p,onTranslate,notes){
+  const block=el('div',null,'fm-prompt'),en=el('h3',p.title),zh=el('p',p.zh);
+  en.lang='en';zh.hidden=true;
   const translate=button('查看中文',()=>{
-    zh.hidden=!zh.hidden;translate.textContent=zh.hidden?'查看中文':'收起中文';
+    zh.hidden=!zh.hidden;
+    if(notes)notes.translated=!zh.hidden;
+    translate.textContent=zh.hidden?'查看中文':'收起中文';
     translate.setAttribute('aria-expanded',String(!zh.hidden));onTranslate?.(!zh.hidden);
   });
   translate.setAttribute('aria-expanded','false');
-  block.append(en,translate);
-  if(read)block.append(read);
-  block.append(zh);
+  block.append(en,translate,zh);
+  if(notes?.translated)translate.click();
   return block;
+}
+function equation(p,right){
+  const line=el('div',null,'fm-equation');
+  if(p.face){
+    const left=el('div',null,'fm-left');
+    left.append(p.face(),el('span',p.sign,'fm-equals'));
+    line.append(left);
+  }
+  line.append(right);
+  return line;
+}
+function sample(c){
+  const answer=el('div',null,'fm-solution');
+  answer.append(problem(c).face?formula(c.answer):el('strong',c.answer));
+  return answer;
 }
 function run(){
   if(!state.round)return home();
   const r=state.round,c=byId(r.ids[r.index]);
   const learn=r.phase==='learn';
-  const root=page((learn?'带背':'听写')+'　'+(r.index+1)+' / '+r.ids.length,true);
+  const root=page((learn?'带背':'看题默写')+'　'+(r.index+1)+' / '+r.ids.length,true);
   root.classList.add('fm-session');
   const meter=el('progress');
   meter.max=r.ids.length;meter.value=r.index+1;
@@ -200,28 +252,26 @@ function run(){
   const entry=learn?root:el('div',null,'fm-entry');
   entry.append(meter,el('small',c.group+'　·　'+source(c)));
   if(!learn){root.append(entry);dictate(root,entry,c,r);return;}
-  const paper=el('div',null,'fm-paper'),answer=el('h2'),cue=el('p',hint(c));
-  answer.append(formula(c.answer));
+  const p=problem(c),paper=el('div',null,'fm-paper'),answer=sample(c),notes=sheet(c,r);
+  const cue=el('p',hint(c)),lead=el('strong',c.pair?'Memory cue':'记住这一点');
   const recall=button('遮住答案，试着背',()=>{
     const hide=!answer.hidden;
-    answer.hidden=cue.hidden=hide;
+    answer.hidden=cue.hidden=notes.hidden=hide;blank.hidden=!hide;
     recall.textContent=hide?'对照答案':'遮住答案，试着背';
     recall.setAttribute('aria-expanded',String(!hide));
-    lead.textContent=hide?'Recall it from memory.':c.pair?'Memory cue':'记住这一点';
+    lead.textContent=hide?'试着回忆，再对照答案。':c.pair?'Memory cue':'记住这一点';
   });
   recall.setAttribute('aria-expanded','true');
-  const lead=el('strong',c.pair?'Memory cue':'记住这一点');
-  const line=el('div',c.question),audioHint=el('small');
-  line.style.overflowWrap=answer.style.overflowWrap='anywhere';
-  if(c.pair)cue.textContent=c.pair.cue+(c.question.startsWith('∫')?' Add + C.':'');
-  const read=button('▶ 跟读英文题目',()=>speak(c,()=>audioHint.textContent='设备暂时无法朗读，请看英文题目。'));
-  audioHint.role='status';
-  const bilingualCard=bilingual(c,translated=>{
-    if(c.pair)cue.textContent=translated?c.pair.tip:c.pair.cue+(c.question.startsWith('∫')?' Add + C.':'');
-  },read);
-  paper.append(bilingualCard,audioHint,line,answer,lead,cue,recall);
+  const blank=el('span','?','fm-blank');blank.hidden=true;
+  const left=equation(p,answer);left.append(blank);
+  const memory=()=>c.pair?c.pair.cue+(p.constant?' Add + C.':''):hint(c);
+  cue.textContent=memory();
+  paper.append(bilingual(p,translated=>{
+    if(c.pair)cue.textContent=translated?c.pair.tip:memory();
+  },notes),left,lead,cue,recall);
+  if(notes.hidden)recall.click();
   const last=r.index===r.ids.length-1;
-  const forward=button(last?'背好了，开始听写':'记住了，下一题',()=>{
+  const forward=button(last?'背好了，开始默写':'记住了，下一题',()=>{
     if(last){
       r.phase='dictate';r.index=0;
       for(let i=r.ids.length-1;i>0;i--){
@@ -233,7 +283,7 @@ function run(){
   },'fm-main');
   root.append(paper,forward);
   if(r.index)root.append(button('上一题',()=>{r.index--;state.round=r;book.changed('move');run();}));
-  root.append(el('p',last?(state.silent?'接下来静音看题，自己写出答案。':'接下来用英语读题，你来写答案。可以重听或看题。'):'这一组背完后，再打乱顺序听写。'));
+  root.append(el('p',last?'接下来看左边的题，写出答案。':'这组背完后，打乱顺序再默写。'));
   root.append(status);
 }
 function review(){
@@ -246,7 +296,8 @@ function review(){
     section.append(el('summary',group+'　·　'+list.length+' 题'));
     for(const card of list){
       const row=el('div');
-      row.append(bilingual(card),el('small',card.question),formula(card.answer),el('small',hint(card)+' · '+source(card)));
+      const p=problem(card);
+      row.append(bilingual(p),equation(p,sample(card)),el('small',hint(card)+' · '+source(card)));
       if(card.id==='dc')row.append(el('small','也等于 1 − 2sin²x 或 2cos²x − 1'));
       section.append(row);
     }
@@ -255,11 +306,14 @@ function review(){
     }
   }
 }
-function keyboard(root,editor,actions){
+function keyboard(root,editor){
   const pad=el('div',null,'fm-pad'),edit=el('details'),extra=el('input');
+  // Old stock layouts duplicate the template keys and leave out C and arc.
+  // Change the displayed defaults only, not saved or user-defined layouts.
+  let layout=state.keys.join(' ')===oldLayout?defaults:state.keys;
   function render(){
     pad.replaceChildren();
-    for(const k of state.keys){
+    for(const k of layout){
       const b=button(k,()=>{
         const input=editor.field();
         if(k==='/'&&!input.closest('.fm-stack'))return editor.fraction();
@@ -271,77 +325,134 @@ function keyboard(root,editor,actions){
       pad.append(b);
     }
   }
-  extra.value=state.keys.join(' ');extra.maxLength=180;
+  extra.value=layout.join(' ');extra.maxLength=180;
   extra.setAttribute('aria-label','用空格分隔符号');
   edit.append(el('summary','自定义符号键'),el('p','用空格分隔，最多 24 个键。删掉不常用的，或加上 √(、x² 等组合。'),extra,
     button('保存按键',()=>{
       const keys=[...new Set(extra.value.trim().split(/\s+/))];
       if(!keys[0]||keys.length>24||keys.some(k=>k.length>12)){extra.setCustomValidity('请设置 1–24 个键，每键最多 12 个字符');extra.reportValidity();return;}
-      state.keys=keys;render();book.save();edit.open=false;
-    }),button('恢复默认',()=>{state.keys=[...defaults];extra.value=defaults.join(' ');render();book.save();edit.open=false;}));
+      state.keys=layout=keys;render();book.save();edit.open=false;
+    }),button('恢复默认',()=>{state.keys=layout=[...defaults];extra.value=defaults.join(' ');render();book.save();edit.open=false;}));
   extra.oninput=()=>extra.setCustomValidity('');
-  render();root.append(pad,actions,edit);
+  render();root.append(pad,edit);
+}
+// Standalone practice never replaces a resumable round or enters the sync queue.
+function practiceByParts(){
+  const root=page('看题默写',true),entry=el('div',null,'fm-entry');
+  root.classList.add('fm-session');
+  entry.append(el('small','分部积分 · 加练不计进度'));
+  root.append(entry);dictate(root,entry,byParts,null);
+}
+function explainParts(){
+  const box=el('div',null,'fm-steps'),[split,integrated]=partsWork();
+  box.append(el('strong','为什么是加号？'),
+    el('p','① 分部积分。令 u = arcsin(x)，dv = dx，先写出 uv，再减去剩下的积分。'),
+    split,el('p','② 第二个积分换元，令 t = 1 − x²，此时 dt = −2x dx。'),integrated,
+    el('p','因此剩下的积分是负的根号。减去负数变成加，最后补上 + C。'));
+  return box;
 }
 function dictate(root,entry,card,r){
   const input=el('input'),feedback=el('div',null,'fm-result'),actions=el('div',null,'fm-actions');
-  feedback.role='status';input.maxLength=128;input.spellcheck=false;input.autocapitalize='off';input.autocomplete='off';
+  feedback.role='status';input.size=1;input.maxLength=128;input.spellcheck=false;input.autocapitalize='off';input.autocomplete='off';
   input.setAttribute('aria-label','默写答案');
   input.setAttribute('autocorrect','off');input.enterKeyHint='done';
   feedback.id='fm-feedback';input.setAttribute('aria-describedby',feedback.id);
-  const task=el('div',null,'fm-task'),prompt=bilingual(card),audio=el('div',null,'fm-audio'),note=el('small');
-  const show=button('看题',()=>displayPrompt(prompt.hidden));
-  function displayPrompt(visible){
-    prompt.hidden=!visible;show.textContent=visible?'隐藏题目':'看题';
-    show.setAttribute('aria-expanded',String(visible));
-  }
-  function play(){
-    note.textContent='';
-    speak(card,()=>{displayPrompt(true);note.textContent='暂时无法朗读，可以看题默写。';});
-  }
-  const mode=button('',()=>{
-    state.silent=!state.silent;book.save();configure();
-  });
-  function configure(){
-    stopAudio();note.textContent='';
-    displayPrompt(!!state.silent);show.hidden=!!state.silent;
-    mode.textContent=state.silent?'开启听写':'静音看题';
-    repeat.hidden=!!state.silent;
-    if(!state.silent)play();
-  }
-  const repeat=button('▶ 重听',play);
-  audio.append(repeat,show,mode);
-  const preview=el('div',null,'fm-preview');
-  const editor=templates(input,button,preview),tools=editor.bar;
-  input.placeholder='写下答案，或点下方符号';
-  task.append(prompt,audio,note);
-  entry.append(task,preview,input,feedback);root.append(tools);
+  const notes=sheet(card,r);
+  const p=problem(card),task=el('div',null,'fm-task'),prompt=bilingual(p,null,notes);
+  const preview=el('div',null,'fm-preview'),writing=el('div',null,'fm-writing');
+  const editor=templates(input,button,preview,value=>rightSide(card,value)??value);
+  onHome=()=>{notes.draft=editor.capture();};
+  input.placeholder=p.face?'写下答案':'输入中文或英文';
+  prompt.querySelector('h3').id='fm-instruction';
+  input.setAttribute('aria-describedby','fm-instruction fm-feedback');
+  if(p.face)writing.append(preview);
+  writing.append(input);
+  const line=equation(p,writing);
+  task.append(prompt,line);entry.append(task,feedback);
   input.addEventListener('input',()=>{feedback.textContent='';});
-  configure();keyboard(root,editor,actions);
-  root.append(status);
+  root.append(actions);
+  if(p.face){root.append(editor.bar);keyboard(root,editor);}
+  if(r)root.append(status);
+  if(notes.draft)editor.resume(notes.draft);
   function warn(message){
     feedback.textContent=message;
     feedback.scrollIntoView({block:'nearest'});
   }
-  let graded=false;
-  function grade(reveal){
-    if(graded||!book.auth())return;
-    if(!reveal&&!input.value.trim()){input.focus();warn('先写下答案，再核对。');return;}
-    if(!reveal&&input.value.length>input.maxLength){warn('公式过长，请精简后再核对。');return;}
-    if(!reveal&&/\(\s*\)/.test(input.value)){
-      warn('括号里还是空的，请填完再核对。');
-      if(input.hidden){editor.focusBlank();return;}
-      const pos=input.value.search(/\(\s*\)/)+1;input.focus();input.setSelectionRange(pos,pos);return;
+  function incomplete(){
+    const value=input.value.trim();
+    if(!value){input.focus();warn('先写下答案，再核对。');return true;}
+    if(value.length>input.maxLength){warn('公式过长，请精简后再核对。');return true;}
+    if(!p.face)return false;
+    if(/\(\s*\)/.test(value)){
+      if(input.hidden)editor.focusBlank();
+      else{
+        const pos=input.value.search(/\(\s*\)/)+1;input.focus();input.setSelectionRange(pos,pos);
+      }
+      warn('括号里还是空的，请填完再核对。');return true;
     }
-    if(!reveal&&input.value.includes('□')){
+    if(value.includes('□')){
       editor.focusBlank();
       const part=editor.field();
-      warn(part!==input&&!part.value.trim()?'还有空格没填，请补全'+part.placeholder+'。':'还有空格没填，请填完再核对。');
-      return;
+      warn(part!==input&&!part.value.trim()?'还差'+part.placeholder+'，填好再核对。':'还有空格没填，请填完再核对。');
+      return true;
     }
-    graded=true;input.remove();preview.remove();tools.remove();
-    stopAudio();audio.remove();note.remove();prompt.hidden=false;
-    root.querySelectorAll('.fm-pad,details').forEach(n=>n.remove());
+    const rhs=rightSide(card,value);
+    if(rhs==null){warn('题目已写在左边，只写右边的答案就好。这次不计错。');return true;}
+    for(const part of preview.querySelectorAll('.fm-stack input')){
+      if(/[+−\-*/÷×^√=]$/.test(part.value.trim())){
+        part.focus();warn(part.placeholder+'还没写完，补全后再核对。');return true;
+      }
+    }
+    const delimiters=[];
+    for(const ch of value.normalize('NFKC')){
+      const open={')':'(',']':'[','}':'{'}[ch];
+      if(open&&delimiters.pop()!==open){delimiters.push('!');break;}
+      if('([{'.includes(ch))delimiters.push(ch);
+    }
+    if(delimiters.length||/[+−\-*/÷×^√=]$/.test(value)){
+      editor.field().focus();
+      warn(delimiters.length?'括号还没配对，补好再核对。':'式子还没写完，补全后再核对。');
+      return true;
+    }
+    return false;
+  }
+  let graded=false;
+  function grade(reveal){
+    if(graded||!book.auth()||(!reveal&&incomplete()))return;
+    const answer=rightSide(card,input.value)??input.value;
     const ok=!reveal&&matches(card,input.value);
+    if(!reveal&&!ok&&p.face&&!readableFormula(answer)){
+      editor.field().focus();
+      warn('还没读懂这个写法。检查括号和运算符，或用下面的公式键。这次不计错。');return;
+    }
+    if(!ok&&!reveal&&p.constant&&/\+\s*k\s*$/i.test(answer)&&matches(card,answer.replace(/k\s*$/i,'C'))){
+      editor.field().focus();warn('常数也可以写 K。为了和公式表一致，请换成 + C，这次不计错。');return;
+    }
+    if(!ok&&!reveal&&p.constant&&matches(card,input.value+'+C')){
+      editor.field().focus();
+      warn('还差积分常数。补上 + C 再核对，这次不计错。');return;
+    }
+    graded=true;onHome=null;
+    sheets.delete(r?'round':'extra');
+    line.remove();editor.bar.remove();
+    root.querySelectorAll('.fm-pad,details').forEach(n=>n.remove());
+    const compare=el('div',null,'fm-compare');
+    const key=el('div',null,'fm-key');
+    key.append(el('small',ok?'答对了 · 你的答案':'参考答案'),
+      equation(p,p.face?formula(ok?answer:card.answer):el('strong',ok?answer:card.answer)));
+    compare.append(key);
+    if(!reveal&&!ok){
+      const mine=el('div',null,'fm-mine');
+      mine.append(el('small','你的答案'),p.face?formula(answer):el('strong',answer));compare.append(mine);
+    }
+    feedback.replaceChildren(compare);
+    if(!r){
+      if(!ok&&!reveal&&matches(byId('iasin'),input.value))
+        feedback.append(el('p','这是 1/√(1−x²) 的原函数。这一题要对反正弦本身积分。'));
+      feedback.append(explainParts());
+      actions.replaceChildren(button('再写一次',practiceByParts,'fm-main'),button('回首页',home));
+      dialog.scrollTop=0;actions.firstChild.focus({preventScroll:true});return;
+    }
     const now=Date.now();
     attempt(state,card.id,ok,now);
     if(ok)r.right++;else r.retry.push(card.id);
@@ -349,35 +460,27 @@ function dictate(root,entry,card,r){
     // Persist the next group before showing feedback, not just in the result button.
     state.round=last?(r.rest.length?round(r.rest):null):r;
     book.changed('grade',{card:card.id,correct:ok,at:now});
-    const compare=el('div',null,'fm-compare');
-    function example(label,expr,correct){
-      const cell=el('div',null,correct?'fm-key':'fm-mine');
-      cell.append(el('small',label),formula(expr));compare.append(cell);
-    }
-    if(!reveal&&!ok)example('你的答案',input.value,false);
-    example(ok?'答对了 · 你的答案':'参考答案',ok?input.value:card.answer,true);
-    feedback.replaceChildren(compare);
     if(!ok){
-      const parts=input.value.split(/[÷/]/);
+      const parts=answer.split(/[÷/]/);
       const grouped=parts.length===2&&/[+−-]/.test(parts[1])&&parts[0]+'/('+parts[1]+')';
       const near=grouped&&matches(card,grouped);
       if(!reveal&&near){
         feedback.append(el('strong','分母少了括号'),el('p','横线外的项不属于分母。把整个 '+parts[1]+' 放在横线下，或输入 '+grouped+'。'));
       }else feedback.append(el('p',hint(card)));
-      if(card.aliases.length)feedback.append(el('p','也接受 '+card.aliases.join(' 或 ')));
+      if(!p.face&&card.aliases.length)feedback.append(el('p','也接受 '+card.aliases.join(' 或 ')));
     }
     feedback.append(el('small','下次复习 · '+when(due(stat(card)))));
     const advance=button(last?'查看本轮结果':'下一题 →',last?()=>finish(r):run,'fm-main');
     actions.replaceChildren(advance);
-    dialog.scrollTop=0;advance.focus();
+    dialog.scrollTop=0;advance.focus({preventScroll:true});
   }
-  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();grade(false);}};
-  actions.append(button('核对答案',()=>grade(false),'fm-main'),button('不会，查看答案',()=>grade(true)));
-  if(matchMedia('(pointer:fine)').matches)input.focus();
+  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!e.repeat)grade(false);}};
+  actions.append(button('核对答案',()=>grade(false),'fm-main'),button('看答案',()=>grade(true)));
+  if(matchMedia('(pointer:fine)').matches)editor.field().focus({preventScroll:true});
 }
 function finish(r){
   const root=page('本轮小结',true),hero=el('div',null,'fm-hero');
-  hero.append(el('small','听写完成'),el('h2','答对 '+r.right+' / '+r.ids.length),
+  hero.append(el('small','默写完成'),el('h2','答对 '+r.right+' / '+r.ids.length),
     el('p',r.retry.length?'没记牢的题，10 分钟后再复习。':'下一次复习已排好。'));
   root.append(hero);
   const next=daily(state.items,state.dailyLimit===1?1:2,Date.now());
@@ -388,8 +491,8 @@ function finish(r){
   if(r.rest.length)root.append(button('继续下一组',()=>run(),'fm-main'));
   root.append(button('回首页',home),el('h3','下次复习'));
   for(const id of r.ids){
-    const c=byId(id),row=el('div',null,'fm-due');
-    row.append(el('span',c.question),el('small',when(due(stat(c)))));root.append(row);
+    const c=byId(id),row=promptButton(c,()=>start([c],false));
+    row.append(el('small',when(due(stat(c)))));root.append(row);
   }
   root.append(status);
 }
@@ -416,5 +519,5 @@ export function openMath(checked,request){
   prepareMath(checked,request);
   document.body.append(dialog);home();dialog.showModal();
   const timer=setInterval(()=>{if(!checked())dialog.close();},500);
-  dialog.onclose=()=>{stopAudio();clearInterval(homeTimer);clearInterval(timer);dialog.remove();dialog.replaceChildren();};
+  dialog.onclose=()=>{sheets.clear();onHome=null;clearInterval(homeTimer);clearInterval(timer);dialog.remove();dialog.replaceChildren();};
 }

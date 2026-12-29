@@ -257,16 +257,20 @@ dialog.formula{position:fixed;inset:0;margin:auto;width:min(760px,96vw);max-widt
 .formula .fm-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .formula .fm-actions .fm-main,.formula .fm-pace button{flex:1;margin-right:0}
 .formula .fm-pace button{padding-inline:12px}
-.formula .fm-prompt,.formula .fm-task{display:flex;flex-wrap:wrap;align-items:center;gap:6px;overflow-wrap:anywhere}
-.formula .fm-task{margin:8px 0}
-.formula .fm-task .fm-prompt,.formula .fm-audio{display:contents}
-.formula .fm-prompt h3,.formula .fm-prompt p,.formula .fm-task small{flex-basis:100%;min-width:0;margin:0;text-wrap:balance}
-.formula .fm-prompt p{order:1;color:#594977;line-height:1.55}
-.formula .fm-task small{order:2}
-.formula .fm-task small:empty{display:none}
-.formula .fm-prompt button,.formula .fm-audio button{font-size:14px;padding:7px 12px}
-.formula .fm-audio button:first-child{background:#e7ddfb;color:#502292}
-.formula .fm-audio button:last-child{margin-left:auto;background:transparent}
+.formula .fm-prompt{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;overflow-wrap:anywhere;margin:4px 0 8px}
+.formula .fm-prompt h3{flex:1 1 150px;min-width:0;margin:0;text-wrap:pretty;font:600 18px/1.4 system-ui;letter-spacing:-.015em}
+.formula .fm-prompt p{flex-basis:100%;margin:0;color:#594977;line-height:1.55}
+.formula .fm-prompt button{font-size:14px;padding:6px;background:transparent;text-decoration:underline;text-decoration-color:#c7b5e5;text-underline-offset:5px}
+.formula .fm-prompt button[aria-expanded=true]{color:#3d216a}
+.formula .fm-brief{flex:none;max-width:100%}
+.formula .fm-brief .fm-typeset,.formula .fm-extra .fm-typeset{font-size:21px}
+.formula .fm-choose{display:flex;gap:12px;align-items:center;border-top:1px solid #eae4f4}
+.formula .fm-choose .fm-due{min-width:0;margin:0;padding:8px 2px;border:0;min-height:64px;flex-wrap:wrap;gap:3px 8px}
+.formula .fm-choose .fm-due small{font-weight:450;max-width:100%;text-align:left}
+.formula .fm-choose>button+button{flex:none;padding:8px 12px;font-size:14px}
+.formula button.fm-extra{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;margin:8px 0;background:#fffaf4;border:1px solid #efe0d1;color:#583b70;text-align:left;padding:10px 14px}
+.formula .fm-extra small{font-size:12px;font-weight:450}
+.formula .fm-extra>span:last-child{white-space:nowrap;color:#69439e;font-size:14px}
 .formula .fm-result{overflow-wrap:anywhere}
 .formula .fm-result:not(:empty):not(:has(.fm-compare)){margin:6px 0 10px;padding:8px 12px;border-radius:12px;background:#fff2e6;color:#82451f;font-size:14px}
 .formula .fm-result h3,.formula .fm-notes strong{font:24px Georgia,serif}
@@ -276,17 +280,19 @@ dialog.formula{position:fixed;inset:0;margin:auto;width:min(760px,96vw);max-widt
 .formula .fm-notes>div,.formula .fm-due{border-top:1px solid #efeaf9;padding:12px 0;overflow-wrap:anywhere}
 .formula .fm-due{width:100%;text-align:left;background:transparent;border-radius:0;margin-top:8px}
 .formula .fm-due small{flex-shrink:0}
-.formula .fm-session{max-width:620px;margin:auto;padding-block:14px}
+.formula .fm-session{max-width:690px;margin:auto;padding-block:18px}
 .formula .fm-entry{min-width:0}
-.formula .fm-session>.fm-actions{margin:10px 0 0}
+.formula .fm-session>.fm-actions{margin:12px 0 16px}
+.formula .fm-session>.fm-actions button{min-height:46px}
+.formula .fm-session>.fm-actions button:last-child:not(:only-child){min-width:25%}
 .formula .fm-session>.fm-saved{margin:6px 0}
 .formula progress{display:block;width:100%;height:6px;border:none;accent-color:#7957bd;border-radius:6px;overflow:hidden;margin:4px 0 10px}
 .formula progress::-webkit-progress-bar{background:#e8dff6}
 .formula progress::-webkit-progress-value{background:#7957bd;border-radius:8px}
 .formula .fm-paper{margin:12px 0 16px;padding:clamp(12px,3.6vw,28px);border-radius:24px;background:linear-gradient(#f6f1ff,white 65%);border:1px solid #e9dff6;text-align:center}
-.formula .fm-paper .fm-prompt{justify-content:center;gap:10px 8px;margin-bottom:14px}
-.formula .fm-paper h3{font:clamp(20px,5vw,23px)/1.36 Georgia,serif}
-.formula .fm-paper h2{color:#6340a1;margin:6px 0 14px}
+.formula .fm-paper .fm-prompt{text-align:left;margin:0 0 10px}
+.formula .fm-paper .fm-equation{min-height:110px;margin:4px 0 18px}
+.formula .fm-blank{color:#7546aa;min-width:76px;font:italic 26px Georgia,serif;border-bottom:2px dotted #c6b5df}
 .formula .fm-paper strong{display:block;border-top:1px solid #ece4f6;padding-top:14px;color:#635086;font-size:14px}
 .formula .fm-paper>p{font-size:16px;color:#312647;margin:8px 0 14px;text-wrap:pretty}
 .formula .fm-paper .fm-prompt p{font-size:15px}
@@ -312,8 +318,6 @@ dialog.formula{position:fixed;inset:0;margin:auto;width:min(760px,96vw);max-widt
 .formula .fm-session>.fm-main{min-height:50px;min-width:57%}
 .formula .fm-session>.fm-main:only-of-type{width:100%;margin-right:0}
 .formula .fm-actions .fm-main{min-height:48px}
-.formula .fm-paper:has(h2[hidden]){min-height:280px}
-.formula .fm-paper:has(h2[hidden]) strong{margin:16px 0}
 
 .formula .fm-sync,.formula .fm-share{background:#f3effb;border:1px solid #e6ddf6;border-radius:18px}
 .formula .fm-sync{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:0 0 12px;padding:14px 16px}
@@ -343,15 +347,36 @@ dialog.formula{position:fixed;inset:0;margin:auto;width:min(760px,96vw);max-widt
 /* Formula notebook: keep the editable source and its typeset reading together. */
 .formula .fm-typeset{display:block;max-width:100%;min-width:0;overflow-x:auto;padding:.28em .12em;font:clamp(21px,6.55vw,29px)/1.45 Georgia,serif;text-align:center;white-space:nowrap}
 .formula .fm-typeset math{font-family:math,"Cambria Math","STIX Two Math",serif;font-size:inherit;width:max-content;margin:auto;math-style:normal}
-.formula .fm-preview{display:grid;align-items:center;min-height:68px;padding:5px 12px;text-align:center;border:1px solid #d9cbea;border-radius:16px 16px 0 0;background:linear-gradient(120deg,#f4efff,#fdfaff);color:#706285;font-size:14px;margin-top:6px}
-.formula .fm-preview .fm-typeset{color:#422875}
-.formula .fm-preview+input{box-sizing:border-box;margin:0 0 10px;border-radius:0 0 14px 14px;border-top:0;font:18px/1.4 system-ui;height:46px}
+.formula .fm-equation{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px clamp(6px,1.5vw,16px);min-width:0;max-width:100%;text-align:center}
+.formula .fm-left{display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.2vw,14px);min-width:0;max-width:100%;color:#31214c}
+.formula .fm-equals{font:24px/1.1 "Cambria Math",serif;color:#8067a7}
+.formula .fm-solution{max-width:100%;min-width:0;color:#603799}
+.formula .fm-task .fm-equation{padding:12px 16px;border-radius:18px;border:1px solid #e2d9f3;background:linear-gradient(120deg,#f5f1ff 0%,#fffdfa 110%);min-height:122px}
+.formula .fm-writing{flex:1 1 146px;min-width:0;max-width:100%}
+.formula .fm-writing:has(.fm-preview>.fm-typeset){flex-basis:max-content;min-width:min(100%,112px)}
+.formula .fm-task .fm-writing .fm-preview>.fm-typeset{font-size:clamp(18px,5.55vw,25px)}
+.formula .fm-writing:has(.fm-stacked){flex-basis:min(100%,242px)}
+.formula .fm-writing>input{min-width:0;margin:0;height:52px;text-align:center;font:21px/1.25 "Cambria Math",Georgia,serif;padding:5px 9px;border-radius:10px;border:1px solid #d8cbec;border-bottom:2px solid #b69adc;caret-color:#6935b6}
+.formula .fm-writing>input::placeholder{font:15px/1.4 system-ui;color:#76658f}
+.formula .fm-writing>input:focus{outline:2px solid #855bc5;outline-offset:-1px;border-color:transparent}
+.formula .fm-preview{min-width:0;color:#5c329b;font-size:14px;cursor:text}
+.formula .fm-preview:empty{display:none}
+.formula .fm-preview .fm-typeset{padding-block:.12em .24em}
+.formula .fm-preview:not(:empty)+input{font:17px/1.3 system-ui;height:44px}
+.formula .fm-notes .fm-equation{margin-block:6px 10px}
+.formula .fm-notes .fm-equation .fm-typeset{font-size:clamp(20px,5.6vw,24px)}
+.formula .fm-steps{padding:12px 2px;color:#513c77}
+.formula .fm-steps .fm-typeset{font-size:clamp(17px,5.55vw,24px)}
+.formula .fm-compare .fm-typeset:not(.fm-left *){font-size:clamp(17px,5.4vw,25px)}
+.formula .fm-result .fm-steps p{font-size:15px;color:#504263}
+.formula .fm-steps>strong{font:650 16px/1.5 system-ui}
 .formula .fm-templates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
 .formula .fm-templates button{display:grid;align-items:center;align-content:center;justify-items:center;gap:1px;grid-template-rows:39px auto;padding:5px 1px 7px;background:white;border:1px solid #d9cbea;font-size:13px}
 .formula .fm-templates .fm-typeset{font-size:18px;padding:0;overflow:visible}
 .formula .fm-templates button:disabled{opacity:.56;cursor:default}
-.formula .fm-result .fm-compare{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
-.formula .fm-compare>div{flex:1 1 max-content;min-width:min(100%,120px);max-width:100%;background:white;border-radius:14px;padding:10px;border:1px solid #dfd5f3}
+.formula .fm-result .fm-compare{display:grid;gap:8px;margin:6px 0 12px}
+.formula .fm-compare>div{min-width:0;max-width:100%;border-radius:16px;padding:12px;border:1px solid #dfd5f3}
+.formula .fm-compare .fm-left{color:inherit}
 .formula .fm-compare .fm-key{background:#f3fbf7;border-color:#bfded2;color:#205d4c}
 .formula .fm-compare .fm-mine{background:#fff9f3;border-color:#eed7c2;color:#8a461f}
 .formula .fm-compare small{font-weight:650;color:inherit}
@@ -359,10 +384,9 @@ dialog.formula{position:fixed;inset:0;margin:auto;width:min(760px,96vw);max-widt
 .formula .fm-session .fm-pad{grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
 @media(max-width:600px){.formula .fm-session .fm-pad{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .formula .fm-pad button{padding-inline:0}
-.formula .fm-preview+input:focus-visible{outline-offset:-2px}
 .formula .fm-session small[role=status]{overflow-wrap:anywhere}
 
-.formula .fm-preview.fm-stacked{display:block;border-radius:16px;padding:12px 10px 4px;margin-bottom:10px}
+.formula .fm-preview.fm-stacked{display:block;padding:2px 3px 0;cursor:auto}
 .formula .fm-line{display:flex;align-items:center;justify-content:center;gap:6px;overflow-x:auto;padding:3px}
 .formula .fm-stack{width:min(100%,340px);min-width:50%}
 .formula .fm-stack input{margin:0;border:1px dashed #c1addf;background:#ffffffbd;text-align:center;height:46px;border-radius:10px;padding:4px 8px;font:24px Georgia,serif}
@@ -375,7 +399,14 @@ dialog.formula{position:fixed;inset:0;margin:auto;width:min(760px,96vw);max-widt
 @media(max-width:600px),(max-height:480px){
   .formula .fm-session{padding-block:10px}
   .formula .fm-session .fm-pad{gap:4px}
-  .formula .fm-preview.fm-stacked{margin:6px 0;padding-top:6px}
+  .formula .fm-task .fm-equation{padding:8px;min-height:94px}
+  .formula .fm-writing{flex-basis:116px}
+  .formula .fm-writing:has(.fm-stacked){flex-basis:100%}
+  .formula .fm-prompt h3{font-size:16px;line-height:1.36}
+  .formula .fm-session>.fm-actions{margin:8px 0 10px}
+  .formula .fm-equation .fm-typeset{font-size:clamp(21px,5.7vw,24px)}
+  .formula .fm-extra .fm-typeset{font-size:19px}
+  .formula button.fm-extra{padding:8px 10px}
 }
 /* Landscape: keep both fraction fields next to the keys, not above a second screen. */
 @media(min-width:540px) and (max-height:480px){
@@ -383,6 +414,12 @@ dialog.formula{position:fixed;inset:0;margin:auto;width:min(760px,96vw);max-widt
   .formula header{padding:2px 14px}
   .formula .fm-session:has(.fm-entry){display:grid;max-width:980px;padding:8px 12px;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);column-gap:16px;align-items:start}
   .formula .fm-entry{grid-area:1/1/6/2}
+  /* Use this column, not the full viewport, to size the longest integral. */
+  .formula .fm-entry,.formula .fm-result:has(.fm-compare){container-type:inline-size}
+  .formula .fm-task .fm-writing .fm-preview>.fm-typeset,.formula .fm-compare .fm-typeset:not(.fm-left *),.formula .fm-steps .fm-typeset{
+    font-size:clamp(16px,3vw,25px);font-size:clamp(16px,6.2cqi,25px)
+  }
+  .formula .fm-session:has(.fm-entry):not(:has(.fm-compare))>.fm-actions{grid-area:2/2;margin:4px 0 8px}
   .formula .fm-entry:has(.fm-compare){display:contents}
   .formula .fm-result:has(.fm-compare){grid-area:1/2/6/3;margin-top:0}
   .formula .fm-session .fm-pad{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -398,7 +435,11 @@ dialog.formula{position:fixed;inset:0;margin:auto;width:min(760px,96vw);max-widt
 }
 @media(min-width:540px) and (max-height:365px){
   .formula header{padding-block:0}
-  .formula .fm-session:has(.fm-entry){padding:4px 8px;grid-template-columns:minmax(190px,1fr) minmax(0,1.62fr);column-gap:10px}
+  .formula .fm-session:has(.fm-entry){padding:4px 8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px}
+  .formula .fm-task .fm-equation{padding:5px;min-height:78px;gap:3px 5px}
+  .formula .fm-equation .fm-typeset{font-size:19px}
+  .formula .fm-prompt h3{flex-basis:110px}
+  .formula .fm-compare>div{padding:7px}
   .formula .fm-session .fm-pad{grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
   .formula .fm-entry>small{line-height:1.35}
   .formula .fm-session progress{margin-bottom:2px}
@@ -411,7 +452,13 @@ dialog.formula{position:fixed;inset:0;margin:auto;width:min(760px,96vw);max-widt
   .formula .fm-session{padding-block:6px}
   .formula .fm-paper{padding-block:10px;margin:8px 0}
   .formula .fm-paper .fm-prompt{gap:5px 6px;margin-bottom:6px}
-  .formula .fm-paper h2{margin:0 0 8px}
+  .formula .fm-paper .fm-equation{min-height:80px;margin-bottom:8px}
+  .formula button.fm-extra{padding:7px}
+  .formula .fm-extra .fm-typeset{font-size:17px}
+  .formula .fm-writing{flex-basis:102px}
+  .formula .fm-session>.fm-actions{margin:6px 0 8px}
+  .formula .fm-templates button{grid-template-rows:33px auto;padding-block:3px 5px}
+  .formula .fm-templates{margin-bottom:6px}
   .formula .fm-paper strong{padding-top:8px}
   .formula .fm-paper>p{font-size:15px;margin:4px 0 8px}
 }

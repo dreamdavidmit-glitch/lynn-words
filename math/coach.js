@@ -1,4 +1,4 @@
-// Read the mathematical meaning, never raw markup or the answer.
+// Plain English fallback descriptions and memory cues. No speech playback.
 const prompts={
   cos:['cosine of x','余弦变正弦，前面加负号。想想余弦曲线从最高点往下走。'],
   sin:['sine of x','正弦变余弦。零点处斜率是正一，可以帮你检查符号。'],
@@ -57,28 +57,7 @@ export function question(c){
   const text=prompts[c.id][0];
   return /^[A-Z]/.test(text)?text:'What is the derivative of '+text+'?';
 }
-let active,watchdog;
-export function stopAudio(){
-  clearTimeout(watchdog);
-  if(active){active=null;window.speechSynthesis.cancel();}
-}
-export function speak(card,fallback){
-  stopAudio();
-  try{
-    const synth=window.speechSynthesis;
-    const u=new SpeechSynthesisUtterance(question(card));
-    u.lang='en-US';u.rate=.86;
-    const en=synth.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
-    const voice=en.find(v=>v.localService&&v.lang==='en-US')||en.find(v=>v.localService)||en[0];
-    if(voice)u.voice=voice;
-    else if(synth.getVoices().length)return fallback();
-    active=u;
-    u.onstart=()=>{if(active===u)clearTimeout(watchdog);};
-    watchdog=setTimeout(()=>{
-      if(active===u){stopAudio();fallback();}
-    },4500);
-    u.onend=()=>{if(active===u)active=null;};
-    u.onerror=()=>{if(active===u){active=null;fallback();}};
-    synth.speak(u);
-  }catch{clearTimeout(watchdog);active=null;fallback();}
-}
+
+// Cached, pre-math69 clients still import both names. Always show their prompt.
+export function speak(_card,showPrompt){showPrompt?.();}
+export function stopAudio(){}

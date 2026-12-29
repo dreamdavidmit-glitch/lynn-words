@@ -1,4 +1,4 @@
-import {notation} from './check.js?v=math64';
+import {tokenize} from './check.js?v=math69';
 // Presentation only: preserve operation order. Never evaluate user input.
 const ns='http://www.w3.org/1998/Math/MathML';
 function m(tag,...children){
@@ -13,53 +13,67 @@ function op(t){
   return sign;
 }
 const bare=n=>n.group||n;
-const functions=/^(?:arc)?(?:sin|cos|tan|cot|sec|csc)$|^ln$/i;
-export function formula(raw){
+export {m,row,op};
+const functions=/^(?:(?:arc)?(?:sin|cos|tan)|cot|sec|csc|ln|abs|exp)$/;
+export function typeset(label,render){
   const box=document.createElement('span');
   box.className='fm-typeset';
-  box.setAttribute('aria-label',raw);
-  const source=notation(raw);
-  const tokens=source.match(/sqrt|(?:arc)?(?:sin|cos|tan|cot|sec|csc)|ln|pi|\d+(?:\.\d+)?|[a-z][′']?|./giu)||[];
+  box.setAttribute('aria-label',label);
+  try{
+    const math=m('math',render());
+    math.setAttribute('display','block');box.append(math);
+  }catch{box.textContent=label;}
+  return box;
+}
+export const formula=raw=>typeset(raw,()=>expression(raw));
+export function expression(raw){
+  const tokens=tokenize(raw,true);
   let i=0;
   const peek=()=>tokens[i],take=()=>tokens[i++];
-  function group(close){
+  const closing={'(':')','[':']','{':'}','|':'|'};
+  function group(open){
     let x=sum();
     while(peek()===','){take();x=row(x,op(','),sum());}
-    if(take()!==close)throw Error();
-    const g=row(op(close===')'?'(':'|'),x,op(close));
-    if(close===')')g.group=x;
+    const end=take();
+    if(end!==closing[open])throw Error();
+    const g=row(op(open==='{'?'(':open),x,op(end==='}'?')':end));
+    if(open!=='|')g.group=x;
     return g;
+  }
+  function fractionPart(){
+    if(take()!=='{')throw Error();
+    return bare(group('{'));
   }
   function atom(){
     const t=take();
     if(!t)throw Error();
-    if(t==='('||t==='|')return group(t==='('?')':'|');
-    if(t==='√'||/^sqrt$/i.test(t))return m('msqrt',bare(peek()==='('?atom():power()));
+    if(closing[t])return group(t);
+    if(t==='frac')return m('mfrac',fractionPart(),fractionPart());
+    const argument=()=>closing[peek()]?atom():power();
+    if(t==='sqrt')return m('msqrt',bare(argument()));
+    if(t==='abs')return row(op('|'),bare(argument()),op('|'));
     if(functions.test(t)){
       let f=m('mi',t);
       if(peek()==='^'){
-        take();const negative=peek()==='-';
-        if(negative)take();
-        const p=bare(atom());
-        f=m('msup',f,negative?row(op('−'),p):p);
+        take();f=m('msup',f,bare(power()));
       }
-      return row(f,op('⁡'),peek()==='('||peek()==='|'?atom():power());
+      return row(f,op('⁡'),argument());
     }
-    if(/^\d/.test(t))return m('mn',t);
-    if(!/^(?:[a-z][′']?|π|pi|□)$/i.test(t))throw Error();
-    const v=m('mi',/^pi$/i.test(t)?'π':t.replace("'",'′'));
-    if(/^[fg]/i.test(t)&&peek()==='(')return row(v,atom());
+    if(/^[\d.]/.test(t))return m('mn',t);
+    if(!/^(?:[a-z]'?|pi|□)$/i.test(t))throw Error();
+    const v=m('mi',t==='pi'?'π':t.replace("'",'′'));
+    if(/^[fg]/i.test(t)&&closing[peek()])return row(v,atom());
     return v;
   }
   function power(){
-    if(peek()==='-'){take();return row(op('−'),power());}
+    if(peek()==='-'||peek()==='+')return row(op(take()==='-'?'−':'+'),power());
     const base=atom();
     if(peek()!=='^')return base;
     take();return m('msup',base,bare(power()));
   }
   function product(){
     let x=power();
-    while(peek()&&!['+','-',')','|',','].includes(peek())){
+    while(peek()&&!['+','-',')',']','}','|',','].includes(peek())){
       const sign=['/','*'].includes(peek())?take():'';
       const y=power();
       x=sign==='/'?m('mfrac',bare(x),bare(y)):row(x,op(sign?'·':'⁢'),y);
@@ -71,31 +85,45 @@ export function formula(raw){
     while(peek()==='+'||peek()==='-')x=row(x,op(take()==='+'?'+':'−'),product());
     return x;
   }
-  try{
-    const expression=sum();
-    if(i!==tokens.length)throw Error();
-    const math=m('math',expression);
-    math.setAttribute('display','block');box.append(math);
-  }catch{box.textContent=raw;}
-  return box;
+  const result=sum();
+  if(i!==tokens.length)throw Error();
+  return result;
 }
 
-export function templates(input,button,preview){
+// A fraction made inside √(…) or an exponent may only take the current
+// group as its numerator. Pair off completed groups on the way back.
+function numeratorStart(text,end){
+  if(!end||/[+\-−*/÷×^(=]$/.test(text.slice(0,end)))return end;
+  let depth=0;
+  for(let i=end-1;i>=0;i--){
+    if(')]}'.includes(text[i]))depth++;
+    else if('([{'.includes(text[i])){
+      if(!depth)return i+1;
+      depth--;
+    }else if(!depth&&'=＝,'.includes(text[i]))return i+1;
+  }
+  return depth?end:0;
+}
+export function templates(input,button,preview,display=v=>v){
   const bar=document.createElement('div');
   bar.className='fm-templates';
   // The two fields are editable; the original input remains the grading source.
-  let active=input,advance;
+  let active=input,advance,captureStack;
+  const snapshot=f=>[f.value,f.selectionStart,f.selectionEnd,f.selectionDirection];
+  function restore(f,[text,a,b,dir]){
+    f.value=text;f.setSelectionRange(a,b,dir);
+  }
   function place(field){
     field.focus();
     const slot=field.value.indexOf('□');
     if(slot>=0)field.setSelectionRange(slot,slot+1);
   }
-  function fraction(){
+  function fraction(saved){
     if(active!==input){place(active);return;}
-    const old=input.value;
+    const original=snapshot(input),old=input.value;
     let a=input.selectionStart,b=input.selectionEnd;
     if(a===b&&old[a]==='□')b++;
-    if(a===b&&a&&!/[+−*/^(\-]$/.test(old.slice(0,a)))a=0;
+    if(a===b)a=numeratorStart(old,a);
     const before=old.slice(0,a),after=old.slice(b);
     const stack=document.createElement('div'),line=document.createElement('div');
     stack.className='fm-stack';line.className='fm-line';
@@ -107,11 +135,14 @@ export function templates(input,button,preview){
       input.dispatchEvent(new Event('input',{bubbles:true}));
     }
     function leave(cancel=false){
-      const end=cancel?b:before.length+expr().length;
-      if(cancel)input.value=old;
+      const end=before.length+expr().length;
+      if(cancel)restore(input,original);
+      advance=captureStack=null;
       active=input;input.hidden=false;preview.classList.remove('fm-stacked');
       input.dispatchEvent(new Event('input',{bubbles:true}));
-      input.focus();input.setSelectionRange(cancel?a:end,end);
+      input.focus();
+      if(!cancel)input.setSelectionRange(end,end);
+      updateNext();
     }
     for(const [part,name] of [[top,'分子'],[bottom,'分母']]){
       part.removeAttribute('id');
@@ -120,6 +151,7 @@ export function templates(input,button,preview){
       part.enterKeyHint=part===top?'next':'done';
       part.onfocus=()=>{active=part;refresh();};
       part.oninput=update;
+      part.addEventListener('selectionchange',updateNext);
       part.onkeydown=e=>{
         if(e.isComposing)return;
         if(e.key==='Escape'){e.preventDefault();leave(true);return;}
@@ -143,8 +175,15 @@ export function templates(input,button,preview){
     controls.append(button('撤销分数',()=>leave(true)),button('继续在分数后写 →',()=>leave()));
     preview.classList.add('fm-stacked');preview.replaceChildren(line,controls);
     advance=()=>active===top?place(bottom):leave();
-    input.hidden=true;active=top;update();
-    place(top.value&&!top.value.includes('□')?bottom:top);
+    captureStack=()=>({original,top:snapshot(top),bottom:snapshot(bottom),lower:active===bottom});
+    input.hidden=true;active=top;
+    if(saved){
+      restore(top,saved.top);restore(bottom,saved.bottom);
+      if(saved.lower)active=bottom;
+      update();
+    }else{
+      update();place(top.value&&!top.value.includes('□')?bottom:top);
+    }
     if(before)line.firstChild.scrollLeft=line.firstChild.scrollWidth;
   }
   function focusBlank(){
@@ -174,7 +213,7 @@ export function templates(input,button,preview){
     if(a===b&&kind!=='root'){
       // Take a preceding complete expression for the numerator; a single base for powers.
       const left=text.slice(0,a);
-      if(kind==='fraction'&&left&&!/[+\-−*/^(]$/.test(left)&&!left.includes('□')&&left.split('(').length===left.split(')').length)a=0;
+      if(kind==='fraction')a=numeratorStart(text,a);
       else if(left.endsWith(')')){
         let depth=1,j=a-1;
         while(j>0&&depth){j--;depth+=Number(text[j]===')')-Number(text[j]==='(');}
@@ -202,20 +241,28 @@ export function templates(input,button,preview){
     if(input.selectionEnd===input.value.length)view.scrollLeft=view.scrollWidth;
     else if(!input.selectionStart)view.scrollLeft=0;
   }
-  input.addEventListener('selectionchange',follow);
+  input.addEventListener('selectionchange',()=>{follow();updateNext();});
+  input.addEventListener('keyup',updateNext);
+  input.addEventListener('click',updateNext);
+  preview.addEventListener('click',()=>{if(active===input)input.focus();});
   function refresh(){
     if(active===input){
       const offset=preview.firstElementChild?.scrollLeft;
-      preview.replaceChildren(input.value.trim()?formula(input.value):'输入后，这里会显示公式');
+      const written=display(input.value);
+      if(written.trim())preview.replaceChildren(formula(written));
+      else preview.replaceChildren();
       if(offset&&preview.firstElementChild)preview.firstElementChild.scrollLeft=offset;
       follow();
     }
+    updateNext();
+  }
+  function updateNext(){
     const more=active.value.includes('□'),key=bar.lastChild;
     const first=active===preview.querySelector('input');
     const hasClose=active.value.slice(active.selectionEnd).includes(')');
-    const label=more||(first&&!hasClose)||active===input&&!input.value.includes(')')?'下一格':'跳出';
-    key.lastChild.textContent=label;key.setAttribute('aria-label',label);
-    key.disabled=active===input&&!more&&!input.value.includes(')');
+    const label=more||((first||active===input)&&!hasClose)?'下一格':'跳出';
+    if(key.lastChild.textContent!==label){key.lastChild.textContent=label;key.setAttribute('aria-label',label);}
+    key.disabled=active===input&&!more&&!hasClose;
   }
   input.addEventListener('input',refresh);
   input.addEventListener('keydown',e=>{
@@ -224,5 +271,12 @@ export function templates(input,button,preview){
     }
   });
   input.dispatchEvent(new Event('input'));
-  return {bar,focusBlank,field:()=>active,fraction};
+  return {
+    bar,focusBlank,field:()=>active,fraction,
+    capture:()=>captureStack?captureStack():{original:snapshot(input)},
+    resume:saved=>{
+      restore(input,saved.original);
+      if(saved.top)fraction(saved);else refresh();
+    }
+  };
 }
