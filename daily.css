@@ -447,6 +447,8 @@ dialog.formula{position:fixed;inset:0;margin:auto;width:min(760px,96vw);max-widt
   .formula .fm-task h3{font-size:16px}
   .formula .fm-preview.fm-stacked{padding:2px 4px 0;margin:2px 0}
   .formula .fm-switch button{padding-inline:2px}
+  /* On very short two-column screens, align the tools with the lower line of the fraction. */
+  .formula .fm-session:has(.fm-stacked) .fm-templates{margin-top:clamp(0px,300px - 100cqh,96px)}
 }
 @media(max-width:360px) and (max-height:620px){
   .formula .fm-session{padding-block:6px}
@@ -461,4 +463,25 @@ dialog.formula{position:fixed;inset:0;margin:auto;width:min(760px,96vw);max-widt
   .formula .fm-templates{margin-bottom:6px}
   .formula .fm-paper strong{padding-top:8px}
   .formula .fm-paper>p{font-size:15px;margin:4px 0 8px}
+}
+/* A short phone keyboard leaves room for one row of tools beside the check buttons. */
+dialog.formula:has(.fm-templates){container:fm-editor / size}
+dialog.formula.fm-raised:has(.fm-writing){margin-block:0;top:var(--fm-top);bottom:auto;max-height:var(--fm-height)}
+@container fm-editor (min-width:320px) and (max-width:539px) and (max-height:430px){
+  .formula header{padding-block:0;background:#faf9ff}
+  .formula .fm-session:has(.fm-templates){display:grid;grid-template-columns:110px minmax(0,1fr);gap:2px 4px;padding-inline:8px}
+  .formula .fm-session>:is(.fm-entry,.fm-pad,details,.fm-saved){grid-column:1/-1}
+  .formula .fm-session>.fm-actions{margin:0;gap:4px;flex-wrap:nowrap}
+  .formula .fm-session>.fm-actions button{font-size:13px;padding:2px 3px;min-width:44px;min-height:44px}
+  .formula .fm-templates{margin:0;gap:4px}
+  .formula .fm-templates button{display:block;padding:2px 0}
+  .formula .fm-templates .fm-typeset{display:none}
+  .formula .fm-task .fm-equation{padding:4px 4px 1px}
+  .formula .fm-stack input{height:44px}
+  .formula .fm-rule{margin-block:3px}
+}
+@container fm-editor (min-width:640px) and (max-height:320px){
+  .formula .fm-preview.fm-stacked{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:4px;align-items:center}
+  .formula .fm-switch{flex-direction:column}
+  .formula .fm-switch button{background:#efe9fa}
 }

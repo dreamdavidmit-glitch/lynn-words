@@ -1,9 +1,9 @@
 import {plan,due,when} from './schedule.js';
 import {hint} from './coach.js?v=math69';
-import {byParts,partsWork,problem} from './paper.js?v=math71';
+import {byParts,partsWork,problem} from './paper.js?v=math74';
 import {units} from './ap7.js';
 import {cards,daily,specials} from './daily-formulas.js';
-import {formula,templates} from './notation.js?v=math71';
+import {formula,templates} from './notation.js?v=math74';
 import {matches,rightSide,readableFormula} from './check.js?v=math71';
 import {attempt,stamp} from './progress.js';
 import {notebook} from './transfer.js';
@@ -315,11 +315,8 @@ function keyboard(root,editor){
     pad.replaceChildren();
     for(const k of layout){
       const b=button(k,()=>{
-        const input=editor.field();
-        if(k==='/'&&!input.closest('.fm-stack'))return editor.fraction();
-        if(input.value.length-input.selectionEnd+input.selectionStart+k.length>input.maxLength)return;
-        input.setRangeText(k,input.selectionStart,input.selectionEnd,'end');
-        input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();
+        if(k==='/'&&!editor.field().closest('.fm-stack'))return editor.fraction();
+        editor.write(k);
       });
       b.onmousedown=e=>e.preventDefault();
       pad.append(b);
@@ -351,6 +348,47 @@ function explainParts(){
     el('p','因此剩下的积分是负的根号。减去负数变成加，最后补上 + C。'));
   return box;
 }
+// Only follow an edit or a keyboard resize, not a user scrolling to other keys.
+let pendingFrame;
+function revealEditor(){
+  if(pendingFrame)return;
+  pendingFrame=requestAnimationFrame(()=>{
+    pendingFrame=null;
+    const field=document.activeElement;
+    if(!dialog.open||!field?.matches('.fm-writing input')||!dialog.contains(field))return;
+    const top=dialog.querySelector('header').getBoundingClientRect().bottom+3;
+    const bottom=dialog.getBoundingClientRect().bottom-3;
+    let box=(field.closest('.fm-stack')||field).getBoundingClientRect();
+    if(box.height>bottom-top)box=field.getBoundingClientRect();
+    // Keep the first key row reachable too, but never at the expense of the caret.
+    const key=dialog.querySelector('.fm-pad button')?.getBoundingClientRect();
+    const end=key&&key.bottom-box.top<=bottom-top?Math.max(box.bottom,key.bottom):box.bottom;
+    const tools=dialog.querySelector('.fm-templates')?.getBoundingClientRect();
+    const start=tools&&end-tools.top<=bottom-top?Math.min(tools.top,box.top):box.top;
+    if(start<top)dialog.scrollTop+=Math.floor(start-top);
+    else if(end>bottom)dialog.scrollTop+=Math.ceil(end-bottom);
+  });
+}
+function fitEditor(){
+  if(!dialog.open||!dialog.querySelector('.fm-writing'))return;
+  const v=window.visualViewport;
+  // Some keyboards shrink only the visual viewport. Leave pinch zoom alone.
+  const raised=v&&v.scale===1&&v.height<innerHeight-1;
+  dialog.classList.toggle('fm-raised',!!raised);
+  if(raised){
+    dialog.style.setProperty('--fm-height',v.height+'px');
+    dialog.style.setProperty('--fm-top',v.offsetTop+'px');
+  }
+  if(!v||v.scale===1)revealEditor();
+}
+// WebKit can report the new viewport a frame before the dialog actually shrinks.
+// Follow the settled box as well; scrolling within it does not resize the box.
+const editorSize=typeof ResizeObserver==='function'?new ResizeObserver(()=>{
+  if(dialog.open&&(!window.visualViewport||window.visualViewport.scale===1))revealEditor();
+}):null;
+window.addEventListener('resize',fitEditor);
+window.visualViewport?.addEventListener('resize',fitEditor);
+window.visualViewport?.addEventListener('scroll',fitEditor);
 function dictate(root,entry,card,r){
   const input=el('input'),feedback=el('div',null,'fm-result'),actions=el('div',null,'fm-actions');
   feedback.role='status';input.size=1;input.maxLength=128;input.spellcheck=false;input.autocapitalize='off';input.autocomplete='off';
@@ -367,6 +405,13 @@ function dictate(root,entry,card,r){
   input.setAttribute('aria-describedby','fm-instruction fm-feedback');
   if(p.face)writing.append(preview);
   writing.append(input);
+  writing.addEventListener('focusin',revealEditor);
+  writing.addEventListener('input',revealEditor);
+  // “跳出” can move only the selection, without a focus or input event.
+  editor.bar.addEventListener('click',revealEditor);
+  prompt.querySelector('button').onmousedown=e=>{
+    if(writing.contains(document.activeElement))e.preventDefault();
+  };
   const line=equation(p,writing);
   task.append(prompt,line);entry.append(task,feedback);
   input.addEventListener('input',()=>{feedback.textContent='';});
@@ -474,9 +519,17 @@ function dictate(root,entry,card,r){
     actions.replaceChildren(advance);
     dialog.scrollTop=0;advance.focus({preventScroll:true});
   }
-  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!e.repeat)grade(false);}};
+  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();if(!e.repeat)grade(false);}};
   actions.append(button('核对答案',()=>grade(false),'fm-main'),button('看答案',()=>grade(true)));
+  fitEditor();
   if(matchMedia('(pointer:fine)').matches)editor.field().focus({preventScroll:true});
+  else{
+    // Let touch users read first. A hardware keyboard can type from the step heading.
+    dialog.querySelector('header small').onkeydown=e=>{
+      if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing&&e.keyCode!==229)
+        editor.field().focus({preventScroll:true});
+    };
+  }
 }
 function finish(r){
   const root=page('本轮小结',true),hero=el('div',null,'fm-hero');
@@ -518,6 +571,7 @@ export function openMath(checked,request){
   if(!checked()||dialog.open)return;
   prepareMath(checked,request);
   document.body.append(dialog);home();dialog.showModal();
+  editorSize?.observe(dialog);
   const timer=setInterval(()=>{if(!checked())dialog.close();},500);
-  dialog.onclose=()=>{sheets.clear();onHome=null;clearInterval(homeTimer);clearInterval(timer);dialog.remove();dialog.replaceChildren();};
+  dialog.onclose=()=>{editorSize?.disconnect();sheets.clear();onHome=null;clearInterval(homeTimer);clearInterval(timer);dialog.remove();dialog.replaceChildren();};
 }

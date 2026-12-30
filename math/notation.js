@@ -113,6 +113,41 @@ export function templates(input,button,preview,display=v=>v){
   function restore(f,[text,a,b,dir]){
     f.value=text;f.setSelectionRange(a,b,dir);
   }
+  // A tap or arrow can collapse the selection onto either edge of a blank.
+  function range(field){
+    const a=field.selectionStart,b=field.selectionEnd;
+    if(a===b){
+      if(field.value[a]==='□')return [a,a+1];
+      if(field.value[a-1]==='□')return [a-1,a];
+    }
+    return [a,b];
+  }
+  function bindSlots(field){
+    function selectBlank(){
+      if(field.selectionStart!==field.selectionEnd)return;
+      const [a,b]=range(field);
+      if(a!==b)field.setSelectionRange(a,b);
+    }
+    field.addEventListener('click',selectBlank);
+    field.addEventListener('paste',selectBlank);
+    field.addEventListener('keydown',e=>{
+      if(!e.isComposing&&e.keyCode!==229&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.length===1)selectBlank();
+    });
+  }
+  bindSlots(input);
+  function write(text,[a,b]=range(active)){
+    const field=active;
+    if(field.value.length-b+a+text.length>field.maxLength)return;
+    field.focus({preventScroll:true});
+    field.setSelectionRange(a,b);
+    // Use the native undo stack where supported. Never insert into another control.
+    if(document.activeElement!==field||!document.execCommand?.('insertText',false,text)){
+      field.setRangeText(text,a,b,'end');
+      field.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    const slot=text.indexOf('□');
+    if(slot>=0)select(a+slot);
+  }
   function place(field){
     field.focus();
     const slot=field.value.indexOf('□');
@@ -121,8 +156,7 @@ export function templates(input,button,preview,display=v=>v){
   function fraction(saved){
     if(active!==input){place(active);return;}
     const original=snapshot(input),old=input.value;
-    let a=input.selectionStart,b=input.selectionEnd;
-    if(a===b&&old[a]==='□')b++;
+    let [a,b]=range(input);
     if(a===b)a=numeratorStart(old,a);
     const before=old.slice(0,a),after=old.slice(b);
     const stack=document.createElement('div'),line=document.createElement('div');
@@ -151,9 +185,10 @@ export function templates(input,button,preview,display=v=>v){
       part.enterKeyHint=part===top?'next':'done';
       part.onfocus=()=>{active=part;refresh();};
       part.oninput=update;
+      bindSlots(part);
       part.addEventListener('selectionchange',updateNext);
       part.onkeydown=e=>{
-        if(e.isComposing)return;
+        if(e.isComposing||e.keyCode===229)return;
         if(e.key==='Escape'){e.preventDefault();leave(true);return;}
         if(e.key==='ArrowUp'&&part===bottom){e.preventDefault();place(top);return;}
         if(e.key==='ArrowDown'&&part===top){e.preventDefault();place(bottom);return;}
@@ -207,9 +242,8 @@ export function templates(input,button,preview,display=v=>v){
   }
   function insert(kind){
     if(kind==='fraction'&&active===input){fraction();return;}
-    let a=active.selectionStart,b=active.selectionEnd;
+    let [a,b]=range(active);
     const text=active.value;
-    if(a===b&&text[a]==='□')b++;
     if(a===b&&kind!=='root'){
       // Take a preceding complete expression for the numerator; a single base for powers.
       const left=text.slice(0,a);
@@ -223,11 +257,7 @@ export function templates(input,button,preview,display=v=>v){
     const arg=text.slice(a,b)||'□';
     const base=/^(?:\d+|[a-zπ□])$/i.test(arg)?arg:'('+arg+')';
     const part=kind==='fraction'?base+'/(□)':kind==='power'?base+'^(□)':'√('+arg+')';
-    if(text.length-b+a+part.length>active.maxLength)return;
-    active.setRangeText(part,a,b,'end');
-    const at=part.indexOf('□');
-    if(at>=0)select(a+at);else active.focus();
-    active.dispatchEvent(new Event('input',{bubbles:true}));
+    write(part,[a,b]);
   }
   for(const [kind,label,expr] of [['fraction','分数','a/b'],['power','指数','x^n'],['root','根号','√x'],['next','下一格','→']]){
     const key=button(label,()=>kind==='next'?next():insert(kind));
@@ -266,13 +296,13 @@ export function templates(input,button,preview,display=v=>v){
   }
   input.addEventListener('input',refresh);
   input.addEventListener('keydown',e=>{
-    if(!e.isComposing&&e.key==='Tab'&&!e.shiftKey&&input.value.indexOf('□',input.selectionEnd)>=0){
+    if(!e.isComposing&&e.keyCode!==229&&e.key==='Tab'&&!e.shiftKey&&input.value.indexOf('□',input.selectionEnd)>=0){
       e.preventDefault();next();
     }
   });
   input.dispatchEvent(new Event('input'));
   return {
-    bar,focusBlank,field:()=>active,fraction,
+    bar,focusBlank,field:()=>active,fraction,write,
     capture:()=>captureStack?captureStack():{original:snapshot(input)},
     resume:saved=>{
       restore(input,saved.original);
