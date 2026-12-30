@@ -122,3 +122,44 @@ dialog.duo-sheet.capsule-sheet[data-compact] textarea{max-height:max(72px,calc(v
 .diary-card small,.duo-body .diary-page small{color:#725686}
 .duo-body .diary-page p{white-space:pre-line;color:#483362;line-height:1.9}
 .glass-alert button:is(:hover,:focus-visible){background:#784bb316}
+/* The folded envelope sits in the page, never over the study controls. */
+.glass-rewrite[hidden],.main:not([data-view=today])>.glass-rewrite,.care-page:not([data-view=overview])>.glass-rewrite{display:none}
+/* Hide even between the route change and the next notification check. */
+#app:has(>.shell[data-route=study])~.glass-alert{display:none}
+#care-app .glass-rewrite{width:min(460px,calc(100% - clamp(28px,9vw,44px)))}
+.glass-rewrite:not([hidden]){
+  --ink:#492376;--muted:#705582;--edge:#bea3dc80;--wash:#8652ab14;
+  display:flex;align-items:center;gap:4px;position:relative;z-index:1;
+  box-sizing:border-box;width:min(100%,460px);margin:12px auto 8px;padding:4px 10px 4px 4px;
+  background:linear-gradient(115deg,#fff9ec,#fcf8ff 48%,#f1e7ff);
+  border:1px solid var(--edge);border-radius:20px;box-shadow:0 6px 20px #36205516,inset 0 1px #fff4;
+}
+.glass-rewrite button{
+  min-height:44px;min-width:44px;border:0;font:inherit;line-height:1.45;
+  background:transparent;color:var(--ink);border-radius:15px;cursor:pointer;
+}
+.glass-rewrite button:first-child{position:relative;flex:1;text-align:left;padding:6px 4px 6px 58px}
+.glass-rewrite button:first-child::before{
+  content:"";position:absolute;left:10px;top:50%;width:35px;height:25px;
+  transform:translateY(-50%) rotate(-11deg);border:1px solid #8960ad;border-radius:5px;
+  background:radial-gradient(circle at 50% 57%,#ffe7a0 0 2px,#d78357 2px 3px,transparent 3.5px),
+    conic-gradient(from 124deg at 50% 58%,#f4ddff 0deg 112deg,#c5b0ef 113deg 180deg,#fff9f0 181deg 291deg,#b49ae4 292deg);
+  box-shadow:0 3px 5px #4f287523;
+}
+.glass-rewrite strong,.glass-rewrite small{display:block;white-space:normal;overflow-wrap:anywhere}
+.glass-rewrite strong{font-size:1rem;font-weight:750}
+.glass-rewrite strong::after{content:"";display:inline-block;width:.4em;height:.4em;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);margin:0 0 .11em .42em}
+.glass-rewrite small{font-size:.8125rem;font-weight:500;color:var(--muted);margin-top:1px;text-wrap:balance}
+.glass-rewrite button:last-child{border:1px solid var(--edge);font-size:.875rem;padding:6px 12px;white-space:nowrap}
+.glass-rewrite button:is(:hover,:focus-visible){background:var(--wash)}
+.glass-rewrite button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+@media(prefers-reduced-motion:no-preference){
+  .glass-rewrite:not([hidden]){animation:unfold-letter .28s ease-out}
+  @keyframes unfold-letter{from{opacity:0;transform:translateY(-7px) scale(.98)}}
+}
+@media(prefers-color-scheme:dark){
+  html:not([data-theme=light]) .glass-rewrite:not([hidden]){
+    --ink:#f9edff;--muted:#e2cee9;--edge:#cea9f461;--wash:#d7b5fa1a;
+    background:linear-gradient(120deg,#50315b,#332449 75%,#392954);
+  }
+}

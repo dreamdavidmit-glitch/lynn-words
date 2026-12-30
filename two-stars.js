@@ -243,7 +243,25 @@
     box.hidden=true;box.setAttribute('aria-live','polite');
     dismiss.setAttribute('aria-label','知道了，收起这条提醒');
     box.append(go,dismiss);document.body.append(box);
+    // A rewrite is an outstanding action, not a read receipt. Keep dismissal
+    // in this view only. Nothing about the letter is stored by the reminder.
+    const reminder=node('aside',null,'glass-rewrite'),open=button('',()=>{}),later=button('稍后',()=>{});
+    const title=node('strong','可以改信了'),line=node('small','双人胶囊 · 改好再封存');
+    reminder.hidden=true;
+    reminder.setAttribute('aria-live','polite');
+    open.append(title,line);
+    later.setAttribute('aria-label','稍后提醒我改信');
+    reminder.append(open,later);
+    const changed=key+':resealed';
+    let rewrites=[],quietUntil=0,version=0;
     let rows=[],offset=0,busy=false,next=0,alarm;
+    later.onclick=()=>{quietUntil=Date.now()+30*60000;render();};
+    open.onclick=()=>{
+      if(active()&&rewrites.length&&!reminder.hidden)paired(null,rewrites[0]);
+    };
+    function invalidate(){
+      version++;rewrites=[];next=0;reminder.hidden=true;
+    }
     function remember(ids){
       for(const id of read())seen.add(id);
       for(const id of ids)seen.add(id);
@@ -252,7 +270,9 @@
     function render(){
       clearTimeout(alarm);
       if(document.hidden||!active()){
-        box.hidden=true;rows=[];next=0;return;
+        box.hidden=true;rows=[];quietUntil=0;
+        if(busy||rewrites.length)invalidate();
+        next=0;return;
       }
       const now=Date.now()+offset,events=[];
       let wake=Infinity;
@@ -273,8 +293,20 @@
       }
       if(wake<60000)alarm=setTimeout(render,Math.max(20,wake+5));
       const item=events.find(e=>e.due)||events[0];
-      box.hidden=!item||!!document.querySelector('dialog[open],:fullscreen')||
+      if(!item&&!rewrites.length){box.hidden=reminder.hidden=true;return;}
+      const occupied=!!document.querySelector('dialog[open],[aria-modal="true"]:not([hidden]),:fullscreen,#app .shell[data-route=study]')||
         !!document.activeElement?.matches('textarea,input,[contenteditable=true]');
+      // Put the invitation below navigation, in flow. Never cover a lesson
+      // or interrupt typing, and reattach if the home shell was redrawn.
+      const anchor=rewrites.length&&Date.now()>=quietUntil&&document.querySelector(care?
+        '#care-app .care-page[data-view=overview] > .care-content':
+        '#app .main[data-view=today] > .study-desk');
+      if(!anchor)reminder.hidden=true;
+      else if(!occupied){
+        if(reminder.nextElementSibling!==anchor)anchor.before(reminder);
+        reminder.hidden=false;
+      }
+      box.hidden=!item||occupied||!reminder.hidden;
       if(box.hidden)return;
       const label='双人胶囊'+(events.length>1?'（'+events.length+'）':'')+' · '+item.text+' ›';
       if(go.textContent!==label)go.textContent=label;
@@ -285,23 +317,38 @@
       render();
       if(document.hidden||!active()||busy||Date.now()<next)return;
       busy=true;next=Date.now()+30000;
+      const request=version;
       try{
-        const data=await Duo.request('/together?view=paired&alerts=1');
-        if(data.who!==who||!Array.isArray(data.alerts))return;
+        const data=await Duo.request('/together?view=paired&alerts=1&rewrites=1');
+        if(request!==version||data.who!==who||!Array.isArray(data.alerts))return;
+        rewrites=Array.isArray(data.rewrites)?data.rewrites:[];
         rows=data.alerts;offset=data.now-Date.now();render();
-      }catch{next=Date.now()+15000;}finally{busy=false;}
+      }catch(e){
+        if(request!==version)return;
+        if(e?.status===401||e?.status===403){rows=[];invalidate();render();}
+        next=Date.now()+15000;
+      }finally{busy=false;}
     }
     function resume(){next=0;poll();}
-    document.addEventListener('visibilitychange',resume);
+    function revisit(event){
+      // On a back/forward restore, revalidate before showing a cached invitation.
+      if(event.persisted)invalidate();
+      quietUntil=0;resume();
+    }
+    document.addEventListener('visibilitychange',revisit);
     window.addEventListener('online',resume);
-    window.addEventListener('pageshow',resume);
-    window.addEventListener('storage',e=>{if(e.key===key){for(const id of read())seen.add(id);render();}});
+    window.addEventListener('pageshow',revisit);
+    window.addEventListener('storage',e=>{
+      if(e.key===changed){invalidate();poll();}
+      if(e.key===key){for(const id of read())seen.add(id);render();}
+    });
     document.addEventListener('close',e=>{
       if(e.target.querySelector?.('.paired'))next=0;
     },true);
     document.addEventListener('focusin',render);
     setInterval(poll,1500);
-    return (r,now)=>{
+    function acknowledge(r,now){
+      if(!r.rewrite_once&&rewrites.includes(r.id))invalidate();
       const ids=[];
       if(r.sender!==who)ids.push(r.id+':invite');
       if(r.sender===who&&r.accepted)ids.push(r.id+':accept');
@@ -310,9 +357,15 @@
       if(!document.hidden&&ids.some(id=>!seen.has(id)))remember(ids);
       rows=rows.filter(x=>x.id!==r.id);
       render();
-    };
+    }
+    function resealed(){
+      // Discard any response started before this commit, including in other tabs.
+      invalidate();
+      try{localStorage.setItem(changed,String(Date.now()));}catch{}
+    }
+    return {acknowledge,resealed};
   }
-  const acknowledge=capsuleAlerts();
+  const {acknowledge,resealed}=capsuleAlerts();
   // Only in-flight decisions, never letters. Reopening a sheet in this tab
   // must wait for its earlier submit before reading the next state.
   const pendingDecisions=new Map();
@@ -400,6 +453,7 @@
           await api('paired',{action:kind,id:r.id,rev,body:body.value,mood:mood.value,photo,...(edit?{author:edit.who}:{})});
           rev++;
           if(kind==='draft'){savedDraft=true;return '草稿已保存，只有你能看到。';}
+          if(edit&&r.rewrite_once)resealed();
           if(body.isConnected)detail(r.id,edit?'已重新封存。你的信已锁定。':'');
         }catch(e){
           if(edit&&connectionIssue(e))throw Error('暂未确认是否封存成功。文字还在这里，请联网后重试。');

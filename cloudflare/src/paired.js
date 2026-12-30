@@ -30,12 +30,19 @@ export async function paired(req,db,url,who,now,page,ok,fail){
   if(req.method==='GET'){
     const id=url.searchParams.get('id');
     if(url.searchParams.get('alerts')==='1'){
-      const {results}=await db.prepare(`SELECT id,sender,accepted,opens,david_seal,lynn_seal
+      // One snapshot. Keep ordinary opening events suppressed while either
+      // author is editing. Opted-in clients get only their own pending ids.
+      const {results}=await db.prepare(`SELECT id,sender,accepted,opens,david_seal,lynn_seal,
+        CASE WHEN ${mine} THEN 1 WHEN ${theirs} THEN 2 ELSE 0 END AS editing
         FROM paired_capsules WHERE declined IS NULL AND reveal IS NULL
-        AND NOT ${mine} AND NOT ${theirs}
         AND (opens>? OR (david_seal IS NOT NULL AND lynn_seal IS NOT NULL))
         AND (sender<>? OR accepted IS NOT NULL) ORDER BY created DESC,id`).bind(now,who).all();
-      return ok({alerts:results});
+      const alerts=[],rewrites=[];
+      for(const {editing,...event} of results){
+        if(editing===1)rewrites.push(event.id);
+        else if(editing===0)alerts.push(event);
+      }
+      return ok(url.searchParams.get('rewrites')==='1'?{alerts,rewrites}:{alerts});
     }
     if(!id){
       const {results}=await db.prepare('SELECT '+meta+' FROM paired_capsules ORDER BY created DESC,id LIMIT 17 OFFSET ?').bind(now,now,page*16).all();

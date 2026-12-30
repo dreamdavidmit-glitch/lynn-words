@@ -281,6 +281,52 @@ test('one-time reseal is specific to the seal, revocable and never a shortcut to
   }finally{db.close();}
 });
 
+test('paired alerts: reminders follow only my current seal; viewing is not completion',async()=>{
+  const {api,db}=setup(),start=Date.now(),key=id(),normal=id(),real=Date.now;
+  let t=start;Date.now=()=>t;
+  const path='paired&alerts=1&rewrites=1';
+  const event=async(role,action,more={})=>api(role,'paired',{id:key,action,...more});
+  const check=async(role,rewrites,events)=>{
+    const payload=await api(role,path);
+    a.deepEqual(payload.rewrites,rewrites);
+    a.deepEqual(payload.alerts.map(e=>e.id),events);
+    for(const row of payload.alerts)a.deepEqual(Object.keys(row).sort(),['accepted','david_seal','id','lynn_seal','opens','sender']);
+    const legacy=await api(role,'paired&alerts=1');
+    a.deepEqual(payload,{...legacy,rewrites});
+    a.ok(!('rewrites' in legacy));
+    a.doesNotMatch(JSON.stringify(payload),/PRIVATE|letter|draft|mood|photo|theme|title|invitation|partner_rewrite/i);
+  };
+  try{
+    await api(null,path,null,401);await api('david-words',path,null,403);
+    const invite={title:'PRIVATE title',note:'PRIVATE note',theme:'dusk',opens:t+90000};
+    await event('user','invite',invite);
+    await event('care','accept');
+    const msg={rev:0,body:'PRIVATE letter',mood:'PRIVATE mood',photo:''};
+    await event('user','seal',msg);await event('care','seal',msg);
+    await event('care','invite',{...invite,id:normal,opens:t+200*86400000});
+    const grant=db.prepare('INSERT INTO paired_reseal_grants(capsule_id,author,sealed_at,sealed_rev,issued_at) VALUES(?,?,?,?,?)');
+    grant.run(key,'lynn',t,1,t);
+    await check('user',[key],[normal]);await check('care',[],[]);
+    a.deepEqual((await api('care',path+'&author=lynn')).rewrites,[]);
+    db.exec('UPDATE paired_reseal_grants SET revoked_at=1');
+    a.deepEqual((await api('user',path)).rewrites,[]);
+    db.exec('UPDATE paired_reseal_grants SET revoked_at=NULL, sealed_rev=2');
+    a.deepEqual((await api('user',path)).rewrites,[]);
+    db.exec('UPDATE paired_reseal_grants SET sealed_rev=1');
+    grant.run(key,'david',t,1,t);
+    t+=45*86400000;
+    for(const role of ['care','user']){
+      await api(role,'paired&id='+key+'&edit=1');
+      await check(role,[key],role==='care'?[]:[normal]);
+    }
+    await event('user','reseal',{...msg,author:'lynn',rev:1});
+    await check('user',[],[normal]);await check('care',[key],[]);
+    await event('care','reseal',{...msg,author:'david',rev:1});
+    await check('care',[],[key]);
+    a.deepEqual((await api('user',path)).rewrites,[]);
+    a.deepEqual((await api('user',path)).alerts.map(r=>r.id).sort(),[key,normal].sort());
+  }finally{db.close();Date.now=real;}
+});
 test('shared words: verified sender, retries, separate stars, reply once',async()=>{
   const {api}=setup(),word={id:id(),action:'gift',sender:'lynn',word:'attic',meaning:'阁楼',note:'<b>a</b>'};
   await api(null,'words',word,401);await api('david-words','today',null,403);
