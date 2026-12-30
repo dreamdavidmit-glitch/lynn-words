@@ -345,6 +345,17 @@
     document.addEventListener('close',e=>{
       if(e.target.querySelector?.('.paired'))next=0;
     },true);
+    if(!care){
+      // The desk is replaced on return. layoutPage sets data-view after the
+      // home event; restore the cached reminder before paint, not mid-tap.
+      window.addEventListener('lynn-home-rendered',()=>{
+        if(rewrites.length)queueMicrotask(render);
+      });
+      // Switching home tabs reuses the desk instead of rendering it again.
+      document.addEventListener('click',event=>{
+        if(rewrites.length&&event.target.closest?.('#app .view-picker [data-view]'))render();
+      });
+    }
     document.addEventListener('focusin',render);
     setInterval(poll,1500);
     function acknowledge(r,now){
