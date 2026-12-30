@@ -136,6 +136,15 @@
 
 /* Shared mood calendar on both the dashboard and Lynn's weekly report. */
 .mood-calendar{--david-dot:#9b5fb9;--lynn-dot:#ca6b55;scroll-margin-top:20px}
+/* Both calendars use the same paper as the surrounding desk, including at night. */
+#mood-calendar.daily-card{
+  --daily-bg:var(--v-paper,#fffefd);
+  --daily-color:var(--v-ink,#38264c);
+  --daily-border:var(--v-line,#ddc8e6);
+  --daily-accent:var(--v-plum,#59368a);
+}
+#mood-calendar .calendar-editor .mood-orbit{background:var(--v-wash,#f6f2fa);color:var(--v-plum,#59368a)}
+#mood-calendar .calendar-editor .orbit-info{color:var(--v-muted,#6b6078)}
 .mood-cal-head,.mood-cal-legend{display:flex;align-items:center;gap:10px}
 .mood-cal-head{justify-content:space-between;margin:18px 0 10px}
 .mood-cal-head button{width:40px;min-height:40px;padding:0;font-size:25px;line-height:1}

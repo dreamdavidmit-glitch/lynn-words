@@ -345,8 +345,19 @@
     let loadedMonth='',shownDetail='';
     for(const btn of section.querySelectorAll('[data-move]'))btn.disabled=true;
     find('.mood-cal-days').append(...weekdayNames.map(d=>node('span',d)));
+    function focusDay(){
+      (grid.querySelector('[aria-pressed="true"]:not(:disabled)') || find('[data-today]')).focus();
+    }
+    function stayOnMonth(){
+      // A tap on a visible day (or its edit button) supersedes an earlier month request.
+      ++monthGeneration;
+      mode=null;
+      retry.hidden=true;retryAction=null;feedback.textContent='';
+    }
     function paint(){
       if(!month)return;
+      const active=document.activeElement;
+      const hadDay=grid.contains(active)||section.contains(active)&&active.matches('[data-move]');
       const [year,num]=month.split('-').map(Number);
       find('[data-month]').textContent=year+' 年 '+num+' 月';
       find('[data-move="1"]').disabled=month>=today.slice(0,7);
@@ -372,6 +383,7 @@
         if(key===today)btn.setAttribute('aria-current','date');else btn.removeAttribute('aria-current');
         btn.disabled=key>today;
       }
+      if(hadDay&&(!active.isConnected||active.disabled))focusDay();
     }
     const drafts=new Map();
     let editing='',posting=false;
@@ -386,7 +398,11 @@
       for(const radio of form.elements.level)radio.checked=radio.value===draft?.level;
       const data=()=>({level:form.elements.level.value||null,note:field.value.trim()});
       form.oninput=()=>drafts.set(date,{...data(),note:field.value});
-      form.querySelector('[type=button]').onclick=()=>{drafts.delete(date);editing='';form.remove();button.hidden=false;};
+      form.querySelector('[type=button]').onclick=()=>{
+        const returnFocus=form.contains(document.activeElement);
+        drafts.delete(date);editing='';form.remove();button.hidden=false;
+        if(returnFocus)button.focus({preventScroll:true});
+      };
       form.onsubmit=async e=>{
         e.preventDefault();if(posting)return;
         const item=data();
@@ -420,7 +436,8 @@
       if(!quiet)display.replaceChildren(node('p','正在打开 '+date+'…'));
       try{
         const result=await api(davidPath+'?day='+date);
-        if(turn!==dayGeneration||!section.isConnected)return;
+        // A background read can finish after the user started typing.
+        if(turn!==dayGeneration||!section.isConnected||(quiet&&editing))return;
         const signature=JSON.stringify([date,result.entries]);
         if(quiet&&signature===shownDetail)return;
         shownDetail=signature;
@@ -432,7 +449,7 @@
           if(role===(care?'david':'lynn')){
             const button=node('button',drafts.has(date)?'继续编辑':value?'编辑这天的心情':date===today?'记录今天的心情':'补记这天的心情');
             button.type='button';button.className='calendar-edit';
-            button.onclick=()=>edit(date,value,article,button);article.append(button);
+            button.onclick=()=>{stayOnMonth();edit(date,value,article,button);};article.append(button);
             if(drafts.has(date))edit(date,value,article,button);
           }
           return article;
@@ -480,10 +497,13 @@
       }finally{if(turn===monthGeneration)mode=null;}
     }
     section.addEventListener("click",e=>{if(posting){e.preventDefault();e.stopPropagation();}},true);
-    grid.onclick=e=>{const btn=e.target.closest('button[data-date]');if(btn){retry.hidden=true;feedback.textContent='';choose(btn.dataset.date);}};
+    grid.onclick=e=>{const btn=e.target.closest('button[data-date]');if(btn){stayOnMonth();choose(btn.dataset.date);}};
     for(const btn of section.querySelectorAll('[data-move]'))btn.onclick=()=>{if(month)load(monthStep(month,Number(btn.dataset.move)));};
     find('[data-today]').onclick=()=>load('current',{jump:true});
-    retry.onclick=()=>retryAction?.();
+    retry.onclick=()=>{
+      if(document.activeElement===retry)focusDay();
+      retryAction?.();
+    };
     return {section,ensure(){if(!mode&&!month)load(desired);},refresh(force=false){
       if(force||(!mode&&month&&!document.hidden&&section.isConnected))load(month===today.slice(0,7)||!month?'current':month,{quiet:!force});
     },suspend(){++monthGeneration;++dayGeneration;mode=null;}};
