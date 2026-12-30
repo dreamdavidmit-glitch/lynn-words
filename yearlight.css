@@ -463,8 +463,9 @@ html body .year-post button.year-close:focus-visible {outline-color:white}
   html body .year-post .year-actions button {font-size:14px;flex-basis:108px;min-height:46px;padding-inline:6px}
   .year-sign .year-die {width:30px;height:34px}
   .year-sign .year-die svg {width:21px;height:21px}
+  .year-sign .year-frank {flex-basis:0}
 }
-@media(min-width:540px) and (max-height:530px) {
+@media(min-width:440px) and (max-height:530px) and (orientation:landscape) {
   html body .year-post {
     width:min(802px,calc(100% - 24px));max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);
     border-radius:21px;
@@ -480,6 +481,14 @@ html body .year-post button.year-close:focus-visible {outline-color:white}
   html body .year-letter-body :is(.year-line,.year-wish) {font-size:15px;line-height:1.57}
   html body .year-letter-body .year-wish,html body .year-post .year-sign {margin-top:10px}
   html body .year-post .year-actions {margin-top:10px;padding-top:8px}
+}
+@media(min-width:440px) and (max-height:350px) {
+  html body .year-letter {grid-template-columns:clamp(28%,50vw - 112px,40%) minmax(0,1fr)}
+  html body .year-letter-body {padding:6px 12px;line-height:1.4}
+  html body .year-letter-body #year-heading {font-size:21px;margin:0 0 4px}
+  html body .year-letter-body :is(.year-line,.year-wish) {font-size:clamp(14px,3.125vw,15px);line-height:1.5}
+  html body .year-letter-body .year-wish,html body .year-post .year-sign {margin-top:6px}
+  html body .year-post .year-actions {margin-top:6px;padding-top:6px}
 }
 @media(hover:hover) {
   .year-post button:hover,.year-open:hover {filter:brightness(1.13)}

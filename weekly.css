@@ -20,14 +20,14 @@
 .week-report button:disabled {cursor:default}
 .week-report button:focus-visible {outline:3px solid var(--wk-purple);outline-offset:2px}
 .week-report .wk-toolbar {display:flex;align-items:center;gap:12px}
-.week-report .wk-toolbar strong {font-size:16px;letter-spacing:.01em}
+.week-report .wk-toolbar strong {min-width:0;font-size:16px;letter-spacing:.01em;text-align:center;text-wrap:balance;overflow-wrap:anywhere}
 .week-report .wk-toolbar button {
   display:grid;place-items:center;font:24px/1 system-ui;width:40px;height:40px;
   border-radius:13px;border:1px solid var(--wk-line);background:var(--wk-bg);
 }
 .week-report .wk-toolbar button:disabled {opacity:.35}
 .week-report .wk-toolbar button:last-child {
-  margin-left:auto;width:auto;padding-inline:16px;line-height:1.4;
+  margin-left:auto;width:auto;padding-inline:16px;line-height:1.4;flex:none;white-space:nowrap;
   font-family:inherit;font-size:14px;font-weight:600;color:var(--wk-accent);
 }
 .week-report .wk-toolbar button:last-child:disabled {background:var(--wk-tint);opacity:1;border-color:transparent}
@@ -38,7 +38,7 @@
 }
 .week-report .wk-sky {position:absolute;right:0;bottom:0;z-index:-1;height:100%;width:auto;max-width:70%;mask-image:linear-gradient(90deg,transparent,black 36%)}
 .week-report .wk-sky * {stroke:none}
-.week-report .wk-cover h2 {font-size:21px;letter-spacing:.02em;line-height:1.25;color:white;font-weight:600}
+.week-report .wk-cover h2 {word-break:keep-all;text-wrap:balance;font-size:21px;letter-spacing:.02em;line-height:1.25;color:white;font-weight:600}
 .week-report .wk-cover em {font:600 42px/1.1 system-ui;vertical-align:-2px}
 .week-report .wk-cover p {color:#f0eaff;font-size:14px;line-height:1.6;margin-top:5px;max-width:63%}
 .week-report .wk-activity {display:flex;gap:7px;margin-top:17px}
@@ -50,7 +50,7 @@
 .wk-activity span.manual {color:#643478;border:2px dotted #aa62a5;background:#ffe7ca}
 .wk-activity span.later {border-style:dashed;opacity:.6}
 .week-report .wk-panel {background:var(--wk-bg);border:1px solid var(--wk-line);border-radius:20px;padding:24px 26px;box-shadow:0 5px 20px #41296205}
-.week-report .wk-label {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.week-report .wk-label {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px}
 .week-report .wk-label h2 {font-size:18px;line-height:1.45;color:var(--wk-ink);font-weight:700}
 .week-report .wk-label span,.week-report .wk-help {font-size:12px;color:var(--wk-muted);line-height:1.65}
 .week-report .wk-metrics {margin-top:16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -64,6 +64,7 @@
 .week-report .wk-metrics button[aria-pressed=true] b {color:var(--wk-accent)}
 .week-report .wk-metrics small {font-size:12px;letter-spacing:0;margin-left:4px;font-weight:500}
 .week-report .wk-diff {font-size:12px}
+.week-report :is(.wk-diff,.wk-glimpse span,.wk-detail span) {text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
 .week-report .wk-bars {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-block:20px 12px}
 .week-report .wk-bars button {
   display:flex;align-items:center;flex-direction:column;font-size:13px;
@@ -72,7 +73,7 @@
 .week-report .wk-bars button[aria-pressed=true] {color:var(--wk-accent);background:var(--wk-tint);font-weight:600}
 .week-report .wk-bars button:disabled {opacity:.55}
 .week-report .wk-stick {
-  height:108px;border-bottom:1px solid var(--wk-line);width:100%;
+  container-type:inline-size;height:108px;border-bottom:1px solid var(--wk-line);width:100%;
   position:relative;margin-bottom:9px;display:flex;align-items:flex-end;justify-content:center;
   background:linear-gradient(var(--wk-line) 1px,transparent 1px) 0 0 / 100% 50%;
 }
@@ -81,8 +82,19 @@
   border-radius:7px 7px 2px 2px;background:linear-gradient(#af93e9,#8961c2);
 }
 .week-report [aria-pressed=true] .wk-stick i {background:linear-gradient(#9266dd,#5e32ab)}
-.week-report .wk-stick b {position:absolute;bottom:calc(100% + 4px);font:600 13px/1.3 system-ui;letter-spacing:-.015em;color:var(--wk-ink)}
-.week-report .wk-bars small {font-size:12px}
+.week-report .wk-stick b {
+  position:absolute;bottom:calc(100% + 4px);font:600 13px/1.1 system-ui;letter-spacing:-.015em;color:var(--wk-ink);
+  width:calc(100cqi - 3px);text-align:center;overflow-wrap:anywhere;
+}
+.week-report .wk-bars small {font-size:12px;max-width:calc(100% - 4px)}
+/* Keep all seven days in view. Only abbreviate when the full label won't fit. */
+.week-report .wk-weekday {container:weekday / inline-size;width:100%;text-align:center}
+.week-report .wk-weekday b {font:inherit}
+@container weekday (width < 2.15em) {
+  .week-report .wk-weekday b {display:none}
+}
+.week-report .wk-node .wk-weekday {line-height:1.25}
+#app .week-report.wk-lynn .wk-orbit .wk-node {height:auto;min-height:64px}
 .week-report .wk-detail {display:flex;align-items:baseline;gap:14px;font-size:13px;line-height:1.7;padding:12px 16px;border-radius:12px;background:var(--wk-soft)}
 .week-report .wk-detail b {color:var(--wk-accent);white-space:nowrap}
 .week-report .wk-help {margin-top:12px}
@@ -97,7 +109,7 @@
 .week-report .wk-list div:last-child {text-align:right}
 .week-report .wk-list strong {font-size:14px;color:var(--wk-accent)}
 .week-report .wk-actions {display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
-.week-report .wk-actions button {background:#6941ac;color:#fff;min-height:44px;max-width:100%;overflow-wrap:anywhere;padding:10px 20px;font-size:14px;border-radius:14px;font-weight:600}
+.week-report .wk-actions button {background:#6941ac;color:#fff;min-height:44px;max-width:100%;overflow-wrap:anywhere;text-wrap:balance;padding:10px 20px;font-size:14px;border-radius:14px;font-weight:600}
 @media (hover:hover) {
   .week-report :is(.wk-toolbar,.wk-bars,.wk-metrics) button:enabled:hover {background:var(--wk-tint);border-color:var(--wk-purple)}
   .week-report .wk-actions button:hover {background:#563191}
@@ -113,6 +125,7 @@
   .week-report .wk-stick {height:92px}
 }
 @container week (max-width:450px) {
+  #app .week-report .wk-field .wk-orbit {margin-bottom:18px}
   .week-report .wk-toolbar {gap:6px}
   .week-report .wk-toolbar strong {font-size:14px}
   .week-report .wk-toolbar button {width:38px;height:38px}
@@ -128,11 +141,11 @@
   .week-report .wk-label h2 {font-size:16px}
   .week-report .wk-metrics button {font-size:12px;padding:10px}
   .week-report .wk-diff,.week-report .wk-bars small {font-size:11px}
-  .week-report .wk-bars {gap:1px;margin-block:12px}
-  .week-report .wk-bars button {font-size:12px}
+  .week-report .wk-bars {gap:1px;margin-block:24px 12px}
+  .week-report .wk-bars button {font-size:12px;padding-top:34px}
   .week-report .wk-stick b {font-size:11px}
   .week-report .wk-detail {padding:9px 12px;font-size:12px}
-  .week-report .wk-list li {grid-template-columns:18px minmax(0,1fr) minmax(56px,25%);gap:7px}
+  .week-report .wk-list li {grid-template-columns:minmax(18px,max-content) minmax(0,1fr) minmax(56px,25%);gap:7px}
   .week-report .wk-actions button {flex:1 1 auto}
 }
 @container week (max-width:325px) {

@@ -77,6 +77,7 @@
   }
 
   const names = ['一','二','三','四','五','六','日'];
+  const weekday = (i, current) => `<span class="wk-weekday">${current ? '今<b>天</b>' : '<b>周</b>'+names[i]}</span>`;
   const md = date => `${+date.slice(5,7)}/${+date.slice(8)}`;
   const pct = n => n == null ? '—' : Math.round(n * 100) + '%';
   const minutes = ms => ms > 0 && ms < 60000 ? '<1' : String(Math.round(ms / 60000));
@@ -110,52 +111,70 @@
       const current = d.date === today;
       return `<button type="button" class="wk-node" data-week="star${i}" data-light="${state}" style="--orbit-y:${track[i]}%"
         aria-label="${d.date} 周${names[i]}，${note}" aria-pressed="${i===selected}" ${current?'aria-current="date"':''} ${d.future?'disabled':''}>
-        <i aria-hidden="true"></i><span>${current?'今天':'周'+names[i]}</span>
+        <i aria-hidden="true"></i>${weekday(i, current)}
       </button>`;
     }).join('');
-    return `<div class="wk-orbit" role="group" aria-label="本周学习足迹，选择一天查看详情">${trail}${nodes}</div>`;
+    return `<div class="wk-orbit" role="group" aria-label="学习足迹，选择一天查看详情">${trail}${nodes}</div>`;
   }
 
   function mount(host, {read, practice, escape, lynn = false, view = {}}) {
     const labels = {attempts: '作答', newWords: lynn ? '新认识' : '阅读新词', accuracy: '正确率', activeMs: '学习时长'};
     const unit = {attempts:'题', newWords:'词', accuracy:'', activeMs:'分钟'};
     const metricValue = (d, key) => key === 'accuracy' ? (d.attempts ? d.correct / d.attempts : null) : d[key];
-    const display = (d, key) => {
-      const v = metricValue(d, key);
+    const display = (v, key) => {
       if (key === 'accuracy') return pct(v);
-      if (key === 'activeMs') return escape(minutes(v));
+      if (key === 'activeMs') return minutes(v);
       return v;
     };
     let offset = view.offset || 0, metric = view.metric || 'attempts', selected;
     let r, groups;
     const button = (action, text, attrs = '') => `<button type="button" data-week="${action}" ${attrs}>${text}</button>`;
-    function draw(focus) {
-      const d = r.days[selected], right = r.correct, previous = r.previous;
-      const maximum = metric === 'accuracy' ? 1 : Math.max(1, ...r.days.map(day => metricValue(day, metric)));
-      const title = offset === 0 ? '本周' : offset === -1 ? '上周' : '这周';
-      const metricCards = Object.keys(labels).map(key => {
-        const unavailable = (r.legacy || (r.madeUp && !r.attempts && !r.activeMs)) && !r[key] && key !== 'accuracy';
-        return button(key, `<span>${labels[key]}</span><b>${unavailable ? '—' : display(r, key)}<small>${unavailable ? '' : unit[key]}</small></b>
-          <span class="wk-diff">${change(r, key)}</span>`, `aria-pressed="${metric === key}"`);
-      }).join('');
-      const bars = r.days.map((day, i) => {
-        const v = metricValue(day, metric);
-        const label = day.future || ((day.legacy || day.madeUp) && !v) ? '—' : display(day, metric);
-        const height = v ? Math.max(4, Math.round(v / maximum * 100)) : 0;
-        return button('day'+i, `<span class="wk-stick"><i style="height:${height}%"><b>${label}</b></i></span>
-          <span>${day.date === r.today ? '今天' : '周'+names[i]}</span><small>${md(day.date)}</small>`,
-          `aria-label="${day.date}，${day.future ? '尚未开始' : labels[metric]+' '+label+(label === '—' ? '' : unit[metric])}" aria-pressed="${selected === i}" ${day.future ? 'disabled' : ''}`);
-      }).join('');
+    // Keep the controls and live region mounted while exploring one report.
+    function showDay() {
+      const d = r.days[selected];
       const focusDay = d.active ? [
         d.newWords ? `${labels.newWords} ${d.newWords} 词` : '',
         d.attempts ? `答对 ${d.correct}/${d.attempts} 题 · ${pct(d.correct / d.attempts)}` : '',
         d.activeMs ? duration(d.activeMs) : '',
         d.madeUp ? `补记 ${d.madeUp} 词` : ''
       ].filter(Boolean).join('　') || '有学习足迹，暂无答题详情' : '当天没有学习记录';
+      for (const detail of host.querySelectorAll('.wk-glimpse, .wk-detail')) {
+        detail.querySelector('b').textContent = `${md(d.date)} 周${names[selected]}`;
+        detail.querySelector('span').textContent = focusDay;
+      }
+    }
+    function showMetric() {
+      const chart = host.querySelector('.wk-bars');
+      chart.setAttribute('aria-label', '每日' + labels[metric]);
+      const values = r.days.map(day => metricValue(day, metric));
+      const maximum = metric === 'accuracy' ? 1 : Math.max(1, ...values);
+      r.days.forEach((day, i) => {
+        const v = values[i];
+        const label = day.future || ((day.legacy || day.madeUp) && !v) ? '—' : display(v, metric);
+        const height = v ? Math.max(4, Math.round(v / maximum * 100)) : 0;
+        const bar = chart.children[i];
+        bar.setAttribute('aria-label', `${day.date}，${day.future ? '尚未开始' : labels[metric]+' '+label+(label === '—' ? '' : unit[metric])}`);
+        bar.querySelector('i').style.height = height + '%';
+        bar.querySelector('.wk-stick b').textContent = label;
+      });
+    }
+    function draw(focus) {
+      const {correct: right, previous} = r;
+      const title = offset === 0 ? '本周' : offset === -1 ? '上周' : '那周';
+      const metricCards = Object.keys(labels).map(key => {
+        const unavailable = (r.legacy || (r.madeUp && !r.attempts && !r.activeMs)) && !r[key] && key !== 'accuracy';
+        const value = unavailable ? '—' : display(metricValue(r, key), key);
+        return button(key, `<span>${labels[key]}</span><b>${escape(String(value))}<small>${unavailable ? '' : unit[key]}</small></b>
+          <span class="wk-diff">${change(r, key)}</span>`, `aria-pressed="${metric === key}"`);
+      }).join('');
+      const bars = r.days.map((day, i) => button('day'+i,
+        `<span class="wk-stick"><i><b></b></i></span>
+          ${weekday(i, day.date === r.today)}<small>${md(day.date).replace('/', '/<wbr>')}</small>`,
+        `aria-pressed="${selected === i}" ${day.future ? 'disabled' : ''}`)).join('');
       const note = !r.studyDays ? (offset ? '这一周没有学习记录。' : '完成一组练习，回来看看这一周的变化。')
         : r.attempts ? `答对 ${right} / ${r.attempts} 题，正确率 ${pct(r.accuracy)}。`
         : r.madeUp ? `单词补记共 ${r.madeUp} 词。` : '有学习足迹，暂无答题记录。';
-      const glimpse = `<b>${md(d.date)} 周${names[selected]}</b><span>${focusDay}</span>`;
+      const glimpse = '<b></b><span></span>';
       const help = [lynn ? '新词按各词本首次查看日期统计。' : '新词按阅读组首次答对统计，作答和时长含阅读与听力。',
         r.madeUp ? `补记 ${r.madeUp} 词只计入学习天数。` : '',
         r.legacy ? '部分旧记录仅保留了学习日期。' : '',
@@ -184,8 +203,8 @@
       </section>
       <section class="wk-panel"><div class="wk-label"><h2>每日变化</h2><span>${previous.studyDays && !previous.legacy && !r.legacy ? '对比上周同期' : '点击指标切换图表'}</span></div>
         <div class="wk-metrics" role="group" aria-label="切换图表指标">${metricCards}</div>
-        <div class="wk-bars" role="group" aria-label="每日${labels[metric]}">${bars}</div>
-        <div class="wk-detail" aria-live="polite">${glimpse}</div>
+        <div class="wk-bars" role="group">${bars}</div>
+        <div class="wk-detail" aria-live="polite" aria-atomic="true">${glimpse}</div>
         <p class="wk-help">${help}</p>
       </section>
       <section class="wk-panel"><div class="wk-label"><h2>${rows ? '这一周的易错词' : '下一次练习'}</h2>${rows ? '<span>最多展示 5 词</span>' : ''}</div>
@@ -193,6 +212,8 @@
         ${rows ? `<ol class="wk-list">${rows}</ol><div class="wk-actions">${actions}</div>` : ''}
         ${r.partial ? '<p class="wk-help">部分错题没有逐词记录，仅展示可核实的词和次数。旧记录按最近一次出错日期归入当周。</p>' : ''}
       </section>`;
+      showMetric();
+      showDay();
       if (focus) {
         const target = host.querySelector(`[data-week="${focus}"]`);
         (target?.disabled ? host.querySelector('[data-week="prev"]:not(:disabled),[data-week="next"]:not(:disabled)') : target)?.focus({preventScroll:true});
@@ -201,7 +222,10 @@
     function startLabel(date) { return date.replaceAll('-', '.'); }
     function load(focus) {
       r = read(offset);
-      selected = r.days.findLastIndex(day => day.active);
+      // Returning from a practice group should reopen the day that led to it.
+      selected = r.days.findIndex(day => !day.future && day.date === view.returnDate);
+      delete view.returnDate;
+      if (selected < 0) selected = r.days.findLastIndex(day => day.active);
       if (selected < 0) selected = r.days.findLastIndex(day => !day.future);
       const batches = new Map();
       for (const item of r.hardest) {
@@ -212,19 +236,34 @@
       groups = Array.from(batches.values());
       draw(focus);
     }
+    function select(oldKey, newKey) {
+      host.querySelector(`[data-week="${oldKey}"]`).setAttribute('aria-pressed', 'false');
+      host.querySelector(`[data-week="${newKey}"]`).setAttribute('aria-pressed', 'true');
+    }
     host.onclick = event => {
       const control = event.target.closest('button[data-week]');
       if (!control || control.disabled) return;
       const action = control.dataset.week;
-      if (action.startsWith('review')) return practice(groups[+action.slice(6)]);
+      if (action.startsWith('review')) {
+        view.returnDate = r.days[selected].date;
+        return practice(groups[+action.slice(6)]);
+      }
       if (['prev','next','now'].includes(action)) {
         view.offset = offset = action === 'now' ? 0 : offset + (action === 'prev' ? -1 : 1);
         return load(action);
       }
-      if (action.startsWith('day')) selected = +action.slice(3);
-      else if (action.startsWith('star')) selected = +action.slice(4);
-      else view.metric = metric = action;
-      draw(action);
+      if (action.startsWith('day') || action.startsWith('star')) {
+        const next = Number(action.at(-1));
+        if (selected === next) return;
+        select('day'+selected, 'day'+next);
+        select('star'+selected, 'star'+next);
+        selected = next;
+        showDay();
+      } else if (metric !== action) {
+        select(metric, action);
+        view.metric = metric = action;
+        showMetric();
+      }
     };
     load();
   }

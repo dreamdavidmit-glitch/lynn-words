@@ -135,8 +135,18 @@
     const [line,left,right]=otherWindow[key];
     return {...config[key],line,left,right};
   }
-  const art = f => issues[f.turn] ? import('./season-art.js?v=shore62') : import('./year-art.js?v=shore62');
-  let sky, post, tick, observed;
+  // The first signed-in desk can be replaced while its illustration is in flight.
+  // Share that request across both mounts, but let a later letter retry a failure.
+  const artwork = {};
+  function art(f) {
+    const key=issues[f.turn]?'season':'year';
+    if (!artwork[key]) {
+      const request=key==='season' ? import('./season-art.js?v=shore62') : import('./year-art.js?v=shore62');
+      artwork[key]=request.finally(()=>{delete artwork[key];});
+    }
+    return artwork[key];
+  }
+  let sky, post, tick, observed, gateWatch;
   const q = (node,selector) => node.querySelector(selector);
   const inbox = () => document.querySelector(owner ? '#care-app [data-care-letter]' : 'button.message-pill[data-message-action="open"]');
   const compactTime = seconds =>
@@ -146,6 +156,20 @@
     <path d="m3 14 13-10 13 10v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM4 27l9-9m15 9-9-9"/>
     <path fill="currentColor" opacity=".16" d="M5 13 16 4l11 9-11 8Z"/>
     <path d="M3 14l11 7q2 1.4 4 0l11-7"/><path d="M16 9q0 4 4 4-4 0-4 4 0-4-4-4 4 0 4-4Z" fill="currentColor"/></svg>`;
+
+  // Coalesce hidden resizes into one measurement of the final viewport.
+  function watchLayout(paint,...nodes) {
+    const update=()=>{
+      if (document.hidden) document.addEventListener('visibilitychange',update,{once:true});
+      else paint();
+    };
+    const watch=new ResizeObserver(update);
+    for (const node of nodes) if (node) watch.observe(node);
+    return {update,disconnect(){
+      watch.disconnect();
+      document.removeEventListener('visibilitychange',update);
+    }};
+  }
 
   // The entry only wears the ornament. No change to forms, credentials or tab order.
   function dress(planet,event,artwork) {
@@ -163,10 +187,17 @@
       else delete gate.dataset.turn;
       const heading=q(gate,'#sync-title');
       if (heading) heading.textContent=(f?.turn?f.salutation:'欢迎回来')+'，Lynn';
-      if (f?.turn) {
-        art(f).then(m=>{
-          if (gate.isConnected && gate.dataset.turn===f.turn && gate.dataset.yearSheet===String(f.springDay||'')) dress(q(gate,'nest-orbit'),f,m);
-        }).catch(()=>{}); // Optional decoration, never a sign-in dependency.
+      gateWatch?.disconnect();
+      const planet=f?.turn && q(gate,'nest-orbit');
+      if (planet) {
+        // Short gates hide the planet. Wait for a real box, including after rotation.
+        const current=()=>planet.isConnected && gate.dataset.turn===f.turn && gate.dataset.yearSheet===String(f.springDay||'');
+        const load=watchLayout(()=>{
+          if (!current() || !planet.getClientRects().length) return;
+          load.disconnect();
+          art(f).then(m=>{if (current()) dress(planet,f,m);}).catch(()=>{});
+        },planet);
+        gateWatch=load;
       }
     }
     nextBoundary(f);
@@ -176,9 +207,11 @@
     const hills = q(box, '.year-hills');
     let size, view;
     const draw = () => {
+      if (!view || !hills.isConnected) return;
       const rect=hills.getBoundingClientRect();
       const aspect=rect.width/rect.height;
-      if (!Number.isFinite(aspect) || !aspect || !view || Math.abs(aspect-size)<.018) return;
+      if (!Number.isFinite(aspect) || !aspect || Math.abs(aspect-size)<.018) return;
+      if (!dialog && !size) dress(box.closest('.daily-scenes,.care-content')?.querySelector('nest-orbit'),f,view);
       size=aspect;
       hills.innerHTML=view.landscape(aspect, f.turn, dialog, owner, f.springDay);
       // Anchor the painted bank even when text wraps. Absorb subpixel
@@ -189,15 +222,11 @@
         scene.setAttribute('preserveAspectRatio',fit>1.02?'xMidYMax meet':fit<.98?'none':'xMidYMax slice');
       }
     };
-    const watch=new ResizeObserver(draw);
-    watch.observe(hills);
+    const watch=watchLayout(draw,hills);
     art(f).then(m => {
       if (!hills.isConnected) return;
       view=m;
-      draw();
-      if (dialog) return;
-      const planet=box.closest('.daily-scenes,.care-content')?.querySelector('nest-orbit');
-      dress(planet,f,m);
+      watch.update();
     }).catch(() => {
       // The letter and the main actions are still usable if offline art is missing.
       if (!hills.isConnected) return;
@@ -290,12 +319,14 @@
         }
         q(dialog,'.year-status').textContent=story.left+story.right;
       }
+      // A still postcard has nothing to rewind. Keep the newly revealed line in view.
+      if (!matchMedia('(prefers-reduced-motion:no-preference)').matches) return;
       const plate=q(dialog,'.year-plate');
       plate.classList.add('year-rewind');
       void plate.offsetWidth;
+      const rewind=dialog.scrollTop && getComputedStyle(plate).position!=='sticky';
       plate.classList.remove('year-rewind');
-      // Replay the scene even on a short landscape screen.
-      dialog.scrollTop=0;
+      if (rewind) dialog.scrollTop=0;
     };
     q(dialog,'.year-close').onclick=()=>dialog.close();
     dialog.onclick=e=>{if (e.target===dialog) dialog.close();};
@@ -375,7 +406,6 @@
     keptPost(view,f);
     q(view,'.year-open').onclick=openLetter;
     host.insertBefore(view, q(host,'.window-welcome'));
-    const watch=paintArt(view,f,false);
     // Let the valley run to both edges of the page even when the content
     // column is capped. The side navigation never sits on top of a window.
     const align=()=>{
@@ -387,11 +417,9 @@
       view.style.setProperty('--yl-r',Math.min(0,r.right-p.right)+'px');
       page.style.setProperty('--yl-h',Math.round(r.bottom-p.top)+'px');
     };
-    const fit=new ResizeObserver(align);
-    for(const element of [view,page,host.closest('.daily-scenes,.care-content'),q(page,'.care-header,.sidebar')]) {
-      if (element) fit.observe(element);
-    }
+    const fit=watchLayout(align,view,page,host.closest('.daily-scenes,.care-content'),q(page,'.care-header,.sidebar'));
     align();
+    const watch=paintArt(view,f,false);
     sky={view,page,host,event:f,fit,watch,bridge:f.turn==='qixi'?bridge(host,page):null,clock:isClock?q(view,'.year-title'):null};
   }
 
@@ -427,7 +455,8 @@
     if (!sky?.clock || document.hidden) return;
     const rest = Date.UTC(sky.event.newYear,0,1) - zone - Date.now();
     if (rest<=0 || rest>day) return refresh();
-    sky.clock.textContent=compactTime(Math.ceil(rest/1000));
+    const time=compactTime(Math.ceil(rest/1000));
+    if (sky.clock.textContent!==time) sky.clock.textContent=time;
     tick=setTimeout(rest<=1000?refresh:countdown, (rest-1)%1000+6);
   }
   function nextBoundary(f) {
@@ -446,6 +475,10 @@
     // A daily refresh may redraw the inert study desk behind the sign-in gate.
     // Keep its illustration and timers unmounted until login actually finishes.
     const gate=document.querySelector(owner?'#care-app .login-wrap':'.sync-entry-layer');
+    if (!gate && gateWatch) {gateWatch.disconnect();gateWatch=null;}
+    // A day change emits home-rendered before layout assigns the space.
+    // Let nav observe that assignment; this isn't a departure from the letter.
+    if (!gate && !owner && page && !page.hasAttribute('data-space-view')) return;
     const host=!gate && q(root,hostSelector);
     if (!host) {
       unmount();
