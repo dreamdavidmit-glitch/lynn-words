@@ -83,6 +83,9 @@ dialog.duo-sheet .duo-row{row-gap:8px}
 button[data-gift]:before{content:"";display:inline-block;vertical-align:-2px;width:16px;height:16px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C3 8 4 2 7 2Q10 2 12 8C21 8 20 2 17 2Q14 2 12 8Z'/%3E%3C/svg%3E") center/contain no-repeat}
 @media(max-width:460px){dialog.duo-sheet{max-height:calc(100dvh - 32px);padding-bottom:16px}dialog.duo-sheet header strong{font-size:18px}}
 
+dialog.duo-sheet.words-sheet{scroll-padding-block:88px 8px}
+.words-sheet article>p[tabindex="-1"]{border-radius:8px}
+
 dialog.duo-sheet.capsule-sheet{scroll-padding-block:80px 12px}
 .capsule-sheet small.caps-feedback{min-height:1.65em;margin-block:-4px}
 .capsule-sheet small.caps-feedback:empty{display:block!important}

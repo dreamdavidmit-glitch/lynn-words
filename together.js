@@ -52,20 +52,60 @@
     root.append(node('strong',word),desc,note,node('small','只分享这张词卡和附言，不发送学习记录。'),send,hint);
   }
   function words(){
-    const root=modal('我们的词汇收藏夹');
-    function show(data){
+    const root=modal('我们的词汇收藏夹'),dialog=root.closest('dialog');
+    dialog.classList.add('words-sheet');
+    // Drafts belong to this open dialog and recipient, never the page position.
+    const drafts=new Map();
+    let who,page,only=false;
+    function refocus(target){
+      const active=document.activeElement;
+      if(dialog.open&&(active===document.body||active===dialog))target.focus();
+    }
+    async function read(next=0){
+      const hint=status();
+      hint.textContent='正在打开…';root.replaceChildren(hint);
+      try{
+        const data=await api('words',null,next);
+        if(!dialog.open||!hint.isConnected)return;
+        const same=who===data.who&&page===data.page;
+        if(who!==data.who)drafts.clear();
+        if(!same)only=false;
+        who=data.who;page=data.page;
+        root.replaceChildren();show(data,same);
+      }catch(e){
+        if(!dialog.open||!root.isConnected)return;
+        const retry=button('重试',()=>read(next));
+        root.replaceChildren(node('p',e.message||'暂时读不到。'),retry);
+        refocus(retry);
+      }
+    }
+    function show(data,same){
+      // A refresh/page read during a write could reopen an already answered card.
+      const navigation=[];
+      let pending=0;
+      function link(label,next){
+        const b=button(label,()=>read(next));navigation.push(b);return b;
+      }
+      async function write(payload){
+        pending++;
+        for(const b of navigation)b.disabled=true;
+        try{await api('words',payload);}
+        finally{
+          pending--;
+          if(!pending)for(const b of navigation)b.disabled=false;
+        }
+      }
       const tools=node('div',null,'duo-row');
       const cards=node('div',null,'duo-body'),empty=node('small','这一页还没有星标。');
-      let only=false;
-      const filter=button('本页星标',()=>{
-        only=!only;filter.setAttribute('aria-pressed',String(only));filter.textContent=only?'查看全部':'本页星标';refresh();
-      });
+      const filter=button('',()=>{only=!only;refresh();}),reload=link('刷新',data.page);
       function refresh(){
+        filter.setAttribute('aria-pressed',String(only));
+        filter.textContent=only?'查看全部':'本页星标';
         let count=0;
         for(const card of cards.children){card.hidden=only&&!card.pinned;if(!card.hidden)count++;}
         empty.hidden=!!count||!only;
       }
-      tools.append(filter,button('刷新',()=>load(root,'words',show,data.page)));
+      tools.append(filter,reload);
       root.append(tools);
       if(data.fixes?.length){
         const details=node('details');details.append(node('summary','我的纠错回音 · 最近已处理'));
@@ -78,28 +118,49 @@
         const card=node('article'),hint=status(),tools=node('div',null,'duo-row');
         card.pinned=!!r.starred;
         const star=action('',hint,async()=>{
-          await api('words',{action:'star',id:r.id,value:!card.pinned});
-          card.pinned=!card.pinned;paint();star.disabled=false;refresh();return '星标只对自己可见。';
+          try{
+            await write({action:'star',id:r.id,value:!card.pinned});
+            card.pinned=!card.pinned;paint();refresh();return '星标只对自己可见。';
+          }finally{
+            star.disabled=false;refocus(card.hidden?filter:star);
+          }
         });
         function paint(){star.textContent=card.pinned?'★ 已收藏':'☆ 收藏';star.setAttribute('aria-pressed',String(card.pinned));}
         paint();tools.append(star);
         if(Duo.saveWord&&/[a-z]/i.test(r.word)&&r.meaning)tools.append(action('加入我的词本',hint,()=>Duo.saveWord(r)));
         card.append(node('small',name(r.sender)+' · '+stamp(r.created)),node('strong',r.word),node('p',r.meaning));
         if(r.note)card.append(node('blockquote',r.note));
+        if(r.answer||data.who===r.sender)drafts.delete(r.id);
         if(r.answer)card.append(node('p','回信 · '+r.answer));
         else if(data.who!==r.sender){
-          const reply=field('回一句',300);
+          const reply=field('回一句',300,drafts.get(r.id));
+          reply.oninput=()=>drafts.set(r.id,reply.value);
           const send=action('送出回信',hint,async()=>{
-            const note=reply.value.trim();if(!note)throw Error('先写一句话吧。');
-            await api('words',{action:'answer',id:r.id,note});reply.replaceWith(node('p','回信 · '+note));send.remove();return '已送出。';
+            const note=reply.value.trim();
+            if(!note){reply.focus();throw Error('先写一句话吧。');}
+            reply.readOnly=true;
+            try{await write({action:'answer',id:r.id,note});}
+            catch(e){reply.readOnly=false;refocus(reply);throw e;}
+            drafts.delete(r.id);
+            const sent=node('p','回信 · '+note);sent.tabIndex=-1;
+            reply.replaceWith(sent);send.remove();refocus(sent);return '已送出。';
           });
-          const open=button('回一句',()=>{open.remove();tools.before(reply);tools.append(send);reply.focus();});
-          tools.append(open);
+          if(drafts.has(r.id)){card.append(reply);tools.append(send);}
+          else{
+            const open=button('回一句',()=>{open.remove();tools.before(reply);tools.append(send);reply.focus();});
+            tools.append(open);
+          }
         }
         card.append(tools,hint);cards.append(card);
       }
+      const pages=node('div',null,'duo-row');
+      if(data.page)pages.append(link('上一页',data.page-1));
+      if(data.more)pages.append(link('下一页',data.page+1));
+      if(pages.childNodes.length)root.append(pages);
+      refresh();
+      refocus(same?reload:filter);
     }
-    load(root,'words',show);
+    read();
   }
   function mount(host,full=true){
     const bar=node('div',null,'duo-bar');
