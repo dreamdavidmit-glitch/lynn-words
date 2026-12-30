@@ -151,7 +151,18 @@ dialog.paper-letter [hidden] {display:none!important}
 .paper-letter .post-inner em {display:block;text-align:right;font:italic 26px/1.5 var(--v-book);color:var(--seal)}
 .paper-letter .post-export {text-align:center;background:#f5eae3;padding:12px}
 .paper-letter .post-export img {width:auto;height:auto;max-height:52vh;max-width:100%;box-shadow:0 4px 12px #523a5233;display:block;margin:auto}
-.paper-letter .post-export nav {display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+/* Give the pager its own row. Only the sheet scales as the viewport shrinks. */
+.paper-letter .post-export:has(nav:not([hidden])) {
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+  height:calc(64vh + 76px);height:calc(64dvh + 76px);gap:10px;
+}
+.paper-letter .post-export:has(nav:not([hidden])) img {max-height:100%;align-self:center}
+.paper-letter .post-export nav {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.paper-letter .post-export nav span {
+  color:var(--seal);font:600 14px/1.5 var(--v-text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
+.paper-letter .post-export nav button {flex:none;white-space:nowrap}
+.paper-letter .post-actions a[aria-disabled=true] {opacity:.6;cursor:wait;box-shadow:none}
 .paper-letter .post-export button {min-height:44px;background:#fff8f2;color:#5c3879;padding:8px 15px;border-radius:11px}
 .paper-letter .post-export button:disabled {opacity:.55}
 .paper-letter .post-actions {display:flex;flex-wrap:wrap;gap:9px;padding:12px 6% 8px;flex:none;border-top:1px solid #efe2dd}
@@ -162,6 +173,7 @@ dialog.paper-letter [hidden] {display:none!important}
 .paper-letter [data-close][aria-label]:focus-visible {outline:2px solid #8565ac;outline-offset:-5px;background:#f5e9ef}
 @media(max-height:510px) {
   .paper-letter .post-head {padding-block:1px}
+  .paper-letter .post-export:has(nav:not([hidden])) {padding-block:6px;gap:6px}
   .paper-letter .post-actions {padding-block:6px;flex-wrap:nowrap}
   .paper-letter .post-actions :is(a,button) {flex:1;padding:6px;min-width:0}
   .paper-letter small {padding-block:0 5px;font-size:12px}

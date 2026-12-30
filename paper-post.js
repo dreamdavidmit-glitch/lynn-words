@@ -93,14 +93,26 @@
       result.at(-1).push(line);
     };
     for(const paragraph of text.split(/\r\n?|\n/)){
-      // Balance short paragraphs; keep punctuation with the preceding word.
-      const chars=Array.from(segmenter?.segment(paragraph) || paragraph, item=>item.segment || item);
       const wide=ctx.measureText(paragraph).width;
-      const target=Math.min(900,Math.ceil(wide/Math.max(1,Math.ceil(wide/900)))+32);
+      if(wide<=900){push(paragraph);continue;} // Includes empty lines.
+      const chars=Array.from(segmenter?.segment(paragraph) || paragraph, item=>item.segment || item);
+      const target=Math.min(900,Math.ceil(wide/Math.ceil(wide/900))+32);
+      // Probe whole runs, not every prefix. Keep measuring shaped text so
+      // kerning and combined glyphs still count, even in a very long word.
+      const guess=Math.max(2,Math.ceil(chars.length*target/wide));
       let start=0;
+      const fits=end=>ctx.measureText(chars.slice(start,end).join('')).width<=target;
       while(start<chars.length){
-        let end=start+1;
-        while(end<chars.length && ctx.measureText(chars.slice(start,end+1).join('')).width<=target)end++;
+        let end=start+1, high=Math.min(chars.length,start+guess);
+        while(end<high && fits(high)){
+          end=high;
+          high=Math.min(chars.length,start+2*(end-start));
+        }
+        while(high-end>1){
+          const mid=Math.floor((end+high)/2);
+          if(fits(mid))end=mid;
+          else high=mid;
+        }
         if(end<chars.length){
           const stop=end;
           while(end>start+1 && (/[，。！？；：、）》」】’”…!?;:,.]/u.test(chars[end]) ||
@@ -110,7 +122,6 @@
         }
         push(chars.slice(start,end).join(''));start=end;
       }
-      if(!chars.length)push('');
     }
     return result;
   }
@@ -180,7 +191,7 @@
       </article>
       <div class="post-export" hidden>
         <img alt="这页信笺的图片，可长按保存">
-        <nav aria-label="信纸翻页"><button type="button" data-prev>上一页</button><span aria-live="polite"></span><button type="button" data-next>下一页</button></nav>
+        <nav aria-label="信纸翻页"><button type="button" data-prev>上一页</button><span aria-live="polite" tabindex="-1"></span><button type="button" data-next>下一页</button></nav>
       </div>
       <div class="post-actions">${preview?'<button type="button" data-close>继续写信</button>':'<button type="button" data-picture>保存为图片</button><button type="button" data-reply>给 David 回信 →</button>'}</div>
       <div class="post-actions" hidden><button type="button" data-back>返回信笺</button><a download>下载这页</a></div>
@@ -190,7 +201,7 @@
     find('.post-sky b').textContent=paper.word?paper.meaning:letter.gift+'  惊喜信';
     find('time').textContent=prettyDate(letter.unlockDate);
     find('.post-inner p').textContent=letter.body.trim();
-    let url='',index=0,print,reply=false,closed=false;
+    let url='',index=0,print,reply=false,turn=0;
     const status=find('small'), text=find('article'), view=find('.post-export'), get=find('a');
     const actions=dialog.querySelectorAll('.post-actions');
     const revoke=()=>{if(url)URL.revokeObjectURL(url);url='';};
@@ -199,37 +210,64 @@
       view.hidden=actions[1].hidden=!toPicture;
       status.textContent=toPicture?'可以长按图片保存。长信请逐页保存。':preview?'仅你可见。预览不会发送。':'本次打开小词窝期间可以再读。想留久一点，记得保存图片。';
     }
+    const prev=find('[data-prev]'),next=find('[data-next]'),button=find('[data-picture]');
+    function busy(pending){
+      button.disabled=pending;
+      prev.disabled=pending || index===0;
+      next.disabled=pending || !print || index+1>=print.count;
+      view.setAttribute('aria-busy',String(pending));
+      get.setAttribute('aria-disabled',String(pending));
+      if(pending || !url)get.removeAttribute('href');
+      else get.href=url;
+    }
     async function picture(to){
-      const prev=find('[data-prev]'),next=find('[data-next]'),button=find('[data-picture]');
       if(button.disabled)return;
-      button.disabled=prev.disabled=next.disabled=true;
-      status.textContent='在铺好信纸…';
+      const ticket=++turn, focus=document.activeElement, opening=view.hidden;
+      const current=()=>dialog.open && ticket===turn;
+      busy(true);
+      status.textContent=opening?'在铺好信纸…':`正在准备第 ${to+1} 页…`;
       try{
         print ||= await printer(letter,paper);
+        if(!current())return;
         const blob=await print.draw(to);
-        if(closed||!dialog.open)return;
-        revoke();url=URL.createObjectURL(blob);
+        if(!current())return;
+        const fresh=URL.createObjectURL(blob);
+        revoke();url=fresh;
         index=to;
-        find('img').src=get.href=url;
+        find('img').src=url;
         get.download='Lynn-'+letter.unlockDate+'-'+(paper.custom?'personal':paper.word||'letter')+'-'+(index+1)+'.png';
         find('nav').hidden=print.count===1;
         find('nav span').textContent=`${index+1} / ${print.count}`;
         flip(true);
         if(print.count===1)status.textContent='手机上也可以长按图片保存。';
-        view.scrollTop=0;get.focus({preventScroll:true});
-      }catch{status.textContent='图片暂时没做好，信还在。可以重试，或长按正文复制。';}
-      finally{button.disabled=false;prev.disabled=index===0;next.disabled=!print||index+1>=print.count;}
+        view.scrollTop=0;
+      }catch{
+        if(current())status.textContent=opening?'图片暂时没做好，信还在。可以重试，或长按正文复制。':'翻页没成功，仍是第 '+(index+1)+' 页。请重试。';
+      }finally{
+        if(current()){
+          busy(false);
+          // Keep Enter on the page control, never redirect it to Download.
+          if(opening)(view.hidden?button:get).focus({preventScroll:true});
+          else if((focus===prev || focus===next) && (document.activeElement===dialog || !dialog.contains(document.activeElement))){
+            (focus.disabled?find('nav span'):focus).focus({preventScroll:true});
+          }
+        }
+      }
     }
     if(!preview){
-      find('[data-picture]').onclick=()=>picture(0);
-      find('[data-prev]').onclick=()=>picture(index-1);
-      find('[data-next]').onclick=()=>picture(index+1);
-      find('[data-back]').onclick=()=>{flip(false);find('[data-picture]').focus();};
+      button.onclick=()=>picture(0);
+      prev.onclick=()=>picture(index-1);
+      next.onclick=()=>picture(index+1);
+      find('[data-back]').onclick=()=>{
+        // A late canvas callback must not reopen the picture or win a retry.
+        turn++;flip(false);revoke();find('img').removeAttribute('src');
+        busy(false);button.focus({preventScroll:true});
+      };
       find('[data-reply]').onclick=()=>{reply=true;dialog.close();};
     }
     for(const close of dialog.querySelectorAll('[data-close]'))close.onclick=()=>dialog.close();
     dialog.addEventListener('close',()=>{
-      closed=true;revoke();dialog.remove();
+      turn++;revoke();dialog.remove();
       if(reply){
         document.querySelector('.message-pill')?.click();
         document.querySelector('.message-compose textarea')?.focus();
