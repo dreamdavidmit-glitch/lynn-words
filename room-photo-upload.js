@@ -15,7 +15,7 @@
     const type=await typeOf(file);
     if(!type)throw Error('这不是可识别的照片。请选择 JPG、PNG、WebP 或 HEIC／HEIF。');
     const source=file.type===type?file:file.slice(0,file.size,type);
-    let image=null,url=null;
+    let image=null,url=null,canvas;
     try{
       if(typeof createImageBitmap==='function'){
         try{image=await createImageBitmap(source,{imageOrientation:'from-image'});}catch{}
@@ -31,18 +31,24 @@
     try{
       const w=image.naturalWidth||image.width,h=image.naturalHeight||image.height;
       if(!w||!h||w*h>75000000)throw Error('原图像素过大，请先缩小后再选。');
-      const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false});
+      canvas=document.createElement('canvas');
+      const ctx=canvas.getContext('2d',{alpha:false});
       if(!ctx)throw Error('暂时无法处理照片，请重新打开房间后重试。');
+      let drawnRatio;
       for(const [edge,q] of [[1600,.86],[1600,.7],[1200,.72],[900,.66]]){
         const ratio=Math.min(1,edge/Math.max(w,h));
-        canvas.width=Math.max(1,Math.round(w*ratio));canvas.height=Math.max(1,Math.round(h*ratio));
-        ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
-        ctx.drawImage(image,0,0,canvas.width,canvas.height);
+        // A quality-only retry uses the same pixels, including the white background.
+        if(ratio!==drawnRatio){
+          canvas.width=Math.max(1,Math.round(w*ratio));canvas.height=Math.max(1,Math.round(h*ratio));
+          ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+          ctx.drawImage(image,0,0,canvas.width,canvas.height);
+          drawnRatio=ratio;
+        }
         const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',q));
         if(jpeg?.type==='image/jpeg'&&jpeg.size>0&&jpeg.size<=maxOutput)return {blob:jpeg,inputType:type,width:canvas.width,height:canvas.height};
       }
       throw Error('压缩后仍大于 1.5 MB，请缩小原图后重新选择。');
-    }finally{image.close?.();if(url)URL.revokeObjectURL(url);}
+    }finally{if(canvas)canvas.width=0;image.close?.();if(url)URL.revokeObjectURL(url);}
   }
   async function store(scope,mode,value){
     const db=await new Promise((res,rej)=>{

@@ -83,7 +83,16 @@ dialog.duo-sheet .duo-row{row-gap:8px}
 button[data-gift]:before{content:"";display:inline-block;vertical-align:-2px;width:16px;height:16px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C3 8 4 2 7 2Q10 2 12 8C21 8 20 2 17 2Q14 2 12 8Z'/%3E%3C/svg%3E") center/contain no-repeat}
 @media(max-width:460px){dialog.duo-sheet{max-height:calc(100dvh - 32px);padding-bottom:16px}dialog.duo-sheet header strong{font-size:18px}}
 
+dialog.duo-sheet.capsule-sheet{scroll-padding-block:80px 12px}
+.capsule-sheet small.caps-feedback{min-height:1.65em;margin-block:-4px}
+.capsule-sheet small.caps-feedback:empty{display:block!important}
+dialog.duo-sheet.capsule-sheet[data-compact]{inset-block:var(--caps-top) auto;margin-block:0;max-height:var(--caps-height);scroll-padding-top:66px}
+dialog.duo-sheet.capsule-sheet[data-compact] header{padding-block:6px;margin-bottom:10px}
+dialog.duo-sheet.capsule-sheet[data-compact] textarea{max-height:max(72px,calc(var(--caps-height) - 92px))}
 .duo-sheet .paired{overflow-wrap:anywhere}
+.paired>article>strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.paired .caps-byline{display:flex;flex-wrap:wrap;column-gap:12px}
+.paired output:empty{display:none}
 .paired select{font:inherit;color:inherit;background:inherit;min-height:46px;border-radius:12px;padding:8px}
 .paired img{width:100%;border-radius:12px;max-height:38vh;object-fit:contain}
 .paired .glass-stage{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1.8;border-radius:21px;color:white;background:radial-gradient(ellipse at 48% 36%,#8563aa,#412f68 51%,#211934)}
@@ -94,13 +103,14 @@ button[data-gift]:before{content:"";display:inline-block;vertical-align:-2px;wid
 .paired output{font-variant-numeric:tabular-nums;text-align:center;font-weight:600}
 .paired :is(input,textarea,select,button){min-width:0;max-width:100%;min-height:44px}
 .paired img[hidden],.paired button[hidden]{display:none}
-.paired .duo-pair section{min-width:0}
+.paired .duo-pair section{min-width:0;align-self:start;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:14px;border-radius:16px}
+.paired .duo-pair section p{line-height:1.8}
 .paired .duo-pair section[data-author=david]{background:#e7f3ff;color:#243c61}
 .paired .duo-pair section[data-author=lynn]{background:#f0e6ff;color:#492973}
 @media(max-width:480px){.paired .duo-pair{grid-template-columns:1fr}.paired .glass-stage{aspect-ratio:1.62}}
 .glass-alert:not([hidden]){position:fixed;z-index:1500;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(420px,calc(100vw - 24px));box-sizing:border-box;display:flex;align-items:center;gap:4px;padding:4px 6px;background:linear-gradient(110deg,#fffaf4,#f4edff);border:1px solid #d7c6eb;border-radius:18px;box-shadow:0 8px 32px #32155125}
 .glass-alert button{min-height:44px;min-width:44px;border:0;background:transparent;color:#513976;font-family:inherit;font-size:15px;font-weight:600;line-height:1.5;cursor:pointer;border-radius:12px}
-.glass-alert button:first-child{flex:1;text-align:left;padding:8px 10px;white-space:normal}
+.glass-alert button:first-child{flex:1;text-align:left;padding:8px 10px;white-space:normal;text-wrap:balance}
 .glass-alert button:last-child{font-size:21px}
 .diary-card,.duo-body .diary-page{background:linear-gradient(120deg,#fff5e8,#f2eaff);color:#483362;border:1px solid #e6d8ed;border-radius:22px;padding:20px;margin:12px 0;min-width:0;overflow-wrap:anywhere}
 .diary-card strong,.diary-page strong{display:block;font-size:clamp(18px,3vw,24px);margin:10px 0}

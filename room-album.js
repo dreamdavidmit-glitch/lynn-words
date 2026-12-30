@@ -1,5 +1,31 @@
 (() => {
   let roomAlbum=null;
+
+  // Keep the wall grid independent of the longest caption. Existing slots stay in DOM order.
+  const layout=document.createElement('style');
+  layout.textContent=`
+    .room-gallery,.room-gallery .room-photo {min-width:0}
+    .room-gallery .room-photos {grid-template-columns:repeat(auto-fill,minmax(min(100%,max(156px,25% - 9px)),1fr))}
+    .room-gallery .room-photo figcaption {flex-direction:column;align-items:stretch;gap:6px;padding:9px 0 0;font-size:13px}
+    .room-gallery .room-photo figcaption>span:first-child {
+      white-space:normal;overflow-wrap:anywhere;line-height:1.5;min-height:3em;
+      display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;color:var(--v-ink,#594169)
+    }
+    .room-gallery .room-photo .room-photo-actions {display:flex;gap:6px;align-items:center;justify-content:space-between;overflow:visible}
+    .room-gallery .room-photo .room-photo-actions button {
+      flex:1;width:auto;height:auto;min-height:44px;padding:5px 3px;border-radius:11px;font-size:12px;line-height:1.4
+    }
+    .room-gallery .room-photo [data-companion-action=unhang-photo] {background:var(--v-wash,#f3e9fa);color:var(--v-plum,#674480)}
+    .room-gallery .room-photo-layout {grid-template-columns:repeat(auto-fit,minmax(min(100%,106px),1fr))}
+    .room-gallery .room-photo-layout label {min-width:0;font-size:12px;color:var(--v-muted,#755e7c)}
+    .room-gallery .room-photo-layout :is(select,input) {min-height:40px}
+    /* Only the photo or notes row shrinks on short screens. */
+    .room-photo-viewer[open] {grid-template-rows:auto minmax(0,1fr)}
+    .room-photo-viewer figure:not([hidden]) {display:flex;flex-direction:column;overflow:auto}
+    .room-photo-viewer figcaption {flex:none}
+    .room-photo-viewer .room-album-back:not([hidden]) {min-height:0;overflow:auto}
+  `;
+  document.head?.append(layout);
   function photoMoment(photo) {
     const value = photo.takenAt || photo.createdAt;
     const time = Date.parse(value?.length === 10 ? value + 'T00:00:00' : value);
@@ -43,7 +69,7 @@
     const noteRetry=back.querySelector('[data-note-retry]'), form=back.querySelector('form');
     const field=form.querySelector('textarea'), send=form.querySelector('[type=submit]');
     const busy=new Set();
-    let generation=0, threadVersion=0, entries=[];
+    let generation=0, threadVersion=0, entries=[], frontPending=false;
     const key=()=>photos[index].id;
     const draftName=id=>'photo:'+draftScope+':'+id;
     const draft=id=>LynnLetters.read(draftName(id)) || {body:'',clientId:''};
@@ -79,11 +105,12 @@
     function drawBack() {
       threadVersion++;
       entries=[];
+      back.scrollTop=0;
       renderEntries();
       older.hidden=true;
       field.value=draft(key()).body;
       send.disabled=field.disabled=busy.has(key());
-      if (!back.hidden) fetchNotes();
+      fetchNotes();
     }
     flip.hidden=!readNotes || !postNote;
     flip.onclick=()=>{
@@ -91,8 +118,10 @@
       front.hidden=!back.hidden;
       flip.textContent=back.hidden ? '翻到背面留言' : '翻回照片';
       flip.setAttribute('aria-expanded',String(!back.hidden));
-      if (back.hidden) threadVersion++;
-      else drawBack();
+      if (back.hidden) {
+        threadVersion++;
+        if (frontPending) drawPhoto();
+      } else drawBack();
     };
     function saveDraft() {
       const id=key(),previous=draft(id);
@@ -129,6 +158,17 @@
 
     async function drawPhoto() {
       const current = photos[index], render = ++generation;
+      previous.disabled = index === 0;
+      next.disabled = index === photos.length - 1;
+      if (document.activeElement === previous && previous.disabled && !next.disabled) next.focus();
+      if (document.activeElement === next && next.disabled && !previous.disabled) previous.focus();
+      count.textContent = `${index+1} / ${photos.length}`;
+      frontPending = !back.hidden;
+      if (frontPending) {
+        drawBack();
+        return;
+      }
+      front.scrollTop = 0;
       image.hidden = true;
       image.removeAttribute('src');
       status.textContent = '正在取照片…';
@@ -147,12 +187,6 @@
       }
       caption.textContent = current.caption || '';
       caption.hidden = !current.caption;
-      previous.disabled = index === 0;
-      next.disabled = index === photos.length - 1;
-      if (document.activeElement === previous && previous.disabled && !next.disabled) next.focus();
-      if (document.activeElement === next && next.disabled && !previous.disabled) previous.focus();
-      count.textContent = `${index+1} / ${photos.length}`;
-      drawBack();
       try {
         const url=await loadURL(current.id);
         if (render !== generation || !album.open) return;

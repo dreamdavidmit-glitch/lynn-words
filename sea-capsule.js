@@ -189,7 +189,7 @@ export function display(host,state){
     scene.add(o);drift.push({o,x,y,w,animal});
   }
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let angle=.11,grab=null,time=0,frame=0,last=0,visible=true,dead=false;
+  let angle=.11,grab=null,time=0,frame=0,last=0,visible=false,dead=false;
   function draw(){
     group.position.y=9+Math.sin(time*.95)*3;
     group.rotation.set(.07,angle,-.075+Math.sin(time*.64)*.024);
@@ -206,14 +206,18 @@ export function display(host,state){
     renderer.render(scene,camera);
   }
   function resize(){
+    if(dead)return;
     const width=host.clientWidth,height=host.clientHeight;
     if(!width||!height)return;
     const ratio=Math.min(devicePixelRatio||1,2,1400/width);
-    renderer.setSize(Math.round(width*ratio),Math.round(height*ratio),false);
+    const w=Math.round(width*ratio),h=Math.round(height*ratio);
+    if(canvas.width===w&&canvas.height===h&&camera.aspect===width/height&&glass.uniforms.size.value.x)return;
+    renderer.setSize(w,h,false);
     renderer.getDrawingBufferSize(glass.uniforms.size.value);
     camera.aspect=width/height;
     camera.position.z=Math.max(514,870/camera.aspect);
-    camera.updateProjectionMatrix();draw();
+    camera.updateProjectionMatrix();
+    if(visible&&!document.hidden)draw();
   }
   function tick(now){
     frame=0;
@@ -238,7 +242,8 @@ export function display(host,state){
     angle+=(e.clientX-grab)*.012;grab=e.clientX;draw();
   };
   canvas.onlostpointercapture=()=>{grab=null;};
-  resize();resume();
+  // Size synchronously; the first visible intersection owns the initial paint.
+  resize();
   return {
     update(now){shine(now);if(reduced.matches&&visible&&!document.hidden)draw();},
     dispose(){
