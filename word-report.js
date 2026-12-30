@@ -8,6 +8,12 @@
    a.className='btn secondary';
    return a;
  }
+ // Restore the keyboard target after async controls are disabled or replaced.
+ function reveal(target,notice=target){
+   if(!target.closest('dialog[open]'))return;
+   target.focus({preventScroll:true});
+   notice.scrollIntoView({block:'nearest',inline:'nearest'});
+ }
  function box(title){
    const d=el('dialog');d.setAttribute('aria-label',title);
    d.className='cx-report';
@@ -36,7 +42,8 @@
    for(const label of issues)pick.add(new Option(label,label));
    note.maxLength=300;note.rows=3;note.placeholder='可选，比如：应该读作动词，重音在后面';
    const type=el('label','问题类型'),desc=el('label','补充说明（选填）');type.append(pick);desc.append(note);
-   message.role='status';let last='',id;
+   message.role='status';message.className='cx-notice';message.tabIndex=-1;
+   let last='',id;
    const send=btn('提交给 David',async()=>{
      const key=JSON.stringify([pick.value,note.value]);
      if(last!==key){id=crypto.randomUUID();last=key;}
@@ -45,24 +52,29 @@
      try{
        if(book.startsWith('词序'))await window.CloudProgress.report(data);
        else await window.parent.LynnSync.dailyRequest('/word-reports',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-       message.textContent='收到啦，已记入纠错清单。';send.remove();
+       message.textContent='收到啦，已记入纠错清单。';send.remove();reveal(message);
      }catch(err){
        message.textContent='这次没送到，请检查网络和登录状态后重试。';
        send.disabled=pick.disabled=note.disabled=false;send.textContent='重试提交';
+       reveal(send,message);
      }
    });
    send.className='btn primary';
    const info=el('div');info.className='cx-info';
+   if(word.length>24)info.classList.add('cx-long');
    info.append(el('strong',word),el('small',book+' · '+playback.split(' · ')[0]));
    body.append(info,type,desc,el('small','仅发送词卡、播放来源和你的反馈，不含学习记录。'),send,message);
  },true);
  function manage(request){
    const root=box('词卡纠错'),tabs=el('div'),rows=el('div');
+   const dialog=root.parentElement;
    tabs.className='cx-tabs';root.append(tabs,rows);
    let context,stopCurrent=()=>{};
-   root.parentElement.addEventListener('close',()=>{stopCurrent();context?.close().catch(()=>{});},{once:true});
-   const clearPlayers=()=>Array.from(rows.children).forEach(item=>item.release?.());
-   root.parentElement.addEventListener('close',clearPlayers,{once:true});
+   const clearPlayers=()=>{
+     for(const item of rows.children)item.release?.();
+     stopCurrent=()=>{};
+   };
+   dialog.addEventListener('close',()=>{clearPlayers();context?.close().catch(()=>{});},{once:true});
    let serial=0,stage='todo',audioIndex;
    const modes={todo:'待处理',review:'复核中',done:'已处理'};
    const batch=el('div');batch.className='duo-row cx-batch';tabs.after(batch);
@@ -80,9 +92,9 @@
      if(['词序阅读','词序听力'].includes(r.book)&&/^[a-z0-9_-]+$/i.test(r.ref))return 'https://david-cixu.pages.dev/audio/'+(r.book==='词序阅读'&&r.playback==='本站录音 · Emma1'?'emma/':'')+r.ref+'.mp3';
      throw Error('旧反馈没有可定位的录音，仍可选择本机文件。');
    }
-   async function load(closed,page=0){
+   async function load(closed,page=0,focusIndex=null){
      const n=++serial;clearPlayers();rows.textContent='正在读取…';
-     stopCurrent();batch.replaceChildren();
+     batch.replaceChildren();
      if(!tabs.childElementCount){
        tabs.setAttribute('role','group');
        tabs.setAttribute('aria-label','反馈状态');
@@ -95,37 +107,65 @@
      for(const tab of tabs.children)tab.setAttribute('aria-pressed',String(tab.dataset.stage===stage));
      try{
        const data=await request('?page='+page+'&closed='+Number(closed)+'&stage='+stage);
-       if(!root.isConnected||n!==serial)return;
+       if(!dialog.open||n!==serial)return;
        rows.textContent=data.rows.length?'':'这里还没有反馈。';
        const picks=new Map(),count=el('small'),error=el('small');
-       error.role='status';
-       const key=r=>JSON.stringify([r.book,r.ref,r.playback]);
+       count.tabIndex=-1;error.role='status';error.className='cx-notice';
+       // Keep this page and its selections intact until the mutation settles.
+       const controls=[...tabs.children];
+       function action(label,fn){
+         const b=btn(label,fn);controls.push(b);return b;
+       }
+       let busy=false;
+       const key=r=>JSON.stringify([r.book,r.ref,r.playback]),groups=new Map();
+       for(const r of data.rows){
+         const source=key(r);
+         if(!groups.has(source))groups.set(source,[]);
+         groups.get(source).push(r.id);
+       }
        function refresh(){
          const size=[...picks.values()].filter(c=>c.checked).length;
-         count.textContent='本页已选 '+size;
-         for(const b of batch.querySelectorAll('button'))b.disabled=!size;
+         count.textContent='第 '+(page+1)+' 页 · 本页已选 '+size;
+         for(const b of batch.querySelectorAll('button'))b.disabled=busy||!size;
        }
-       async function change(ids,next){
-         if(n!==serial||!ids.length||batch.dataset.busy==='1')return;
-         batch.dataset.busy='1';error.textContent='正在处理…';
+       function lock(value){
+         busy=value;
+         for(const control of controls)control.disabled=value;
+         refresh();
+       }
+       async function change(ids,next,source,index=-1){
+         if(!dialog.open||n!==serial||!ids.length||busy)return;
+         lock(true);
+         (source.closest('.cx-ticket')||batch).append(error);
+         error.textContent='正在处理…';
          try{
            await request('',{ids,stage:next});
-           if(n===serial)await load(closed,data.rows.length===ids.length&&page?page-1:page);
-         }catch{error.textContent='未确认更新，请检查网络后重试。';}
-         finally{delete batch.dataset.busy;}
+         }catch{
+           lock(false);
+           error.textContent='未确认更新，请检查网络后重试。';
+           reveal(source,error);
+           return;
+         }
+         lock(false);
+         if(!dialog.open||n!==serial)return;
+         const back=data.rows.length===ids.length&&page>0;
+         await load(closed,back?page-1:page,back?-1:index);
        }
        const selected=()=>[...picks].filter(([,c])=>c.checked).map(([id])=>id);
-       if(data.rows.length)batch.append(count,...Object.keys(modes).filter(k=>k!==stage).map(k=>btn('转为'+modes[k],()=>change(selected(),k))),error);
-       for(const r of data.rows){
+       if(data.rows.length)batch.append(count,...Object.keys(modes).filter(k=>k!==stage).map(k=>btn('转为'+modes[k],e=>change(selected(),k,e.currentTarget))),error);
+       for(const [index,r] of data.rows.entries()){
          const item=el('section');item.className='cx-ticket';
-         const status=el('small');
+         const status=el('small');status.role='status';
          const check=el('input');check.type='checkbox';check.setAttribute('aria-label','选择 '+r.word);check.onchange=refresh;
-         check.style.cssText='width:22px;height:22px';picks.set(r.id,check);
-         const group=data.rows.filter(other=>key(r)===key(other)),line=el('div');line.className='duo-row';line.append(check);
-         if(group.length>1)line.append(btn('选中本页同源 '+group.length+' 条',()=>{for(const x of group)picks.get(x.id).checked=true;refresh();}));
-         item.append(line,el('strong',r.word+' · '+r.reason),el('small',r.book+' · '+r.ref+' · '+r.playback),
-           el('small',r.author+' · '+new Date(r.created).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})),el('div',r.note));
-         const toggle=btn(closed?'重新打开':'标记已处理',()=>change([r.id],closed?'todo':'done'));
+         controls.push(check);picks.set(r.id,check);
+         const title=el('label');title.className='cx-choice';
+         title.append(check,el('strong',r.word+' · '+r.reason));item.append(title);
+         const group=groups.get(key(r));
+         if(group.length>1)item.append(action('选中本页同源 '+group.length+' 条',()=>{for(const id of group)picks.get(id).checked=true;refresh();}));
+         item.append(el('small',r.book+' · '+r.ref+' · '+r.playback),
+           el('small',r.author+' · '+new Date(r.created).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})));
+         if(r.note){const note=el('div',r.note);note.className='cx-note';item.append(note);}
+         const toggle=action(closed?'重新打开':'标记已处理',e=>change([r.id],closed?'todo':'done',e.currentTarget,index));
          const compare=el('details');
          compare.append(el('summary','新旧录音对听'),el('small','选择本机文件试听，不会上传或替换网站录音。'));
          const release=[];
@@ -141,7 +181,7 @@
            stopCurrent();stopCurrent=stop;const stamp=++turn;
            try{
              status.textContent='正在读取录音…';
-             const url=await original(r);if(turn!==stamp||!item.isConnected)return;
+             const url=await original(r);if(turn!==stamp||!compare.open||!dialog.open)return;
              // Use the source URL: some WebKit media backends reject object URLs for valid MP3s.
              audio=new Audio(url);audio.controls=true;audio.setAttribute('playsinline','');
              audio.style.cssText='width:100%;min-width:0;height:42px';
@@ -186,12 +226,12 @@
                context??=new (window.AudioContext||window.webkitAudioContext)();
                await context.resume();
                const data=await context.decodeAudioData(await input.arrayBuffer());
-               if(turn!==epoch)return;
+               if(turn!==epoch||!compare.open||!dialog.open)return;
                node=context.createBufferSource();node.buffer=data;node.connect(context.destination);
                node.onended=()=>{if(turn===epoch)state.textContent='播放完毕';};
                node.start();state.textContent='正在播放';
              }catch{
-               if(turn!==epoch)return;
+               if(turn!==epoch||!compare.open||!dialog.open)return;
                try{
                  url=URL.createObjectURL(input);audio=new Audio(url);
                  audio.onended=()=>{if(turn===epoch)state.textContent='播放完毕';};
@@ -202,14 +242,33 @@
            play.disabled=true;file.onchange=()=>{stop();play.disabled=!file.files.length;};
            field.append(el('small',label),file,play,state);compare.append(field);
          }
-         compare.ontoggle=()=>{if(compare.open&&!compare.querySelector('input')){add('原录音');add('候选录音');}};
          item.release=()=>release.forEach(fn=>fn());
+         compare.ontoggle=()=>{
+           if(!compare.open){item.release();return;}
+           if(!compare.querySelector('input')){add('原录音');add('候选录音');}
+         };
          item.append(compare,toggle,status);rows.append(item);
        }
        refresh();
-       if(page)rows.append(btn('上一页',()=>load(closed,page-1)));
-       if(data.more)rows.append(btn('下一页',()=>load(closed,page+1)));
-     }catch{if(n===serial)rows.replaceChildren(btn('读取失败，重试',()=>load(closed,page)));}
+       if(page||data.more){
+         const pager=el('div');pager.className='cx-pager';
+         if(page)pager.append(action('上一页',()=>load(closed,page-1,-1)));
+         if(data.more)pager.append(action('下一页',()=>load(closed,page+1,-1)));
+         rows.append(pager);
+       }
+       if(focusIndex!==null){
+         const next=data.rows[Math.min(focusIndex,data.rows.length-1)];
+         if(next)reveal(picks.get(next.id));
+         else{
+           dialog.scrollTop=0;
+           reveal(data.rows.length?count:tabs.querySelector('[aria-pressed=true]'));
+         }
+       }
+     }catch{
+       if(!dialog.open||n!==serial)return;
+       const retry=btn('读取失败，重试',()=>load(closed,page,focusIndex??-1));
+       rows.replaceChildren(retry);reveal(retry);
+     }
    }
    load(false);
  }

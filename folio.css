@@ -215,7 +215,35 @@ dialog.cx-report .cx-close{width:44px;height:44px;border-radius:50%}
 dialog.cx-report .cx-tabs{padding:4px;border-radius:14px;background:#f3edfb;gap:3px}
 dialog.cx-report .cx-tabs button:not([aria-pressed=true]){background:transparent;color:#624c7a;border-color:transparent}
 dialog.cx-report .cx-tabs button[aria-pressed=true]{color:#5c3697;background:white;box-shadow:0 2px 6px #40206014}
-dialog.cx-report .cx-ticket{padding-inline:4px;gap:10px}
+dialog.cx-report[open]>.cx-fields>.cx-info::after{right:4px}
+dialog.cx-report .cx-info.cx-long{--stamp-size:clamp(44px,11vw,54px)}
+dialog.cx-report[open] .cx-info.cx-long strong{font-size:clamp(20px,5.4vw,25px);overflow-wrap:anywhere}
+dialog.cx-report .cx-notice:not(:empty){
+  padding:9px 12px;border-radius:12px;background:var(--folio-soft);color:#543578;
+  font-size:14px;line-height:1.55;scroll-margin-block:80px 16px
+}
+dialog.cx-report .cx-batch{grid-template-columns:repeat(2,minmax(0,1fr))}
+dialog.cx-report .cx-batch small:first-child{font-weight:600;border-radius:5px}
+dialog.cx-report .cx-ticket{padding-inline:4px;gap:8px}
+dialog.cx-report .cx-choice{
+  display:flex;align-items:center;gap:10px;
+  min-height:44px;font-size:16px;line-height:1.45;cursor:pointer
+}
+dialog.cx-report .cx-choice input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--folio-violet)}
+dialog.cx-report .cx-choice:has(:checked){color:var(--folio-violet)}
+dialog.cx-report .cx-note{
+  white-space:pre-wrap;overflow-wrap:anywhere;padding:9px 12px;border-radius:4px 12px 12px 4px;
+  background:#faf7fe;border-inline-start:3px solid #d8c6f1;font-size:15px
+}
+dialog.cx-report .cx-pager{display:flex;gap:10px;padding-top:12px;border-top:1px solid var(--folio-rule)}
+dialog.cx-report .cx-pager button{flex:1}
+dialog.cx-report .cx-ticket details>.duo-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+dialog.cx-report .cx-ticket details>.duo-row button{padding-inline:4px;font-size:14px;white-space:normal}
+dialog.cx-report .cx-ticket details>.duo-row audio{grid-column:1/-1}
+@media(max-height:680px){
+  dialog.cx-report[open]>.cx-fields:has(>.cx-info.cx-long){gap:8px}
+  dialog.cx-report[open]>.cx-fields:has(>.cx-info.cx-long)>.cx-heading{padding-block:5px}
+}
 dialog.cx-report .cx-ticket summary{line-height:1.6;padding-block:8px;overflow-wrap:anywhere}
 dialog.cx-report .cx-ticket input[type=file]{max-width:100%}
 dialog.cx-report .cx-ticket input::file-selector-button{background:#f5effd;border:1px solid #e6d8f8;padding:9px 12px;color:#613c93;border-radius:12px;cursor:pointer}
