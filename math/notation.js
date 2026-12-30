@@ -1,4 +1,4 @@
-import {tokenize} from './check.js?v=math71';
+import {tokenize} from './check.js?v=math80';
 // Presentation only: preserve operation order. Never evaluate user input.
 const ns='http://www.w3.org/1998/Math/MathML';
 function m(tag,...children){
@@ -26,7 +26,21 @@ export function typeset(label,render){
   return box;
 }
 export const formula=raw=>typeset(raw,()=>expression(raw));
-export function expression(raw){
+// Keep the editable preview a single formula. In the result, only an outer
+// sum may wrap. Its sign goes with the next term, never on a line by itself.
+export function answerFormula(raw){
+  const rest=[];
+  const box=typeset(raw,()=>expression(raw,rest));
+  if(!box.firstElementChild||!rest.length)return box;
+  box.classList.add('fm-sum');
+  for(const term of rest){
+    const math=m('math',term);
+    math.setAttribute('display','block');
+    box.append(math);
+  }
+  return box;
+}
+export function expression(raw,rest){
   const tokens=tokenize(raw,true);
   let i=0;
   const peek=()=>tokens[i],take=()=>tokens[i++];
@@ -80,12 +94,16 @@ export function expression(raw){
     }
     return x;
   }
-  function sum(){
+  function sum(tail){
     let x=product();
-    while(peek()==='+'||peek()==='-')x=row(x,op(take()==='+'?'+':'−'),product());
+    while(peek()==='+'||peek()==='-'){
+      const sign=op(take()==='+'?'+':'−'),term=product();
+      if(tail)tail.push(row(sign,term));
+      else x=row(x,sign,term);
+    }
     return x;
   }
-  const result=sum();
+  const result=sum(rest);
   if(i!==tokens.length)throw Error();
   return result;
 }

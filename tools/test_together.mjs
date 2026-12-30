@@ -34,7 +34,7 @@ test('long capsule fields survive invitation, draft, seal, reveal, replies and l
 
 function setup(){
   const {db,call}=fixture();
-  for(const file of ['0034_room_kitchen_mail','0037_word_reports_days','0038_together','0039_paired_capsules','0041_paired_rewrite_windows']){
+  for(const file of ['0034_room_kitchen_mail','0037_word_reports_days','0038_together','0039_paired_capsules','0041_paired_rewrite_windows','0044_paired_reseal_grants']){
     const sql=readFileSync(new URL('../cloudflare/migrations/'+file+'.sql',import.meta.url),'utf8');db.exec(sql);db.exec(sql);
   }
   const api=async(role,view,body,status=200)=>{
@@ -183,6 +183,102 @@ test('rewrite: deadline, opening time and mismatched grants fail closed, preserv
     t=opens;await api('care',edit,null,409);await act('care','reseal',{...post,author:'david'},409);
     a.deepEqual(db.prepare('SELECT * FROM paired_capsules WHERE id=?').get(key),original);
   }finally{Date.now=real;db.close();}
+});
+
+test('one-time reseal survives opening date; each account retains only its own turn',async()=>{
+  const {api,db,call}=setup(),real=Date.now;
+  const start=real(),opens=start+120000;
+  let t=start;Date.now=()=>t;
+  try{
+    const key=id(),view='paired&id='+key,edit=view+'&edit=1';
+    const roles=[['care','david','lynn'],['user','lynn','david']];
+    const act=(role,action,fields={},status=200)=>api(role,'paired',{id:key,action,...fields},status);
+    const letter=author=>({rev:0,body:'private-'+author,mood:'glad',photo:''});
+    const replace=author=>({...letter(author),body:'changed-'+author,author,rev:1});
+    const grant=db.prepare('INSERT INTO paired_reseal_grants(capsule_id,author,sealed_at,sealed_rev,issued_at) VALUES(?,?,?,?,?)');
+    await act('care','invite',{title:'sealed',note:'',theme:'sea',opens});
+    await act('user','accept');
+    for(const [role,who] of roles)await act(role,'seal',letter(who));
+    const original=()=>db.prepare('SELECT * FROM paired_capsules WHERE id=?').get(key);
+    const before=original();
+    await api('care',edit,null,409);
+    await act('care','grant',{},400);
+    for(const [,who] of roles)grant.run(key,who,t,1,t);
+    a.throws(()=>grant.run(key,'lynn',t,1,t));
+    await api(null,edit,null,401);
+    await api('david-words',edit,null,403);
+    for(const delta of [0,86400001,40*86400000]){
+      t=start+delta;
+      for(const [role,who,other] of roles){
+        for(const path of ['paired','paired&alerts=1',view,view+'&status=1&edit=1']){
+          const meta=await api(role,path);
+          a.doesNotMatch(JSON.stringify(meta),/private-|changed-/);
+        }
+        a.equal((await api(role,'paired&alerts=1')).alerts.length,0);
+        const mine=(await api(role,edit+'&author='+other)).row;
+        a.equal(mine.rewrite_once,1);a.equal(mine.edit_until,null);
+        a.equal(JSON.parse(mine.draft).body,'private-'+who);
+        a.doesNotMatch(JSON.stringify(mine),new RegExp('private-'+other));
+        await act(role,'reseal',replace(other),409);
+        await act(role,'reseal',{...replace(who),rev:0},409);
+        await act(role,'draft',letter(who),409);
+        await act(role,'ready',{},409);
+      }
+    }
+    a.deepEqual(original(),before);
+    const attempts=await Promise.all([1,2].map(()=>call('care','together?view=paired','POST',
+      {id:key,action:'reseal',...replace('david')})));
+    a.deepEqual(attempts.map(r=>r.status).sort(),[200,409]);
+    t+=86400001;
+    await api('care',edit,null,409);
+    await act('care','reseal',{...replace('david'),rev:2},409);
+    a.equal((await api('care',view)).row.rewrite_once,0);
+    a.equal((await api('care',view)).row.partner_rewrite_once,1);
+    a.equal(JSON.parse((await api('user',edit)).row.draft).body,'private-lynn');
+    a.equal(original().lynn_letter,before.lynn_letter);
+    for(const [role] of roles)await act(role,'ready',{},409);
+    await act('user','reseal',replace('lynn'));
+    for(const [role] of roles){
+      await api(role,edit,null,409);
+      const r=(await api(role,view)).row;
+      a.equal(r.opens,opens);a.equal(r.reveal,null);
+      a.equal(r.rewrite_once,0);a.equal(r.partner_rewrite_once,0);
+      a.equal((await api(role,'paired&alerts=1')).alerts[0].id,key);
+      a.equal(r.lynn,null);a.equal(r.david,null);
+    }
+    await act('user','ready');await act('care','ready');
+    t+=3999;a.equal((await api('user',view)).row.david,null);
+    t++;const row=(await api('user',view)).row;
+    a.equal(JSON.parse(row.david).body,'changed-david');
+    a.equal(JSON.parse(row.lynn).body,'changed-lynn');
+  }finally{Date.now=real;db.close();}
+});
+
+test('one-time reseal is specific to the seal, revocable and never a shortcut to early opening',async()=>{
+  const {api,db}=setup(),t=Date.now();
+  try{
+    const key=id(),view='paired&id='+key,edit=view+'&edit=1';
+    const act=(role,action,fields={},status=200)=>api(role,'paired',{id:key,action,...fields},status);
+    const msg={rev:0,body:'original',mood:'',photo:''};
+    await act('user','invite',{title:'independent',note:'',theme:'iris',opens:t+86400000});
+    await act('care','accept');
+    await act('user','seal',msg);
+    db.prepare("INSERT INTO paired_reseal_grants(capsule_id,author,sealed_at,sealed_rev,issued_at) SELECT id,'lynn',lynn_seal,lynn_rev,? FROM paired_capsules WHERE id=?").run(t,key);
+    await api('user',edit,null,409);
+    await act('care','seal',msg);
+    await api('care',edit,null,409);
+    const change={...msg,rev:1,author:'lynn'};
+    await api('user',edit);
+    for(const [disable,restore] of [['sealed_rev=2','sealed_rev=1'],['sealed_at=sealed_at+1','sealed_at=sealed_at-1'],['revoked_at=1','revoked_at=NULL']]){
+      db.exec('UPDATE paired_reseal_grants SET '+disable);
+      await api('user',edit,null,409);await act('user','reseal',change,409);
+      db.exec('UPDATE paired_reseal_grants SET '+restore);
+    }
+    await act('user','reseal',change);
+    await api('user',edit,null,409);
+    await act('user','ready',{},409);
+    a.equal((await api('care',view)).row.lynn,null);
+  }finally{db.close();}
 });
 
 test('shared words: verified sender, retries, separate stars, reply once',async()=>{

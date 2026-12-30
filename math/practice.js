@@ -1,10 +1,10 @@
 import {plan,due,when} from './schedule.js';
 import {hint} from './coach.js?v=math69';
-import {byParts,partsWork,problem} from './paper.js?v=math74';
+import {byParts,partsWork,problem} from './paper.js?v=math80';
 import {units} from './ap7.js';
 import {cards,daily,specials} from './daily-formulas.js';
-import {formula,templates} from './notation.js?v=math74';
-import {matches,rightSide,readableFormula} from './check.js?v=math71';
+import {formula,answerFormula,templates} from './notation.js?v=math80';
+import {matches,rightSide,readableFormula} from './check.js?v=math80';
 import {attempt,stamp} from './progress.js';
 import {notebook} from './transfer.js';
 const day=()=>stamp(Date.now());
@@ -484,11 +484,11 @@ function dictate(root,entry,card,r){
     const compare=el('div',null,'fm-compare');
     const key=el('div',null,'fm-key');
     key.append(el('small',ok?'答对了 · 你的答案':'参考答案'),
-      equation(p,p.face?formula(ok?answer:card.answer):el('strong',ok?answer:card.answer)));
+      equation(p,p.face?answerFormula(ok?answer:card.answer):el('strong',ok?answer:card.answer)));
     compare.append(key);
     if(!reveal&&!ok){
       const mine=el('div',null,'fm-mine');
-      mine.append(el('small','你的答案'),p.face?formula(answer):el('strong',answer));compare.append(mine);
+      mine.append(el('small','你的答案'),p.face?answerFormula(answer):el('strong',answer));compare.append(mine);
     }
     feedback.replaceChildren(compare);
     if(!r){

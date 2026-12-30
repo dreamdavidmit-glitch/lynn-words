@@ -386,6 +386,11 @@ dialog.formula{position:fixed;inset:0;margin:auto;width:min(760px,96vw);max-widt
 .formula .fm-result .fm-compare{display:grid;gap:8px;margin:6px 0 12px}
 .formula .fm-compare>div{min-width:0;max-width:100%;border-radius:16px;padding:12px;border:1px solid #dfd5f3}
 .formula .fm-compare .fm-left{color:inherit}
+.formula .fm-compare .fm-sum{
+  display:flex;flex-wrap:wrap;align-items:baseline;justify-content:safe center;
+  gap:.3em .22em
+}
+.formula .fm-compare .fm-sum math{flex:none;margin:0}
 .formula .fm-compare .fm-key{background:#f3fbf7;border-color:#bfded2;color:#205d4c}
 .formula .fm-compare .fm-mine{background:#fff9f3;border-color:#eed7c2;color:#8a461f}
 .formula .fm-compare small{font-weight:650;color:inherit}

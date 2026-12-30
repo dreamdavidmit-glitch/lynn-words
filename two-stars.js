@@ -213,11 +213,16 @@
     throw Error('照片处理失败，请换一张 JPEG 或 PNG。');
   }
   const both=r=>r.david_seal&&r.lynn_seal;
+  const rewriting=r=>!!(r.rewrite_once||r.partner_rewrite_once);
+  const canRewrite=(r,now)=>!!r.rewrite_once||r.edit_until>now;
+  const connectionIssue=e=>e?.name==='TypeError'||/failed to fetch|load failed|networkerror/i.test(e?.message||'');
   const moment=t=>local(t).replace('T',' ');
   const deadline=t=>moment(t).endsWith(' 00:00')?moment(t-1).slice(0,10)+' 24:00':moment(t);
   function label(r,who,now){
     if(r.declined)return '这次先不约';
     if(r.reveal)return now>=r.reveal?'一起打开过的信':'即将开启';
+    if(r.rewrite_once)return '改写我的信';
+    if(r.partner_rewrite_once)return '等对方重新封存';
     if(r.edit_until>now)return '我的信可改写一次';
     if(!both(r)&&now>=r.opens)return '已到期，未共同封存';
     if(!r.accepted)return r.sender===who?'等对方接受':'邀请你一起写';
@@ -263,7 +268,7 @@
         if(!r.accepted&&r.sender!==who)add('invite',name(other)+' 邀请你一起写信');
         if(r.accepted&&r.sender===who)add('accept',name(other)+' 接受了你的邀请');
         if(r[other+'_seal'])add('seal',name(other)+' 已封存信件');
-        if(due)add('due','到时间了，一起拆信吧');
+        if(due&&!rewriting(r))add('due','到时间了，一起拆信吧');
         if(ids.length)events.push({id:r.id,ids,text:texts.join(' · '),due});
       }
       if(wake<60000)alarm=setTimeout(render,Math.max(20,wake+5));
@@ -301,13 +306,16 @@
       if(r.sender!==who)ids.push(r.id+':invite');
       if(r.sender===who&&r.accepted)ids.push(r.id+':accept');
       if(r[other+'_seal'])ids.push(r.id+':seal');
-      if(both(r)&&now>=r.opens)ids.push(r.id+':due');
+      if(both(r)&&!rewriting(r)&&now>=r.opens)ids.push(r.id+':due');
       if(!document.hidden&&ids.some(id=>!seen.has(id)))remember(ids);
       rows=rows.filter(x=>x.id!==r.id);
       render();
     };
   }
   const acknowledge=capsuleAlerts();
+  // Only in-flight decisions, never letters. Reopening a sheet in this tab
+  // must wait for its earlier submit before reading the next state.
+  const pendingDecisions=new Map();
   function paired(focus,target){
     if(focus?.id)return twins(focus);
     const root=capsuleSheet(),dialog=root.closest('dialog');
@@ -339,7 +347,7 @@
         for(const r of data.rows){
           const card=node('article'),open=button(label(r,data.who,data.now),()=>{
             selected=r.id;detail(r.id);
-          },r.edit_until>data.now);
+          },canRewrite(r,data.now));
           card.append(node('strong',r.title),byline(r),open);
           root.append(card);
           if(selected===r.id){
@@ -385,14 +393,17 @@
       let submitting=false;
       async function store(kind){
         if(kind!=='draft'&&!body.value.trim())throw Error('还没写信呢。');
-        const prompt=edit?'用现在的内容替换原信？重新封存后，这次改写机会就用完了。对方仍需等到约定时间，和你一起开信。':'封存后直到一起打开前，自己也不能查看或改写。确定封存吗？';
+        const prompt=edit?'确认用现在的内容重新封存？这次改写机会会用完，之后不能再编辑。只有双方都封好、到了约定时间并一起开信，对方才能读到。':'封存后直到一起打开前，自己也不能查看或改写。确定封存吗？';
         if(kind!=='draft'&&!confirm(prompt)){seal.disabled=false;hint.textContent='';return;}
         submitting=true;lock(true);
         try{
           await api('paired',{action:kind,id:r.id,rev,body:body.value,mood:mood.value,photo,...(edit?{author:edit.who}:{})});
           rev++;
           if(kind==='draft'){savedDraft=true;return '草稿已保存，只有你能看到。';}
-          if(body.isConnected)detail(r.id,edit?'已重新封存。你的信已锁定，开信时间不变。':'');
+          if(body.isConnected)detail(r.id,edit?'已重新封存。你的信已锁定。':'');
+        }catch(e){
+          if(edit&&connectionIssue(e))throw Error('暂未确认是否封存成功。文字还在这里，请联网后重试。');
+          throw e;
         }finally{submitting=false;lock(false);}
       }
       const save=action('保存草稿',hint,()=>store('draft')),seal=action(edit?'重新封存我的信':'封存我的信',hint,()=>store(edit?'reseal':'seal'),true);
@@ -412,15 +423,16 @@
       // The rewrite lives only in this dialog: never use draft storage or the ordinary seal route.
       for(const el of [mood,body]){el.autocomplete='off';el.spellcheck=false;}
       const dirty=()=>body.value!==saved.body||mood.value!==saved.mood||photo!==saved.photo;
-      const leave=()=>!submitting&&(!dirty()||confirm('放弃这次修改？原信仍然封存，截止前还可以回来改写。'));
+      const once=!!r.rewrite_once;
+      const leave=()=>!submitting&&(!dirty()||confirm(once?'放弃本页修改？原信仍然封存，之后可以回来重写。':'放弃这次修改？原信仍然封存，截止前还可以回来改写。'));
       const backBtn=button('‹ 返回胶囊',()=>{if(leave())detail(r.id);});
       const guard=e=>{if(!leave()){e.preventDefault();e.stopImmediatePropagation();}};
       const beforeUnload=e=>{if(dirty()||submitting){e.preventDefault();e.returnValue=true;}};
       const close=dialog.querySelector('header button');
       const hide=()=>{if(seq===generation){clear();dialog.close();}};
       root.append(backBtn,node('strong','改写我的信 · '+name(edit.who)),node('small',r.title),
-        node('small','北京时间 '+deadline(r.edit_until)+' 前可重新封存一次。只改你自己的信，不会提前开信。'),
-        node('small','本页不保存草稿。退出或超时未封存，会保留原信。'),mood,body,file,img,remove,hint,seal);
+        node('small',once?'只改你自己的信，没有截止时间。重新封存后，这次改写机会就用完了。':'北京时间 '+deadline(r.edit_until)+' 前可重新封存一次。只改你自己的信，不会提前开信。'),
+        node('small',once?'本页不保存草稿。直接退出会保留原信，你可以再回来改。':'本页不保存草稿。退出或超时未封存，会保留原信。'),mood,body,file,img,remove,hint,seal);
       const end=()=>{if(seq===generation)detail(r.id,'改写窗口已关闭。信件仍按约定时间开启。');};
       const checkError='暂时无法确认状态，请检查网络或登录状态。';
       let checking=false;
@@ -430,13 +442,14 @@
         try{
           const data=await Duo.request('/together?view=paired&status=1&id='+encodeURIComponent(r.id));
           if(seq!==generation||submitting)return;
-          if(data.who!==edit.who||data.row.edit_until!==r.edit_until||data.now>=r.edit_until)end();
+          if(data.who!==edit.who||data.row.id!==r.id||!!data.row.rewrite_once!==once||
+            !canRewrite(data.row,data.now)||(!once&&data.row.edit_until!==r.edit_until))end();
           else if(hint.textContent===checkError)hint.textContent='';
         }catch{
           if(seq===generation&&!submitting)hint.textContent=checkError;
         }finally{checking=false;}
       }
-      const expiry=setTimeout(end,Math.max(0,r.edit_until-edit.now));
+      const expiry=once?null:setTimeout(end,Math.max(0,r.edit_until-edit.now));
       timer=setInterval(check,12000);
       document.addEventListener('visibilitychange',check);
       window.addEventListener('pagehide',hide);
@@ -482,7 +495,15 @@
       const seq=generation;
       const read=()=>Duo.request('/together?view=paired&id='+encodeURIComponent(id));
       const refresh=button('刷新',()=>detail(id)),hint=status();
-      root.append(row(back(),refresh),hint);hint.textContent='正在取出胶囊…';
+      root.append(row(back(),refresh),hint);
+      const pending=pendingDecisions.get(id);
+      if(pending){
+        refresh.disabled=true;hint.textContent='正在确认刚才的操作，可以先返回。';
+        try{await pending;}catch{notice='上次操作未确认，已重新读取当前状态。';}
+        if(seq!==generation||!dialog.open)return;
+        refresh.disabled=false;
+      }
+      hint.textContent='正在取出胶囊…';
       let data;
       try{data=await read();}catch(e){hint.textContent=e.message;return;}
       if(seq!==generation||!dialog.open)return;
@@ -490,35 +511,51 @@
       acknowledge(r,now);
       const offset=now-Date.now(),stage=node('div',null,'glass-stage'),clock=node('output');
       stage.dataset.theme=r.theme;
-      const note=node('span',label(r,who,now));stage.append(note);
+      const waiting=rewriting(r);
+      const note=node('span',waiting?'两封信仍然保密':label(r,who,now));stage.append(note);
       root.append(node('strong',r.title),byline(r),stage,clock);
-      if(r.invitation)root.append(node('blockquote',r.invitation));
-      if(r.accepted)root.append(node('small',['david','lynn'].map(k=>name(k)+(r[k+'_seal']?' · 已封存':' · 未封存')).join('　　 ')));
+      if(!waiting&&r.invitation)root.append(node('blockquote',r.invitation));
+      if(!waiting&&r.accepted)root.append(node('small',['david','lynn'].map(k=>name(k)+(r[k+'_seal']?' · 已封存':' · 未封存')).join('　　 ')));
       hint.textContent=notice;root.append(hint);
-      if(r.edit_until>now){
+      if(canRewrite(r,now)){
         const change=action('改写我的信',hint,async()=>{
           const own=await Duo.request('/together?view=paired&edit=1&id='+encodeURIComponent(id));
           if(seq!==generation)return;
-          if(own.who!==who||own.row.id!==id||!own.row.draft||!(own.row.edit_until>own.now)){
+          if(own.who!==who||own.row.id!==id||!own.row.draft||!canRewrite(own.row,own.now)){
             throw Error('改写状态已变化，请刷新胶囊。');
           }
           write({...own.row,title:r.title},{who,now:own.now});
         },true);
-        root.append(change,node('small','仅本人可见 · 北京时间 '+deadline(r.edit_until)+' 截止。重新封存后就不能再改了。'));
+        root.append(change,node('small',r.rewrite_once?'只有你能看到原信。不限时，重新封存后入口关闭。':'仅本人可见 · 北京时间 '+deadline(r.edit_until)+' 截止。重新封存后就不能再改了。'));
+      }
+      if(waiting){
+        root.append(node('small','两封信都重新封存后，最早在约定时间一起打开。'));
+        if(r.invitation)root.append(node('blockquote',r.invitation));
       }
       (r.theme==='sea' ? import('./sea-capsule.js?v=shared72') : import('./capsule-glass.js')).then(m=>{
         if(seq===generation){view=m.display(stage,{...r,now});}
       }).catch(()=>{note.textContent+=' · 当前设备使用文字视图';});
       const actions=[];
+      let decisionVersion=0,decisionError='';
       function act(title,kind,primary){
         const b=action(title,hint,async()=>{
           if(kind==='decline'&&!confirm('这次先不参加吗？')){
             b.disabled=false;hint.textContent='';return;
           }
+          if(pendingDecisions.has(id))return detail(id);
+          decisionVersion++;
+          refresh.disabled=true;
           for(const choice of actions)choice.disabled=true;
-          try{await api('paired',{id,action:kind});}
-          catch(e){for(const choice of actions)choice.disabled=false;throw e;}
-          if(seq===generation)detail(id);
+          const request=Promise.resolve().then(()=>api('paired',{id,action:kind}));
+          pendingDecisions.set(id,request);
+          try{await request;}
+          catch(e){
+            refresh.disabled=false;
+            for(const choice of actions)choice.disabled=false;
+            decisionError=connectionIssue(e)?'连接中断，请查看当前状态后重试。':e.message;
+            throw Error(decisionError);
+          }finally{pendingDecisions.delete(id);}
+          if(seq===generation&&dialog.open)detail(id);
         },primary);
         actions.push(b);return b;
       }
@@ -527,7 +564,7 @@
       if(!r.accepted&&who!==r.sender)root.append(row(act('接受邀请','accept',true),act('暂时拒绝','decline')));
       if(r.accepted&&!r[who+'_seal'])root.append(button(r.draft?'继续写信':'写我的信',()=>write(r),true));
       const due=now>=r.opens;
-      if(due&&!r.reveal){
+      if(due&&!r.reveal&&!rewriting(r)){
         root.append(node('small','准备有效 60 秒。两人都准备好后自动倒数，一起开信。'));
         if(r[who+'_ready']>now)root.append(node('p','你已准备好，等 '+name(other)+' 来。'));
         else root.append(act('我准备好了','ready',true));
@@ -535,10 +572,12 @@
       const retrying='连接暂时中断，正在重试。';
       let busy=false,next=0;
       async function tick(){
-        if(seq!==generation||busy||document.hidden)return;
+        if(seq!==generation||busy||document.hidden||pendingDecisions.has(id))return;
+        const version=decisionVersion;
         const t=Date.now()+offset,end=r.reveal||r.opens;
         const seconds=Math.max(0,Math.ceil((end-t)/1000));
-        const text=r.reveal?'一起开启 · '+seconds:due?(r[other+'_ready']>t?name(other)+' 已准备好':'等待两个人准备好'):
+        const text=waiting?('你 · '+(r.rewrite_once?'可改写':'已重封')+'　'+name(other)+' · '+(r.partner_rewrite_once?'可改写':'已重封')):
+          r.reveal?'一起开启 · '+seconds:due?(r[other+'_ready']>t?name(other)+' 已准备好':'等待两个人准备好'):
           '还有 '+(seconds>=86400?Math.floor(seconds/86400)+' 天 ':'')+[Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
         if(clock.textContent!==text)clock.textContent=text;
         if(t<next)return;
@@ -547,12 +586,15 @@
         busy=true;
         try{
           const fresh=await Duo.request('/together?view=paired&status=1&id='+encodeURIComponent(id));
-          if(seq!==generation||!dialog.open)return;
+          // A status read started before a tap must not replace the disabled
+          // buttons or erase a failed submission's retry message.
+          if(seq!==generation||!dialog.open||version!==decisionVersion)return;
           if(hint.textContent===retrying)hint.textContent=notice;
-          if(['accepted','declined','david_seal','lynn_seal','reveal','david_ready','lynn_ready','edit_until'].some(k=>r[k]!==fresh.row[k])||
+          if(['accepted','declined','david_seal','lynn_seal','reveal','david_ready','lynn_ready','edit_until','rewrite_once','partner_rewrite_once'].some(k=>r[k]!==fresh.row[k])||
             (!due&&fresh.now>=r.opens)||(r.reveal&&fresh.now>=r.reveal)||
-            (r[who+'_ready']>now&&fresh.now>=r[who+'_ready']))detail(id);
+            (r[who+'_ready']>now&&fresh.now>=r[who+'_ready']))detail(id,decisionError);
         }catch{
+          if(seq!==generation||version!==decisionVersion||!dialog.open)return;
           if(hint.textContent===notice)hint.textContent=retrying;
           next=t+4500;
         }

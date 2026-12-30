@@ -347,6 +347,40 @@ export function rightSide(card,input){
   return null;
 }
 
+// Whole-answer identities, on the real branches used by this deck. Do not
+// distribute a square root across arbitrary factors: √a√b needs a,b >= 0.
+// Here (1−x)(1+x) >= 0 already implies both factors are nonnegative.
+const radicands=['1-x²','(1-x)(1+x)'];
+const semicircle=[
+  '√((1-x)(1+x))','√(1-x)√(1+x)','cos(arcsin(x))','sin(arccos(x))'
+];
+// The slope's domain is open: all representations of the radius are
+// positive there. Numerator and denominator can be factored independently.
+const slopes=[
+  ...semicircle.map(u=>'1/('+u+')'),
+  ...radicands.flatMap(q=>[
+    '√(1/('+q+'))',
+    ...['√(1-x²)',...semicircle].map(u=>'('+u+')/('+q+')')
+  ]),
+  'sec(arcsin(x))','csc(arccos(x))'
+];
+// Keep the domain of the integrand. E.g. −cos(x)/sin(x) works where
+// −1/tan(x) introduces a new hole at π/2. Never cancel a symbolic factor.
+const realForms=new Map([
+  ['asin',slopes],['acos',slopes.map(s=>'-('+s+')')],
+  ['i-arcsin',semicircle.map(u=>'x arcsin(x)+'+u+'+C')],
+  ['icsec',['1/cos(x)+C']],['iccot',['-1/sin(x)+C']],
+  ['icsc',['-cos(x)/sin(x)+C']],['bc-isec',['sin(x)/cos(x)+C']]
+]);
+// Only fixed reference forms are cached, never a learner's answer.
+const compiled=new Map();
+function sameIdentity(id,actual,primitive){
+  const forms=realForms.get(id);
+  if(!forms)return false;
+  if(!compiled.has(id))compiled.set(id,new Set(forms.map(s=>canonical(s,primitive))));
+  return compiled.get(id).has(actual);
+}
+
 // An unfinished/unrecognised expression is an editing issue, not a failed recall.
 export function readableFormula(raw){
   if(typeof raw!=='string'||raw.length>128||!raw.trim())return false;
@@ -367,6 +401,6 @@ export function matches(card,input){
     if(card.id==='bc-ftc'&&/[AB]/.test(input.normalize('NFKC')))return false;
     const primitive=/\+\s*C\s*$/.test(card.answer);
     const actual=canonical(input,primitive);
-    return choices.some(answer=>canonical(answer,primitive)===actual);
+    return choices.some(answer=>canonical(answer,primitive)===actual)||sameIdentity(card.id,actual,primitive);
   }catch{return false;}
 }

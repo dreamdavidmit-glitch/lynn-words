@@ -11,7 +11,19 @@ export async function paired(req,db,url,who,now,page,ok,fail){
       AND paired_capsules.accepted IS NOT NULL AND paired_capsules.declined IS NULL
       AND paired_capsules.reveal IS NULL AND paired_capsules.${other}_seal IS NOT NULL
       AND w.starts_at<=? AND min(w.ends_at,paired_capsules.opens)>max(?,unixepoch()*1000))`;
-  const meta=`id,sender,title,invitation,theme,created,opens,accepted,declined,david_seal,lynn_seal,david_ready,lynn_ready,reveal,${windowEnd} AS edit_until`;
+  // An administrator can grant a single revision with no deadline. A grant
+  // cannot follow the next seal. No client-supplied author selects a column.
+  const pending=author=>`EXISTS(SELECT 1 FROM paired_reseal_grants g
+    WHERE g.capsule_id=paired_capsules.id AND g.author='${author}'
+      AND g.revoked_at IS NULL AND g.sealed_rev=paired_capsules.${author}_rev
+      AND g.sealed_at=paired_capsules.${author}_seal
+      AND paired_capsules.accepted IS NOT NULL AND paired_capsules.declined IS NULL
+      AND paired_capsules.reveal IS NULL
+      AND paired_capsules.lynn_seal IS NOT NULL AND paired_capsules.david_seal IS NOT NULL)`;
+  const mine=pending(who),theirs=pending(other);
+  const flags=`${mine} AS rewrite_once,${theirs} AS partner_rewrite_once`;
+  const eligible=`(${windowEnd} IS NOT NULL OR ${mine})`;
+  const meta=`id,sender,title,invitation,theme,created,opens,accepted,declined,david_seal,lynn_seal,david_ready,lynn_ready,reveal,${windowEnd} AS edit_until,${flags}`;
   const valid=id=>typeof id==='string'&&/^[a-f0-9-]{36}$/.test(id);
   const text=v=>typeof v==='string';
   const conflict=()=>fail('状态已变化，请返回胶囊重新查看。',409);
@@ -20,6 +32,7 @@ export async function paired(req,db,url,who,now,page,ok,fail){
     if(url.searchParams.get('alerts')==='1'){
       const {results}=await db.prepare(`SELECT id,sender,accepted,opens,david_seal,lynn_seal
         FROM paired_capsules WHERE declined IS NULL AND reveal IS NULL
+        AND NOT ${mine} AND NOT ${theirs}
         AND (opens>? OR (david_seal IS NOT NULL AND lynn_seal IS NOT NULL))
         AND (sender<>? OR accepted IS NOT NULL) ORDER BY created DESC,id`).bind(now,who).all();
       return ok({alerts:results});
@@ -36,8 +49,8 @@ export async function paired(req,db,url,who,now,page,ok,fail){
     // No letter in list/status/ordinary detail. Only an explicit, authenticated
     // edit request can retrieve the caller's own copy before joint opening.
     if(url.searchParams.get('edit')==='1'){
-      const row=await db.prepare(`SELECT id,${who}_rev AS rev,${who}_letter AS draft,${windowEnd} AS edit_until
-        FROM paired_capsules WHERE id=? AND ${windowEnd} IS NOT NULL`).bind(now,now,id,now,now).first();
+      const row=await db.prepare(`SELECT id,${who}_rev AS rev,${who}_letter AS draft,${windowEnd} AS edit_until,${mine} AS rewrite_once
+        FROM paired_capsules WHERE id=? AND ${eligible}`).bind(now,now,id,now,now).first();
       return row?ok({row}):conflict();
     }
     const row=await db.prepare(`SELECT ${meta},${who}_rev AS rev,
@@ -78,7 +91,7 @@ export async function paired(req,db,url,who,now,page,ok,fail){
       if(d.author!==who)return conflict();
       const at=Date.now();
       return run(`UPDATE paired_capsules SET ${who}_letter=?,${who}_rev=${who}_rev+1,${who}_seal=?
-        WHERE id=? AND ${who}_rev=? AND ${windowEnd} IS NOT NULL`,
+        WHERE id=? AND ${who}_rev=? AND ${eligible}`,
         JSON.stringify({body,mood,photo}),at,id,d.rev,at,at);
     }
     return run(`UPDATE paired_capsules SET ${who}_letter=?,${who}_rev=${who}_rev+1,${who}_seal=?
@@ -89,7 +102,8 @@ export async function paired(req,db,url,who,now,page,ok,fail){
     // A short readiness lease prevents yesterday's click from unlocking today's letter.
     return run(`UPDATE paired_capsules SET ${who}_ready=?,
       reveal=CASE WHEN ${other}_ready>? THEN ? END
-      WHERE id=? AND opens<=? AND david_seal IS NOT NULL AND lynn_seal IS NOT NULL AND reveal IS NULL`,
+      WHERE id=? AND opens<=? AND david_seal IS NOT NULL AND lynn_seal IS NOT NULL AND reveal IS NULL
+        AND NOT ${mine} AND NOT ${theirs}`,
       now+60000,now,now+4000,id,now);
   }
   if(d.action==='reply'&&text(d.body)&&d.body.trim())

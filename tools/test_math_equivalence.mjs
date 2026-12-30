@@ -225,3 +225,41 @@ cases('A reciprocal logarithm needs the right sign, modulus, variable and domain
   ['bc-implicit',['-x/y'],['-1/(y/x)']],
   ['bc-flat',['x'],['1/(1/x)']]
 ]);
+
+cases('The upper unit semicircle has one real branch, including inside a reciprocal',[
+  ['asin',[
+    '1/√((1-x)(1+x))','1/sqrt((x+1)*(1-x))','((1-x)(x+1))^(-.5)',
+    '1/(√(1-x)√(1+x))','1/sqrt(x+1)/sqrt(1-x)',
+    '√(1-x²)/(1-x²)','√(1/(1-x²))','\\sqrt{\\frac{1}{(1-x)(1+x)}}',
+    '1/cos(asin x)','1/sin(arccos(x))'],[
+    '1/√((1-x)(1-x))','1/√((1+x)(x-1))','1/√(1-x)*√(1+x)',
+    '1/√(1-x)+√(1+x)','√(1-x²)/(x²-1)','1/(cos(asin x)+1)',
+    '1/√((1-x)(1+x))*x/x','1/√(1-x²+1)','1/cos(arccos x)','1/sin(asin x)']],
+  ['acos',['-1/√((1+x)(1-x))','-√(1-x²)/(1-x²)','-1/(√(1+x)√(1-x))','-1/cos(asin(-x))'],
+    ['1/√((1-x)(1+x))','-√(1-x)/(1+x)','1/(√(1-x)√(1+x))','-1/cos(x)']],
+  ['atan',['1/(1+x²)'],['1/√((1-x)(1+x))','1/((1-x)(1+x))','√(1/(1-x²))']]
+]);
+cases('Integration by parts: equivalent radicals still require x, the plus sign and +C',[
+  ['i-arcsin',[
+    'x arcsin(x)+√((1-x)(1+x))+C','x asin x+√(1+x)√(1-x)+c',
+    'C+sin⁻¹(x)x+√((x+1)(1-x))','x arcsin x+cos(arcsin(x))+C','sin(acos x)+x asin(x)+C',
+    'C+√(1-x)√(1+x)+πx/2-x arccos(x)'],[
+    'x arcsin(x)−√((1−x)(1+x))+C','x arcsin(x)+√((1−x)(1+x))','arcsin(x)+√((1−x)(1+x))+C',
+    'x arcsin x+cos(acos x)+C','x arcsin x+sin(asin x)+C','x arcsin x−sin(acos x)+C',
+    'x arcsin(x)+√(1-x)√(1+x)+C+x/x','x arcsin x+√((1-x)(1-y))+C']],
+  ['iasin',['arcsin x+C'],['x asin x+sqrt((1-x)(1+x))+C']]
+]);
+cases('Trig primitives can use a quotient with the same domain, not extra poles',[
+  ['icsec',['1/cos x+C','C+1/cos(-x)'],['1/cos x','1/sin x+C','cos⁻¹x+C','(tan x/sin x)+C']],
+  ['iccot',['-1/sin x+C','C+1/sin(-x)'],['1/sin x+C','-1/cos x+C','-1/sin x']],
+  ['icsc',['-cos x/sin x+C','C+cos(x)/sin(-x)'],['cos x/sin x+C','-1/tan x+C','-cos x/sin x']],
+  ['bc-isec',['sin x/cos x+C','C+sin(x)/cos(x)'],['cos x/sin x+C','1/cot x+C','sin x/cos x','sin x/cos x+x/x+C']]
+]);
+cases('Rationalised slopes: either or both occurrences may be factored on −1 < x < 1',[
+  ['asin',['√((1+x)(1-x))/(1−x²)','√(1−x²)/((1+x)(1-x))','√(1−x)√(1+x)/(1−x²)',
+    '√(1-x²)/(1-x)/(1+x)','√(1-x²)/(1−x)/(x+1)','√(1+x)√(1-x)/((1−x)(1+x))'],
+   ['√(1−x²)/(1-x)*(1+x)','√((1-x)(1+x))/(1+x²)','√(1-x)√(1+x)/(1-x)',
+    '√(1−x²)/(1-x)/(x-1)','√(1-x²)/(x²−1)','√(1-x²)/((1-x)(1+x))*x/x']],
+  ['acos',['-√((1+x)*(1-x))/(1-x²)','√(1-x²)/(x²−1)','-√(1-x)√(1+x)/(1−x²)'],
+   ['√((1+x)(1-x))/(1−x²)','-√(1-x²)/(1+x²)','-√(1-x²)/(1−x)(1+x)']]
+]);
