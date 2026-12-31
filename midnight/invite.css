@@ -6,6 +6,7 @@
   --paper:#fff8e9;
   --song:"Songti SC","Noto Serif CJK SC","Source Han Serif SC","STSong","SimSun",serif;
   --roman:Georgia,"Times New Roman",serif;
+  --sky-type:"Avenir Next","Segoe UI Variable Display","Segoe UI","Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;
   --top:max(env(safe-area-inset-top,0px),18px);
   --bottom:max(env(safe-area-inset-bottom,0px),16px);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
@@ -28,7 +29,12 @@ svg {fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke
 #lake picture,#lake picture img,#sky,#lake::after {position:absolute;width:100%;left:0;bottom:0;pointer-events:none}
 #lake picture {height:clamp(89%,56.28vw,115%);-webkit-mask-image:linear-gradient(transparent,#000 17%);mask-image:linear-gradient(transparent,#000 17%)}
 #lake picture img {height:100%;object-fit:fill}
-#sky {height:100%;mix-blend-mode:screen}
+#sky {height:100%;mix-blend-mode:screen;transition:opacity .65s ease}
+body[data-view=watch]:has(#blossom[data-lit]) #sky {opacity:.21}
+body[data-beat=show]:has(#blossom[data-lit]) #sky {opacity:.93}
+@media(prefers-reduced-motion:reduce) {
+  #sky {transition:none}
+}
 @media (max-width:550px) and (orientation:portrait) {
   [data-view=cover] #sky {mask-image:radial-gradient(ellipse 49% 15% at 50% 24%,#0002 42%,#000);-webkit-mask-image:radial-gradient(ellipse 49% 15% at 50% 24%,#0002 42%,#000)}
   .invitation::before {background:radial-gradient(ellipse 52% 25% at 50% 27%,#090e3d94,transparent)}
@@ -81,12 +87,12 @@ h1 {
 #tap:focus-visible {outline-offset:-6px;outline-color:#d5b99388}
 #tap:active {opacity:1}
 .timing {z-index:1;position:absolute;text-align:center;top:calc(var(--top) + 8px);left:0;right:0;text-shadow:0 2px 9px #0a0939;pointer-events:none}
-#caption {letter-spacing:.22em;font-size:13px;color:var(--gold)}
-#clock {font:400 clamp(30px,4.6vmin,50px)/1.2 "Times New Roman",var(--roman);font-variant-numeric:tabular-nums lining-nums;letter-spacing:.08em;margin-top:6px}
-#afterword {margin-top:9px;font-family:var(--song);font-weight:600;font-size:clamp(15px,2vmin,21px);letter-spacing:.11em}
+#caption {letter-spacing:.18em;font:500 12px/1.4 var(--sky-type);color:#d5d6f8}
+#clock {font:300 clamp(31px,4.8vmin,52px)/1.16 var(--sky-type);font-variant-numeric:tabular-nums lining-nums;letter-spacing:.022em;margin-top:6px;color:#f8f8ff;text-shadow:0 0 22px #9aafff52,0 2px 10px #040423}
+#afterword {margin-top:10px;font:400 clamp(15px,2vmin,21px)/1.5 var(--sky-type);letter-spacing:.1em;color:#ecdefe}
 [data-beat=last] .timing {top:39%;transform:translateY(-50%)}
-[data-beat=last] #clock {font:italic clamp(90px,26vmin,204px)/1.08 var(--roman);letter-spacing:0;text-shadow:0 0 36px #ffac7185}
-:is([data-beat=show],[data-beat=after]) #clock {font-family:var(--song);letter-spacing:.09em;font-size:clamp(25px,4.5vmin,48px);font-weight:bold}
+[data-beat=last] #clock {font:200 clamp(90px,25vmin,204px)/1.08 var(--sky-type);letter-spacing:-.04em;text-shadow:0 0 35px #9eaaff82,0 0 90px #bc97f754}
+:is([data-beat=show],[data-beat=after]) #clock {letter-spacing:.065em;font-size:clamp(24px,4.2vmin,48px);font-weight:400}
 .cue {display:flex;align-items:center;flex-direction:column;gap:8px}
 #hint {font-size:14px;line-height:1.6;letter-spacing:.07em;color:#fff7e0;text-shadow:0 1px 8px #000,0 1px 4px #0b0d36}
 .action {pointer-events:auto;padding:10px 19px;min-height:46px;letter-spacing:.05em;font-size:15px;background:#1a193fc9;border-color:#fae6ff73}
@@ -293,16 +299,16 @@ header .shore-light[data-state=lit] {color:#fff3cd;border-color:#ffd78b4a;backgr
 .letterhead .shore-light {color:#714366;font-size:13px;margin-left:auto}
 .letterhead .shore-light[data-state=lit]::before {background:#be6d30;box-shadow:0 0 0 3px #efa83d39}
 .lake-actions {display:flex;align-items:center;justify-content:center;gap:9px}
-#write {background:linear-gradient(130deg,#493155eb,#29204ee6);color:#ffedee;border-color:#ffced978}
-#write svg,.wish-star svg {color:#ffc6d9;width:21px;height:21px}
-#write:hover,#write:focus-visible {border-color:#ffd5dd;background:#633861de}
+#write {background:linear-gradient(130deg,#343967e8,#242342e6);color:#f7f7ff;border-color:#bfcaff88}
+#write svg,.wish-star svg {color:#dadcff;width:21px;height:21px}
+#write:hover,#write:focus-visible {border-color:#e9e6ff;background:#3d3d6ae8}
 #wish {--vh:100dvh;--vy:0px;position:fixed;inset:auto 0 max(10px,calc(100dvh - var(--vy) - var(--vh) + env(safe-area-inset-bottom,0px) + 14px));margin:0 auto;
  width:min(410px,calc(100% - 24px));max-height:calc(var(--vh) - 20px);border:1px solid #ffdda444;border-radius:24px;color:#fff4e5;
- background:radial-gradient(ellipse at 8% 0%,#50345f,#2a2347 60%,#201b3a);box-shadow:0 16px 64px #10072199}
+ background:radial-gradient(ellipse at 9% 0%,#363b65,#1d2141 60%,#1d1b38);box-shadow:0 16px 64px #10072199}
 #wish::backdrop {background:#08082126;backdrop-filter:none;-webkit-backdrop-filter:none}
 #compose {padding:18px 21px}
 #wish .exit {color:#eee2f7;right:8px;top:8px}
-.wish-star {display:flex;gap:10px;align-items:center;padding-right:30px;font:700 19px/1.5 var(--song);letter-spacing:.04em}
+.wish-star {display:flex;gap:10px;align-items:center;padding-right:30px;font:500 19px/1.5 var(--sky-type);letter-spacing:.055em}
 #who {margin:6px 0 14px;color:#e1d7f0;font-size:14px;line-height:1.55;text-wrap:pretty}
 .ink {display:flex;align-items:center;gap:5px;background:#17142cb5;border:1px solid #edddff40;padding:0 12px;border-radius:12px}
 .ink:focus-within {border-color:#f9db96;box-shadow:0 0 0 3px #f8da9f17}
@@ -312,6 +318,7 @@ header .shore-light[data-state=lit] {color:#fff3cd;border-color:#ffd78b4a;backgr
 #words[aria-invalid=true] + #length {color:#ffb3bd}
 .send-line {display:flex;align-items:center;gap:12px;margin-top:13px}
 #receipt {font:13px/1.45 system-ui,sans-serif;flex:1;text-align:left;color:#ecdef6}
+#light,#verse[data-prompt=true] #verse-go {color:#22203f;background:linear-gradient(112deg,#d8edff,#e4ddff 57%,#ffe0d3)}
 #light {min-height:45px;padding:10px 20px;font-size:15px;white-space:nowrap}
 #light:disabled {opacity:.58;cursor:default}
 @media(max-width:990px) {
@@ -349,26 +356,26 @@ body[data-verse] .cue #hint,body[data-verse] .lake-actions {display:none}
 #verse {
   pointer-events:auto;position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
   gap:2px 15px;width:max-content;max-width:calc(100vw - 24px);padding:5px 7px 5px 15px;
-  background:linear-gradient(110deg,#1a1c3cf5,#332341ee);border:1px solid #f6dbaa66;
+  background:linear-gradient(115deg,#171937f2,#242344ed);border:1px solid #d8deff55;
   border-radius:27px;box-shadow:inset 0 1px 0 #fff1,0 9px 20px #09062044;
   font:500 14px/1.5 system-ui,sans-serif;text-shadow:none;white-space:normal;
 }
 .verse-head,.verse-tools,#verse-choice {display:flex;align-items:center;gap:9px}
 .verse-head {min-width:0}
-.verse-head svg {width:20px;height:20px;flex:none;color:#ffc9db}
+.verse-head svg {width:20px;height:20px;flex:none;color:#ffd3c6}
 #verse-index {font:500 13px/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--gold);white-space:nowrap}
 .verse-tools {flex:none;gap:6px}
 #verse button {min-height:44px;border-radius:28px;padding:0 12px;font-weight:600;white-space:nowrap}
 #verse-end {color:#e0d6ee}
 #verse-go {background:#ffffff15;color:#fff1db}
-#verse[data-prompt=true] {padding:9px 13px 7px;gap:5px 18px;background:linear-gradient(115deg,#24203ff7,#422848f7)}
-#verse[data-prompt=true] #verse-go {padding-inline:21px;color:#432646;background:linear-gradient(110deg,#fff2d4,#ffd5a0)}
+#verse[data-prompt=true] {padding:9px 13px 7px;gap:5px 18px;background:linear-gradient(115deg,#222544f7,#29253ff7)}
+#verse[data-prompt=true] #verse-go {padding-inline:21px}
 #verse-choice {min-height:44px;gap:5px;padding-right:7px;cursor:pointer;font-size:13px;color:#f0e8fd}
 #verse-all {flex:none;width:17px;height:17px;accent-color:#ffdcac;margin:0;cursor:pointer}
 #verse button:disabled {opacity:.65;cursor:default}
 #verse-fallback {position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);width:max-content;
-  max-width:88vw;white-space:pre-wrap;font:600 clamp(24px,5vw,46px)/1.5 var(--song);
-  text-align:center;text-shadow:0 0 12px #ffad94,0 0 18px #130d3e;overflow-wrap:anywhere}
+  max-width:88vw;white-space:pre-wrap;font:400 clamp(24px,5vw,46px)/1.5 var(--sky-type);
+  text-align:center;text-shadow:0 0 12px #b1beff85,0 0 18px #130d3e;overflow-wrap:anywhere}
 body[data-verse] #toast {bottom:calc(var(--bottom) + 116px)}
 #wish .ink {display:block;padding:9px 12px 7px}
 #wish #words {display:block;width:100%;min-height:44px;height:clamp(78px,14dvh,144px);
