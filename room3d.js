@@ -279,8 +279,12 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
   davidRoom.name='David';
   davidRoom.position.x=davidRoomX;
   scene.add(room,davidRoom);
-  const plaster = plasterTexture();
   const textureLoader = new THREE.TextureLoader();
+  // Use the real transfer, not a second preload: the backdrop loader owns
+  // progress, retry and cancellation. Its queued start ignores an active load.
+  const valley = makeValleyTiles(textureLoader,theme,windowQuality);
+  valley.retry();
+  const plaster = plasterTexture();
   const floorDiffuse = textureLoader.load('assets/textures/wood_floor/wood_floor_diff_1k.jpg',undefined,undefined,() => {
     wood.map=woodTexture();wood.needsUpdate=true;
   });
@@ -313,7 +317,6 @@ function buildRoom(scene, skyLight, windowQuality, theme) {
   trimFrame(room, -.65, 3.2, 3.9, 4.05, -4.48, trim);
   trimFrame(room, 4.35, 3.2, 3.45, 4.05, -4.48, trim);
 
-  const valley = makeValleyTiles(textureLoader,theme,windowQuality);
   const harborFlashes = skyLight===exterior.fireworks ? [new THREE.Vector4(),new THREE.Vector4(),new THREE.Vector4()] : null;
   const duskPhase = {value:skyLight.phase || 0};
   const valleyMask = valleyTerrain(canvasTexture);
@@ -1707,6 +1710,16 @@ export function mountRoom3D(stage, options = {}) {
   const lynnNook=furnishBed(room,lynnBed,0xba9bb7);
   const davidNook=furnishBed(davidRoom,davidBed,0x637f79);
   davidObstacles.push(davidBed,davidNook.obstacle);
+  // Queue the local avatar before furniture. Peer models still wait for presence.
+  let player = null;
+  placeModel(characterAsset(options.role),{
+    name:'room-character',targetHeight:1.68,preciseBounds:true,
+    canAttach:()=>!destroyed && stage.isConnected
+  }).then(model=>{
+    if (!model || destroyed) return;
+    player = bindRoomPlayer(model);
+    // The render loop places the body at the camera on its first frame.
+  },()=>{});
   placeModel('assets/models/sofa_02/sofa_02_1k.gltf',{
     name:'real-sofa',targetWidth:3.24,heightScale:.64,position:[-4.68,.008,-.21],
     rotationY:Math.PI/2,tint:0x43635c,dye:true,roughness:.85
@@ -1754,15 +1767,6 @@ export function mountRoom3D(stage, options = {}) {
       }, () => {});
     placeModel('assets/models/antique_ceramic_vase_01/antique_ceramic_vase_01_1k.gltf',{name:'real-vase',targetHeight:.38,position:[-4.25,.53,2.45],rotationY:.35});
   }
-  let player = null;
-  placeModel(characterAsset(options.role),{
-    name:'room-character',targetHeight:1.68,preciseBounds:true,
-    canAttach:()=>!destroyed && stage.isConnected
-  }).then(model=>{
-    if (!model || destroyed) return;
-    player = bindRoomPlayer(model);
-    // The render loop places the body at the camera on its first frame.
-  },()=>{});
   Promise.allSettled(modelLoads).then(results => {
     furniture.clear();
     if (destroyed || !stage.isConnected) return;

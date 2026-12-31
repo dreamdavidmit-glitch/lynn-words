@@ -1,6 +1,7 @@
 import {snapshot,statistics,stamp,cursor,emptyProgress} from './progress.js';
 import {publish} from './share.js?v=math64';
 const storage='lynn:david:math:v1';
+export const defaults='1 + x ² − ( ) π C 2 sin cos tan sec csc cot ln arc e ′'.split(' ');
 const device=()=>({client:crypto.randomUUID(),after:0,revision:0,queue:[]});
 const active=s=>!!s.round||Object.keys(s.items).length>0;
 const issue=e=>e.status===401?'请重新登录 Care。':e.status===409?'本机和云端各有答题记录。合并前会在本机保留一份副本，续练位置以云端为准。':
@@ -50,6 +51,9 @@ export function notebook(auth,request,defaults,onChange){
     }
   }
   function enqueue(event){
+    // Summary delivery can fail even after the private progress queue drained.
+    // This bit stays local; it is not part of a progress snapshot or event.
+    if(event.type==='grade'&&!state.autoOff)state.summaryPending=true;
     if(state.link)state.link.queue.push({...event,op:crypto.randomUUID(),at:event.at??Date.now()});
     save();
     if(state.link||event.type==='grade')sync();
@@ -170,6 +174,10 @@ export function notebook(auth,request,defaults,onChange){
         view.conflict=false;view.problem='';save();
         await share(reply.note,action);
         if(!auth())return;
+        if(!pending){
+          if(view.shareProblem&&!state.autoOff&&!view.merge)state.summaryPending=true;
+          else if(state.summaryPending)state.summaryPending=false;
+        }
         action='auto';
         save();
       }while(pending&&auth());
@@ -197,4 +205,25 @@ export function notebook(auth,request,defaults,onChange){
     read();onChange(true);
   }
   return {state,view,auth,enable,changed,sync,toggle,save,otherTab};
+}
+
+// A pending upload and a simultaneous click must use the same outbox.
+// Starting the transfer alone does not load the editor, paper or grader.
+let current;
+export function prepareMath(checked,request){
+  if(!checked())return;
+  if(!current?.auth()){
+    const next=notebook(checked,request,defaults,refresh=>next.render?.(refresh));
+    current=next;
+  }
+  if(!current.view.busy)current.sync();
+  return current;
+}
+if(typeof window!=='undefined'){
+  window.addEventListener('storage',e=>{if(e.key===storage)current?.otherTab();});
+  window.addEventListener('online',()=>{
+    if(!current?.auth()||current.view.busy)return;
+    const s=current.state;
+    if(current.render||s.link?.queue.length||s.stopPending||(s.summaryPending&&!s.autoOff))current.sync();
+  });
 }

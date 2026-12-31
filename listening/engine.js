@@ -84,10 +84,28 @@
     studyMark=studyVisible()&&now<lastStudyInput+75000?now:null;
     return changed;
   }
+  // Count every interval immediately. Batch writes for elapsed time alone;
+  // continuous input gets a checkpoint too. Never queue a stale state snapshot.
+  const STUDY_IDLE_MS = 300, STUDY_MAX_MS = 2000;
+  let studyTimer = null, studyDeadline = 0;
+  function cancelStudySave() {
+    clearTimeout(studyTimer);
+    studyTimer = null;
+  }
+  function checkpointStudy() {
+    persist(() => studyTimer !== null);
+  }
+  function scheduleStudySave() {
+    const now = performance.now();
+    if (studyTimer === null) studyDeadline = now + STUDY_MAX_MS;
+    else clearTimeout(studyTimer);
+    if (now >= studyDeadline) checkpointStudy();
+    else studyTimer = setTimeout(checkpointStudy, Math.min(STUDY_IDLE_MS, studyDeadline - now));
+  }
   for(const type of ['pointerdown','keydown','wheel']){
     document.addEventListener(type,()=>{
       const now=Date.now();
-      if(tickStudy(now))persist();
+      if (tickStudy(now)) scheduleStudySave();
       lastStudyInput=now;
       if(studyVisible())studyMark=now;
     },{passive:true});
@@ -95,11 +113,13 @@
   state.settings.track='listening';
   state.settings.onlineAudio=false;
   const track = () => 'listening';
-  function persist() {
+  function persist(clockPending) {
+    cancelStudySave();
     memo = null;
     if (loadError) return;
     try {
-      localStorage.setItem(KEY, JSON.stringify(state));
+      const snapshot = JSON.stringify(state);
+      localStorage.setItem(KEY, snapshot);
       const info=planInfo(), answers=TRACK.listening.words;
       window.ListeningClient.save(state,{
         cumulative:{done:answers.filter(w=>C.learned(state,w.id)).length,total:answers.length},
@@ -107,7 +127,7 @@
           const units=dayTasks(info,i+1);
           return [C.addDays(info.start,i),{done:units.filter(x=>x.done).length,total:units.length}];
         })):null
-      }); saveError = '';
+      }, snapshot, clockPending); saveError = '';
       if (cloudReady && Cloud?.info().configured) Cloud.queue({version: C.VERSION, state});
     }
     catch (e) { saveError = '当前浏览器无法保存进度（空间已满或处于隐私模式），请在「设置」导出备份。'; }
@@ -1365,7 +1385,7 @@
     const s = state.session; if (!s) return;
     const w = getWord(s.ids[s.index]), ok = C.normSpelling(input.value) === C.normSpelling(w.word);
     ui.draft = input.value;
-    if (ok !== s.copied) { s.copied = ok; input.closest('.spell-field')?.classList.toggle('ok', ok); const next = document.getElementById('learn-next'); if (next) next.disabled = !ok; }
+    if (ok !== s.copied) { s.copied = ok; input.closest('.spell-field')?.classList.toggle('ok', ok); const next = document.getElementById('learn-next'); if (next) next.disabled = !ok; persist(); }
   }
 
   // Preserve the typing caret on pointer replay, without changing keyboard navigation.
@@ -1572,7 +1592,12 @@
     if (/^[1-4]$/.test(e.key) && optionsOpen) app.querySelectorAll('[data-action="answer"]')[Number(e.key) - 1]?.click();
   });
   document.addEventListener('visibilitychange', () => {
-    if(document.hidden){if(tickStudy())persist();studyMark=null;lastStudyInput=0;void Cloud?.flush({keepalive:true});if(bilingual)stopAudio();}
+    if (!document.hidden) return;
+    if (tickStudy() || studyTimer !== null) persist();
+    studyMark = null; lastStudyInput = 0;
+    if (!closingModule) void window.ListeningClient.flush();
+    void Cloud?.flush({keepalive:true});
+    if (bilingual) stopAudio();
   });
   function prepareClose(){
     if(closingModule)return;
@@ -1580,12 +1605,15 @@
     tickStudy();studyMark=null;lastStudyInput=0;recordVisible();persist();stopAudio();
   }
   window.ListeningClient.prepareClose=prepareClose;
+  window.addEventListener('pageshow', e => {
+    if (e.persisted) { closingModule = false; void window.ListeningClient.flush(); }
+  });
   window.addEventListener('pagehide', () => { prepareClose(); void Cloud?.flush({keepalive:true}); });
-  setInterval(()=>{if(studyVisible()&&tickStudy())persist();},15000);
+  setInterval(()=>{if(studyVisible()&&tickStudy())checkpointStudy();},15000);
   setInterval(() => { if (!document.hidden && ['home', 'review'].includes(ui.page) && !['search', 'nb-search'].includes(document.activeElement?.id) && !document.querySelector('.modal-backdrop')) render(); }, 30000);
   window.addEventListener('storage', e => {
     if (e.key !== KEY || !e.newValue) return;
-    try { state = C.validate(JSON.parse(e.newValue), catalog); stopAudio(); applyTheme(); render(); notify('已同步同一浏览器另一个窗口的进度。'); } catch (err) { /* keep current state */ }
+    try { state = C.validate(JSON.parse(e.newValue), catalog); cancelStudySave(); stopAudio(); applyTheme(); render(); notify('已同步同一浏览器另一个窗口的进度。'); } catch (err) { /* keep current state */ }
   });
   Cloud?.onStatus(() => { if (ui.page === 'settings' && !document.activeElement?.classList?.contains('cloud-input')) render(); });
   applyTheme();

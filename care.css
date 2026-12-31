@@ -278,6 +278,9 @@ footer p, footer small { font-size: 9px; }
   .care-header, .care-content { width: min(100% - 28px, 1180px); }
   .care-header { height: 86px; }
   .cloud-note, .text-button { display: none; }
+  #care-app .loading-card [role="alert"] ~ .text-button[data-action="logout"] {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
+  }
   .brand strong { font-size: 16px; }
   .brand small { font-size: 7px; }
   .brand-mark { width: 40px; height: 40px; }

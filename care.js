@@ -112,6 +112,7 @@
       busy = false;
       return renderLogin();
     }
+    preparePanels();
     const request = ++overviewRequest;
     const current = () => request === overviewRequest && session === token();
     busy = true; error = '';
@@ -175,10 +176,47 @@
     }
     const button=event.target.closest('.view-picker [data-view]');
     if(!button)return;
-    button.closest('.care-page').dataset.view=button.dataset.view;
+    const page=button.closest('.care-page');
+    page.dataset.view=button.dataset.view;
+    showSection(page);
     for(const other of button.parentElement.children)other.setAttribute('aria-pressed',String(other===button));
     window.scrollTo(0,0);
   });
+
+  // The header and messages stay live. A slow management download must
+  // never open a different section, or attach to the next login.
+  let sectionId = 0, toolsReady = false;
+  async function showSection(page) {
+    const id = ++sectionId, view = page.dataset.view;
+    const old = page.querySelector('[data-tools-status]');
+    if (view !== 'manage') {
+      old?.remove();
+      if (view === 'mood' || view === 'letters') {
+        window.dispatchEvent(new CustomEvent('lynn-care-' + view, {detail:{overview}}));
+      }
+      return;
+    }
+    if (!toolsReady) {
+      const session = token();
+      const note = old || document.createElement('section');
+      note.className = 'paper-panel';
+      note.dataset.toolsStatus = '';
+      note.setAttribute('role','status');
+      note.textContent = '正在打开管理工具…';
+      if (!old) page.querySelector('.care-content').prepend(note);
+      const ok = await window.LynnAssets.load('care-tools');
+      if (id !== sectionId || !page.isConnected || !session || token() !== session) return;
+      if (!ok) {
+        const retry = document.createElement('button');
+        retry.type = 'button'; retry.className = 'secondary'; retry.textContent = '重试';
+        retry.onclick = () => showSection(page);
+        note.replaceChildren('有些工具没能打开，检查网络后再试。 ', retry);
+        return;
+      }
+      toolsReady = true; note.remove();
+    }
+    window.dispatchEvent(new CustomEvent('lynn-care-manage', {detail:{overview}}));
+  }
 
   // WebKit can scroll the caret into view while the bottom of the note is still under the dock.
   function revealEntryField() {
@@ -229,13 +267,29 @@
       app.querySelector('.care-portals').after(form);
       const reports=document.createElement('button');
       reports.type='button';reports.className='secondary review-reports';reports.textContent='词卡纠错 · 查看反馈';reports.setAttribute('aria-label',reports.textContent);
-      reports.onclick=()=>{const session=token();window.WordReport.manage(async(q,body)=>{
-        if(!session||session!==token())throw Error();
-        const res=await fetch(ENDPOINT+'/word-reports'+q,{method:body?'POST':'GET',cache:'no-store',
-          headers:{Authorization:'Bearer '+session,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
-        if(!res.ok||session!==token())throw Error();
-        return res.json();
-      });};
+      reports.onclick=async()=>{
+        if(reports.disabled)return;
+        const session=token();
+        reports.disabled=true;
+        reports.setAttribute('aria-busy','true');
+        const ok=await window.LynnAssets.load('care-feedback');
+        reports.disabled=false;
+        reports.removeAttribute('aria-busy');
+        if(!reports.isConnected||!session||session!==token()||!reports.closest('[data-view="overview"]'))return;
+        const status=reports.querySelector('small')||reports;
+        if(!ok||!window.WordReport){
+          status.textContent='反馈未打开，点此重试';
+          return;
+        }
+        if(status!==reports)status.textContent='查看发音反馈';
+        window.WordReport.manage(async(q,body)=>{
+          if(!session||session!==token())throw Error();
+          const res=await fetch(ENDPOINT+'/word-reports'+q,{method:body?'POST':'GET',cache:'no-store',
+            headers:{Authorization:'Bearer '+session,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+          if(!res.ok||session!==token())throw Error();
+          return res.json();
+        });
+      };
       form.after(reports);
       const count=form.elements.count,scope=form.elements.scope,info=form.querySelector('small'),submit=form.querySelector('[type=submit]');
       const restore=form.querySelector('[data-restore]');
@@ -319,35 +373,26 @@
 
   // Compare the actual rendered content, not just revision: time and presence change too.
   const renderedPage = new WeakMap();
-  // The overview fetch can start before the other deferred panels are ready.
-  // Don't miss their first render event, or mount on top of unfinished styles.
-  const panels = [...document.querySelectorAll('link[data-panel]')];
-  let panelsReady = false;
-  function mountPanels() {
-    if (panelsReady) return;
-    panelsReady = true;
-    if (token()) renderDashboard();
+  // Start panels alongside the session/overview, never on an idle lock.
+  // A late response must not replace a newer login or a logged-out screen.
+  let panelsReady = false, preparing;
+  function preparePanels() {
+    if (preparing || panelsReady) return;
+    preparing = window.LynnAssets.enter().then(ok => {
+      preparing = null;
+      panelsReady = ok;
+      if (token()) renderDashboard();
+    });
   }
-  function activatePanels() {
-    // WebKit can request a sheet again as its media starts matching.
-    // Wait for those styles, not decorative images. Load covers a failed sheet.
-    const check = () => {
-      if (panels.every(link => link.sheet)) mountPanels();
-    };
-    for (const link of panels) {
-      link.media = 'all';
-      link.addEventListener('load', check, {once:true});
-    }
-    if (document.readyState === 'complete') mountPanels();
-    else {
-      window.addEventListener('load', mountPanels, {once:true});
-      requestAnimationFrame(check);
-    }
-  }
-  if (document.readyState === 'complete') activatePanels();
-  else document.addEventListener('DOMContentLoaded', activatePanels, {once:true});
   function renderDashboard() {
-    if (!panelsReady) return;
+    if (!panelsReady) {
+      if (!token()) return;
+      if (preparing && app.querySelector('#login-form')) return;
+      app.innerHTML = preparing
+        ? '<section class="loading-card"><p role="status">正在打开面板…</p></section>'
+        : '<section class="loading-card"><p role="alert">面板没有加载完整，请检查网络后重试。</p><button class="secondary" data-action="refresh">重新加载面板</button> <button class="text-button" data-action="logout">退出</button></section>';
+      return;
+    }
     if (!overview) {
       const leavingLogin = !!app.querySelector('.login-wrap');
       app.innerHTML = `<section class="loading-card"><span class="pulse">●</span><p>${error ? escape(error) : '小紫怪正在翻找学习脚印…'}</p>${error ? '<button class="secondary" data-action="refresh">再试一次</button>' : ''}</section>`;
@@ -446,6 +491,8 @@
     mountWordGoal(track?.total||todayTarget,track?.done??todayData.newWords);
     mountAIDrafts();
     window.dispatchEvent(new CustomEvent('lynn-care-rendered', {detail:{overview}}));
+    if (page.dataset.view === 'manage' && toolsReady) showSection(page);
+    else if (page.dataset.view === 'letters') showSection(page);
   }
 
   function mountAIDrafts() {
@@ -542,6 +589,7 @@
     form.setAttribute('aria-busy','true');
     button.firstChild.nodeValue = '正在验证…';
     try {
+      preparePanels();
       await login(field.value);
       if (!panelsReady) button.firstChild.nodeValue = '正在打开面板…';
       field.value = '';
@@ -571,7 +619,10 @@
   app.addEventListener('click', event => {
     const action = event.target.closest('[data-action]')?.dataset.action;
     if (action === 'refresh' && !busy) load();
-    else if (action === 'logout') { for (const name of ['owner','schedule','surprise']) LynnLetters.clear(name); leaveCare(); }
+    else if (action === 'logout') {
+      try { for (const name of ['owner','schedule','surprise']) window.LynnLetters?.clear(name); }
+      finally { leaveCare(); }
+    }
   });
 
   document.addEventListener('visibilitychange', () => {
@@ -579,5 +630,11 @@
   });
   setInterval(() => { if (!document.hidden && token() && !busy) load({silent:true}); }, 45_000);
 
+  if (!window.LynnAssets) {
+    const wait = app.querySelector('.entry-wait');
+    wait.classList.add('failed');
+    wait.querySelector('[role=status]').textContent='入口没有加载完整，请检查网络后重试。';
+    return;
+  }
   token() ? load() : renderLogin();
 })();

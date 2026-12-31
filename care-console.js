@@ -122,7 +122,7 @@
     } catch (reason) { showSettings(reason.message || '暂时无法读取网站列表。'); }
   }
 
-  window.addEventListener('lynn-care-rendered', () => {
+  window.addEventListener('lynn-care-manage', () => {
     if (!statuses.length && !loading) loadStatuses();
     else if (!document.querySelector('.care-content .sites-panel')) injectPanel();
   });

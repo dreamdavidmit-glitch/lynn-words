@@ -76,17 +76,28 @@ async function load() {
   finally { fetching = false; inject(); }
 }
 
-window.addEventListener('lynn-care-rendered', event => {
+let activeLogin = '';
+window.addEventListener('lynn-care-letters', event => {
+  const session = token();
+  if (!session) return;
+  if (activeLogin !== session) {
+    activeLogin = session;
+    ++generation;
+    scheduled = []; surprises = []; loaded = false; error = '';
+  }
   overview = event.detail?.overview || null;
   inject();
+  if (!loaded || scheduled.some(note => !note.deliveredAt && Date.parse(note.scheduledFor) <= Date.now())) load();
+});
+
+window.addEventListener('lynn-care-manage', () => {
   const main = document.querySelector('.care-content');
   if (main && !main.querySelector('.wish-admin')) {
     const panel = document.createElement('section');
     panel.className = 'paper-panel wish-admin';
-    main.querySelector('.care-companion-panel')?.after(panel);
+    main.querySelector('.dashboard-grid').before(panel);
     refreshFurniture = window.LynnCareFurniture?.mount(panel,api);
   } else if (!main?.querySelector('.wish-admin :focus')) refreshFurniture?.();
-  if (!loaded || scheduled.some(note => !note.deliveredAt && Date.parse(note.scheduledFor) <= Date.now())) load();
 });
 
 async function update(action) {

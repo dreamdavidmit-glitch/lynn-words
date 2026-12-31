@@ -268,6 +268,11 @@
     if (isPreview || reopenRoom) mount3DRoom(room);
   }
 
+  // Returning to Today only hides the card; it does not disconnect the stage.
+  // Reuse a pending engine, but only start its fallback or scene for an open room.
+  const localPreview = root.location?.pathname?.endsWith('/room-preview.html');
+  const roomOpen = () => localPreview || !!document.querySelector('#app .main[data-view="room"] .room-3d-stage');
+
   function loadRoom3DEngine() {
     if (root.LynnRoom3D) return Promise.resolve(root.LynnRoom3D);
     if (room3DLoader) return room3DLoader;
@@ -281,7 +286,7 @@
     // One compressed request on the critical path; modules remain a fallback.
     const bundled = () => localAssets.then(() => new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'room3d.bundle.js?v=midnight83';
+      script.src = 'room3d.bundle.js?v=flow86';
       script.async = true;
       script.dataset.room3dEngine = 'true';
       script.onload = () => root.LynnRoom3D ? resolve(root.LynnRoom3D) : reject(new Error('3D engine did not initialize'));
@@ -289,8 +294,8 @@
       document.head.appendChild(script);
     }));
     room3DLoader = bundled().catch(error=>{
-      if(!/^https?:$/.test(root.location?.protocol))throw error;
-      return import('./room3d.js?v=flow70').then(engine => (root.LynnRoom3D = engine));
+      if(!/^https?:$/.test(root.location?.protocol) || !roomOpen())throw error;
+      return import('./room3d.js?v=flow86').then(engine => (root.LynnRoom3D = engine));
     });
     room3DLoader = room3DLoader.catch(error => { room3DLoader = null; throw error; });
     return room3DLoader;
@@ -298,27 +303,29 @@
 
   async function mount3DRoom(room) {
     const stage = room?.querySelector('.room-3d-stage');
-    if (!stage?.isConnected || stage.classList.contains('is-loading') || room3D) return;
+    const active = () => stage?.isConnected && roomOpen();
+    if (!active() || stage.classList.contains('is-loading') || room3D) return;
     roomObserver?.unobserve(room);
-    room.querySelector('.room-load-idle').hidden = true;
+    const idle = room.querySelector('.room-load-idle');
+    idle.hidden = true;
     const failure = room.querySelector('.room-load-error');
     failure.hidden = true;
     stage.classList.add('is-loading');
     try {
       room3DModule ||= await loadRoom3DEngine();
-      if (!stage.isConnected) return;
+      if (!active()) return;
       if (!room3DModule.supportsRoom3D()) throw new Error('当前浏览器无法打开 3D 房间。');
       const photos=cloud.photos || [], davidPhotos=cloud.davidPhotos || [];
-      const localPreview=root.location?.pathname?.endsWith('/room-preview.html');
       const exchange=localPreview ? room3DModule.createPreviewRoomExchange('lynn') : (connected() ? root.LynnSync?.roomLive : null);
       room3D = room3DModule.mountRoom3D(stage, {together:!localPreview&&connected()?root.Duo?.request:null,owned:roomFurniture, photos, davidPhotos, photoCatalog:[...photos,...davidPhotos], loadPhotoURL:wall.loadFrame, theme:room.dataset.roomTheme, onPhoto:show3DPhoto, exchange, liveSpeech:!localPreview, kitchenEnabled:!localPreview&&connected(), kitchenMail:!localPreview&&connected()?root.LynnSync?.kitchenMail:null, outboxKey:'lynn:glass-outbox:'+(localPreview?'preview:':'')+'lynn'});
-      stage.classList.remove('is-loading');
     } catch (reason) {
-      if (!stage.isConnected) return;
+      if (!active()) return;
       console.warn('[Lynn room] 3D load failed:', reason);
-      stage.classList.remove('is-loading');
       failure.querySelector('p').textContent = '3D 房间暂时没打开。可以重试，或用支持 3D 的浏览器打开。';
       failure.hidden = false;
+    } finally {
+      stage.classList.remove('is-loading');
+      if (!room3D && failure.hidden) idle.hidden = false;
     }
   }
 

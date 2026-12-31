@@ -10,43 +10,52 @@
 <title>Lynn 学习概况 · 关心面板</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236f4f9e'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='34'%3E%F0%9F%92%9C%3C/text%3E%3C/svg%3E">
 <link rel="preload" as="image" href="assets/nest-mark.svg">
-<link media="not all" data-panel rel="stylesheet" href="together.css?v=letter81">
-<link rel="stylesheet" href="care.css?v=oneMoon1">
-<link media="not all" data-panel rel="stylesheet" href="listening/module.css?v=flow-1">
-<link media="not all" data-panel rel="stylesheet" href="daily.css?v=math80">
-<link rel="stylesheet" href="nest.css?v=20261213-week1">
-<link media="not all" data-panel rel="stylesheet" href="universe/entry.css?v=sky15">
-<link rel="stylesheet" href="studio.css?v=studio8">
-<link rel="stylesheet" href="folio.css?v=reply77">
+<link data-panel="workspace" rel="stylesheet" data-href="together.css?v=letter81">
+<link rel="stylesheet" href="care.css?v=flow86">
+<link data-panel="workspace" rel="stylesheet" data-href="listening/module.css?v=flow-1">
+<link data-panel="workspace" rel="stylesheet" data-href="daily.css?v=flow86">
+<link data-panel="workspace" rel="stylesheet" data-href="nest.css?v=20261213-week1">
+<link data-panel="workspace" rel="stylesheet" data-href="universe/entry.css?v=sky15">
+<link data-panel="workspace" rel="stylesheet" data-href="studio.css?v=studio8">
+<link rel="stylesheet" href="gate-paper.css?v=13974d8d83f8">
+<link data-panel="workspace" rel="stylesheet" data-href="folio.css?v=reply77">
 <link rel="stylesheet" href="valley.css?v=flow70">
-<link rel="stylesheet" href="care-desk.css?v=polish67">
-<link media="not all" data-panel rel="stylesheet" href="mail-history.css?v=mail66">
-<link media="not all" data-panel rel="stylesheet" href="paper-post.css?v=post76">
-<link rel="stylesheet" href="orbit.css?v=voyage1">
-<link rel="stylesheet" href="yearlight.css?v=lake84">
-<!-- The lock is actionable before the rest of the deferred scripts finish. -->
+<link data-panel="workspace" rel="stylesheet" data-href="care-desk.css?v=polish67">
+<link data-panel="workspace" rel="stylesheet" data-href="mail-history.css?v=mail66">
+<link data-panel="workspace" rel="stylesheet" data-href="paper-post.css?v=post76">
+<link data-panel="workspace" rel="stylesheet" data-href="orbit.css?v=voyage1">
+<link rel="stylesheet" href="gate-sky.css?v=9ae018e8ede7">
+<link data-panel="workspace" rel="stylesheet" data-href="yearlight.css?v=lake84">
+<!-- Keep the lock usable without downloading the rest of the workspace. -->
 <script fetchpriority="high" defer src="orbit.js?v=orbit1"></script>
+<script defer src="workspace.js?v=flow86"></script>
 <script fetchpriority="high" src="christmas.js?v=almanac1" defer></script>
-<script fetchpriority="high" src="festival.js?v=ink61" defer></script>
-<script fetchpriority="high" src="care.js?v=flow70" defer></script>
-<script defer src="together.js?v=gift78"></script>
-<script defer src="two-stars.js?v=letter82"></script>
-<script src="letter-drafts.js?v=paper1" defer></script>
-<script defer src="word-report.js?v=reply77"></script>
-<script src="care-console.js?v=flow70" defer></script>
-<script src="mail-faces.js?v=flow70" defer></script>
-<script src="mail-history.js?v=flow70" defer></script>
-<script src="care-chat.js?v=lamp1" defer></script>
-<script src="care-furniture.js?v=oneMoon1" defer></script>
-<script src="paper-post.js?v=post76" defer></script>
-<script src="care-companion.js?v=paper1" defer></script>
-<script src="room-photo-dates.js?v=1" defer></script>
-<script src="room-photo-upload.js?v=shared72" defer></script>
-<script src="care-room-photos.js?v=shared72" defer></script>
-<script src="daily.js?v=math80" defer></script>
-<script defer src="device-marks.js?v=journal63"></script>
+<script fetchpriority="high" src="festival.js?v=flow86" defer></script>
+<script fetchpriority="high" src="care.js?v=flow86" defer></script>
+<script defer src="yearlight.js?v=valley86"></script>
+<template id="workspace">
+<script src="together.js?v=gift78"></script>
+<script data-requires="together.js" src="two-stars.js?v=letter82"></script>
+<script src="letter-drafts.js?v=paper1"></script>
+<script src="mail-faces.js?v=flow70"></script>
+<script src="mail-history.js?v=flow70"></script>
+<script data-requires="mail-history.js mail-faces.js letter-drafts.js" src="care-chat.js?v=flow86"></script>
+<script src="paper-post.js?v=post76"></script>
+<script src="care-companion.js?v=flow86"></script>
+<script data-requires="together.js" src="daily.js?v=flow86"></script>
+<script src="device-marks.js?v=journal63"></script>
 <script type="module" src="universe/entry.js?v=flow70"></script>
-<script defer src="yearlight.js?v=lake84"></script>
+</template>
+<template id="care-tools">
+<script src="care-console.js?v=flow86"></script>
+<script src="care-furniture.js?v=oneMoon1"></script>
+<script src="room-photo-dates.js?v=1"></script>
+<script src="room-photo-upload.js?v=shared72"></script>
+<script src="care-room-photos.js?v=flow86"></script>
+</template>
+<template id="care-feedback">
+<script src="word-report.js?v=reply77"></script>
+</template>
 </head>
 <body>
   <div class="ambient one"></div><div class="ambient two"></div>

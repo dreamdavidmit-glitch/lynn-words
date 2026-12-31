@@ -6,7 +6,8 @@ import {cards,daily,specials} from './daily-formulas.js';
 import {formula,answerFormula,templates} from './notation.js?v=math80';
 import {matches,rightSide,readableFormula} from './check.js?v=math80';
 import {attempt,stamp} from './progress.js';
-import {notebook} from './transfer.js';
+import {defaults,prepareMath} from './transfer.js?v=flow86';
+export {prepareMath}; // Also support a cached Care entry importing this module directly.
 const day=()=>stamp(Date.now());
 const order=[7,1,2,3,4,5,6,0];
 const catalog=order.map(unit=>({
@@ -14,7 +15,6 @@ const catalog=order.map(unit=>({
   list:cards.filter(c=>c.unit===unit)
 }));
 const source=c=>c===byParts?'独立加练':(c.voice?'老师公式表':'原笔记')+'第 '+c.page+' 页';
-const defaults='1 + x ² − ( ) π C 2 sin cos tan sec csc cot ln arc e ′'.split(' ');
 const oldLayout='1 + x ² − ( ) / ^ √ sin cos tan sec csc cot ln π 2 ′';
 const dialog=document.createElement('dialog');
 dialog.className='formula';
@@ -70,13 +70,27 @@ function showStatus(refresh=false){
     if(fromSync&&focused.isConnected&&!focused.hidden&&!focused.disabled)focused.focus();
   }
 }
-// Unsubmitted work is held only while the private dialog is open.
-// Keep the untracked integral apart from the scheduled question.
+// Never place editor input in the notebook or its cross-device queue.
+// The extra integral remains in memory only.
 const sheets=new Map();
-let homeTimer,onHome;
+let homeTimer,onHome,draftKey;
+function forgetDraft(){
+  try{if(draftKey)sessionStorage.removeItem(draftKey);}catch{}
+}
+function readDraft(key){
+  if(!draftKey||!book.auth())return;
+  try{
+    const saved=JSON.parse(sessionStorage.getItem(draftKey)),d=saved?.draft;
+    const valid=a=>Array.isArray(a)&&typeof a[0]==='string'&&a[0].length<=128&&
+      Number.isInteger(a[1])&&Number.isInteger(a[2])&&a[1]>=0&&a[2]>=a[1]&&a[2]<=a[0].length&&
+      ['none','forward','backward'].includes(a[3]);
+    if(saved?.key===key&&valid(d?.original)&&(!d.top||(valid(d.top)&&valid(d.bottom))))return d;
+    if(saved)forgetDraft();
+  }catch{forgetDraft();}
+}
 function sheet(card,r){
   const slot=r?'round':'extra';
-  const key=JSON.stringify([card.id,r?.phase,r?.index,r?.ids,stat(card).tries]);
+  const key=JSON.stringify([card.id,r?.phase,r?.index,r?.ids,r?.rest,stat(card).tries,stat(card).last]);
   if(sheets.get(slot)?.key!==key)sheets.set(slot,{key});
   return sheets.get(slot);
 }
@@ -207,7 +221,7 @@ function round(ids,learn=true){
 }
 function start(list,learn=true){
   if(state.round&&!confirm('开始新一轮？已作答的进度会保留。'))return;
-  sheets.delete('round');
+  forgetDraft();sheets.delete('round');
   state.round=round(list.map(c=>c.id),learn);
   book.changed('move');run();
 }
@@ -399,7 +413,15 @@ function dictate(root,entry,card,r){
   const p=problem(card),task=el('div',null,'fm-task'),prompt=bilingual(p,null,notes);
   const preview=el('div',null,'fm-preview'),writing=el('div',null,'fm-writing');
   const editor=templates(input,button,preview,value=>rightSide(card,value)??value);
-  onHome=()=>{notes.draft=editor.capture();};
+  function remember(){
+    if(onHome!==remember||!book.auth())return;
+    notes.draft=editor.capture();
+    if(!r||!draftKey)return;
+    if(!input.value&&!notes.draft.top){forgetDraft();return;}
+    try{sessionStorage.setItem(draftKey,JSON.stringify({key:notes.key,draft:notes.draft}));}
+    catch{forgetDraft();}
+  }
+  onHome=remember;
   input.placeholder=p.face?'写下答案':'输入中文或英文';
   prompt.querySelector('h3').id='fm-instruction';
   input.setAttribute('aria-describedby','fm-instruction fm-feedback');
@@ -418,7 +440,9 @@ function dictate(root,entry,card,r){
   root.append(actions);
   if(p.face){root.append(editor.bar);keyboard(root,editor);}
   if(r)root.append(status);
+  if(r&&!notes.draft)notes.draft=readDraft(notes.key);
   if(notes.draft)editor.resume(notes.draft);
+  if(r)input.addEventListener('input',remember);
   function warn(message){
     feedback.textContent=message;
     feedback.scrollIntoView({block:'nearest'});
@@ -478,6 +502,7 @@ function dictate(root,entry,card,r){
       warn('还差积分常数。补上 + C 再核对，这次不计错。');return;
     }
     graded=true;onHome=null;
+    if(r)forgetDraft();
     sheets.delete(r?'round':'extra');
     line.remove();editor.bar.remove();
     root.querySelectorAll('.fm-pad,details').forEach(n=>n.remove());
@@ -549,29 +574,22 @@ function finish(r){
   }
   root.append(status);
 }
-export function prepareMath(checked,request){
-  if(!checked()||dialog.open)return;
-  if(!book?.auth()){
-    book=notebook(checked,request,defaults,showStatus);
-    state=book.state;
-  }
-  if(!book.view.busy)book.sync();
-}
-window.addEventListener('storage',e=>{
-  if(e.key==='lynn:david:math:v1')book?.otherTab();
-});
-function reconnect(){
-  if(book?.auth()&&!book.view.busy)book.sync();
-}
-window.addEventListener('online',reconnect);
+window.addEventListener('pagehide',()=>onHome?.());
 document.addEventListener('visibilitychange',()=>{
-  if(dialog.open&&!document.hidden)reconnect();
+  if(!dialog.open)return;
+  if(document.hidden)onHome?.();
+  else if(book.auth()&&!book.view.busy)book.sync();
 });
-export function openMath(checked,request){
+export function openMath(checked,request,slot){
   if(!checked()||dialog.open)return;
-  prepareMath(checked,request);
+  book=prepareMath(checked,request);
+  state=book.state;book.render=showStatus;draftKey=slot;
   document.body.append(dialog);home();dialog.showModal();
   editorSize?.observe(dialog);
   const timer=setInterval(()=>{if(!checked())dialog.close();},500);
-  dialog.onclose=()=>{editorSize?.disconnect();sheets.clear();onHome=null;clearInterval(homeTimer);clearInterval(timer);dialog.remove();dialog.replaceChildren();};
+  dialog.onclose=()=>{
+    if(checked())onHome?.();
+    editorSize?.disconnect();sheets.clear();onHome=null;book.render=null;
+    clearInterval(homeTimer);clearInterval(timer);dialog.remove();dialog.replaceChildren();
+  };
 }

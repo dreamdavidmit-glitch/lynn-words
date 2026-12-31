@@ -288,36 +288,69 @@
       return '心情星未同步，原星星可能仍可见。'+(error.message||'请在日历重试。');
     }finally{client?.close();}
   }
+  // Layout selects the tab after mounting the controls. A discarded form must
+  // not be retained while its unread select is waiting for the first visit.
+  const waitingStars=new WeakMap();
+  const onTab=(el,view='mood')=>!document.hidden&&el?.isConnected&&el.closest('.main,.care-page')?.dataset.view===view;
+  function wakeStars(root){
+    root?.querySelectorAll('[data-mood-star]').forEach(el=>waitingStars.get(el)?.());
+  }
+  // state() may fetch multiple pages. Only watch an active read, never a
+  // write or an in-flight lookup whose version is needed by a save.
+  const pausedStar=Symbol();
+  async function readStar(el,view,client,read,needed){
+    let paused=false;
+    const pause=()=>{
+      if(!onTab(el,view)&&!needed?.()){paused=true;client.close();}
+    };
+    const observer=new MutationObserver(pause);
+    observer.observe(el.closest('.main,.care-page'),{attributes:true,attributeFilter:['data-view']});
+    observer.observe(document.getElementById(care?'care-app':'app'),{childList:true});
+    document.addEventListener('visibilitychange',pause);
+    try{return await read();}
+    catch(error){if(paused)return pausedStar;throw error;}
+    finally{observer.disconnect();document.removeEventListener('visibilitychange',pause);}
+  }
   function starField(form,date,anchor){
     const box=node('label');box.className='mood-orbit';
     box.innerHTML='<span>✧ 把这天的心情变成星星</span><select data-mood-star aria-label="心情星可见范围"><option value="off">不生成星星</option><option value="private">生成 · 仅自己可见</option><option value="shared">生成 · 双方共享</option></select><span class="orbit-info">只影响小小宇宙，心情日历的分享范围不变。</span>';
     anchor.before(box);
     const select=box.querySelector('select'),hint=box.lastChild;
-    let pending,run=0,original,initial='off';
+    let pending,run=0,savingRun,original,initial='off';
     function explain(){
       hint.textContent=select.value==='off'?(original?'保存后移除这颗自动生成的星，保留日历记录。':'不影响心情日历原有的分享范围。'):
         '保存后在「看看回忆」搜“心情”。再改这天的记录，星星也会更新。';
     }
     select.onchange=explain;
+    const view=form.matches('.mood-form')?'together':'mood';
+    const visible=()=>onTab(select,view);
     function load(day){
       const current=++run;let client;
+      const defer=()=>waitingStars.set(select,()=>{if(visible())load(day);});
       original=undefined;select.disabled=true;select.value=initial='off';hint.textContent='正在查看星星…';
+      pending=undefined;
+      if(!visible()){defer();return;}
+      waitingStars.delete(select);
       pending=links().then(async api=>{
         client=api;
-        const found=await api.find(day);
         if(current!==run)return;
+        if(!visible()){defer();return;}
+        const found=await readStar(select,view,api,()=>api.find(day),()=>current===savingRun);
+        if(current!==run)return;
+        if(found===pausedStar){if(visible())load(day);else defer();return;}
         original=found||null;
         select.value=initial=found?.audience||'off';
         if(found)select.options[0].textContent='移除心情星';
         else select.options[0].textContent='不生成星星';
         explain();
       }).catch(()=>{if(current===run)hint.textContent='未读到星星，保存时将保留原设置。';})
-        .finally(()=>{client?.close();if(current===run)select.disabled=false;});
+        .finally(()=>{client?.close();if(current===run&&!waitingStars.has(select))select.disabled=false;});
     }
-    if(date)load(date);
+    if(date)queueMicrotask(()=>load(date)); // calendar editors are appended after construction
     return {load,changed:()=>select.value!==initial,
       async snapshot(){
         const value=select.value,waiting=select.disabled;
+        if(waiting)savingRun=run;
         await pending;
         return [waiting||(original===undefined&&value==='off')?'':value,original];
       }};
@@ -342,7 +375,16 @@
     section.innerHTML='<div class="daily-eyebrow">OUR LITTLE DAYS</div><h2>心情日历</h2><p>选一天，看看彼此的心情，也可以补记或修改自己的记录。</p><div class="mood-cal-head"><button type="button" data-move="-1" aria-label="上个月">‹</button><strong data-month aria-live="polite">心情日历</strong><button type="button" data-move="1" aria-label="下个月">›</button></div><div class="mood-cal-days" aria-hidden="true"></div><div class="mood-cal-grid" role="group" aria-label="选择日期"></div><div class="mood-cal-legend"><span><i class="david-dot"></i>David</span><span><i class="lynn-dot"></i>Lynn</span><button type="button" data-today>回到今天</button></div><p class="daily-status" data-calendar-status role="status"></p><button type="button" data-calendar-retry hidden>重试</button><div class="mood-cal-read" aria-live="polite"></div>';
     const find=s=>section.querySelector(s),grid=find('.mood-cal-grid'),display=find('.mood-cal-read'),feedback=find('[data-calendar-status]'),retry=find('[data-calendar-retry]');
     let today='',month='',selected='',index={david:[],lynn:[]},desired='current',monthGeneration=0,dayGeneration=0,mode=null,retryAction=null;
-    let loadedMonth='',shownDetail='';
+    let loadedMonth='',shownDetail='',detailTurn=0,resume,lastRead=-Infinity;
+    const targetMonth=()=>month===today.slice(0,7)||!month?'current':month;
+    // Pause between the month, day and star requests, not explicit saves.
+    function ensure(){
+      if(!onTab(section)||mode)return;
+      const next=resume;resume=null;
+      if(next){lastRead=performance.now();next();}
+      else if(!month)load(desired);
+      else if(performance.now()-lastRead>=(care?60_000:45_000))load(targetMonth(),{quiet:true});
+    }
     for(const btn of section.querySelectorAll('[data-move]'))btn.disabled=true;
     find('.mood-cal-days').append(...weekdayNames.map(d=>node('span',d)));
     function focusDay(){
@@ -432,6 +474,7 @@
     function error(message,again){feedback.textContent=message;retryAction=again;retry.hidden=false;}
     async function choose(date,{quiet=false}={}){
       if(quiet&&editing)return;
+      if(!onTab(section)){resume=()=>choose(date,{quiet});return;}
       editing='';const turn=++dayGeneration;selected=date;paint();
       if(!quiet)display.replaceChildren(node('p','正在打开 '+date+'…'));
       try{
@@ -439,6 +482,7 @@
         // A background read can finish after the user started typing.
         if(turn!==dayGeneration||!section.isConnected||(quiet&&editing))return;
         const signature=JSON.stringify([date,result.entries]);
+        detailTurn=turn;
         if(quiet&&signature===shownDetail)return;
         shownDetail=signature;
         const entries=['david','lynn'].map(role=>{
@@ -457,10 +501,16 @@
         display.replaceChildren(node('h3',date.replaceAll('-',' / ')),...entries);
         // Look up only links visible to this account. A failed lookup must not hide the diary.
         if(Object.values(result.entries).some(Boolean)){
-          links().then(async client=>{
+          // A quiet reread of identical entries keeps these nodes. An old lookup
+          // may still finish for them, never for a replacement day or session.
+          const current=()=>entries[0].isConnected&&selected===date&&shownDetail===signature;
+          const listStars=(read=detailTurn)=>links().then(async client=>{
             try{
-              const stars=await client.visible(date);
-              if(turn!==dayGeneration||!section.isConnected||selected!==date)return;
+              if(!current())return;
+              if(!onTab(section)){resume=listStars;return;}
+              const stars=await readStar(section,'mood',client,()=>client.visible(date));
+              if(!current())return;
+              if(stars===pausedStar){if(onTab(section))listStars();else resume=listStars;return;}
               for(const star of stars){
                 const article=display.querySelector('.mood-cal-entry.'+star.author);
                 if(!article||!result.entries[star.author])continue;
@@ -470,7 +520,14 @@
                 article.append(go);
               }
             }finally{client.close();}
-          }).catch(()=>{});
+          }).catch(()=>{
+            if(!current())return;
+            // A visible reread may have finished while this lookup was failing.
+            // Spend that refresh once; otherwise wait for the next visible read.
+            if(read!==detailTurn&&!editing&&onTab(section))listStars();
+            else shownDetail='';
+          });
+          if(onTab(section))listStars();else resume=listStars;
         }
         if(!quiet){retry.hidden=true;feedback.textContent='';}
       }catch(_){
@@ -480,7 +537,9 @@
     }
     async function load(target='current',{quiet=false,jump=false}={}){
       if(quiet&&editing)return;
-      const turn=++monthGeneration;desired=target;mode=true;
+      const turn=++monthGeneration;desired=target;mode=true;resume=null;
+      if(!onTab(section)){mode=null;++dayGeneration;resume=()=>load(target,{quiet,jump});return;}
+      lastRead=performance.now();
       if(!quiet){++dayGeneration;retry.hidden=true;feedback.textContent='正在翻日历…';}
       try{
         const next=await api(davidPath+'?month='+encodeURIComponent(target));
@@ -504,9 +563,16 @@
       if(document.activeElement===retry)focusDay();
       retryAction?.();
     };
-    return {section,ensure(){if(!mode&&!month)load(desired);},refresh(force=false){
-      if(force||(!mode&&month&&!document.hidden&&section.isConnected))load(month===today.slice(0,7)||!month?'current':month,{quiet:!force});
-    },suspend(){++monthGeneration;++dayGeneration;mode=null;}};
+    return {section,ensure,refresh(force=false){
+      if(force)load(targetMonth());
+      else if(onTab(section)&&!mode){
+        if(resume||!month)ensure();
+        else load(targetMonth(),{quiet:true});
+      }
+    },suspend(){
+      ++monthGeneration;++dayGeneration;mode=null;shownDetail='';
+      resume=month?()=>load(targetMonth(),{quiet:true}):null;
+    }};
   }
   // Reuse the original controls (and their handlers), including the report manager.
   const shortcuts={
@@ -548,6 +614,24 @@
       api(davidPath,{method:'POST'}).catch(()=>{}).finally(()=>{beatBusy=false;});
     }
     let wordsEntry,wordsEntryAuth=null,sharedInbox,sharedInboxAuth;
+    // A draft belongs to this Care login and tab. A newly opened tab can
+    // inherit a copy of sessionStorage; only a reload should resume it.
+    const mathDraft='lynn:david:math:draft:v1';
+    const forgetDraft=()=>{try{sessionStorage.removeItem(mathDraft);}catch{}};
+    let mathSession=token();
+    if(!mathSession||performance.getEntriesByType('navigation')[0]?.type!=='reload')forgetDraft();
+    // Both logout and an expired overview replace the Care root's children.
+    new MutationObserver(()=>{
+      const current=token();
+      if(current!==mathSession){
+        forgetDraft();mathSession=current;
+        document.querySelector('dialog.formula[open]')?.close();
+      }
+    }).observe(document.getElementById('care-app'),{childList:true});
+    window.addEventListener('hashchange',()=>{
+      if(location.hash==='#math'&&wordsEntry?.isConnected&&wordsEntryAuth===token())
+        wordsEntry.querySelector('button.words-entry-action')?.click();
+    });
     function mountDavidCare(){
       const area=document.querySelector('.care-content'),auth=token();
       if(!area||!auth)return;
@@ -565,15 +649,28 @@
         link.append(...old.childNodes);old.replaceWith(actions);actions.append(link,math);
         const mathProgress=packet=>api('/care/math-progress',packet?
           {method:'PUT',...jsonBody(packet),cache:'no-store'}:{cache:'no-store'});
+        const checked=()=>token()===auth;
         math.type='button';
         math.onclick=async()=>{
           try{
-            const {openMath}=await import('./math/practice.js?v=math80');
-            openMath(()=>token()===auth,mathProgress);
-          }catch{math.textContent='重试背数学';}
+            const {openMath}=await import('./math/practice.js?v=flow86');
+            openMath(checked,mathProgress,mathDraft);
+          }catch{math.textContent='重试背数学';flushMath();}
         };
+        // A saved round or a linked device alone is not an outbox.
+        function flushMath(){
+          if(!checked())return;
+          let saved;
+          try{saved=JSON.parse(localStorage.getItem('lynn:david:math:v1'));}catch{return;}
+          const link=saved?.link;
+          const queued=link?.client&&Array.isArray(link.queue)&&link.queue.length>0;
+          if(!queued&&saved?.stopPending!==true&&!(saved?.summaryPending===true&&!saved.autoOff))return;
+          if(!navigator.onLine){window.addEventListener('online',flushMath,{once:true});return;}
+          import('./math/transfer.js?v=flow86').then(m=>m.prepareMath(checked,mathProgress))
+            .catch(()=>window.addEventListener('online',flushMath,{once:true}));
+        }
         if(location.hash==='#math')math.click();
-        else import('./math/practice.js?v=math80').then(m=>m.prepareMath(()=>token()===auth,mathProgress)).catch(()=>{});
+        else flushMath();
         api('/care/david/words-link').then(({url})=>{
           if(!url||token()!==auth||!wordsEntry.contains(link))return;
           const target=new URL(url);
@@ -610,7 +707,7 @@
       if(!sharedInbox||sharedInboxAuth!==auth){
         sharedInbox?.remove();sharedInbox=davidCareInbox();sharedInboxAuth=auth;
       }
-      if(!sharedInbox.isConnected){area.append(sharedInbox);void sharedInbox.refreshShared();}
+      if(!sharedInbox.isConnected)area.append(sharedInbox);
       if(!davidPanel||davidAuth!==auth){
         davidPanel?.remove();davidAuth=auth;davidDay='';davidSaved=null;lastTouch=-Infinity;
         const box=node('section');box.className='paper-panel daily-card daily-care';
@@ -680,7 +777,6 @@
         clear.onclick=()=>publish(true);retry.onclick=load;davidPanel=box;load();
       }
       if(!area.contains(davidPanel))area.prepend(davidPanel);
-      davidCalendar.ensure();
       touchCare();
     }
     window.addEventListener('lynn-use-mood-draft',({detail})=>{
@@ -688,10 +784,23 @@
         davidPanel.dispatchEvent(new CustomEvent('lynn-mood-prefill',{detail}));
     });
     window.addEventListener('lynn-care-rendered',mountDavidCare);
-    document.addEventListener('visibilitychange',()=>{touchCare();davidCalendar?.refresh();});
+    const showing=view=>!document.hidden && document.querySelector('.care-page')?.dataset.view===view;
+    const refreshShelf=event=>{
+      touchCare();
+      if(showing('mood')){
+        if(event)wakeStars(davidPanel);
+        davidCalendar?.refresh();
+      }
+      if(showing('letters'))void sharedInbox?.refreshShared();
+    };
+    window.addEventListener('lynn-care-mood',()=>{wakeStars(davidPanel);davidCalendar?.ensure();});
+    window.addEventListener('lynn-care-letters',()=>{
+      if(showing('letters'))void sharedInbox?.refreshShared();
+    });
+    document.addEventListener('visibilitychange',refreshShelf);
     window.addEventListener('pageshow',touchCare);
     window.addEventListener('online',()=>{lastTouch=-Infinity;touchCare();});
-    setInterval(()=>{touchCare();davidCalendar?.refresh();sharedInbox?.refreshShared();},60_000);
+    setInterval(refreshShelf,60_000);
     let panel, activeToken;
     function mountCare() {
       const area=document.querySelector('.care-content'), auth=token();
@@ -760,7 +869,7 @@
       }
       if (!area.contains(panel)) area.prepend(panel);
     }
-    window.addEventListener('lynn-care-rendered',mountCare);
+    window.addEventListener('lynn-care-manage',mountCare);
     function addShelf(){
       const host=document.querySelector('.care-content');
       if(!host||!window.Duo||host.querySelector('.duo-bar'))return;
@@ -777,7 +886,7 @@
     // The overview may already be present on a fast response before this deferred file runs.
     if(document.querySelector('.care-content .presence-card')){
       mountDavidCare();
-      mountCare();
+      if(showing('manage')&&window.LynnCarePhotos)mountCare();
     }
     return;
   }
@@ -894,7 +1003,7 @@
   }
   async function refreshDavid(){
     const card=davidLynn;
-    if(davidLoading||document.hidden||!card?.isConnected||!connected())return;
+    if(davidLoading||!onTab(card,'together')||!connected())return;
     davidLoading=true;lastDavidLoad=performance.now();
     void card.updateWords();
     try{
@@ -916,14 +1025,27 @@
       if(card!==davidLynn&&davidLynn?.isConnected)void refreshDavid();
     }
   }
+  // The home/report picker updates data-view without rendering the route again.
+  let watchedMain;
+  const moodView=new MutationObserver(()=>{
+    if(document.hidden||!connected())return;
+    wakeStars(watchedMain);
+    if(performance.now()-lastDavidLoad>=25_000)refreshDavid();
+    lynnCalendar?.ensure();
+  });
   function renderDavid(route){
     davidRoute=route;
+    const main=connected()&&(route==='home'||route==='report')?document.querySelector('#app .main'):null;
+    if(main!==watchedMain){
+      moodView.disconnect();watchedMain=main;
+      if(main)moodView.observe(main,{attributes:true,attributeFilter:['data-view']});
+    }
     if(!connected()){lynnCalendar?.suspend();lynnCalendar?.section.remove();lynnCalendar=null;}
     if(route==='report'&&connected()){
       const studyCalendar=document.querySelector('#app .activity-panel');
       if(studyCalendar){
         lynnCalendar||=makeMoodCalendar();
-        if(!lynnCalendar.section.isConnected){studyCalendar.after(lynnCalendar.section);lynnCalendar.refresh();}
+        if(!lynnCalendar.section.isConnected)studyCalendar.after(lynnCalendar.section);
         lynnCalendar.ensure();
         if(scrollToMood){scrollToMood=false;requestAnimationFrame(()=>lynnCalendar?.section.scrollIntoView({block:'start'}));}
       }
@@ -936,43 +1058,76 @@
     if(!davidLynn.isConnected)hero.after(davidLynn);
     if(performance.now()-lastDavidLoad>=25_000)refreshDavid();
   }
-  const refreshMoods=()=>{if(!document.hidden){refreshDavid();lynnCalendar?.refresh();}};
+  const refreshMoods=event=>{
+    if(document.hidden||!connected())return;
+    if(event)wakeStars(watchedMain);
+    refreshDavid();lynnCalendar?.refresh();
+  };
   document.addEventListener('visibilitychange',refreshMoods);
   window.addEventListener('online',refreshMoods);
   setInterval(refreshMoods,45_000);
-  let panel, notice, data, clockAt=performance.now(), run=0, saving=false, fetching=false, lastError='', artKey='', dueKey='';
-  let showArt;
+  let panel, notice, data, clockAt=performance.now(), saving=false, lastError='', artKey='', dueKey='';
+  let showArt, pollTimer, alarmTimer, activeRead, refreshAfterSave=false;
   const connected=()=>window.LynnSync?.connected?.();
   const remoteNow=()=>data ? data.clock.now+Math.max(0,performance.now()-clockAt) : Date.now();
+  function scheduleLoad(delay) {
+    clearTimeout(pollTimer);
+    if (!document.hidden && connected()) pollTimer=setTimeout(load,delay);
+  }
+  function placeNotice() {
+    // The app replaces .main on every question. Move the same disclosure back, without acknowledging it.
+    if (notice && !notice.isConnected) document.querySelector('#app .main .topline')?.after(notice);
+  }
+  function midnight() {
+    activeRead=null; // Yesterday's response cannot set the clock back.
+    hint();
+    load();
+  }
   function hint() {
+    clearTimeout(alarmTimer);
     if (!connected() || !data) {notice?.remove();notice=null;dueKey='';return;}
-    const current=shanghai(remoteNow()), day=current.slice(0,10), time=current.slice(11,16);
-    if (day!==data.clock.day) {notice?.remove();notice=null;dueKey='';load();return;}
+    if (document.hidden) return;
+    const now=remoteNow(), current=shanghai(now), day=current.slice(0,10), time=current.slice(11,16);
+    if (day!==data.clock.day) {notice?.remove();notice=null;dueKey='';return;}
+    // Already sorted by Beijing time. Wake locally at the next due minute, or refresh at midnight.
+    const next=data.reminders.find(item=>item.time>time && item.dismissedDay!==day);
+    const at=Date.parse(day+'T'+(next?.time || '00:00')+':00+08:00')+(next ? 0 : 86_400_000);
+    alarmTimer=setTimeout(next ? hint : midnight,Math.ceil(at-now)+1);
     const due=data.reminders.filter(item=>item.time<=time && item.dismissedDay!==day);
-    const key=JSON.stringify(due.map(x=>[x.id,x.label,x.time]));
-    if (key===dueKey) return;
+    const item=due[0], key=item ? JSON.stringify([day,item.id,item.label,item.time]) : '';
+    const count=due.length>1 ? due.length+' 条提醒' : '提醒';
+    if (key===dueKey) {
+      const badge=notice?.querySelector('small');
+      if (badge && badge.textContent!==count) badge.textContent=count;
+      return;
+    }
     dueKey=key;notice?.remove();notice=null;
-    if (!due.length) return;
-    const item=due[0], card=node('aside');
+    if (!item) return;
+    const card=node('aside'), details=node('details'), summary=node('summary');
     card.className='daily-reminder-toast';card.setAttribute('aria-label','每日提醒');
-    const line=node('p',item.time+' · '+item.label);line.setAttribute('role','status');
-    const button=node('button','知道啦');button.type='button';
-    button.onclick=async()=>{
-      button.disabled=true;
+    const line=node('span',item.time+' · '+item.label);line.setAttribute('role','status');
+    summary.append(node('small',count),line);
+    details.append(summary,node('p','按北京时间每天提醒。「知道啦」只确认今天这一条。'));
+    const failure=node('p');failure.setAttribute('role','alert');
+    const button=node('button','知道啦');button.type='button';button.disabled=saving;
+    // Share the daily write guard: invalidate older reads before POST, and block reads until it settles.
+    button.onclick=()=>perform(async()=>{
+      failure.textContent='';
       try {
         await api('/daily/reminders/'+item.id+'/dismiss'+dateQuery(day),{method:'POST'});
         if (data?.clock.day===day) {
           data.reminders=data.reminders.map(reminder=>reminder.id===item.id ? {...reminder,dismissedDay:day} : reminder);
-          renderData();
         }
-      } catch (error) {line.textContent=error.message || '稍后再试。';}
-      finally {button.disabled=false;}
-    };
-    card.append(node('small',due.length>1 ? '给自己的提醒 · '+due.length+' 条' : '给自己的提醒'),line,button);
-    document.body.append(card);notice=card;
+      } catch (error) {
+        failure.textContent=error.message || '没能确认，请重试。';
+        button.textContent='重试确认';
+      }
+    });
+    card.append(details,button,failure);notice=card;placeNotice();
   }
   function renderData() {
     hint();
+    if (notice) notice.querySelector('button').disabled=saving;
     if (!panel) return;
     const check=panel.querySelector('[data-check]');
     panel.querySelector('.daily-status').textContent=lastError;
@@ -1015,24 +1170,30 @@
     }
   }
   async function load() {
-    if (!connected() || fetching || saving) return;
-    fetching=true;const ticket=++run;
+    if (document.hidden || !connected()) return;
+    if (saving) {refreshAfterSave=true;return;}
+    scheduleLoad(45_000);
+    if (activeRead) return;
+    const ticket=activeRead=Symbol();
     try {
       const next=await api('/daily');
-      if (ticket!==run || !connected()) return;
+      if (ticket!==activeRead || !connected()) return;
       data=next;clockAt=performance.now();lastError='';renderData();
     } catch (error) {
-      if(ticket===run && connected()){
+      if(ticket===activeRead && connected()){
         lastError=error.message || '打卡和提醒暂时读不到。';renderData();
       }
-    } finally {fetching=false;}
+    } finally {if (activeRead===ticket) activeRead=null;}
   }
   async function perform(action) {
     if (saving || !connected() || !data) return;
-    saving=true;run++;lastError='';renderData();
+    saving=true;activeRead=null;lastError='';renderData();
     try {await action();}
     catch(error){lastError=error.message || '操作没完成，请重试。';}
-    finally {saving=false;renderData();}
+    finally {
+      saving=false;renderData();
+      if (refreshAfterSave) {refreshAfterSave=false;load();}
+    }
   }
   function resetForm(form) {
     form.reset();delete form.dataset.edit;
@@ -1074,6 +1235,7 @@
   }
   function render(route) {
     renderDavid(route);
+    placeNotice();
     if (route!=='home' || !connected()) {panel?.remove();return;}
     const target=document.querySelector('#app .hero');
     if (!target) return;
@@ -1086,10 +1248,13 @@
   window.LynnDaily={render};
   window.addEventListener('lynn-sync-status',()=>{
     renderDavid(davidRoute);
-    if (!connected()) {run++;data=null;lastError='';panel?.remove();hint();return;}
+    if (!connected()) {activeRead=null;clearTimeout(pollTimer);data=null;lastError='';panel?.remove();hint();return;}
     if (!data) load();
   });
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){hint();load();}});
-  setInterval(()=>{if(!document.hidden){hint();load();}},45_000);
-  setInterval(()=>{if(!document.hidden)hint();},10_000);
+  document.addEventListener('visibilitychange',()=>{
+    if (document.hidden) activeRead=null;
+    hint();
+    scheduleLoad(160);
+  });
+  window.addEventListener('online',()=>scheduleLoad(160));
 })();

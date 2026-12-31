@@ -88,12 +88,17 @@
   }
 
   async function load(markRead = false) {
+    // Reconnects and late send callbacks can run while polling is paused.
+    // Visibility changes already refresh the inbox when the page returns.
+    if (document.hidden) return;
     if (!connected() || busy) { ensureButton(); return; }
     if(loading){queuedRead ||= markRead;return;}
     clearTimeout(poll);loading=true;
     const id = ++generation;
     try {
-      const result = await window.LynnSync.messages(markRead,{since:mail.cursor});
+      const reading = markRead && opened && !document.querySelector('dialog[open]') &&
+        document.querySelector('.message-modal .message-thread')?.clientHeight > 0;
+      const result = await window.LynnSync.messages(reading,{since:mail.cursor});
       if (id !== generation || !connected()) return;
       mail.merge(result);hasLoaded=true;
       window.dispatchEvent(new CustomEvent('lynn-goal-cards',{detail:mail.recent()}));
@@ -171,5 +176,9 @@
   window.addEventListener('lynn-photo-notice-read',()=>load(opened));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) load(opened); else planPoll(); });
   window.addEventListener('online',()=>load(opened));
-  setTimeout(() => { ensureButton(); if (!resumeDraft()) load(opened); }, 1600);
+  // The sync event may already have loaded an empty inbox (no cursor yet).
+  setTimeout(() => {
+    ensureButton();
+    if (!resumeDraft() && !hasLoaded && !loading) load(opened);
+  }, 1600);
 })();

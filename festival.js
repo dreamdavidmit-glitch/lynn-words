@@ -129,6 +129,9 @@
     national: {scene: ['⭐', '山河', '✦', '云', '路'], stepMarks: ['⭐', '山河', '路'], heroMarks: ['⭐', '山河'], welcomeMark: '行'}
   };
   Object.entries(SCENES).forEach(([slug, scene]) => Object.assign(THEMES[slug], scene));
+  // Keep the original art in the theme catalog; serve the equivalent full-size
+  // WebP on the web. SVG-only festivals and the birthday stay unchanged.
+  const compactArt = new Set(['newyear','spring','lantern','qingming','dragonboat','qixi','midautumn','national','lidong','dongzhi']);
   const STYLE_VARS = ['--festival-step-1', '--festival-step-2', '--festival-step-3', '--festival-hero-before', '--festival-hero-after', '--festival-welcome-mark'];
 
   function parts(date = new Date()) {
@@ -232,6 +235,7 @@
     const slug = ({eve:'newyear', night:'newyear', feast:'spring', second:'spring', third:'spring'})[preview] || preview || matchedSlug(actual);
     if (!slug) return null;
     const value = parts(actual), content = {...THEMES[slug], ...turnOfYear(slug, actual, preview, value)};
+    if(compactArt.has(slug)) content.mascot = content.mascot.replace(/\.png$/,'.webp');
     const key = `${value.year}-${String(value.month).padStart(2, '0')}-${String(value.day).padStart(2, '0')}`;
     return {
       active: true, ...content, date: actual, key, preview: !!preview,

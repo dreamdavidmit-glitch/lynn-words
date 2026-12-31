@@ -14,6 +14,8 @@
   let model, getState, getSavedState, applyState, getPresence, notify, timer = 0, presenceTimer = 0, claimOpenTimer = 0, ready = false, busy = false, pendingRemote = null, adminMode = '', adminSnapshots = null, snapshotPreview = null;
   let queuedPush = false;
   let accessToken = '', accessRequired = false, accessResolve = null;
+  // A new login can receive the same token. Never let an earlier response finish it.
+  let loginEpoch = 0;
   let lastInteractionAt = Date.now();
   let status = {kind: 'disconnected', text: '仅保存在本机'};
 
@@ -28,10 +30,15 @@
     remove(key) { try { root.sessionStorage?.removeItem(key); } catch (_) {} }
   };
   const token = () => accessToken;
+  const currentLogin = epoch => epoch === loginEpoch && !!token();
   const adminToken = () => session.get(ADMIN_TOKEN_KEY);
   const setupToken = () => session.get(SETUP_TOKEN_KEY);
   const meta = () => { try { return JSON.parse(storage.get(META_KEY)) || {}; } catch (_) { return {}; } };
-  const setMeta = value => storage.set(META_KEY, JSON.stringify(value));
+  // Pin this page's baseline before app.js loads IndexedDB. A neighbouring tab
+  // advancing localStorage does not advance our in-memory learning record.
+  let pageBase = meta(), sharedBase = pageBase, restoreId = 0;
+  const unchanged = (base, now = meta()) => base.revision === now.revision && base.lastHash === now.lastHash;
+  function forgetMeta() { pageBase = {}; storage.remove(META_KEY); sharedBase = meta(); }
   const deviceId = () => {
     let value = storage.get(DEVICE_KEY);
     if (!value) { value = root.crypto?.randomUUID?.() || `device-${Date.now()}-${Math.random().toString(36).slice(2)}`; storage.set(DEVICE_KEY, value); }
@@ -99,13 +106,15 @@
 
   async function api(path, options = {}) {
     const {auth = true, tokenOverride = '', ...fetchOptions} = options;
-    const requestToken = token();
+    const requestToken = token(), epoch = loginEpoch;
     const headers = new Headers(fetchOptions.headers || {});
     if (tokenOverride) headers.set('Authorization', `Bearer ${tokenOverride}`);
     else if (auth && requestToken) headers.set('Authorization', `Bearer ${requestToken}`);
     const response = await fetch(ENDPOINT + path, {...fetchOptions, headers});
-    if (response.status === 401 && auth && !tokenOverride && requestToken === token()) {
+    if (response.status === 401 && auth && !tokenOverride && epoch === loginEpoch && requestToken === token()) {
       accessToken = ''; ready = false; pendingRemote = null; accessRequired = true; setStatus('disconnected', '请输入同步密码'); open();
+      const feedback = requestToken && root.document?.querySelector('[data-sync-login-error]');
+      if (feedback) feedback.textContent = '登录已过期，请重新验证。';
     }
     return response;
   }
@@ -248,19 +257,29 @@
     const response = await api('/state');
     if (response.status === 404) return null;
     if (!response.ok) throw new Error(await errorMessage(response));
-    const text = await decodePayload(await response.arrayBuffer(), response.headers.get('X-Payload-Encoding') || 'json');
+    const revision = Number(response.headers.get('X-Revision'));
+    if (!Number.isSafeInteger(revision) || revision < 1) throw new Error('暂时无法核实云端版本，请重试。');
+    const raw = await decodePayload(await response.arrayBuffer(), response.headers.get('X-Payload-Encoding') || 'json');
+    const state = model.importBackup(raw);
+    // A restored export may include indentation and an exportedAt timestamp.
+    // Only the validated learning state belongs in the dirty check.
+    const text = payloadFor(state);
     return {
-      revision: Number(response.headers.get('X-Revision')) || 0,
+      revision,
       updatedAt: response.headers.get('X-Updated-At') || '',
       deviceId: response.headers.get('X-Device-Id') || '',
-      text,
-      state: model.importBackup(text)
+      text, state, legacyText: raw === text ? null : raw
     };
   }
 
-  function saveRemoteMeta(remote, hash) {
+  function saveRemoteMeta(remote, hash, observed = sharedBase) {
     const value = {revision: remote.revision, lastHash: hash, lastSyncAt: Date.now(), updatedAt: remote.updatedAt || new Date().toISOString()};
-    setMeta(value); setStatus('synced', `已同步 ${friendlyTime(value.lastSyncAt)}`, `云端版本 ${value.revision}`);
+    pageBase = value;
+    storage.set(META_KEY, JSON.stringify(value));
+    // A blocked write does not invalidate the server acknowledgement. Keep
+    // watching the previous value, never use a foreign revision for PUT.
+    sharedBase = unchanged(value) ? value : observed;
+    setStatus('synced', `已同步 ${friendlyTime(value.lastSyncAt)}`, `云端版本 ${value.revision}`);
   }
 
   function activity(state) {
@@ -281,39 +300,62 @@
     return {decks: state?.decks?.length || 0, words, seen, attempts, remembered, studyDays: state?.studyDays?.length || 0};
   }
 
-  async function push(state, baseRevision, force = false) {
-    state = getSavedState();
-    if (!state) return false;
-    const requestToken = token();
-    if (!requestToken || pendingRemote || (!ready && !force)) return false;
+  function dropsProgress(local, cloud) {
+    const decks = new Map(local.decks.map(deck => [deck.id, deck]));
+    return cloud.studyDays.length > local.studyDays.length || cloud.decks.some(deck => {
+      const next = decks.get(deck.id);
+      if (!next || next.words.length < deck.words.length) return true;
+      return Object.keys(deck.progress).some(id => {
+        const was = deck.progress[id], now = next.progress[id];
+        return !now || (was.seen && !now.seen) || was.attempts > now.attempts || was.longTermSuccesses > now.longTermSuccesses;
+      });
+    });
+  }
+
+  function conflict(remote, title = '发现另一台设备的进度', observed = meta()) {
+    pendingRemote = {...remote, observed}; ready = true;
+    setStatus('conflict', title, '点这里选择保留哪一份'); open(); return false;
+  }
+
+  async function checkOtherPage(epoch) {
+    const observed = meta(), id = restoreId, remote = await readRemote();
+    if (!currentLogin(epoch) || id !== restoreId) return false;
+    if (!remote) throw new Error('暂时读不到另一台设备的进度，请重试。');
+    return conflict(remote, undefined, observed);
+  }
+
+  async function push(force = false, choice = null) {
+    const state = getSavedState(), epoch = loginEpoch;
+    if (!state || !token() || pendingRemote || !ready) return false;
+    // Only a conflict decision may use a different, explicitly reviewed revision.
+    const old = pageBase, observed = choice ? choice.observed : sharedBase;
+    const baseRevision = choice ? choice.revision : old.revision || 0;
     if (busy) { queuedPush = true; return false; }
     busy = true; queuedPush = false; clearTimeout(timer); timer = 0;
     setStatus('syncing', '正在同步…');
     try {
-      const text = payloadFor(state), hash = await digest(text), old = meta();
-      if (requestToken !== token()) return false;
+      const text = payloadFor(state), hash = await digest(text);
+      if (!currentLogin(epoch)) return false;
+      if (!unchanged(observed)) return await checkOtherPage(epoch);
       if (!force && old.lastHash === hash) { setStatus('synced', `已同步 ${friendlyTime(old.lastSyncAt)}`); return true; }
       const encoded = await encodePayload(text);
-      if (requestToken !== token()) return false;
+      if (!currentLogin(epoch) || pendingRemote || getSavedState() !== state) return false;
+      if (!unchanged(observed)) return await checkOtherPage(epoch);
       const response = await api('/state', {method: 'PUT', body: encoded.body, headers: {
         'Content-Type': 'application/octet-stream', 'X-Base-Revision': String(baseRevision),
         'X-Device-Id': deviceId(), 'X-Payload-Encoding': encoded.encoding
       }});
-      if (requestToken !== token()) return false;
-      if (response.status === 409) {
-        const remote = await readRemote();
-        if (requestToken !== token()) return false;
-        if (!remote) throw new Error('暂时读不到另一台设备的进度，请重试。');
-        pendingRemote = remote;
-        setStatus('conflict', '发现另一台设备的进度', '点这里选择保留哪一份'); open(); return false;
-      }
+      if (!currentLogin(epoch)) return false;
+      if (response.status === 409) return await checkOtherPage(epoch);
       if (!response.ok) throw new Error(await errorMessage(response));
       const result = await response.json();
-      if (requestToken !== token()) return false;
-      saveRemoteMeta(result, hash);
+      if (!currentLogin(epoch)) return false;
+      if (!unchanged(observed)) return await checkOtherPage(epoch);
+      if (!Number.isSafeInteger(result.revision) || result.revision !== baseRevision + 1) throw new Error('请重新核对云端版本。');
+      saveRemoteMeta(result, hash, observed);
       return true;
     } catch (error) {
-      if (requestToken === token()) {
+      if (currentLogin(epoch)) {
         setStatus(navigator.onLine ? 'error' : 'offline', navigator.onLine ? '同步失败，点此重试' : '离线中，等待同步', error.message);
       }
       return false;
@@ -326,63 +368,75 @@
     }
   }
 
-  async function reconcile(localState, firstConnection = false) {
+  async function reconcile(localState, firstConnection, epoch) {
+    const observed = meta(), saved = getSavedState(), old = pageBase;
     setStatus('syncing', '正在读取云端…');
     const remote = await readRemote();
-    const localText = payloadFor(localState), localHash = await digest(localText), old = meta();
-    if (!remote) { ready = true; await push(localState, 0, true); return localState; }
-    const remoteHash = await digest(remote.text);
-    if (firstConnection && activity(localState) > 0 && !old.revision) {
-      pendingRemote = remote; ready = true; setStatus('conflict', '请选择首次同步方式'); open(); return localState;
+    if (!currentLogin(epoch)) return;
+    const localText = payloadFor(localState), localHash = await digest(localText);
+    if (!currentLogin(epoch)) return;
+    if (!remote) {
+      if (old.revision || old.lastHash || !unchanged(sharedBase)) throw new Error('暂时读不到已有进度，请重试。');
+      ready = true; await push(true); return localState;
     }
-    if (remote.revision > (old.revision || 0)) {
-      if (old.lastHash && old.lastHash !== localHash) {
-        pendingRemote = remote; ready = true; setStatus('conflict', '两台设备都有新进度'); open(); return localState;
-      }
+    const remoteHash = localText === remote.text ? localHash : await digest(remote.text);
+    // Recognise a previous client's raw snapshot hash only for this exact
+    // revision. Changing even one answer still takes the conflict path.
+    const legacyMatch = remote.revision === old.revision && old.lastHash !== remoteHash &&
+      remote.legacyText && old.lastHash === await digest(remote.legacyText);
+    if (!currentLogin(epoch)) return;
+    if (!unchanged(observed)) { await checkOtherPage(epoch); return localState; }
+    const fresh = !localState.decks.length && localText === payloadFor(model.fresh());
+    const recover = fresh && localHash !== remoteHash;
+    const changed = localHash !== old.lastHash;
+    let reason;
+    if (!unchanged(sharedBase) || !saved || saved !== getSavedState() || remote.revision < old.revision ||
+        (old.revision != null && (!Number.isSafeInteger(old.revision) || old.revision < 1 || !old.lastHash)) ||
+        (remote.revision === old.revision && old.lastHash !== remoteHash && !legacyMatch)) {
+      reason = '请核对两份进度';
+    } else if ((legacyMatch || (localState.decks.length && remote.revision !== old.revision)) &&
+               localHash === remoteHash && payloadFor(saved) === localText) {
+      // A previous acknowledgement may not have reached localStorage.
+      saveRemoteMeta(remote, remoteHash); ready = true; return localState;
+    } else if (firstConnection && !old.revision && (activity(localState) > 0 || (!localState.decks.length && !fresh))) {
+      reason = '请选择首次同步方式';
+    } else if (!recover && changed && old.lastHash && remote.revision > old.revision) {
+      reason = '两台设备都有新进度';
+    } else if (!recover && changed && remote.revision === old.revision && dropsProgress(localState, remote.state)) {
+      reason = '请核对两份进度';
+    }
+    if (reason) { conflict(remote, reason); return localState; }
+    if (recover || remote.revision > (old.revision || 0)) {
       await applyState(remote.state);
+      if (!currentLogin(epoch)) return;
+      if (!unchanged(observed)) { await checkOtherPage(epoch); return getState(); }
       saveRemoteMeta(remote, remoteHash); ready = true; return getState();
     }
     ready = true;
-    if (localHash !== old.lastHash) schedule(localState, true);
+    if (changed) schedule(localState, true);
     else setStatus('synced', `已同步 ${friendlyTime(old.lastSyncAt)}`);
     return localState;
   }
 
-  // Start verifying right away, but publish the session only once subscribers
-  // can receive the first sync and the workspace styles have arrived.
-  const entryReady = root.document && new Promise(resolve => {
-    const panels = [...root.document.querySelectorAll('link[data-panel]')];
-    const activate = () => {
-      // Images are not prerequisites for studying. Load is only the fallback
-      // if a blocked sheet never reports a successful load.
-      const check = () => {
-        if (panels.every(link => link.sheet)) resolve();
-      };
-      for (const link of panels) {
-        link.media = 'all';
-        link.addEventListener('load', check, {once:true});
-      }
-      if (root.document.readyState === 'complete') resolve();
-      else {
-        root.addEventListener('load', () => resolve(), {once:true});
-        root.requestAnimationFrame(check);
-      }
-    };
-    if (root.document.readyState === 'complete') activate();
-    else root.document.addEventListener('DOMContentLoaded', activate, {once:true});
-  });
+  // Keep subscriber setup in parallel with verification, including autofill.
+  // Never expose a session before the initial sync listeners have registered.
   async function authenticate(password, claimToken = '', onPreparing) {
+    const entryReady = Promise.resolve().then(() => root.LynnAssets?.enter()).catch(() => false);
+    async function requireWorkspace() {
+      if (!(await entryReady)) throw Object.assign(new Error('学习区没有加载完整，请检查网络，重新加载后再登录。'), {reloadWorkspace:true});
+    }
     const claiming = !!claimToken || !!setupToken();
+    // A one-time claim must not be consumed by a broken workspace.
+    if (claiming) await requireWorkspace();
     const path = claiming ? '/claim' : '/session';
     const authorization = claiming ? (setupToken() || adminToken()) : '';
     const response = await api(path, {method: 'POST', auth: !claiming, tokenOverride: authorization, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(claiming ? {password, claimToken} : {password})});
     if (!response.ok) throw Object.assign(new Error(await errorMessage(response)), {status:response.status});
     const result = await response.json();
-    if (entryReady) {
+    if (!claiming) {
       onPreparing?.();
-      await entryReady;
+      await requireWorkspace();
     }
-    accessToken = result.token; ready = true;
     return result;
   }
 
@@ -398,7 +452,7 @@
     const result = await response.json();
     session.set(SETUP_TOKEN_KEY, result.setupToken);
     session.remove(ADMIN_TOKEN_KEY);
-    accessToken = ''; storage.remove(LEGACY_TOKEN_KEY); storage.remove(META_KEY);
+    accessToken = ''; storage.remove(LEGACY_TOKEN_KEY); forgetMeta();
     ready = false; pendingRemote = null; adminMode = '';
     return result;
   }
@@ -416,25 +470,34 @@
   }
 
   async function restoreCloudToDevice(announce = true) {
-    const sessionToken = token(), remote = await readRemote();
-    if (!sessionToken || sessionToken !== token()) throw new Error('同步登录已变化，请重新验证。');
+    if (!token() || pendingRemote || busy) throw new Error('请先完成当前同步，再恢复进度。');
+    const epoch = loginEpoch, id = ++restoreId, observed = meta(), saved = getSavedState(), old = pageBase;
+    const current = () => currentLogin(epoch) && id === restoreId;
+    const remote = await readRemote();
+    if (!current()) return;
     if (!remote) throw new Error('云端还没有进度。');
     const hash = await digest(remote.text);
-    if (sessionToken !== token()) throw new Error('同步登录已变化，请重新验证。');
-    await applyState(remote.state,{retry:()=>restoreCloudToDevice(announce)});
-    if (sessionToken !== token()) return;
-    saveRemoteMeta(remote, hash);
+    if (!current() || pendingRemote) return;
+    if (busy) throw new Error('正在同步，请稍后再恢复。');
+    if (old !== pageBase || !unchanged(observed)) return checkOtherPage(epoch);
+    if (getSavedState() !== saved) return conflict(remote, '本机进度已变化');
+    await applyState(remote.state,{retry:()=>current() && restoreCloudToDevice(announce)});
+    if (!current()) return;
+    if (old !== pageBase || !unchanged(observed)) return checkOtherPage(epoch);
+    saveRemoteMeta(remote, hash, observed);
     if (announce) { close(); notify('已经恢复到云端进度 ✓'); }
   }
 
   async function restoreAdminSnapshot(id) {
+    const epoch = loginEpoch;
     const response = await api('/admin/snapshots/restore', {method: 'POST', auth: false, tokenOverride: adminToken(), headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id})});
     if (!response.ok) throw new Error(await errorMessage(response));
     const result = await response.json();
+    if (epoch !== loginEpoch) throw new Error('同步登录已变化，请重新验证。');
     if (token()) {
       try { await restoreCloudToDevice(false); }
       catch (err) { throw new Error('云端快照已恢复，但本机尚未更新。'+err.message); }
-    } else storage.remove(META_KEY);
+    } else forgetMeta();
     adminSnapshots = null; return result;
   }
 
@@ -471,7 +534,7 @@
       return `<form class="sync-dialog" data-sync-form="claim" role="dialog" aria-modal="true" aria-labelledby="sync-title"><button type="button" class="sync-close" data-sync-action="close" aria-label="关闭">×</button><div class="sync-cloud">☁️</div><span class="tag">${resetting ? '重新设置' : '第二步 · Lynn 设置'}</span><h2 id="sync-title">${resetting ? '设置新的同步密码' : '开启 Lynn 的云端进度'}</h2><p>请由 Lynn 设置一个至少 8 位的同步密码。以后换设备时，用它就能接着学习。</p><label class="field">设置同步密码<input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label><label class="field">再输入一次<input name="confirm" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label><button class="btn" type="submit">保存密码并同步这台设备的进度</button><small>管理员验证已经通过；两个密码彼此独立。</small></form>`;
     }
     if (!token()) return `<section class="sync-dialog sync-required" role="dialog" aria-modal="true" aria-labelledby="sync-title" aria-describedby="sync-login-description">${accessRequired ? '' : '<button type="button" class="sync-close" data-sync-action="close" aria-label="关闭">×</button>'}<div class="nest-sky" aria-hidden="true"><nest-orbit tone="plum"></nest-orbit></div><div class="sync-entry-brand"><span aria-hidden="true">L</span> Lynn 的小词窝</div><h2 id="sync-title">欢迎回来，Lynn</h2><p id="sync-login-description">从上次停下的地方继续吧。每次进入都要验证密码。</p><form class="sync-login-form" data-sync-form="login"><label class="field">同步密码<input name="password" type="password" minlength="8" maxlength="128" autocomplete="current-password" aria-describedby="sync-login-error" enterkeyhint="go" required autofocus></label><button class="btn sync-login-main" type="submit">进入小词窝　→</button><div class="gate-reply"><p class="sync-login-status" data-sync-login-status role="status">等待验证</p><p class="sync-login-error" id="sync-login-error" data-sync-login-error role="alert"></p></div></form><details class="sync-login-help"><summary>遇到问题？管理员帮助</summary><p>下面的操作仍需验证管理员身份。</p><div><button class="sync-admin-link" type="button" data-sync-action="admin-history-open">管理员恢复历史进度</button><button class="sync-admin-link" type="button" data-sync-action="admin-reset-open">管理员重置同步密码</button></div></details></section>`;
-    const old = meta();
+    const old = pageBase;
     return `<div class="sync-dialog" role="dialog" aria-modal="true" aria-labelledby="sync-title"><button class="sync-close" data-sync-action="close" aria-label="关闭">×</button><div class="sync-cloud">${status.kind === 'synced' ? '☁️✓' : '☁️'}</div><h2 id="sync-title">云端进度已连接</h2><p>${escapeHTML(status.text)}${old.revision ? ` · 云端版本 ${old.revision}` : ''}</p><div class="sync-choice"><button class="btn" data-sync-action="sync-now">立即同步</button><button class="btn secondary" data-sync-action="restore">从云端恢复</button></div><button class="sync-admin-link" data-sync-action="admin-history-open">管理员恢复最近 7 次进度</button><button class="sync-admin-link" data-sync-action="admin-reset-open">管理员重置同步密码</button><button class="sync-disconnect" data-sync-action="disconnect">断开这台设备</button><small>本地记录始终保留；断网时会等网络恢复后再上传。</small></div>`;
   }
 
@@ -558,7 +621,7 @@
     clearTimeout(timer);
     timer = setTimeout(() => {
       timer = 0;
-      push(getState(), meta().revision || 0);
+      push();
     }, immediate ? 80 : 8000);
   }
 
@@ -572,31 +635,37 @@
 
   async function resolveConflict(action, button) {
     if (!pendingRemote || busy) return;
-    const remote = pendingRemote, requestToken = token();
+    const remote = pendingRemote, epoch = loginEpoch, observed = remote.observed, id = ++restoreId;
+    const current = () => currentLogin(epoch) && id === restoreId;
     for (const choice of button?.parentElement?.querySelectorAll('button') || []) choice.disabled = true;
-    const retry = () => resolveConflict(action);
+    const retry = () => current() && pendingRemote === remote && resolveConflict(action);
     try {
+      if (!unchanged(observed)) return await checkOtherPage(epoch);
       if (action === 'use-cloud') {
         const hash = await digest(remote.text);
-        if (requestToken !== token()) return;
+        if (!current()) return;
+        if (!unchanged(observed)) return await checkOtherPage(epoch);
         await applyState(remote.state,{retry});
-        if (requestToken !== token()) return;
+        if (!current()) return;
+        if (!unchanged(observed)) return await checkOtherPage(epoch);
         pendingRemote = null;
-        saveRemoteMeta(remote, hash);
+        saveRemoteMeta(remote, hash, observed);
         notify('已经使用云端进度 ✓');
       } else {
         if (action === 'merge') await applyState(model.mergeStates(getState(), remote.state),{retry});
-        if (requestToken !== token()) return;
+        if (!current()) return;
+        if (!unchanged(observed)) return await checkOtherPage(epoch);
         pendingRemote = null;
-        if (!await push(getState(), remote.revision, true)) {
-          if (requestToken === token() && !pendingRemote) { pendingRemote = remote; open(); }
+        if (!await push(true, remote)) {
+          if (current() && !pendingRemote) { pendingRemote = remote; open(); }
           return;
         }
         notify(action === 'merge' ? '两台设备的学习记录已经合并 ✓' : '这台设备的进度已上传 ✓');
       }
       close();
     } catch (error) {
-      if (requestToken === token()) open();
+      if (!current()) return;
+      open();
       notify(error.message);
     }
   }
@@ -608,7 +677,7 @@
       const button = event.target.closest('[data-sync-action]'); if (!button) return;
       const action = button.dataset.syncAction;
       if (action === 'close') { adminMode = ''; adminSnapshots = null; snapshotPreview = null; session.remove(ADMIN_TOKEN_KEY); if (accessRequired) open(); else close(); }
-      else if (action === 'disconnect') { reportPresence('offline'); accessToken = ''; storage.remove(LEGACY_TOKEN_KEY); storage.remove(META_KEY); session.remove(ADMIN_TOKEN_KEY); session.remove(SETUP_TOKEN_KEY); ready = false; pendingRemote = null; accessRequired = true; setStatus('disconnected', '请输入同步密码'); open(); notify('这台设备已断开云端，请输入同步密码后重新进入。'); }
+      else if (action === 'disconnect') { reportPresence('offline'); accessToken = ''; storage.remove(LEGACY_TOKEN_KEY); forgetMeta(); session.remove(ADMIN_TOKEN_KEY); session.remove(SETUP_TOKEN_KEY); ready = false; pendingRemote = null; accessRequired = true; setStatus('disconnected', '请输入同步密码'); open(); notify('这台设备已断开云端，请输入同步密码后重新进入。'); }
       else if (action === 'admin-reset-open') { adminMode = 'reset'; session.remove(ADMIN_TOKEN_KEY); open(); }
       else if (action === 'admin-history-open') { adminMode = 'history'; adminSnapshots = null; snapshotPreview = null; session.remove(ADMIN_TOKEN_KEY); open(); }
       else if (action === 'admin-preview-snapshot') {
@@ -626,13 +695,14 @@
         button.disabled = true; button.textContent = '正在安全重置…';
         resetUserPassword().then(result => { setStatus('disconnected', '请设置新的同步密码'); open(); notify(result.preservedProgress ? '旧密码已失效，云端进度已保留 ✓' : '旧密码已失效，现在请设置新密码 ✓'); }).catch(error => { notify(error.message); session.remove(ADMIN_TOKEN_KEY); adminMode = 'reset'; open(); });
       }
-      else if (action === 'sync-now') { push(getState(), meta().revision || 0, true).then(ok => { if (ok) { close(); notify('云端进度同步好啦 ✓'); } }); }
+      else if (action === 'sync-now') { push(true).then(ok => { if (ok) { close(); notify('云端进度同步好啦 ✓'); } }); }
       else if (action === 'restore') { restoreCloudToDevice().catch(error => notify(error.message)); }
       else if (['use-cloud', 'use-device', 'merge'].includes(action)) resolveConflict(action, button);
     });
     root.document.addEventListener('submit', event => {
       const form = event.target.closest('[data-sync-form]'); if (!form) return; event.preventDefault();
       if (form.querySelector('[type="submit"]')?.disabled) return;
+      if (form.dataset.reloadWorkspace) { root.location.reload(); return; }
       const data = new FormData(form), password = String(data.get('password') || ''), mode = form.dataset.syncForm;
       if (mode === 'claim' && password !== String(data.get('confirm') || '')) { notify('两次输入的密码不一样。'); return; }
       const submit = form.querySelector('[type="submit"]'); submit.disabled = true; submit.textContent = '正在连接…';
@@ -646,18 +716,23 @@
         authenticateAdmin(password).then(async () => { if (adminMode === 'history') await loadAdminSnapshots(); open(); notify(adminMode === 'reset' ? '管理员身份已确认 ✓' : adminMode === 'history' ? '最近 7 次进度已经读取 ✓' : '管理员确认完成，请交给 Lynn 设置密码 ✓'); }).catch(error => { notify(error.message); submit.disabled = false; submit.textContent = adminMode === 'reset' ? '验证管理员身份' : adminMode === 'history' ? '验证并查看历史' : '管理员确认并继续'; });
         return;
       }
+      const epoch = ++loginEpoch;
       authenticate(password, mode === 'claim' ? claimTokenFromURL() : '', () => {
-        if (loginStatus && root.document.readyState !== 'complete') {
+        if (loginStatus) {
           loginStatus.textContent='密码已通过，正在准备学习区…';submit.textContent='正在准备…';
         }
-      }).then(async () => {
+      }).then(async result => {
+        if (epoch !== loginEpoch || !form.isConnected) return;
+        // Subscribers may start now, but uploads wait for the initial revision.
+        accessToken = result.token; ready = false;
         passwordVerified=true;
         if(loginStatus){loginStatus.textContent='密码已通过，正在读取学习进度…';submit.textContent='正在读取进度…';}
         if (mode === 'claim') {
           session.remove(ADMIN_TOKEN_KEY); session.remove(SETUP_TOKEN_KEY);
           session.remove(CLAIM_TOKEN_KEY);
         }
-        const next = await reconcile(getState(), mode !== 'claim');
+        const next = await reconcile(getState(), mode !== 'claim', epoch);
+        if (!currentLogin(epoch)) return;
         if (accessResolve) {
           const resolve = accessResolve; accessResolve = null; accessRequired = false;
           if (!pendingRemote) close();
@@ -666,11 +741,30 @@
           accessRequired = false;
           if (!pendingRemote) close();
           if (next !== getState()) await applyState(next);
+          if (!currentLogin(epoch)) return;
+          // An unchanged revision skips app.render(), but logout detached the daily panel.
+          const route = root.document.querySelector('#app .shell')?.dataset.route;
+          if (route === 'home' && !root.document.querySelector('#app .daily-home')) root.LynnDaily?.render(route);
         }
-        reportPresence('online');
+        reportPresence();
         if (mode === 'claim') notify('云端同步已经开启 ✓');
       }).catch(error => {
+        if (epoch !== loginEpoch || (passwordVerified && !token())) return;
+        if (passwordVerified && !ready) {
+          accessToken = ''; setStatus('disconnected', '请输入同步密码');
+          if (mode === 'claim') open();
+        }
         submit.disabled=false;
+        if (error.reloadWorkspace) {
+          // The loader memoises a failed entry. Reload only on explicit action.
+          for (const field of form.querySelectorAll('input[type=password]')) { field.value=''; field.disabled=true; }
+          form.dataset.reloadWorkspace='1';
+          submit.textContent='重新加载学习区';
+          if (loginStatus) { loginStatus.textContent=''; loginError.textContent=error.message; }
+          else notify(error.message);
+          submit.focus({preventScroll:true});
+          return;
+        }
         if(!loginStatus){notify(error.message);submit.textContent='保存密码并同步这台设备的进度';return;}
         // The existing 401 path rebuilds the locked dialog; write to the visible form.
         const visibleForm=form.isConnected?form:root.document.querySelector('[data-sync-form="login"]');
@@ -689,11 +783,11 @@
           (rejected?input:retry).focus({preventScroll:true});
       });
     });
-    root.addEventListener('online', () => { schedule(getState(), true); reportPresence('online'); });
+    root.addEventListener('online', () => { schedule(getState(), true); reportPresence(); });
     root.addEventListener('offline', () => setStatus('offline', '离线中，等待同步'));
     for (const eventName of ['pointerdown', 'keydown', 'touchstart']) root.document.addEventListener(eventName, () => { lastInteractionAt = Date.now(); }, {passive: true});
     root.document.addEventListener('visibilitychange', () => {
-      if (root.document.hidden && token() && ready) { reportPresence('away'); push(getState(), meta().revision || 0); }
+      if (root.document.hidden && token() && ready) { reportPresence('away'); push(); }
       else { lastInteractionAt = Date.now(); reportPresence('online'); }
     });
     root.addEventListener('pagehide', () => reportPresence('offline'));
@@ -701,5 +795,5 @@
   }
 
   root.LynnSync = {init, bootstrap,
-    universe:(path,options={})=>api('/universe'+path,options), schedule, showSetup: openAfterWelcome, flush: () => push(getState(), meta().revision || 0, true), open, messages, reply, dailyRequest, companion, saveMood, openSurprise, submitRoomWish, uploadRoomPhoto, roomPhoto, roomPhotoNotes, postRoomPhotoNote, removeRoomPhoto, updateRoomPhotoLayout, updateRoomPhotoDate, updateRoomPhotoCaption, roomLive, kitchenMail, connected: () => !!token(), status: () => ({...status})};
+    universe:(path,options={})=>api('/universe'+path,options), schedule, showSetup: openAfterWelcome, flush: () => push(true), open, messages, reply, dailyRequest, companion, saveMood, openSurprise, submitRoomWish, uploadRoomPhoto, roomPhoto, roomPhotoNotes, postRoomPhotoNote, removeRoomPhoto, updateRoomPhotoLayout, updateRoomPhotoDate, updateRoomPhotoCaption, roomLive, kitchenMail, connected: () => !!token(), status: () => ({...status})};
 })(typeof window !== 'undefined' ? window : globalThis);

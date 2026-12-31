@@ -1,23 +1,48 @@
 // Lynn 的小词窝 · 离线缓存
-// 网页本身（html/js/css/json）优先走网络，没网或网络很慢时用缓存，所以更新后总能拿到新版本。
+// HTML 和未固定版本的资源优先联网；当前版本的静态入口脚本和样式可直接用已校验的安装缓存。
 // 词典分片和识别组件体积大、基本不变，用缓存优先。
 // 读音 mp3 不经过这里，交给浏览器自己处理（iPad Safari 播放音频需要分段请求）。
 // 如果以后改了 dictionary/ 或 vendor/ 里的文件，把下面的 VERSION 改一下即可清掉旧缓存。
-const VERSION = 'lynn-orbit-84';
+const VERSION = 'lynn-orbit-86-voice-660bcbda1234';
 // Static code shared by both home pages. Do not cache any Care response at runtime.
 const SHARED_WISH_SCRIPT = 'care-furniture.js?v=oneMoon1';
+// Only the lock, the everyday workspace and its small navigation assets
+// belong in the installer. Cache a festival illustration, recording index,
+// example corpus, importer or listening lesson only if actually requested.
 const CORE = [
-  'valley.css?v=flow70','study-desk.css?v=flow70','listening/notebook.css?v=flow70',
-  'assets/valley-dawn.webp','assets/valley-dusk.webp','assets/valley-room.webp','assets/valley-letter.webp',
-  'orbit.css?v=voyage1','assets/atlas-stops.svg?v=port1','assets/windowlight.svg?v=lamp1','assets/desk-weather.svg?v=post1','orbit.js?v=orbit1',
-  'together.js?v=gift78','curve.js?v=pair1','two-stars.js?v=letter82','together.css?v=letter81','capsule-glass.js','sea-capsule.js?v=shared72','room-keepsakes.js?v=dine1','room-dinner.js?v=dine1','listening/gifts.js?v=pair1', 'folio.css?v=reply77', 'word-report.js?v=reply77', 'universe/little-days.js?v=pair1', './', 'index.html', 'nest.css?v=20261213-week1', 'assets/checkin/checkin-11.webp', 'assets/iris-valley.svg', 'mascot-room-3d-v1.webp', 'assets/checkin/checkin-03.webp', 'assets/checkin/checkin-07.webp', 'assets/checkin/checkin-12.webp', 'daily.css?v=math80', 'daily.js?v=math80', SHARED_WISH_SCRIPT, 'app.css?v=lynn2', 'lynn.css?v=timeline73', 'noel.css?v=apple18', 'assets/christmas/winter-hill.svg', 'assets/christmas/peace-apple.svg', 'assets/christmas/lynn-mascot-christmas.webp', 'dataload.js?v=lynn1', 'weekly.css?v=timeline73', 'weekly.js?v=timeline73', 'model.js?v=pair1', 'sync.js?v=flow70', 'letter-drafts.js?v=paper1','mail-faces.js?v=flow70','mail-history.js?v=flow70','mail-history.css?v=mail66', 'messages.js?v=keepsake1', 'paper-post.js?v=post76','paper-post.css?v=post76','companion.js?v=midnight83', 'room-controls.css?v=polish67', 'room-photo-upload.js?v=shared72', 'room-speech.css?v=polish67', 'room-photo-dates.js?v=1', 'room-album.js?v=shared72', 'extract.js?v=lynn3', 'dictionary.js?v=lynn3', 'speech.js?v=days1', 'importer.js?v=lynn5', 'christmas.js?v=almanac1', 'festival.js?v=ink61', 'yearlight.css?v=lake84', 'yearlight.js?v=lake84', 'year-art.js?v=shore62','season-art.js?v=shore62','season-marks.js?v=almanac1',
-  'assets/festivals/mascot-laba.svg', 'assets/festivals/mascot-valentine.svg', 'assets/festivals/mascot-may20.svg', 'assets/festivals/mascot-halloween.svg', 'assets/festivals/mascot-thanks.svg', 'device-marks.js?v=journal63', 'release.js?v=journal82', 'welcome.js?v=journal63', 'app.js?v=flow70', 'universe/entry.js?v=flow70', 'universe/entry.css?v=sky15', 'universe/halo.webp', 'assets/dusk-room.svg', 'assets/nest-mark.svg', 'studio.css?v=studio8', 'mascot.svg', 'mascot-bday.svg', 'word-usage.js?v=ink1', 'cet4.json', 'audio/index.json?v=emma-1', 'manifest.webmanifest', 'apple-touch-icon.png', 'listening-entry.js?v=flow70', 'listening/', 'listening/module.css?v=flow-1', 'listening/boot.js?v=flow70', 'listening/engine.js?v=flow70', 'listening/core.js?v=pair1', 'listening/importer.js?v=2'];
+  './', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png',
+  'assets/nest-mark.svg', 'assets/atlas-stops.svg?v=port1', 'mascot.svg',
+  'gate-home.css?v=eae848bf3de8', 'gate-paper.css?v=13974d8d83f8', 'gate-sky.css?v=9ae018e8ede7',
+  'app.css?v=lynn2', 'lynn.css?v=timeline73', 'nest.css?v=20261213-week1',
+  'studio.css?v=studio8', 'folio.css?v=reply77', 'valley.css?v=flow70',
+  'orbit.css?v=voyage1', 'yearlight.css?v=lake84',
+  'orbit.js?v=orbit1', 'workspace.js?v=flow86', 'dataload.js?v=lynn1',
+  'weekly.js?v=timeline73', 'model.js?v=flow86', 'sync.js?v=flow86', 'app.js?v=flow86',
+  'christmas.js?v=almanac1', 'festival.js?v=flow86', 'yearlight.js?v=valley86',
+  'together.css?v=letter81', 'daily.css?v=flow86', 'weekly.css?v=timeline73',
+  'universe/entry.css?v=sky15', 'noel.css?v=apple18', 'study-desk.css?v=flow70',
+  'mail-history.css?v=mail66', 'paper-post.css?v=post76',
+  'together.js?v=gift78', 'curve.js?v=pair1', 'two-stars.js?v=letter82',
+  SHARED_WISH_SCRIPT, 'daily.js?v=flow86', 'letter-drafts.js?v=paper1',
+  'mail-faces.js?v=flow70', 'mail-history.js?v=flow70', 'messages.js?v=flow86',
+  'room-photo-dates.js?v=1', 'room-album.js?v=shared72', 'room-photo-upload.js?v=shared72',
+  'paper-post.js?v=post76', 'companion.js?v=flow86', 'word-report.js?v=reply77',
+  'word-forms.js?v=flow86', 'speech.js?v=days1', 'device-marks.js?v=journal63',
+  'release.js?v=journal82', 'welcome.js?v=journal63', 'listening-entry.js?v=flow70',
+  'universe/entry.js?v=flow70'
+];
+// Only exact release-pinned shell URLs, never arbitrary query strings or API paths.
+const PINNED = new Set(CORE.filter(url => /\.(?:js|css)\?v=/.test(url)));
 
-// app.js needs all four globals before it can present the login form.
-// An image or seasonal extra may fail; a broken entry point must not evict a usable one.
-const BOOT = ['app.js', 'model.js', 'sync.js', 'dataload.js', 'weekly.js', 'app.css', 'lynn.css'];
+// Never evict a usable shell for a partial one. Gate scripts, study state,
+// spelling and speech setup must work even if a decoration is unavailable.
+const BOOT = ['app.js','model.js','sync.js','dataload.js','weekly.js','workspace.js',
+  // Calendar and entry logic must travel together. Illustrations and theme CSS remain optional.
+  'christmas.js','festival.js','yearlight.js',
+  'word-forms.js','speech.js','app.css','lynn.css','gate-home.css','gate-paper.css','gate-sky.css'];
 function bootType(name) {
   if (name === '' || name === 'index.html') return 'html';
+  if (name === 'listening/' || name === 'listening/index.html') return 'listen';
   if (BOOT.includes(name)) return name.endsWith('.css') ? 'css' : 'js';
 }
 function validBoot(response, type) {
@@ -25,6 +50,96 @@ function validBoot(response, type) {
   const mime = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
   if (type === 'js') return /^(?:text|application)\/(?:x-)?(?:java|ecma)script$/.test(mime);
   return mime === 'text/' + type;
+}
+
+// Match release keys, not just filenames. Extra pins are on-demand, not install requests.
+const revisions = new Map([
+  'room3d.bundle.js?v=flow86', 'room3d.js?v=flow86', 'word-usage.js?v=flow86',
+  'david-room.js?v=flow86', 'listening/boot.js?v=flow86', 'listening/engine.js?v=flow86',
+  'math/practice.js?v=flow86', 'math/transfer.js?v=flow86', 'math/share.js?v=math64',
+  'math/coach.js?v=math69', 'math/notation.js?v=math80', 'math/check.js?v=math80', 'math/paper.js?v=math80',
+  'listening/module.css?v=flow-1', 'listening/notebook.css?v=flow70', 'listening/core.js?v=pair1',
+  'listening/importer.js?v=2', 'listening/gifts.js?v=pair1', 'universe/little-days.js?v=pair1',
+  'extract.js?v=lynn3', 'importer.js?v=lynn5', 'dictionary.js?v=lynn3',
+  'year-art.js?v=shore62', 'season-art.js?v=shore62', 'season-marks.js?v=almanac1',
+  'room-controls.css?v=polish67', 'room-speech.css?v=polish67', 'sea-capsule.js?v=shared72',
+  'room-keepsakes.js?v=dine1', 'room-dinner.js?v=dine1',
+  ...CORE.filter(key => key.includes('?v='))
+].map(key => [key.split('?')[0], key]));
+
+// A static host ignores ?v=. Check only the login, workspace and lesson bootstrap
+// on network reads. Update these SHA-256 (published LF bytes) with their revisions.
+const entryHashes = new Map([
+  ['app.js','kmu5XRB/1WZvC6ZHaIptT8kx2W7mDmPlImnC6DfmDzs='],
+  ['workspace.js','dcF1zEhR1DkhxPsWjjzL6KJFH40mxpoUOal+YIc7DX8='],
+  ['sync.js','FaoNgitDR+7WAVAElFGfl3EhLZZt+nT77evFjCPe6Ac='],
+  ['listening/boot.js','6dXx4QFLm33x1sT1Ug9NAxJwgXqvrNqMRJGDQ5muz+A='],
+  ['model.js','QURsJPNQSHzdHhwJ7RWNgYR0/KWbFQZ/SgZOG93JG84='],
+]);
+// Only active head scripts count. A preload, comment or inert template cannot
+// stand in for the three executable tags that protect an uncontrolled first load.
+function lockedHome(page) {
+  const locked = ['model.js','sync.js','app.js'];
+  const needed = new Set(locked);
+  const head = page.replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<(title|style|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
+    .split(/<template\b|<\/head\s*>|<body\b/i, 1)[0];
+  for (const [,attrs] of head.matchAll(/<script\b([^>]*)>[\s\S]*?<\/script\s*>/gi)) {
+    const fields = new Map();
+    for (const [,key,a,b,c] of attrs.matchAll(/\s+([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)) {
+      const attr = key.toLowerCase();
+      if (fields.has(attr)) return false;
+      fields.set(attr, a ?? b ?? c ?? '');
+    }
+    const src = (fields.get('src') || '').replace(/^\.\//, '');
+    const name = src.split('?')[0];
+    if (!locked.includes(name)) continue;
+    if (!needed.delete(name) || src !== revisions.get(name) || fields.has('type') || fields.has('nomodule') ||
+        fields.get('integrity') !== 'sha256-' + entryHashes.get(name)) return false;
+  }
+  return !needed.size;
+}
+async function matchesHash(bytes, expected) {
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return btoa(String.fromCharCode(...new Uint8Array(digest))) === expected;
+}
+async function validPayload(response, type, name) {
+  const lesson = type === 'listen';
+  if (!validBoot(response, lesson ? 'html' : type) || !response.body) return false;
+  if (type === 'html' || lesson) {
+    // Both launchers must be complete and belong to this worker, including ../ links.
+    const page = await response.clone().text();
+    if (!lesson && !lockedHome(page)) return false;
+    if (!/<\/html\s*>/i.test(page) || !/\bid=["']app["']/i.test(page)) return false;
+    const required = new Set(lesson ? ['listening/boot.js','listening/core.js','word-forms.js','word-usage.js'] : BOOT);
+    const scope = self.registration.scope;
+    const base = lesson ? scope + 'listening/' : scope;
+    for (const [,tag,src] of page.matchAll(/<(script|link)\b[^>]*?\s(?:src|href|data-href)\s*=\s*["']([^"']+)["']/gi)) {
+      const href = new URL(src, base).href;
+      if (!href.startsWith(scope)) continue;
+      const key = href.slice(scope.length);
+      const name = key.split('?')[0];
+      if (revisions.has(name) && revisions.get(name) !== key) return false;
+      if (tag.toLowerCase() === (name.endsWith('.css') ? 'link' : 'script')) required.delete(name);
+    }
+    return !required.size;
+  }
+  if (entryHashes.has(name)) {
+    const bytes = await response.clone().arrayBuffer();
+    return matchesHash(bytes, entryHashes.get(name));
+  }
+  // A CDN may send its HTML error page with a JS/CSS MIME. Read only to
+  // the first non-space character (including a possible split UTF-8 BOM).
+  const reader = response.clone().body.getReader();
+  const decoder = new TextDecoder();
+  try {
+    for (;;) {
+      const {value, done} = await reader.read();
+      if (done) return false;
+      const start = decoder.decode(value, {stream:true}).trimStart();
+      if (start) return start[0] !== '<';
+    }
+  } finally { reader.cancel().catch(() => {}); }
 }
 
 // Versioned URLs can reuse fresh HTTP entries. Revalidate the rest.
@@ -50,12 +165,9 @@ async function warmShell(cache) {
       try {
         const mode = url.includes('?v=') ? 'default' : 'no-cache';
         const request = new Request(url, {cache:mode, priority:'low', signal:controller.signal});
-        if (!type) {
-          await cache.add(request);
-          continue;
-        }
         const response = await fetch(request);
-        if (!validBoot(response, type)) throw new Error('Invalid boot asset');
+        const expected = type || (PINNED.has(url) && (name.endsWith('.css') ? 'css' : 'js'));
+        if (expected ? !await validPayload(response, expected, name) : !response.ok) throw new Error('Invalid shell asset');
         await cache.put(request, response);
         if (type === 'html') hasEntry = true;
         else missing.delete(name);
@@ -65,7 +177,10 @@ async function warmShell(cache) {
       }
     }
   }
-  await Promise.all(Array.from({length:4}, lane));
+  const reuse = caches.keys().then(keys => retainVoiceMap(
+    keys.filter(key => key.startsWith('lynn-orbit-') && key !== VERSION)
+  )).catch(() => {});
+  await Promise.all([reuse, ...Array.from({length:4}, lane)]);
   if (!hasEntry || missing.size) throw new Error('Incomplete app shell');
 }
 
@@ -83,10 +198,46 @@ self.addEventListener('install', event => {
   })());
 });
 
+// The previous shell preloaded the public voice map. Reuse that exact URL
+// on upgrade; don't fetch it at install or copy any recording or API data.
+const voiceMap = 'audio/index.json?v=emma-1';
+const voiceUnavailable = () => new Response(null, {status:503, headers:{'Cache-Control':'no-store'}});
+const voiceHeader = res => res?.status === 200 && !res.redirected &&
+  /^application\/json\b/i.test(res.headers.get('Content-Type') || '');
+async function usableVoiceMap(response) {
+  if (!voiceHeader(response)) return false;
+  // Allow corrected recordings without binding live lookups to the upgrade hash.
+  const data = await response.clone().json().catch(() => null);
+  if (!data || Array.isArray(data) || typeof data !== 'object') return false;
+  const clips = Object.values(data);
+  return clips.length > 0 && clips.every(value =>
+    /^[\w.-]+\.mp3$/i.test(typeof value === 'string' ? value : value?.file || ''));
+}
+async function retainVoiceMap(previous) {
+  if (!previous.length) return;
+  const url = new URL(voiceMap, self.registration.scope).href;
+  const next = await caches.open(VERSION);
+  if (await next.match(url)) return;
+  for (const key of previous.reverse()) {
+    const hit = await caches.match(url, {cacheName:key});
+    if (voiceHeader(hit) && hit.url === url) {
+      // Migrate only the published map shared by these two releases. Never
+      // promote a captive-portal page or a stale file with the same URL.
+      const bytes = await hit.clone().arrayBuffer();
+      if (!await matchesHash(bytes, 'MWHFcsSWjBdF0UrJ91/Dv6V3cS03U9yA0OaeBEuWliQ=')) continue;
+      await next.put(url, hit);
+      return;
+    }
+  }
+}
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(key => key.startsWith('lynn-') && key !== VERSION).map(key => caches.delete(key))))
-    .then(() => self.clients.claim()));
+  event.waitUntil((async () => {
+    const previous = (await caches.keys()).filter(key => key.startsWith('lynn-orbit-') && key !== VERSION);
+    // An old tab may have finished its first audio lookup during install.
+    await retainVoiceMap(previous).catch(() => {});
+    await Promise.all(previous.map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
 // Safari 不接受 Service Worker 返回“被重定向过”的页面，这里把它复制成普通响应。
@@ -96,51 +247,125 @@ async function clean(response) {
   return new Response(body, {status: response.status, statusText: response.statusText, headers: response.headers});
 }
 
-async function fromCache(cache, request) {
-  // Math imports must come from one generation; never combine stale exports.
-  if (/^(?:math\/[^/]+\.js|daily\.(?:js|css))$/.test(request.url.slice(self.registration.scope.length).split('?')[0]))
-    return cache.match(request);
-  return (await cache.match(request)) || (await cache.match(request, {ignoreSearch: true})) ||
-    (/\/listening\/(?:index\.html)?$/.test(new URL(request.url).pathname) ? await cache.match('listening/') : undefined) ||
-    (request.mode === 'navigate' ? (await cache.match('index.html')) || (await cache.match('./')) : undefined);
+async function fromCache(cache, request, type) {
+  if (!cache) return;
+  if (type !== 'html' && type !== 'listen') return cache.match(request);
+  // Even an exact hit may be an old error page. Only navigate between like aliases.
+  const keys = [request];
+  const url = new URL(request.url);
+  if (request.mode === 'navigate' && !url.searchParams.has('v')) {
+    const aliases = type === 'listen' ? ['listening/','listening/index.html'] : ['./','index.html'];
+    keys.push(...aliases.filter(key => new URL(key, self.registration.scope).href !== url.href));
+  }
+  for (const key of keys) {
+    const hit = await cache.match(key);
+    if (hit && await validPayload(hit, type).catch(() => false)) return hit;
+  }
 }
 
-async function networkFirst(request) {
-  const cache = await caches.open(VERSION);
+// No cached app or lesson? Offer a clean navigation, never a cached failure.
+function entryRetry(type, status = 200) {
+  const title = type === 'listen' ? '听力练习' : '小词窝';
+  return new Response(`<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title}</title><style>
+body{margin:15vh 8%;font:17px/1.7 system-ui;text-align:center;color:#513c68;background:#faf6fd}
+a{display:inline-block;padding:10px 22px;color:white;background:#765097;border-radius:24px;text-decoration:none}
+</style><p id="listen-status" role="status">暂时连不上${title}，请联网后再试。</p>
+<a id="listen-retry" href="./">重新打开</a></html>`, {status, headers:{
+    'Content-Type':'text/html; charset=utf-8', 'Cache-Control':'no-store',
+    'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'"
+  }});
+}
+
+async function networkFirst(request, name) {
+  const type = bootType(name) || (/\.(?:m?js|css)$/.test(name) && (name.endsWith('.css') ? 'css' : 'js'));
+  const entry = type === 'html' || type === 'listen';
+  const navigation = entry && request.mode === 'navigate';
+  const cache = await caches.open(VERSION).catch(() => null);
+  // A lesson without its boot script would stay on the waiting screen forever.
+  // Prepare it only for a verified lesson navigation; the parser reuses that hit.
+  let boot;
+  async function launch(response) {
+    if (!response || !navigation || type !== 'listen' || !cache) return response;
+    const script = 'listening/boot.js';
+    boot ??= readAsset(new Request(revisions.get(script)), script).catch(() => null);
+    return (await boot)?.ok ? response : entryRetry(type);
+  }
+  const fallback = () => fromCache(cache, request, type).then(launch).catch(() => null);
   const network = fetch(request).then(async raw => {
-    const scope = self.registration.scope;
-    const type = request.url.startsWith(scope) && bootType(request.url.slice(scope.length).split('?')[0]);
-    if (type && !validBoot(raw, type)) {
-      // A Pages outage or an HTML error in place of JS must not poison a good copy.
-      // Match the exact public URL, never another version or an authentication error.
+    const voice = request.url === self.registration.scope + voiceMap;
+    if (voice && (raw.status >= 500 || (raw.ok && !await usableVoiceMap(raw)))) {
+      return await fallback() || voiceUnavailable();
+    }
+    if (type && !await validPayload(raw, type, name)) {
+      // Keep authentication errors intact. Never promote a 200 error page.
       if (!raw.redirected && (raw.status >= 500 || raw.status === 200)) {
-        const hit = await cache.match(request).catch(() => null);
-        if (hit && validBoot(hit, type)) return hit;
+        const hit = await fallback();
+        if (hit && (entry || validBoot(hit, type))) return hit;
+        if (navigation) return entryRetry(type, raw.status);
       }
-      return clean(raw);
+      return raw.ok ? Response.error() : clean(raw);
     }
     const response = await clean(raw);
-    if (response.ok) cache.put(request, response.clone()).catch(() => {});
-    return response;
+    if (cache && response.ok && (!entry || !new URL(request.url).search)) {
+      const saved = cache.put(request, response.clone()).catch(() => {});
+      if (entry || voice) await saved;
+    }
+    return launch(response);
   });
   network.catch(() => {});
   // A fast response should not wake the worker again to re-read the same file.
   let fallbackTimer;
   const slow = new Promise(resolve => {
     fallbackTimer = setTimeout(() => {
-      fromCache(cache, request).then(hit => { if (hit) resolve(hit); }).catch(() => {});
+      fallback().then(hit => { if (hit) resolve(hit); });
     }, 4000);
   });
   try {
     return await Promise.race([network, slow]);
   } catch (error) {
-    const hit = await fromCache(cache, request);
+    const hit = await fallback();
     if (hit) return hit;
+    if (navigation) return entryRetry(type);
     throw error;
   } finally {
     clearTimeout(fallbackTimer);
   }
 }
+
+function shellAsset(request, name) {
+  if (name === 'word-usage.js') return usageAsset(request).then(response => response.clone());
+  return readAsset(request, name);
+}
+
+async function readAsset(request, name) {
+  // A broken cache must not block a healthy connection. Never store a Pages
+  // error document as a script or use a different rev on a cold offline miss.
+  const type = name.endsWith('.css') ? 'css' : 'js';
+  const cache = await caches.open(VERSION).catch(() => null);
+  const hit = cache && await cache.match(request).catch(() => null);
+  if (hit && validBoot(hit, type)) return hit;
+  const response = await fetch(request);
+  if (response.ok && !await validPayload(response, type, name)) return Response.error();
+  if (cache && response.ok) {
+    const saved = cache.put(request, response.clone()).catch(() => {});
+    if (name === 'word-usage.js' || name === 'listening/boot.js') await saved;
+  }
+  return response;
+}
+
+// One public, release-pinned file. An early card and idle preparation share
+// the same download, including the gap before cache.put has finished.
+let usageTask;
+function usageAsset(request) {
+  return usageTask ??= readAsset(request, 'word-usage.js').finally(() => { usageTask = null; });
+}
+self.addEventListener('message', event => {
+  const key = revisions.get('word-usage.js');
+  if (!key || event.data?.prepareUsage !== key || !event.source?.url?.startsWith(self.registration.scope)) return;
+  event.waitUntil(usageAsset(new Request(key, {priority:'low', credentials:'omit'})).catch(() => {}));
+});
 
 async function cacheFirst(request) {
   const cache = await caches.open(VERSION);
@@ -155,9 +380,18 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || request.headers.has('range') || request.headers.has('authorization')) return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  const scope = self.registration.scope;
+  if (!request.url.startsWith(scope)) return;
   const path = url.pathname;
-  if (/\/assets\/listening-public\//.test(path)) return;
+  const key = request.url.slice(scope.length).split('#')[0];
+  const name = key.split('?')[0];
+  // The public mirror redirects to a different site. Never serve a saved
+  // letter or the app shell. Only the homepage's sky module is reusable.
+  if (/^(?:midnight|lakeside)(?:\/|$)/i.test(name) && key !== 'midnight/sky.js?v=iris89') {
+    event.respondWith(fetch(request, {cache:'no-store'}));
+    return;
+  }
+  if (/\/(?:api|assets\/listening-public)\/|\.(?:mp3|wav|m4a|aac|ogg|opus|flac)$/i.test(path)) return;
   if (/\/assets\/listening\/|\/listening\/resource\.json$|\/__backend\//.test(path)) return;
   if (/\/care(?:-[^/]+)?(?:\.html|\.css|\.js)?$/i.test(path)) {
     if (url.href === new URL(SHARED_WISH_SCRIPT, self.registration.scope).href) {
@@ -165,10 +399,24 @@ self.addEventListener('fetch', event => {
     }
     return;
   }
-  if (/\/audio\/[^/]+\.mp3$/i.test(path) || /\/photo\.(?:jpe?g|png|webp)$/i.test(path) || /\/sw\.js$/.test(path)) return;
-  if (path.endsWith('/room3d.bundle.js') && url.searchParams.get('v')) { event.respondWith(cacheFirst(request)); return; }
-  // Only the immutable, versioned example dictionary; never cache user state here.
-  if (path.endsWith('/word-usage.js') && url.searchParams.get('v')) { event.respondWith(cacheFirst(request)); return; }
+  if (/\/photo\.(?:jpe?g|png|webp)$/i.test(path) || /\/sw\.js$/.test(path)) return;
+  if (key === voiceMap && self.navigator.onLine === false) {
+    // Offline, another request for the .js mirror cannot help. Let the
+    // pronunciation layer use device speech and retry when reconnected.
+    event.respondWith(caches.match(request, {cacheName:VERSION}).catch(() => null)
+      .then(hit => hit || voiceUnavailable()));
+    return;
+  }
+  // Static hosts ignore ?v= when resolving files. An old key would otherwise
+  // receive *and persist* new bytes even online. Reload the old tab instead.
+  if (revisions.has(name) && revisions.get(name) !== key) {
+    event.respondWith(Response.error()); return;
+  }
+  // An explicit reload must not replace pinned bytes with another release.
+  if (PINNED.has(key) || (name.startsWith('listening/') && revisions.has(name)) ||
+      name === 'room3d.bundle.js' || name === 'word-usage.js' || name === 'midnight/sky.js') {
+    event.respondWith(shellAsset(request, name)); return;
+  }
   if (/\/(?:dictionary|vendor|assets\/models\/room-character|assets\/room\/photo-valley)\//.test(path)) { event.respondWith(cacheFirst(request)); return; }
-  event.respondWith(networkFirst(request));
+  event.respondWith(networkFirst(request, name));
 });

@@ -49,7 +49,10 @@
     const button = panel.querySelector('button[type="submit"]');
     button.disabled = sending;
     button.firstChild.textContent = sending ? '正在送信…' : '送进小词窝';
-    mail.attach(panel.querySelector('.mail-window'),loading);
+    // Keep the draft and badge live; only build and paint the visible inbox.
+    if (!document.hidden && panel.closest('.care-page[data-view="letters"]')) {
+      mail.attach(panel.querySelector('.mail-window'),loading);
+    }
   }
 
   async function load() {
@@ -85,7 +88,11 @@
   }
   document.addEventListener('click',event=>{
     if (event.target.closest('#care-app [data-action="logout"]')) forgetInbox();
-    else if (event.target.closest('#care-app .view-picker [data-view="letters"]')) void load();
+    else if (event.target.closest('#care-app .view-picker [data-view="letters"]')) {
+      // load() only queues during an overview fetch. Mount before care.js focuses the draft.
+      if (loading) inject();
+      void load();
+    }
   });
   window.addEventListener('lynn-care-rendered', () => {
     if (loadedToken && loadedToken!==token()) forgetInbox();

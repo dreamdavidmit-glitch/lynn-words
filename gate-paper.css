@@ -1,0 +1,95 @@
+/* Generated login subset. Edit the original styles, not this file. */
+
+/* nest.css */
+:root {--nest-ink:#30263f;
+  --nest-accent:#69449c;
+  --nest-line:#e9e3ef;
+  --nest-shadow:0 6px 24px #46345c08;}
+body .sync-entry-layer, #care-app .login-wrap {background:radial-gradient(ellipse at 85% 90%,#ffece1,transparent 55%),linear-gradient(135deg,#e9e3fa,#faf6fc);}
+#care-app .login-wrap {background:linear-gradient(132deg,#dbdff7,#f7f0fa 65%,#efdfeb)}
+body .sync-entry-layer .sync-required, #care-app .login-paper {display:grid;
+  grid-template-columns:46% minmax(0,1fr);
+  grid-template-rows:1fr auto auto auto 1fr;
+  align-items:center;
+  gap:0;
+  width:min(900px,100%);
+  max-width:900px;
+  min-height:0;
+  padding:0;
+  border:1px solid #fff;
+  border-radius:28px;
+  background:#fffdfc;
+  color:var(--nest-ink);
+  box-shadow:0 24px 70px #432a6920;}
+.sync-required > :is(.sync-entry-brand,h2,#sync-login-description,.sync-login-form,.sync-login-help), #care-app .login-paper > :is(.login-copy,.login-brand) {grid-column:2;
+  margin-inline:clamp(24px,4vw,54px);}
+.sync-required .nest-sky, #care-app .login-paper .login-friend {grid-area:1/1/6/2;
+  align-self:stretch;
+  min-height:500px;
+  border-radius:27px 0 0 27px;
+  background:center 45%/cover url("assets/checkin/checkin-11.webp") #c4afd9;}
+#care-app .login-paper .login-friend {background-image:url("assets/checkin/checkin-08.webp")}
+#care-app .login-friend::before,#care-app .login-friend::after {display:none}
+.sync-required .sync-entry-brand,#care-app .login-paper .login-brand {align-self:end;margin-block:36px 26px}
+#care-app .login-paper .login-copy {grid-row:2/3;padding:0;margin-block:0 38px;align-self:start}
+#care-app .login-paper .login-brand {position:static}
+#care-app .login-copy form {margin-top:20px}
+#care-app .login-copy .paper-label {display:none}
+#care-app .login-copy h1, .sync-entry-layer .sync-required h2 {color:var(--nest-ink);
+  font:750 clamp(26px,2.6vw,34px)/1.35 system-ui,sans-serif;
+  margin-block:0 10px;
+  letter-spacing:-.04em;}
+.sync-entry-layer .sync-required #sync-login-description,#care-app .login-copy > p {color:#766e80;font-size:14px;line-height:1.8;margin-block:0 24px;}
+.sync-required .sync-login-help {align-self:start;margin-bottom:32px}
+.sync-entry-layer .sync-required .sync-login-main,#care-app .login-copy .primary {background:var(--nest-accent);min-height:48px;border-radius:14px;}
+@media (max-width:740px),(max-height:560px) {
+body .sync-entry-layer .sync-required,#care-app .login-paper {display:flex;flex-direction:column;align-items:stretch;max-width:440px;border-radius:22px;}
+.sync-required .nest-sky,#care-app .login-paper .login-friend {order:-1;flex:none;min-height:0;height:clamp(120px,24svh,210px);border-radius:21px 21px 0 0;}
+.sync-required .sync-entry-brand,#care-app .login-paper .login-brand {align-self:start;margin-block:22px 16px}
+.sync-required .sync-login-help,#care-app .login-paper .login-copy {margin-bottom:24px;align-self:stretch}
+}
+@media (max-height:610px) {
+.sync-required .nest-sky,#care-app .login-paper .login-friend {display:none}
+}
+@media (max-width:760px) {
+#care-app .login-paper .login-friend {background-position:center 30%}
+}
+@media (min-width:741px) and (min-height:561px) {
+#care-app .login-paper {grid-template-rows:1fr auto 1fr}
+#care-app .login-paper .login-friend {grid-row:1/4}
+#care-app .login-paper .login-copy {margin-bottom:0}
+#care-app .login-paper .login-brand {margin-top:24px}
+}
+@media (max-height:450px) {
+.sync-required .sync-entry-brand,#care-app .login-paper .login-brand {margin-block:12px}
+.sync-entry-layer .sync-required #sync-login-description,#care-app .login-copy > p {margin-bottom:8px;font-size:12px}
+#care-app .login-copy form {margin-top:8px}
+}
+@media (hover:hover) {
+.sync-entry-layer .sync-required .sync-login-main:hover,#care-app .login-copy .primary:hover {background:#573483}
+}
+
+/* studio.css */
+body:not(.festival-active,.christmas-active) :is(.brand,.login-brand) .brand-mark, body .sync-required .sync-entry-brand > span {background:linear-gradient(148deg,#9868d8,#623ca2 65%,#543477);border-radius:33% 33% 33% 10%;
+  box-shadow:inset 0 1px 1px #ffffff65,0 5px 12px -4px #55218f61;
+  font-size:0;display:grid;place-items:center;flex-shrink:0;}
+body :is(.brand,.login-brand) .brand-mark,body .sync-required .sync-entry-brand > span {position:relative}
+body:not(.festival-active,.christmas-active) :is(.brand,.login-brand) .brand-mark::before, body .sync-required .sync-entry-brand > span::before {content:"";position:absolute;inset:6%;background:center/contain no-repeat url("assets/nest-mark.svg")}
+
+/* folio.css */
+body:not(.festival-active,.christmas-active):has(.shell,.care-page,.login-paper) {background:radial-gradient(ellipse at 93% 0,#ebe4fb,transparent 56%),radial-gradient(ellipse at 0 60%,#fff1e7,transparent 44%),#faf8fc;
+ background-attachment:fixed}
+#care-app .login-copy p,#care-app .login-copy label {font-size:15px;line-height:1.65;color:#635274}
+#care-app .login-copy input {font-size:16px;min-height:48px}
+#care-app .login-copy h1 {letter-spacing:0}
+#care-app .login-paper {box-shadow:0 24px 65px -24px #50326747}
+:is(.shell,#care-app) :is(button,a,input,textarea,select,summary):focus-visible, dialog.cx-report :focus-visible {outline:3px solid #9063d0;outline-offset:3px;scroll-margin-block:88px}
+@media (max-width:600px) {
+.shell .main :is(textarea,input:not([type=checkbox],[type=radio]),select),#care-app :is(textarea,input:not([type=checkbox],[type=radio]),select) {font-size:16px}
+}
+@media (prefers-reduced-motion:reduce) {
+:is(.shell,#care-app,dialog.duo-sheet) :is(button,a,.care-sketch) {transition:none!important;animation:none!important}
+}
+
+/* Care: only show the action arrow while there is an action. */
+#login-form[aria-busy="true"] .primary > span[aria-hidden="true"] {display:none}

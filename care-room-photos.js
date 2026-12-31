@@ -191,7 +191,7 @@
     return card;
   }
   window.LynnCarePhotos=Object.freeze({compress});
-  window.addEventListener('lynn-care-rendered',()=>{
+  window.addEventListener('lynn-care-manage',()=>{
     const content=document.querySelector('.care-content'), current=token();
     if (!content || !current) return;
     if (!panel || session!==current) {

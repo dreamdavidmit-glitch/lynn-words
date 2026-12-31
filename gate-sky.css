@@ -1,0 +1,129 @@
+/* Generated login subset. Edit the original styles, not this file. */
+
+/* care-desk.css */
+html[data-valley=care] body::before,html[data-valley=care] .ambient {display:none}
+@media (max-width:800px) {
+html[data-valley=care] {scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+}
+@media (max-width:800px) and (max-height:480px) and (orientation:landscape) {
+html[data-valley=care] {scroll-padding-bottom:env(safe-area-inset-bottom)}
+}
+
+/* orbit.css */
+:root {--orbit-paper:#fdfbf9;
+  --orbit-ink:#2f204a;
+  --orbit-quiet:#625371;
+  --orbit-action:#503288;
+  --orbit-thread:#764b982e;
+  --orbit-dawn:
+    radial-gradient(ellipse 49% 54% at 71% 54%,#ffdcbe9e,transparent 76%),
+    radial-gradient(ellipse 72% 105% at 96% -7%,#6551ac,#a293e0 39%,#d8c9f6 72%,transparent),
+    linear-gradient(159deg,#ede6ff 0%,#fff3e9 57%,#f2e8f8 92%);
+  --orbit-size:clamp(238px,25vw,345px);}
+nest-orbit {display:block;position:absolute;left:50%;top:50%;width:var(--orbit-size);height:var(--orbit-size);
+  pointer-events:none;user-select:none;overflow:visible;translate:-50% -50%;color-scheme:normal;}
+html body nest-orbit>svg {display:block;overflow:visible;width:100%;height:100%;max-width:none;max-height:none;
+  fill:none;stroke:none;transform:none;position:static;margin:0;}
+@media (prefers-reduced-motion:no-preference) {
+nest-orbit .companion {transition:transform .6s cubic-bezier(.21,.81,.34,1)}
+}
+@media (max-width:960px) {
+:root {--orbit-size:clamp(185px,29vw,250px)}
+}
+@media (max-width:680px) {
+:root {--orbit-size:clamp(101px,30vw,168px)}
+nest-orbit .orbit-outliers {display:none}
+nest-orbit .orbit-far {opacity:.45}
+}
+html[data-valley] body .sync-entry-layer,html[data-valley] body #care-app .login-wrap,.gate-page {--haze:radial-gradient(ellipse 46% 62% at 34% 60%,#ffdcbbb0,transparent 74%),
+    radial-gradient(ellipse 79% 109% at 2% 2%,#5d4ca4,#ac9de6 36%,#e3d4f7 68%,transparent),
+    linear-gradient(148deg,#edeaff,#fff3ea 74%,#f5f0fc);
+  background:var(--haze);isolation:isolate;overflow-x:hidden;}
+html[data-valley] body .sync-entry-layer .sync-dialog.sync-required, html[data-valley] body #care-app .login-paper,.gate-page .cx-login {overflow:visible;position:relative;background:none;border:0;box-shadow:none;border-radius:0;}
+html[data-valley] body .sync-entry-layer .sync-required .nest-sky, html[data-valley] body #care-app .login-paper .login-friend,.gate-page .cx-banner {--orbit-size:clamp(243px,30vw,428px);overflow:visible;background:none;border:0;box-shadow:none;
+  border-radius:0;position:relative;z-index:-1;}
+html[data-valley] body .sync-entry-layer .sync-required .nest-sky::before, html[data-valley] body #care-app .login-paper .login-friend::before, .gate-page .cx-banner::after {display:none}
+html[data-valley] body .sync-entry-layer .sync-required .nest-sky nest-orbit, html[data-valley] body #care-app .login-paper .login-friend nest-orbit, .gate-page .cx-banner nest-orbit {left:37%;top:50%}
+@media (min-width:741px) and (min-height:620px) {
+html[data-valley] body .sync-entry-layer .sync-dialog.sync-required, html[data-valley] body #care-app .login-paper {width:min(1070px,98%);max-width:none;grid-template-columns:minmax(0,1.2fr) minmax(390px,1fr);}
+html[data-valley] #care-app .login-copy h1,html[data-valley] body .sync-entry-layer .sync-required #sync-title, .gate-page .cx-auth h1 {font-size:clamp(32px,3.3vw,44px);margin-top:0;letter-spacing:-.02em}
+}
+@media (max-width:760px),(max-height:560px) {
+html[data-valley] body .sync-entry-layer,html[data-valley] body #care-app .login-wrap,.gate-page {--haze:radial-gradient(ellipse 64% 36% at 34% 22%,#ffe8bd92,transparent 73%),
+      radial-gradient(ellipse 145% 50% at 93% 0,#9887d8,#dfd2fd 60%,transparent),
+      linear-gradient(162deg,#f3e9ff,#fff5ee 64%,#f9f4ff);}
+html[data-valley] body .sync-entry-layer .sync-required .nest-sky, html[data-valley] body #care-app .login-paper .login-friend,.gate-page .cx-banner {--orbit-size:clamp(95px,min(44vw,22svh),204px);}
+html[data-valley] body .sync-entry-layer .sync-required .nest-sky nest-orbit, html[data-valley] body #care-app .login-paper .login-friend nest-orbit, .gate-page .cx-banner nest-orbit {left:61%;top:43%}
+}
+@media (max-height:640px) and (max-width:760px),(max-height:560px) {
+html[data-valley] body .sync-entry-layer .sync-required .nest-sky nest-orbit, html[data-valley] body #care-app .login-paper .login-friend nest-orbit, .gate-page .cx-banner nest-orbit {--orbit-size:70px;left:78%;top:46%}
+}
+
+/* yearlight.css */
+html[data-valley] body .sync-entry-layer[data-turn], html[data-valley] body #care-app .login-wrap[data-turn] {--yl-edge:var(--al-top,#e8e0f6);
+  --yl-wash:radial-gradient(ellipse 55% 84% at 85% 49%,#fffbf6 14%,#fff7f1 49%,transparent 98%),
+    linear-gradient(90deg,transparent 17%,var(--yl-edge) 67%,#fff9f5);
+  background-image:var(--yl-wash),var(--yl-sky);}
+html[data-valley] body :is(.sync-entry-layer,#care-app .login-wrap):is([data-turn=feast],[data-turn=spring]) {--yl-edge:#f8d4c2}
+html[data-valley] body :is(.sync-entry-layer,#care-app .login-wrap)[data-turn=dawn] {--yl-edge:#ffdfb7}
+html[data-valley] :is(.sync-entry-layer,.login-wrap)[data-turn] nest-orbit {isolation:isolate}
+html[data-valley] body .sync-entry-layer[data-turn] .sync-required .sync-login-form .sync-login-main:not(:disabled), html[data-valley] body #care-app .login-wrap[data-turn] .login-copy #login-form .primary:not(:disabled) {background:linear-gradient(117deg,var(--yl-stamp),var(--yl-inkpost));color:#fffaf5;}
+html[data-valley] body .sync-entry-layer[data-turn] .sync-required #sync-title, html[data-valley] body #care-app .login-wrap[data-turn] .login-copy h1 {color:var(--yl-inkpost)}
+@media (max-width:760px),(max-height:560px) {
+html[data-valley] body .sync-entry-layer[data-turn], html[data-valley] body #care-app .login-wrap[data-turn] {--yl-wash:linear-gradient(180deg,transparent 8%,var(--yl-edge) 39%,#fff6f1 57%,#fffaf7);}
+}
+@media (max-height:640px) {
+html[data-valley] body .sync-entry-layer[data-turn], html[data-valley] body #care-app .login-wrap[data-turn] {--yl-wash:linear-gradient(180deg,var(--yl-edge) 8%,#fff9f4 72%);}
+}
+html[data-valley] :is(.sync-entry-layer,.login-wrap)[data-turn] .orbit-far {opacity:.22}
+html[data-valley] :is(.sync-entry-layer,.login-wrap)[data-turn] .year-far {opacity:.9}
+[data-turn] {--yl-sky:radial-gradient(ellipse 50% 56% at 77% 31%,#ad6aabb3,transparent 75%),
+    radial-gradient(ellipse 58% 20% at 50% 89%,#e89483,transparent 88%),
+    linear-gradient(164deg,#21193e 4%,#3a2860 36%,#59418b 71%,#c2778b 96%);--yl-inkpost:#48235f;--yl-stamp:#803f73;}
+[data-turn="night"] {--yl-sky:radial-gradient(ellipse 52% 54% at 77% 29%,#9272f690,transparent 75%),
+    radial-gradient(ellipse 55% 28% at 50% 95%,#f59682,transparent 85%),
+    linear-gradient(151deg,#161832 4%,#302153 38%,#4c3676 72%,#ae5784);}
+[data-turn="dawn"] {--yl-sky:radial-gradient(ellipse 45% 66% at 80% 38%,#ffe8bc 3%,#ffcdaf94 44%,transparent 88%),
+    radial-gradient(ellipse 49% 68% at 11% 45%,#fff1e5 20%,transparent 95%),
+    linear-gradient(170deg,#aaa2e4,#ffb994 51%,#ffdb9e 83%,#ffd391);--yl-inkpost:#653353;}
+[data-turn="feast"],[data-turn="spring"] {--yl-sky:radial-gradient(ellipse 57% 71% at 80% 30%,#d25347a6,transparent 80%),
+    radial-gradient(ellipse 61% 20% at 53% 95%,#ffb160,transparent 98%),
+    linear-gradient(164deg,#411c42 4%,#6e234e 40%,#952552 74%,#da6054);--yl-inkpost:#7d293b;--yl-stamp:#ad3535;}
+[data-turn="spring"] {--yl-sky:radial-gradient(ellipse 64% 56% at 79% 33%,#ef784383 12%,transparent 81%),
+    radial-gradient(ellipse 62% 21% at 50% 94%,#fdab5e,transparent 86%),
+    linear-gradient(152deg,#61203c 2%,#8d233d 52%,#af3337 85%,#ea6c44);}
+.year-jewel,.year-jewel>svg,html[data-valley] .orbit-sky .year-jewel>svg {display:block;position:absolute;inset:0;overflow:visible;max-width:none;max-height:none;margin:0;
+  fill:none;stroke:none;width:100%;height:100%;pointer-events:none;}
+.year-far {z-index:-1}
+.year-near {z-index:2}
+[data-year-sheet="2"] {--yl-sky:radial-gradient(ellipse 55% 56% at 75% 30%,#b34655b8,transparent 87%),
+    radial-gradient(ellipse 75% 22% at 60% 102%,#ef8549,transparent),
+    linear-gradient(163deg,#231638,#52204c 59%,#932d48);}
+[data-year-sheet="3"] {--yl-sky:radial-gradient(ellipse 54% 56% at 80% 33%,#ffc39b,transparent),
+    radial-gradient(ellipse 65% 40% at 47% 75%,#ffeac0,transparent),
+    linear-gradient(155deg,#f1d6d5,#ffbf9e);}
+[data-turn=lantern] {--al-top:#33142d;--al-low:#802144;--al-edge:#ed5346;--al-glow:#ef8057;--yl-inkpost:#69233c;--yl-stamp:#9b2a41;}
+[data-turn=qixi] {--al-top:#171638;--al-low:#403887;--al-edge:#996fc9;--al-glow:#bd86ad;--yl-inkpost:#32235f;--yl-stamp:#643da0;}
+[data-turn=midautumn] {--al-top:#131632;--al-low:#30356a;--al-edge:#75669d;--al-glow:#e8ad72;--yl-inkpost:#42274d;--yl-stamp:#715079;}
+[data-turn=halloween] {--al-top:#1f1037;--al-low:#552260;--al-edge:#a74b82;--al-glow:#ed7740;--yl-inkpost:#492146;--yl-stamp:#793655;}
+[data-turn=dongzhi] {--al-top:#0f1e39;--al-low:#243a72;--al-edge:#5e799d;--al-glow:#bd90a7;--yl-inkpost:#323060;--yl-stamp:#4d4d8a;}
+[data-turn=christmas] {--al-top:#091f36;--al-low:#144359;--al-edge:#458b84;--al-glow:#6ba492;--yl-inkpost:#233957;--yl-stamp:#235b57;}
+:is([data-turn=lantern],[data-turn=qixi],[data-turn=midautumn],[data-turn=halloween],[data-turn=dongzhi],[data-turn=christmas]) {--yl-sky:radial-gradient(ellipse 43% 52% at 84% 34%,var(--al-edge),transparent 86%),
+    radial-gradient(ellipse 78% 22% at 40% 106%,var(--al-glow),transparent 96%),
+    linear-gradient(154deg,var(--al-top) 5%,var(--al-low) 71%,var(--al-edge) 123%);}
+[data-turn=laba] {--al-top:#f3d4c8;--al-low:#ffd796;--al-tide:#ecac96;--al-sun:#fff0d2;--yl-inkpost:#622439;--yl-stamp:#9f3743;}
+[data-turn=valentine] {--al-top:#f4d4ea;--al-low:#ffdacb;--al-tide:#ef97a2;--al-sun:#fff6de;--yl-inkpost:#5a213d;--yl-stamp:#953451;}
+[data-turn=qingming] {--al-top:#c3e2e1;--al-low:#e5f1cb;--al-tide:#95cebb;--al-sun:#fff9db;--yl-inkpost:#153f43;--yl-stamp:#206255;}
+[data-turn=dragonboat] {--al-top:#ffe9b1;--al-low:#addec7;--al-tide:#79c9bf;--al-sun:#fff2ca;--yl-inkpost:#103e46;--yl-stamp:#0a605d;}
+[data-turn=may20] {--al-top:#c7cdf6;--al-low:#ffdbd8;--al-tide:#e9aed1;--al-sun:#fff4ef;--yl-inkpost:#3e245b;--yl-stamp:#72428e;}
+[data-turn=national] {--al-top:#f8ccc7;--al-low:#ffdf99;--al-tide:#ffaf70;--al-sun:#fff4cd;--yl-inkpost:#532236;--yl-stamp:#963239;}
+[data-turn=birthday] {--al-top:#e3ccf7;--al-low:#ffe4cd;--al-tide:#efa8c3;--al-sun:#fff7ed;--yl-inkpost:#4e225d;--yl-stamp:#833677;}
+[data-turn=lidong] {--al-top:#bdd8eb;--al-low:#d9d8eb;--al-tide:#9dbbd1;--al-sun:#fff0cf;--yl-inkpost:#283859;--yl-stamp:#4c507a;}
+[data-turn=thanks] {--al-top:#f4c7b1;--al-low:#ffd6a1;--al-tide:#f2a66e;--al-sun:#fff1be;--yl-inkpost:#582036;--yl-stamp:#8d3534;}
+:is([data-turn=laba],[data-turn=valentine],[data-turn=qingming],[data-turn=dragonboat],[data-turn=may20], [data-turn=national],[data-turn=birthday],[data-turn=lidong],[data-turn=thanks]) {--yl-sky:radial-gradient(ellipse 62% 58% at 79% 32%,var(--al-sun),transparent 82%),
+    radial-gradient(ellipse 65% 48% at 97% 100%,var(--al-tide),transparent),
+    linear-gradient(167deg,var(--al-top),var(--al-low));}
+html[data-valley] body :is(.sync-entry-layer,#care-app .login-wrap):is([data-turn=lantern],[data-turn=halloween],[data-turn=qixi],[data-turn=dongzhi],[data-turn=midautumn],[data-turn=christmas]) {--yl-edge:#e8e5f1;}
+@media (forced-colors:active) {
+.year-hills,.year-jewel {display:none}
+}

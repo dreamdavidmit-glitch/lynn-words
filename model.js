@@ -613,6 +613,7 @@
         tx.onerror = event => { fault ||= storageError(event.target.error || tx.error); };
         read.onsuccess = () => {
           if (fingerprint(read.result) !== diskFingerprint) {
+            if (fingerprint(read.result) === fingerprint(snapshot)) return;
             fault = Object.assign(new Error('另一页面已保存更新的进度。请先导出这页的待保存内容，再重新打开比较。'), {code:'storage-conflict'});
             tx.abort(); return;
           }

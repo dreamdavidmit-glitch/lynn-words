@@ -180,7 +180,9 @@
   }
   function entry(gate) {
     const f=season();
-    if (gate.dataset.turn!==f?.turn || gate.dataset.yearSheet!==String(f?.springDay||'')) {
+    if (gate.dataset.turn!==f?.turn || gate.dataset.yearSheet!==String(f?.springDay||'') ||
+        gate.dataset.yearKey!==(f?.key||'')) {
+      gate.dataset.yearKey=f?.key||'';
       gate.dataset.yearSheet=String(f?.springDay||'');
       gate.querySelectorAll('.year-jewel').forEach(n=>n.remove());
       if (f?.turn) gate.dataset.turn=f.turn;
@@ -304,7 +306,7 @@
     let show, start=performance.now();
     // Optional decoration: keep the offline cut-paper fireworks until this
     // single, locally served module has successfully painted the sky.
-    import('./midnight/sky.js?v=window1').then(({mountSky})=>{
+    import('./midnight/sky.js?v=iris89').then(({mountSky})=>{
       if(!dialog.open||!dialog.isConnected||dialog.classList.contains('year-plain'))return;
       const canvas=document.createElement('canvas');
       canvas.setAttribute('aria-hidden','true');
@@ -549,8 +551,14 @@
       return;
     }
     const f=season();
-    const refocus=sky && document.activeElement===q(sky.view,'.year-open');
     const changed=!!sky && (sky.event.turn!==f?.turn || sky.event.key!==f?.key);
+    // A letter belongs to its opening scene. Never replay its actions on a new date.
+    if (changed && post?.open) post.close();
+    const refocus=sky && document.activeElement===q(sky.view,'.year-open');
+    if (!owner && (changed || !sky) &&
+        (f?.turn==='christmas' || document.body.classList.contains('christmas-active'))) {
+      window.LynnChristmas?.apply?.();
+    }
     if (sky && (changed || sky.host!==host || !sky.view.isConnected)) {
       unmount();
       if (!owner) calendar.apply();

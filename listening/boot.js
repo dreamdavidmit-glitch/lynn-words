@@ -51,9 +51,10 @@
       cached=null;
     }
     const alreadySaved=cached?.dirty===true&&remote.progress&&cached.progress&&JSON.stringify(cached.progress.state)===JSON.stringify(remote.progress.state);
-    let revision=remote.revision,dirty=cached?.dirty===true&&!alreadySaved,blocked=dirty&&cached.revision!==revision,writing=false,timer;
+    let dirty=cached?.dirty===true&&!alreadySaved,revision=dirty?cached.revision:remote.revision;
+    let blocked=dirty&&revision!==remote.revision,writing=false,timer;
     let progress=dirty?cached.progress:remote.progress,signature=progress?JSON.stringify(progress.state):null;
-    const remember=()=>localStorage.setItem(prefix+'.sync',JSON.stringify({revision:blocked?cached.revision:revision,dirty,progress}));
+    const remember=()=>localStorage.setItem(prefix+'.sync',JSON.stringify({revision,dirty,progress}));
     function download(){
       const u=URL.createObjectURL(new Blob([JSON.stringify(progress,null,2)],{type:'application/json'}));
       const a=document.createElement('a');a.href=u;a.download='Lynn-听力待同步-'+pack.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
@@ -86,18 +87,24 @@
       readPdf:(file,options)=>window.parent.ImportEngine.read(file,options),
       lookups:words=>window.parent.Dictionary.lookupMany(words),
       audio(id){const key=audioKeys.get(id);if(!key)throw Error('找不到该词的读音。');return new URL(key+'.'+pack.audioFormat,dir).href},
-      save(state,summary){
-        const next=JSON.stringify(state);
+      save(state,summary,next=JSON.stringify(state),clockPending){
         if(next===signature)return;
         // Initial empty render is not a learning update.
         if(signature===null&&!Object.keys(state.words||{}).length&&!Object.keys(state.lists||{}).length&&!state.session&&!state.settings.plan.start){
           signature=next;return;
         }
-        signature=next;progress={app:'lynn-listening',state:JSON.parse(next),summary};
+        progress={app:'lynn-listening',state:JSON.parse(next),summary};
         dirty=true;
-        localStorage.setItem(prefix+'.sync',JSON.stringify({revision:blocked?(cached?.revision??revision):revision,dirty,progress}));
+        remember();
+        signature=next;
         if(blocked){conflict();return;}
-        clearTimeout(timer);timer=setTimeout(flush,500);
+        // A local clock checkpoint must not turn sustained typing into extra PUTs.
+        // Answers and explicit flushes never wait on the clock.
+        const autoFlush=()=>{
+          if(clockPending?.())timer=setTimeout(autoFlush,500);
+          else void flush();
+        };
+        clearTimeout(timer);timer=setTimeout(autoFlush,500);
       },flush,
       async leave(){
         this.prepareClose?.();
@@ -114,8 +121,9 @@
     if(blocked)conflict();
     if(dirty&&!blocked)timer=setTimeout(flush,500);
     addEventListener('online',flush);
-    addEventListener('pagehide',flush);
-    const engine=document.createElement('script');engine.src='engine.js?v=flow70';engine.onload=()=>{if(!blocked&&!retry.onclick)show();};document.head.append(engine);
+    // The engine checkpoints both local copies on pagehide. A parent-frame
+    // PUT may be cancelled on unload; resume dirty data on boot or pageshow.
+    const engine=document.createElement('script');engine.src='engine.js?v=flow86';engine.onload=()=>{if(!blocked&&!retry.onclick)show();};document.head.append(engine);
   }
   start().catch(e=>{show(e.message,()=>location.reload());retry.textContent='重新打开';});
 })();
