@@ -1,0 +1,9 @@
+name = "two-windows-2027"
+pages_build_output_dir = "../midnight"
+compatibility_date = "2026-11-01"
+
+# Local dev binds a local instance. Preview addresses are denied by the edge.
+[[durable_objects.bindings]]
+name = "WINDOWS"
+class_name = "LanternRoom"
+script_name = "two-windows-2027-lamps"

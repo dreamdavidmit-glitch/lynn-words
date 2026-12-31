@@ -114,6 +114,12 @@ function constellation() {
   return points;
 }
 const reducedQuery='(prefers-reduced-motion: reduce)';
+const fuseMs=640, tailMs=4100;
+function tap(u,v,seed,at) {
+  const kind=['peony','willow','ring','heart','crown'][seed%5];
+  return {tap:true,at,seed,u,v,r:.5+(seed%3)*.10,c:seed%5,
+    drift:(seed%2?1:-1)*.25,rise:fuseMs/1000,kind,rays:trajectories(kind,seed,false)};
+}
 
 export function mountSky(canvas, {sample, water, boom, postcard=false}) {
   const g=canvas.getContext('2d');
@@ -128,7 +134,8 @@ export function mountSky(canvas, {sample, water, boom, postcard=false}) {
   };
   const digits=postcard?[]:constellation();
   const periods={coast:16.8,cover:16.9,card:8.06};
-  const own=[];
+  const own=[], shared=[];
+  let wake=0;
   let width,height,line,scale,ratio,raf=0,last=-100,stopped=false,paused=false;
   let still=0, nextSeed=128;
   function glow(brush,x,y,d,a,stretch=1) {
@@ -275,6 +282,20 @@ export function mountSky(canvas, {sample, water, boom, postcard=false}) {
       if(age>4.1)own.splice(i,1);
       else shell(own[i],age,false);
     }
+    // The agreed time is the launch, not the moment this client received it.
+    // In reduced motion wake only at bloom and expiry, never animate the fuse.
+    let next=Infinity;
+    for(let i=shared.length-1;i>=0;i--){
+      const b=shared[i], ms=now-b.at;
+      // A very late join or resume must not turn a still into a brief flash.
+      if(ms>=tailMs||(reduced&&!b.shown&&tailMs-ms<400)){shared.splice(i,1);continue;}
+      if(!reduced) shell(b,ms/1000,false);
+      else {
+        if(ms>=0){b.shown=true;shell(b,.82,false);}
+        next=Math.min(next,b.at+(ms<0?0:tailMs));
+      }
+    }
+    if(next<Infinity)wake=setTimeout(refresh,Math.min(2147483647,Math.max(1,Math.ceil(next-performance.now()))));
     g.globalAlpha=1;
   }
   function loop(now) {
@@ -285,6 +306,7 @@ export function mountSky(canvas, {sample, water, boom, postcard=false}) {
     if(!motion.matches)raf=requestAnimationFrame(loop);
   }
   function refresh(){
+    clearTimeout(wake);
     if (stopped||paused||document.hidden)return;
     cancelAnimationFrame(raf);last=-100;loop(performance.now());
   }
@@ -300,7 +322,7 @@ export function mountSky(canvas, {sample, water, boom, postcard=false}) {
     refresh();
   }
   function visibility(){
-    if(document.hidden){cancelAnimationFrame(raf);own.length=0;}
+    if(document.hidden){cancelAnimationFrame(raf);clearTimeout(wake);own.length=0;}
     else resize();
   }
   const observer=window.ResizeObserver?new ResizeObserver(resize):null;
@@ -312,21 +334,36 @@ export function mountSky(canvas, {sample, water, boom, postcard=false}) {
   return {
     refresh,
     vary(){still=(still+.18)%.73;refresh();},
-    clearTaps(){own.length=0;still=0;},
+    clearTaps(){
+      own.length=0;still=0;
+      if(shared.length){shared.length=0;refresh();}
+    },
+    waterline(){return width&&height?line:0;},
     send(u=.5,v=.4) {
       const reduced=motion.matches;
       if(reduced)own.length=0;
       const seed=nextSeed++;
-      const kind=['peony','willow','ring','heart','crown'][seed%5];
       if(own.length>=4)own.shift();
-      own.push({tap:true,at:performance.now()+(reduced?0:640),u:clamp(u,.1,.9),
-        v:clamp(v*height/line,.23,.73),r:.5+(seed%3)*.10,c:seed%5,
-        drift:(seed%2?1:-1)*.25,rise:.64,kind,rays:trajectories(kind,seed,false)});
+      own.push(tap(clamp(u,.1,.9),clamp(v*height/line,.23,.73),seed,performance.now()+(reduced?0:fuseMs)));
       refresh();
     },
-    pause(value){paused=value;cancelAnimationFrame(raf);if(!paused)resize();},
+    // u is relative to width, v to the waterline. startsAt is on THIS performance clock.
+    together(u,v,seed,startsAt) {
+      if(stopped||!Number.isFinite(u)||!Number.isFinite(v)||!Number.isFinite(startsAt)||
+         u<.10||u>.90||v<.23||v>.73||!Number.isInteger(seed)||seed<1||seed>0x7fffffff)return false;
+      const at=startsAt+fuseMs, now=performance.now();
+      if(now>=at+tailMs||shared.some(b=>b.seed===seed&&b.at===at))return false;
+      const b=tap(u,v,seed,at);
+      b.sounded=now>at; // joining during an open bloom must not replay its sound
+      shared.push(b);
+      shared.sort((a,b)=>a.at-b.at||a.seed-b.seed);
+      if(shared.length>8&&shared.shift()===b)return false; // keep the eight most recent
+      if(motion.matches||now>=startsAt)refresh();
+      return shared.includes(b);
+    },
+    pause(value){paused=value;cancelAnimationFrame(raf);clearTimeout(wake);if(!paused)resize();},
     destroy(){
-      stopped=true;cancelAnimationFrame(raf);observer?.disconnect();
+      stopped=true;cancelAnimationFrame(raf);clearTimeout(wake);observer?.disconnect();
       window.removeEventListener('resize',resize);
       document.removeEventListener('visibilitychange',visibility);
       motion.removeEventListener('change',refresh);

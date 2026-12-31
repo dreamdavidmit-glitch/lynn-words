@@ -12,167 +12,66 @@
   <meta property="og:description" content="给你留了一个靠湖的位置。12 月 31 日 23:59，湖边见。">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://two-windows-2027.pages.dev/valley.webp">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="icon" type="image/svg+xml" href="./seal.svg">
-  <link rel="stylesheet" href="./invite.css?v=letter85">
-  <script type="module" src="./invitation.js?v=letter85"></script>
+  <link rel="stylesheet" href="./gate.css?v=lamps87">
+  <script src="./gate.js?v=lamps87" defer></script>
 </head>
-<body data-view="cover">
-  <div id="lake" aria-hidden="true">
-    <picture>
-      <source media="(max-aspect-ratio: 9/10)" srcset="./lake.webp">
-      <img src="./valley.webp" alt="" fetchpriority="high">
-    </picture>
-    <canvas id="sky"></canvas>
-  </div>
-  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
-    <symbol id="star" viewBox="0 0 40 40"><path fill="currentColor" stroke="none" d="M20 0C22 16 24 18 40 20 24 22 22 24 20 40 18 24 16 22 0 20 16 18 18 16 20 0Z"/></symbol>
-    <symbol id="plane" viewBox="0 0 30 30"><path d="m2 12 26-10-9 25-5-10zm12 5L28 2M14 17l-1 8 4-4"/></symbol>
-    <symbol id="envelope" viewBox="0 0 28 26"><path d="M6 10V5h7m8 6v2M2 10l12 8 12-8M6 7l-4 3v13h24V10l-3-2M3 22l7-6m8 0 7 6"/><use href="#star" x="14" y="0" width="9" height="9"/></symbol>
-    <symbol id="sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4Z"/><path class="playing" d="M16.5 9q2 3 0 6M19 6q4 6 0 12"/><path class="muted" d="m17 10 4 4m-4 0 4-4"/></symbol>
-    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
-    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
-    <symbol id="replay" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 1.8 6"/></symbol>
-    <symbol id="spark" viewBox="0 0 28 28"><use href="#star" x="3" y="7" width="18" height="18"/><use href="#star" x="16" y="1" width="10" height="10"/></symbol>
-  </svg>
-  <header>
-    <button type="button" id="mail" class="quiet" aria-label="打开邀请函">
-      <svg aria-hidden="true"><use href="#envelope"/></svg>
-      <span id="post">山谷邮局</span>
-    </button>
-    <div class="utilities">
-      <button id="audio" class="round" aria-label="烟花声音" aria-pressed="false" title="打开烟花声音">
-        <svg aria-hidden="true"><use href="#sound"/></svg>
-      </button>
-      <button id="share" class="round" aria-label="分享邀请函" title="分享邀请函" aria-haspopup="dialog">
-        <svg aria-hidden="true"><use href="#plane"/></svg>
-      </button>
+<body>
+  <div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <header class="mast">
+    <div class="mark">
+      <svg viewBox="0 0 42 28" aria-hidden="true">
+        <path d="m2 22 10-13 5 6L25 5l15 17H2Zm10 0L17 15m3-3 5 2 4-3M5 26h29"/>
+        <path class="spark" d="M9 0q0 5 5 5-5 0-5 5 0-5-5-5 5 0 5-5"/>
+      </svg>
+      山谷邮局
     </div>
+    <div class="time" aria-label="12 月 31 日，北京时间 23:59">12.31 <span>✦</span> 23:59</div>
   </header>
-
-  <main id="cover">
-    <div class="invitation">
-      <p class="folio" aria-label="2026 至 2027">2026 <i></i><svg aria-hidden="true"><use href="#star"/></svg><i></i> 2027</p>
-      <h1 id="heading">今年的最后一分钟</h1>
-      <p class="appointment" id="when">12 月 31 日 · 北京时间 23:59</p>
-      <button type="button" id="open" aria-haspopup="dialog">
-        <span class="envelope">
-          <img src="./post.svg" alt="">
-          <span class="recipient" id="recipient" lang="en">For you</span>
-        </span>
-        <span class="primary"><span id="open-label">拆开邀请函</span><svg aria-hidden="true"><use href="#arrow"/></svg></span>
+  <main>
+    <div class="heading">
+      <svg class="letter" viewBox="0 0 420 136" aria-hidden="true">
+        <path class="trail" d="M14 91Q43 42 86 75C117 102 155 83 134 62S93 101 163 97M269 72C307 68 348 99 332 106S295 62 354 54Q378 50 402 25"/>
+        <g class="spark">
+          <path d="M17 81q1 9 8 10-7 1-8 10-1-9-8-10 7-1 8-10M64 38q1 6 6 7-5 1-6 7-1-6-6-7 5-1 6-7M104 99q1 5 5 6-4 1-5 6-1-5-5-6 4-1 5-6"/>
+          <path d="M395 18q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11M369 83q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6M144 11q1 6 6 7-5 1-6 7-1-6-6-7 5-1 6-7"/>
+          <circle cx="110" cy="35" r="1.3"/><circle cx="302" cy="114" r="1.5"/><circle cx="348" cy="37" r="1.4"/><circle cx="76" cy="118" r="1.2"/>
+        </g>
+        <g class="envelope" transform="rotate(-8 208 68)">
+          <rect class="paper" x="145" y="31" width="126" height="83" rx="5"/>
+          <path class="fold" d="m146 110 49-43h27l48 43q0 4-5 4H151q-5 0-5-4Z"/>
+          <path class="flap" d="M146 35q0-4 5-4h114q5 0 5 4l-56 44q-6 5-12 0Z"/>
+          <path class="stitch" d="m152 35 51 39q5 4 10 0l51-39m-113 74 40-36m74 36-40-36"/>
+          <path class="wax" d="M193 75q0-5 5-9 3-6 10-5 6-1 10 4 7 3 6 10 2 7-4 12-2 6-10 5-6 3-12-3-7-3-5-14Z"/>
+          <circle class="seal" cx="208.5" cy="77" r="11.2"/>
+          <path class="heart" d="M208.5 83c-4-3-10-7-6-11 2-2 5-1 6 1 2-2 5-3 7-1 4 4-3 9-7 11"/>
+        </g>
+        <g class="post" transform="rotate(13 277 39)">
+          <circle cx="277" cy="39" r="28"/><circle cx="277" cy="39" r="23.5"/>
+          <path d="M306 31c10-8 13 7 26-1m-26 8c10-8 13 7 26-1m-26 8c10-8 13 7 26-1"/>
+          <path class="spark" d="M277 19q1 6 6 7-5 1-6 7-1-6-6-7 5-1 6-7"/>
+          <text x="277" y="45">12·31</text>
+          <path d="M269 51h16"/>
+        </g>
+      </svg>
+      <p class="eyebrow">跨年邀请函</p>
+      <h1>今年的最后一分钟</h1>
+    </div>
+    <form method="post" action="/api/enter" autocomplete="off" novalidate>
+      <label for="code" id="hint">你的生日 + 我的生日</label>
+      <p id="format">先 David，后 Lynn · 各 4 位（月日）</p>
+      <div class="entry">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="9" cy="10" r="6.4"/><circle cx="8" cy="9" r="1.5"/><path d="m14 15 10 10m-6-6 3-3m0 6 4-4"/></svg>
+        <input id="code" name="code" type="password" inputmode="numeric" pattern="[0-9]{8}" minlength="8" maxlength="8" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" required disabled aria-label="8 位数字通行码" aria-describedby="hint format feedback" placeholder="输入 8 位通行码">
+      </div>
+      <button type="submit" disabled>
+        <span>拆开邀请函</span>
+        <svg aria-hidden="true" viewBox="0 0 32 16"><path d="M1 8h28M22 2l7 6-7 6"/></svg>
       </button>
-    </div>
-    <button class="quiet jump" id="jump" aria-label="直接去湖边，看零点烟花"><span id="fast">直接去湖边</span> <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      <p id="feedback" role="alert" aria-atomic="true"></p>
+      <noscript>请开启 JavaScript，再回来拆信。</noscript>
+    </form>
   </main>
-  <main id="theatre" hidden>
-    <button id="tap" type="button" aria-label="在夜空放一朵烟花"></button>
-    <section class="timing" aria-label="跨年倒数">
-      <p id="caption"></p>
-      <p id="clock" role="timer" aria-live="off"></p>
-      <p id="afterword"></p>
-    </section>
-    <div class="cue">
-      <p id="hint">轻点夜空，放一朵烟花</p>
-      <button id="play" class="action" type="button"><svg aria-hidden="true"><use href="#spark"/></svg><span id="play-label">试放一场烟花</span></button>
-    </div>
-  </main>
-
-  <dialog id="letter" aria-labelledby="dear">
-    <article class="paper">
-      <button type="button" class="exit" aria-label="合上邀请函"><svg aria-hidden="true"><use href="#close"/></svg></button>
-      <div class="letterhead"><svg aria-hidden="true"><use href="#envelope"/></svg> NEW YEAR’S EVE <b>✦</b> 2027</div>
-      <div id="note">
-        <h2 id="dear">给你，</h2>
-        <p>想和你约好一件很小的事。</p>
-        <p>今晚十一点五十九，先别急着说新年快乐。我们一起数完最后十秒，看看第一朵烟花是什么颜色。</p>
-        <p>要是以后有人问我，<br>「你去年的最后一分钟在做什么？」</p>
-        <p>我就可以说，<em>和你一起，等烟花。</em></p>
-        <p class="signature" id="from" lang="en">Your friend</p>
-        <div class="perforation"><svg aria-hidden="true"><use href="#star"/></svg></div>
-        <div class="ticket">
-          <div><strong>12.31 &nbsp; 23:59</strong><span>北京时间 · 2026</span></div>
-          <div><strong>湖畔双人席</strong><span>两扇窗 · 同一片夜空</span></div>
-        </div>
-      </div>
-      <div class="paths">
-        <button id="turn" type="button" aria-controls="reader" hidden><span>继续读</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
-        <button id="join" class="primary" type="button"><span id="join-label">一起等零点</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
-      </div>
-    </article>
-  </dialog>
-  <template id="keepsake">
-    <div id="reader" role="region" aria-label="邀请函正文" tabindex="0" autofocus>
-      <h2 id="dear" lang="en">To Lynn</h2>
-      <p>还记得最开始做「Lynn 的小词窝」的时候，我只是想着，能不能用一种有趣一点的方式，陪你一起背单词。</p>
-      <p>后来好像一不小心，就越做越多了。</p>
-      <p>我们有了可以记录每天心情的日历，有了可以互相留言的小角落，有了属于彼此的照片和回忆，还有一些藏起来，留给未来的我们慢慢打开的信。</p>
-      <p>甚至有了两间属于自己的小房间，中间隔着一条不长的走廊。偶尔可以去对方的房间串串门，也可以什么都不做，就一起坐在沙发上，看看窗外的风景。</p>
-      <p>不知不觉间，这个小小的网站里，已经装下了好多属于我们的日常。</p>
-
-      <div class="perforation" aria-hidden="true"><svg><use href="#star"/></svg></div>
-      <p>所以，在今年的最后一天，我也想再为我们留下些什么。</p>
-      <p>这一次，我在小词窝之外，偷偷准备了一个新的地方。</p>
-      <p>那里有被白雪覆盖的山，有一片安静的湖，还有两座亮着暖黄色灯光的小木屋。</p>
-      <p>湖的这一边住着我，另一边住着你。</p>
-      <p>我还在那里准备了一场烟花，只等新年的钟声响起。</p>
-      <p>所以，想在这里稍微正式地邀请一下某人。</p>
-
-      <section class="pass" aria-labelledby="pass-title">
-        <svg class="shoreline" aria-hidden="true" viewBox="0 0 288 52" stroke-width="1.2">
-          <path d="M1 40Q36 30 59 32l30-14 19 8 22-17 16 11 12-6 30 18 24-7 22 9Q249 31 287 40M115 21l13-4 5 3 4-5M144 22l16 7 6-3 12 5" opacity=".42"/>
-          <g id="cabin">
-            <path d="M39 33V22l12-9 12 9v10M35 23l16-13 17 13M59 16v-6h3v9M42 25h18"/>
-            <path d="M46 33v-5h4v5m5-1v-4h4v4" fill="#ffd679" stroke="#ba824d"/>
-            <path d="M5 37q46-10 93-2l21 6H62l13 3M32 35V15m-6 9 6-8 5 7m-13 6 8-8 5 6m-15 6 10-8 6 7M77 33V20m-5 7 5-7 5 7m-12 4 7-7 7 8"/>
-          </g>
-          <use href="#cabin" transform="translate(288 0) scale(-1 1)"/>
-          <path d="M112 45h11m5-3h27m13 3h10m-44 1h14m-8 4h11" stroke="#bb8041"/>
-          <g color="#bf884b"><use href="#star" x="88" y="1" width="10" height="10"/><use href="#star" x="174" y="3" width="7" height="7"/><use href="#star" x="137" y="24" width="14" height="14"/></g>
-        </svg>
-        <h3 id="pass-title">跨年邀请函 <span>· 2026 → 2027</span></h3>
-        <dl>
-          <div><dt>受邀人</dt><dd>Lynn</dd></div>
-          <div><dt>邀请人</dt><dd>David</dd></div>
-          <div><dt>时间</dt><dd><time datetime="2026-12-31T23:59:00+08:00"><span>2026 年 12 月 31 日</span> <span>23:59（北京时间）</span></time></dd></div>
-          <div><dt>地点</dt><dd>属于我们的雪山湖畔</dd></div>
-          <div><dt>特别安排</dt><dd><span>一起倒数、</span><span>看烟花、</span><span>迎接新年</span></dd></div>
-          <div><dt>入场人数</dt><dd>两人限定</dd></div>
-          <div><dt>入场凭证</dt><dd>带上你自己就好啦。</dd></div>
-        </dl>
-      </section>
-
-      <p>到时候，我们一起数完 2026 年的最后十秒。</p>
-      <p>等到零点，两边的屏幕会同时亮起，我们会在同一片夜空下，看到同一场烟花。</p>
-      <p>虽然隔着屏幕，可能也听不到彼此倒数的声音，但一想到烟花绽放的那一刻，你也恰好在看着它，我就觉得这件事情很浪漫。</p>
-      <p>2026 年发生了很多很多事情。</p>
-      <p>如果以后再回头看这一年，我想，认识你、慢慢了解你，以及后来那些有你参与的平凡日子，都会是我很舍不得忘记的一部分。</p>
-      <p>还有很多话，就留到新的一年慢慢说吧。</p>
-      <p class="promise"><strong><span><span>我想和你一起度过</span> <span>2026 年的最后一分钟，</span></span><span><span>也想和你一起迎接</span> <span>2027 年的第一秒。</span></span></strong></p>
-      <p>所以，Lynn 小朋友，</p>
-      <p>不知道今年最后一分钟的时间，可不可以提前预约一下呀？</p>
-      <p>期待你的赴约。</p>
-      <footer class="signoff">
-        <span>💜</span>
-        <strong id="from" lang="en">David</strong>
-        <time datetime="2026-12-31">2026.12.31</time>
-      </footer>
-    </div>
-  </template>
-
-  <dialog id="sharing" aria-labelledby="share-heading">
-    <article class="paper">
-      <button type="button" class="exit" aria-label="关闭分享"><svg aria-hidden="true"><use href="#close"/></svg></button>
-      <div class="letterhead"><svg aria-hidden="true"><use href="#plane"/></svg> VALLEY POST</div>
-      <h2 id="share-heading">寄出这封邀请函</h2>
-      <p id="blurb">把链接发给想一起跨年的人。两个人打开同一封信，零点就能看到同一场烟花。</p>
-      <input id="link" type="text" readonly aria-label="邀请函链接">
-      <button id="copy" class="primary" type="button" autofocus>复制邀请链接</button>
-      <button id="native" type="button" class="quiet" hidden>用系统分享</button>
-      <p id="result" role="status"></p>
-    </article>
-  </dialog>
-  <div id="announce" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
-  <div id="toast" hidden></div>
-  <noscript>12 月 31 日 23:59，湖边见。请在开启 JavaScript 的浏览器中看烟花。</noscript>
 </body>
 </html>

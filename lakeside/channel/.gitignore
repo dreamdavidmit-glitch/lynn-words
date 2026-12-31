@@ -1,0 +1,4 @@
+paper.private.html
+.wrangler/
+.dev.vars*
+*.private.*

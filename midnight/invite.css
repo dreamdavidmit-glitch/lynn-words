@@ -117,7 +117,7 @@ p.signature {margin:3px 3px 21px 0;font:italic 25px/1.3 "Snell Roundhand","Segoe
 #sharing h2 {font-size:23px;margin-bottom:14px}
 #sharing p {font-family:inherit;font-size:15px;line-height:1.75}
 #link {width:100%;background:#fff7;padding:12px 10px;border:1px solid #8e7277aa;border-radius:8px;margin:2px 0 20px;font-size:16px}
-#native {margin:7px auto 0;display:flex;color:#62396f}
+#native,#other-link {margin:5px auto 0;display:flex;color:#62396f;min-height:44px}
 #sharing #result {text-align:center;margin:10px auto 0;color:#682c61}
 #sharing #result:empty {margin:0}
 #toast,noscript {position:fixed;bottom:calc(var(--bottom) + 78px);left:50%;transform:translateX(-50%);padding:10px 16px;background:#191136ed;border-radius:15px;max-width:92%;z-index:4;font-size:14px;text-align:center}
@@ -280,4 +280,66 @@ p.signature {margin:3px 3px 21px 0;font:italic 25px/1.3 "Snell Roundhand","Segoe
   .invitation {animation:welcome .78s cubic-bezier(.2,.7,.3,1)}
   @keyframes welcome {from {transform:translateY(10px)}}
   @keyframes unfold {from {opacity:0;transform:translateY(20px) rotate(-3deg) scale(.95)}}
+}
+
+/* Two window lights, and a small space to write without leaving the lake. */
+#blossom {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.shore-light {display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font:500 13px/1.45 system-ui,sans-serif;letter-spacing:.03em}
+.shore-light::before {content:"";width:7px;height:7px;border-radius:50%;background:#b5acce;box-shadow:0 0 0 3px #c1aaff22}
+.shore-light[data-state=lit]::before {background:#ffde8a;box-shadow:0 0 0 3px #fdd88e29,0 0 13px 2px #ffb23bb3}
+.shore-light[data-state=joining]::before {background:transparent;box-shadow:0 0 0 1px currentColor}
+header .shore-light {margin-right:auto;margin-left:16px;border:1px solid #e6dcff30;border-radius:20px;background:#1413329c;padding:6px 12px;color:#e3e1f5}
+header .shore-light[data-state=lit] {color:#fff3cd;border-color:#ffd78b4a;background:#261937bb}
+.letterhead .shore-light {color:#714366;font-size:13px;margin-left:auto}
+.letterhead .shore-light[data-state=lit]::before {background:#be6d30;box-shadow:0 0 0 3px #efa83d39}
+.lake-actions {display:flex;align-items:center;justify-content:center;gap:9px}
+#write {background:linear-gradient(130deg,#493155eb,#29204ee6);color:#ffedee;border-color:#ffced978}
+#write svg,.wish-star svg {color:#ffc6d9;width:21px;height:21px}
+#write:hover,#write:focus-visible {border-color:#ffd5dd;background:#633861de}
+#wish {--vh:100dvh;--vy:0px;position:fixed;inset:auto 0 max(10px,calc(100dvh - var(--vy) - var(--vh) + env(safe-area-inset-bottom,0px) + 14px));margin:0 auto;
+ width:min(410px,calc(100% - 24px));max-height:calc(var(--vh) - 20px);border:1px solid #ffdda444;border-radius:24px;color:#fff4e5;
+ background:radial-gradient(ellipse at 8% 0%,#50345f,#2a2347 60%,#201b3a);box-shadow:0 16px 64px #10072199}
+#wish::backdrop {background:#08082126;backdrop-filter:none;-webkit-backdrop-filter:none}
+#compose {padding:18px 21px}
+#wish .exit {color:#eee2f7;right:8px;top:8px}
+.wish-star {display:flex;gap:10px;align-items:center;padding-right:30px;font:700 19px/1.5 var(--song);letter-spacing:.04em}
+#who {margin:6px 0 14px;color:#e1d7f0;font-size:14px;line-height:1.55;text-wrap:pretty}
+.ink {display:flex;align-items:center;gap:5px;background:#17142cb5;border:1px solid #edddff40;padding:0 12px;border-radius:12px}
+.ink:focus-within {border-color:#f9db96;box-shadow:0 0 0 3px #f8da9f17}
+#words {font:500 17px/1.48 system-ui,sans-serif;background:transparent;color:#fff8ec;caret-color:var(--gold);outline:none;flex:1;min-width:0;width:0;height:50px;border:0;padding:0}
+#words::placeholder {color:#c1aec9}
+#length {font:12px/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#c9bfdf;white-space:nowrap}
+#words[aria-invalid=true] + #length {color:#ffb3bd}
+.send-line {display:flex;align-items:center;gap:12px;margin-top:13px}
+#receipt {font:13px/1.45 system-ui,sans-serif;flex:1;text-align:left;color:#ecdef6}
+#light {min-height:45px;padding:10px 20px;font-size:15px;white-space:nowrap}
+#light:disabled {opacity:.58;cursor:default}
+@media(max-width:990px) {
+  header:has(.shore-light:not([hidden])) #post {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  header .shore-light {margin-left:7px}
+  header:has(.shore-light:not([hidden])) #mail {min-width:44px}
+}
+@media(max-width:500px) {
+  .letterhead:has(.shore-light:not([hidden])) .year-stamp {display:none}
+  .letterhead .shore-light {margin-left:3px}
+  .lake-actions {gap:8px}
+  .lake-actions .action {font-size:14px;letter-spacing:.02em;gap:6px;padding-inline:12px}
+}
+@media(max-width:355px) {
+  #compose {padding:14px}
+  .lake-actions .action {padding-inline:10px;font-size:14px}
+}
+@media(max-height:560px) and (orientation:landscape) {
+  header .shore-light {font-size:12px;padding-inline:9px}
+  .cue {gap:10px}
+  .cue:has(#write:not([hidden])) #hint {display:none}
+  #compose {padding:10px 16px}
+  .wish-star {font-size:16px}
+  #who {margin:2px 0 8px;font-size:13px}
+  #words {height:42px}
+  .send-line {margin-top:7px}
+}
+@media(max-height:320px) {
+  #wish .wish-star,#wish #who {display:none}
+  #compose .ink {margin-right:42px}
 }
