@@ -262,6 +262,57 @@
     stamp(q(opener,'svg'),f);
   }
 
+
+  // Only the matching edition links to this year's standalone invitation.
+  // The fragment picks a salutation, never a session. No referrer or opener.
+  const lakeNight = f => !f.preview && f.slug==='newyear' && f.newYear===2027;
+  function lakeLink(f,letter=false) {
+    const a=document.createElement('a');
+    a.className='year-lake';
+    a.href='https://two-windows-2027.pages.dev/#'+receiver;
+    a.target='_blank';
+    a.rel='noopener noreferrer';
+    const caption=f.turn==='eve'?(letter?'去湖畔跨年':'一起看烟花'):f.turn==='night'?'湖畔烟花':'重看烟花';
+    a.innerHTML=caption+' <span aria-hidden="true">↗</span>';
+    a.setAttribute('aria-label',caption+'，在新窗口打开跨年邀请函');
+    return a;
+  }
+  function lakeEntry(view,f) {
+    if (!lakeNight(f)) return;
+    const button=q(view,'.year-open'), pair=document.createElement('div');
+    pair.className='year-route';
+    button.parentElement.classList.add('paired');
+    button.before(pair);
+    const title=f.turn==='eve'?'跨年信':f.turn==='night'?'接住星星':'晨光信';
+    button.setAttribute('aria-label',title+'，'+sceneFor(f).call);
+    button.innerHTML=seal+title;
+    pair.append(button,lakeLink(f));
+  }
+  function letterShow(dialog,f) {
+    if(!lakeNight(f))return;
+    q(dialog,'.year-postcode').replaceWith(lakeLink(f,true));
+    if(f.turn!=='eve')return;
+    const plate=q(dialog,'.year-plate');
+    let show, start=performance.now();
+    // Optional decoration: keep the offline cut-paper fireworks until this
+    // single, locally served module has successfully painted the sky.
+    import('./midnight/sky.js?v=window1').then(({mountSky})=>{
+      if(!dialog.open||!dialog.isConnected||dialog.classList.contains('year-plain'))return;
+      const canvas=document.createElement('canvas');
+      canvas.setAttribute('aria-hidden','true');
+      canvas.className='year-pyro';
+      plate.append(canvas);
+      show=mountSky(canvas,{postcard:true,water:()=>.65,
+        sample:()=>({kind:'card',time:(performance.now()-start)/1000+.14})});
+      if(show)plate.classList.add('has-pyro');
+      else canvas.remove();
+    }).catch(()=>{});
+    return {
+      restart(){start=performance.now();show?.vary();},
+      close(){show?.destroy();}
+    };
+  }
+
   // The browser manages the focus trap, Escape and return to the opener.
   function openLetter() {
     if (!sky || post?.open) return;
@@ -299,6 +350,7 @@
     </article>`;
     document.body.append(dialog);
     const watch=paintArt(dialog,f,true);
+    const fire=letterShow(dialog,f);
     stamp(q(dialog,'.year-die svg'),f);
     const button=q(dialog,'.year-unwrap');
     function unfold() {
@@ -319,6 +371,7 @@
         }
         q(dialog,'.year-status').textContent=story.left+story.right;
       }
+      fire?.restart();
       // A still postcard has nothing to rewind. Keep the newly revealed line in view.
       if (!matchMedia('(prefers-reduced-motion:no-preference)').matches) return;
       const plate=q(dialog,'.year-plate');
@@ -341,7 +394,7 @@
       mail.click();
     };
     dialog.addEventListener('close',()=>{
-      watch.disconnect(); dialog.remove();
+      fire?.close();watch.disconnect(); dialog.remove();
       if(post===dialog)post=null;
       if (sky && !dialog.returnValue && document.activeElement===document.body) q(sky.view,'.year-open').focus({preventScroll:true});
     },{once:true});
@@ -403,6 +456,7 @@
        <h2 class="year-title" ${isClock?'role="timer" aria-live="off"':''}>${title}</h2>
        <button class="year-open" type="button" aria-haspopup="dialog">${seal}${story.call}<span aria-hidden="true">↗</span></button>
       </div>`;
+    lakeEntry(view,f);
     keptPost(view,f);
     q(view,'.year-open').onclick=openLetter;
     host.insertBefore(view, q(host,'.window-welcome'));

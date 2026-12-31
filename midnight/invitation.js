@@ -1,0 +1,266 @@
+import {mountSky, DURATION} from './sky.js?v=window1';
+
+const $ = id => document.getElementById(id);
+const cover=$('cover'), theatre=$('theatre'), letter=$('letter'), sharing=$('sharing');
+const target=Date.parse('2027-01-01T00:00:00+08:00');
+const coastCycle=16.8, previewDuration=14;
+const fragment=location.hash.toLowerCase();
+const host=fragment==='#david', personal=host || fragment==='#lynn';
+const address=new URL('./',location.href);
+if (personal) address.hash='Lynn';
+const greeting=personal?'新年快乐，'+(host?'David':'Lynn'):'新年快乐';
+if (personal) {
+  $('recipient').textContent='For Lynn';
+  $('dear').textContent='Lynn，';
+  $('from').textContent='David';
+  $('share-heading').textContent=host?'邀请 Lynn 一起看烟花':'分享这封邀请函';
+}
+const text=(id,value)=>{const el=$(id);if(el.textContent!==value)el.textContent=value;};
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+const formatTime=seconds=>[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60]
+  .map(x=>String(x).padStart(2,'0')).join(' : ');
+let skew=0, sampledAt=0, checking=false, active=true, replay=null, demo=null, chapter=-1;
+let watching=false, state='', timer=0, notice=0, sky=null, locked=false;
+const current=()=>Date.now()+skew;
+const relative=()=> (current()-target)/1000;
+const local=()=>performance.now()/1000;
+const since=local();
+const announce=value=>text('announce',value);
+function toast(value){
+  clearTimeout(notice);announce(value);text('toast',value);
+  $('toast').hidden=false;notice=setTimeout(()=>$('toast').hidden=true,3400);
+}
+// A fresh same-origin date header corrects badly set device clocks. Never
+// block the letter, poll an account endpoint, or step a running finale back.
+async function checkClock(){
+  if(checking || !active || document.hidden || navigator.onLine===false) return;
+  const start=Date.now(), t=relative();
+  if(start-sampledAt<30000 || (t>=-14 && t<DURATION))return;
+  checking=true;sampledAt=start;
+  const abort=new AbortController(), cancel=setTimeout(()=>abort.abort(),2200);
+  try{
+    const res=await fetch('./?time='+start,{method:'HEAD',cache:'no-store',credentials:'omit',signal:abort.signal});
+    const end=Date.now(), stamp=Date.parse(res.headers.get('Date'));
+    if(!res.ok || !Number.isFinite(stamp) || end-start>1800 || Number(res.headers.get('Age'))>0) return;
+    if(relative()>=-14 && relative()<DURATION)return;
+    const offset=stamp+500-(start+end)*.5;
+    skew=Math.abs(offset)>950?offset:0;
+    update();
+  }catch{/* The UTC target still works offline on the device clock. */}
+  finally{checking=false;clearTimeout(cancel);}
+}
+function sample(){
+  const t=relative();
+  if(!watching)return {kind:'cover',time:local()-since+1.15};
+  if(t>=-10 && t<DURATION)return {kind:'show',time:t};
+  if(replay!==null)return {kind:'show',time:local()-replay};
+  if(demo!==null)return {kind:'preview',time:local()-demo};
+  return {kind:'coast',time:((t+coastCycle)%coastCycle+coastCycle)%coastCycle};
+}
+function enter(focus=true){
+  if(watching)return;
+  watching=true;
+  cover.hidden=true;theatre.hidden=false;
+  document.body.dataset.view='watch';
+  text('post','看邀请函');$('mail').setAttribute('aria-label','再读邀请函');
+  window.scrollTo(0,0);
+  if(focus)$('tap').focus({preventScroll:true});
+}
+function closePaper(d){
+  if(d.open)d.close();
+}
+function go(){
+  closePaper(letter);
+  enter();
+  if(relative()>=DURATION)replay=local()+1.20;
+  update(true);
+}
+function openPaper(d){
+  if(d.open)return;
+  if(d===letter){
+    const t=relative();
+    text('join-label',watching?'回到湖边':t>=DURATION?'重看零点的烟花':t>=-10?'去看烟花':host?'去湖边等她':'一起等零点');
+  }
+  if(d===sharing) {
+    $('link').value=address.href;
+    text('result','');
+  }
+  if(!d.showModal){if(d===letter)go();else window.prompt('复制邀请链接',address.href);return;}
+  d.showModal();d.scrollTop=0;sky?.pause(true);echo?.pause();
+}
+for (const d of [letter,sharing]){
+  d.querySelector('.exit').onclick=()=>closePaper(d);
+  d.addEventListener('click',e=>{if(e.target===d)closePaper(d);});
+  d.addEventListener('close',()=>{if(!letter.open&&!sharing.open)sky?.pause(false);});
+}
+$('mail').onclick=$('open').onclick=()=>openPaper(letter);
+$('share').onclick=()=>openPaper(sharing);
+$('jump').onclick=go;
+$('join').onclick=()=>watching?closePaper(letter):go();
+$('link').onclick=()=>$('link').select();
+$('copy').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(address.href);
+    text('result','邀请链接已复制，粘贴到聊天里就好。');
+  }catch{
+    $('link').focus();$('link').select();$('link').setSelectionRange(0,address.href.length);
+    text('result','已选中链接，请长按或用 Ctrl / ⌘ + C 复制。');
+  }
+};
+if(navigator.share) {
+  $('native').hidden=false;
+  $('native').onclick=async()=>{
+    try{
+      await navigator.share({title:'一起看烟花吗？',text:relative()<0?'12 月 31 日 23:59，湖边见。':'一起重看零点的烟花吧。',url:address.href});
+      if(sharing.open)closePaper(sharing);
+    }catch(e){if(e.name!=='AbortError')text('result','这里暂时打不开分享菜单，请复制链接。');}
+  };
+}
+function update(repaint=false){
+  clearTimeout(timer);
+  if(!active||document.hidden)return;
+  const t=relative(), near=t>=-10 && t<DURATION;
+  if (near && (!locked || (t>=0 && state==='last'))) {
+    locked=true;
+    closePaper(sharing);closePaper(letter);
+    demo=replay=null;sky?.clearTaps();
+    enter(document.activeElement!==document.body);repaint=true;
+  }
+  if(!near)locked=false;
+  if(letter.open)text('join-label',watching?'回到湖边':t>=DURATION?'重看零点的烟花':host?'去湖边等她':'一起等零点');
+  if(replay!==null && local()-replay>=DURATION)replay=null;
+  if(demo!==null && local()-demo>=previewDuration)demo=null;
+  if(!watching) {
+    if(t>=DURATION){
+      text('heading','再看一次烟花吧');
+      text('when','2027 · 那一晚的零点，留在了这里');
+      text('open-label','读跨年邀请函');text('fast','重看零点的烟花');
+    } else {
+      text('heading','一起看烟花吗？');
+      text('when',t>=-86400?'今晚 23:59 · 北京时间':'12 月 31 日 · 北京时间 23:59');
+      text('open-label','拆开邀请函');text('fast',sky?'直接看烟花':'去湖边倒数');
+    }
+  }
+  const playing=sample();
+  const beat=!watching?'cover':playing.kind==='show'?(playing.time<0?'last':'show'):
+    t>=DURATION?'after':playing.kind==='preview'?'preview':'waiting';
+  const changed=beat!==state;
+  if(changed) {state=beat;document.body.dataset.beat=beat;}
+  if(watching){
+    const last=beat==='last',show=beat==='show',after=beat==='after';
+    const sec=Math.max(0,Math.ceil(-t));
+    const rehearsal=demo!==null, again=replay!==null;
+    let cap='',headline='',words='';
+    if(last) {
+      cap=again?'重看零点':'和你一起倒数';
+      headline=String(Math.ceil(-playing.time));
+    }else if(show||after){
+      cap=again?'2027 · 零点回放':'2027 · 元旦';
+      headline=greeting;
+      if(after||playing.time>=36)words='明年见，变成了今天见。';
+    }else{
+      cap='距离 2027 · 北京时间零点';
+      headline=sec>86400?Math.floor(sec/86400)+' 天 '+formatTime(sec%86400):formatTime(sec);
+    }
+    text('caption',cap);text('clock',headline);text('afterword',words);
+    $('play').hidden=last||show&&!again||!sky;
+    text('play-label',again?'结束回放':after?'重看零点烟花':rehearsal?'结束试放':'试放一场烟花');
+    $('hint').hidden=last||show||rehearsal||!sky;
+    if(!last&&!show)text('hint',after?'轻点夜空，放一朵烟花':'轻点夜空放烟花 · 零点自动开场');
+    if(changed)announce(last?cap:show?greeting:after?'跨年烟花可以重看了':'已到湖边，零点自动开始。');
+  }
+  if(motion.matches && beat==='show'){
+    const frame=playing.time<14.55?0:playing.time<21.68?1:playing.time<27?2:3;
+    if(frame!==chapter){repaint=true;chapter=frame;}
+  }
+  if(changed||repaint)sky?.refresh();
+  if(t>=-90 && t<-85)checkClock();
+  // Each tick realigns to a full second. Bounded background use, with no
+  // chain of accumulated frame deltas even after the phone sleeps.
+  const next=(!watching && t>=DURATION)?0:(!watching && t<-90)?Math.min(60000,(-90-t)*1000):
+    Math.max(24,1008-((playing.kind==='show'&&replay!==null?(local()-replay)*1000:current())%1000+1000)%1000);
+  if(next)timer=setTimeout(update,Math.max(next,28));
+}
+$('play').onclick=()=>{
+  const t=relative();
+  if(t>=-10&&t<DURATION)return;
+  if(t>=DURATION)replay=replay===null?local()+1.2:null;
+  else demo=demo===null?local()+1.1:null;
+  sky?.clearTaps();
+  if(motion.matches)sky?.vary();
+  update(true);
+};
+let tapStamp=-999;
+$('tap').onclick=e=>{
+  if(!sky || performance.now()-tapStamp<205) return;
+  tapStamp=performance.now();
+  const rect=$('sky').getBoundingClientRect();
+  sky.send(e.detail?(e.clientX-rect.left)/rect.width:.5,e.detail?(e.clientY-rect.top)/rect.height:.4);
+  if(motion.matches)boom('peony');
+};
+
+// One locally made lake echo, loaded only on request. A regular media element
+// also works on devices without AudioContext. Do not stack sound on rapid taps.
+let echo, audible=false, lastBoom=-2;
+function soundState(enabled) {
+  audible=enabled;
+  $('audio').setAttribute('aria-pressed',String(enabled));
+  $('audio').title=enabled?'关闭烟花声音':'打开烟花声音';
+  if(!enabled)echo?.pause();
+}
+function quietFailure(){
+  soundState(false);
+  toast('这里暂时没有声音，烟花照常绽放。');
+}
+function boom() {
+  if(!audible||!active||document.hidden||letter.open||sharing.open||local()-lastBoom<.56)return;
+  lastBoom=local();
+  echo.currentTime=0;
+  echo.play().catch(e=>{if(audible&&e.name!=='AbortError')quietFailure();});
+}
+function prepareEcho(){
+  if(!echo)echo=new Audio('./distant.wav');
+}
+// Start decoding on the explicit sound gesture, not on page load. Avoid an
+// initial seek while the player is still finding the start of a local clip.
+$('audio').addEventListener('pointerdown',e=>{if(e.isPrimary&&e.button===0)prepareEcho();});
+$('audio').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')prepareEcho();});
+$('audio').onclick=async()=>{
+  if(audible){
+    soundState(false);toast('已静音');return;
+  }
+  prepareEcho();
+  soundState(true);
+  lastBoom=local();
+  try{
+    if(echo.error)echo.load();
+    if(echo.currentTime>0)echo.currentTime=0;
+    await echo.play();
+    if(audible)toast('已打开轻柔的烟花声');
+  }catch(e){if(audible&&e.name!=='AbortError')quietFailure();}
+};
+function wake(){
+  clearTimeout(timer);
+  const sleep=!active||document.hidden;
+  sky?.pause(sleep||letter.open||sharing.open);
+  if(sleep)echo?.pause();
+  if(!sleep){update(true);checkClock();}
+}
+window.addEventListener('pagehide',()=>{active=false;wake();});
+window.addEventListener('pageshow',()=>{active=true;wake();});
+document.addEventListener('visibilitychange',wake);
+window.addEventListener('online',checkClock);
+try{
+  sky=mountSky($('sky'),{sample,boom,water:()=>{
+    const scenery=$('lake').querySelector('picture');
+    const edge=matchMedia('(max-aspect-ratio: 9/10)').matches?.821:.786;
+    return 1-(1-edge)*scenery.clientHeight/Math.max(1,$('sky').clientHeight);
+  }});
+}catch{/* The invitation and countdown remain available without a canvas. */}
+if(!sky){
+  $('tap').disabled=true;
+  text('fast','去湖边倒数');
+  toast('暂时画不出烟花，仍可读信和倒数。');
+}
+update(true);
+checkClock();

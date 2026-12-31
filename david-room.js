@@ -17,7 +17,7 @@
   const catalogue=session ? api('/room/photos',{signal:AbortSignal.timeout(20000),cache:'no-store'})
     .then(response=>response.json()).catch(()=>null) : null;
   if(!window.LynnRoom3D)await new Promise((resolve,reject)=>{
-    const script=document.createElement('script');script.src='room3d.bundle.js?v=flow70';
+    const script=document.createElement('script');script.src='room3d.bundle.js?v=midnight83';
     script.onload=resolve;script.onerror=()=>reject(Error('房间的 3D 资源暂时没读到。'));document.head.append(script);
   }).catch(async error=>{
     if(!/^https?:$/.test(location.protocol))throw error;

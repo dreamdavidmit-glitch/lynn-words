@@ -3,15 +3,21 @@ import * as THREE from './vendor/three/three.module.min.js';
 import { valleyLongitude } from './room-dusk.js';
 import { buildMist } from './room-mist.js';
 
-const loopTime = 19.8;
+// Times are detonation offsets in ms, not entry-relative launch times. The
+// zero shell climbs in the *previous* loop; the two stars join it only once.
+const midnight = Date.parse('2027-01-01T00:00:00+08:00');
+const loopMs = 19800, smokeMs = 4050;
 const launches = [
-  {at:.20, x:-5.25, y:12.55, z:38.5, duration:1.03, spread:5.6, tint:0xffc979, willow:true},
-  {at:3.15, x:12.2, y:15.1, z:44, duration:1.16, spread:4.8, tint:0xffdeb0},
-  {at:5.05, x:-13.2, y:16, z:43.5, duration:1.08, spread:5.7, tint:0xefadbf,ring:true},
-  {at:7.36, x:3.6, y:11.8, z:35, duration:.96, spread:4.0, tint:0xffd599},
-  {at:10.67,x:-6.9,y:14.3,z:39,duration:1.10,spread:5.4,tint:0xffc37b,willow:true},
-  {at:11.65,x:14.3,y:15.8,z:46,duration:1.15,spread:5.3,tint:0xc6b8ec,ring:true},
-  {at:14.12,x:1.4,y:16.6,z:45,duration:1.21,spread:5.5,tint:0xffd696,willow:true}
+  {at:0,     lift:1100, x:1.4,   y:13.8, z:40,   spread:5.9, tint:0xffce70, willow:true},
+  {at:3240,  lift:900,  x:-4.8,  y:15.6, z:43.5, spread:5.4, tint:0xc7a4ff, ring:true},
+  {at:5020,  lift:1120, x:6.9,   y:14.4, z:42,   spread:5.2, tint:0x79bcff},
+  {at:6960,  lift:1040, x:-2.3,  y:13.4, z:38.5, spread:5.3, tint:0xffc571, willow:true},
+  {at:9170,  lift:1050, x:-5.1,  y:16.8, z:45,   spread:5.2, tint:0xc19aff, star:true, chime:200},
+  {at:9490,  lift:980,  x:7.7,   y:17.2, z:46,   spread:5.4, tint:0x71b5ff, star:true, chime:420},
+  {at:11600, lift:1010, x:2.8,   y:11.8, z:35,   spread:4.4, tint:0xffbe98},
+  {at:13450, lift:1090, x:6.7,   y:15.1, z:44,   spread:5.1, tint:0xd1acff, ring:true},
+  {at:15560, lift:1110, x:-3.2,  y:14.6, z:40,   spread:5.7, tint:0xffda8d, willow:true},
+  {at:17720, lift:1020, x:6.8,   y:14.2, z:41.5, spread:5.3, tint:0x89caff}
 ];
 
 function buildBuffer(capacity, points) {
@@ -57,7 +63,7 @@ export function buildHarborFireworks(room, scene, harborUniforms, mobile) {
   heads.object.renderOrder=-2;
   room.add(lines.object, heads.object);
   const smoke=buildMist(room,25,-4);
-  const ember=new THREE.Color(0xffa25e);
+  const ember=new THREE.Color(0xffa044);
   const particleTint=new THREE.Color();
   // A small amount of the distant light comes through the glass.
   const spill=new THREE.RectAreaLight(0xffc590,0,8.5,4.4);
@@ -65,26 +71,53 @@ export function buildHarborFireworks(room, scene, harborUniforms, mobile) {
   spill.lookAt(0,1.6,-4.2);
   scene.add(spill);
 
+  const pearl=new THREE.Color(0xfff3ce);
   const bursts=launches.map((item,index) => {
-    const dispersal = Array.from({length:count},(_,i)=>{
-      // Fibonacci directions cover one sphere without concentric screen-space rings.
-      const rise=1-2*(i+.5)/count;
-      const radial=Math.sqrt(1-rise*rise);
-      const angle=i*2.399963+index*.78;
-      const speed=item.spread*(.71+.29*(.5+.5*Math.sin(i*129.13+index)));
-      const ringAngle=i/count*Math.PI*2;
-      const ringSpeed=item.spread*(.93+.068*Math.sin(i*37.43));
-      const inRing=item.ring && i%5!==0;
-      return {
-        x:inRing ? Math.cos(ringAngle)*ringSpeed : Math.cos(angle)*radial*speed,
-        y:inRing ? Math.sin(ringAngle)*ringSpeed*.87 : rise*speed,
-        z:inRing ? Math.sin(ringAngle)*ringSpeed*.41 : Math.sin(angle)*radial*speed*.82,
-        life:(item.willow ? 2.35 : item.ring ? 1.84 : 1.68) + .43*Math.sin(i*6.532+index*3),
-        flicker:.6+.4*Math.sin(i*36.17)**2
-      };
+    const color=new THREE.Color(item.tint);
+    const rim=item.star || item.ring ? count*5/6 : 0;
+    let maxLife=0;
+    const dispersal=Array.from({length:count},(_,i)=>{
+      const seed=Math.sin(i*129.13+index);
+      let x,y,z,life,shade=color;
+      if (i<rim) {
+        // Equal samples per edge keep both five-point outlines legible on mobile.
+        const angle=Math.PI/2+(item.x<0 ? -.14 : .14);
+        if (item.star) {
+          const edge=10*i/rim, k=Math.floor(edge), mix=edge-k;
+          const a=angle+k*Math.PI/5, b=a+Math.PI/5;
+          const r=(k%2 ? .46 : 1)*(1-mix), s=(k%2 ? 1 : .46)*mix;
+          x=Math.cos(a)*r+Math.cos(b)*s;
+          y=Math.sin(a)*r+Math.sin(b)*s;
+          if (!mix) shade=pearl;
+        } else {
+          const a=angle+i/rim*Math.PI*2;
+          x=Math.cos(a)*(1+.035*seed);
+          y=Math.sin(a)*.92;
+        }
+        z=y*(item.star ? -.18 : .38)+seed*.045;
+        life=1.96+.17*seed;
+      } else {
+        // Fibonacci sphere, or a broad upper canopy with shorter lower boughs.
+        const rise=1-2*(i-rim+.5)/(count-rim);
+        const angle=i*2.399963+index*.78;
+        y=item.willow ? .41+.59*rise : rise;
+        const radial=Math.sqrt(1-y*y);
+        x=Math.cos(angle)*radial;
+        z=Math.sin(angle)*radial*.82;
+        life=item.willow ? 2.62+.26*rise+.29*seed : 1.86+.23*seed;
+        if (rim || i%8===0) shade=pearl;
+      }
+      maxLife=Math.max(maxLife,life);
+      const speed=item.spread*(i<rim ? 1 : rim ? .38 : .86+.14*seed);
+      return {x:x*speed,y:y*speed,z:z*speed,life,shade,shine:.72+.28*Math.sin(i*36.17)**2};
     });
-    return {...item, color:new THREE.Color(item.tint), dispersal};
+    return {...item,color,dispersal,maxLife,u:valleyLongitude(Math.atan2(item.x,item.z))};
   });
+  // Reuse the same time samples for every spark in a shell and both ends
+  // of adjacent line segments. No temporary vectors in the frame loop.
+  const samples=Array.from({length:tailSteps+1},(_,i)=>({
+    weight:(1-i/tailSteps)**1.25, travel:0, drop:0, drift:0
+  }));
 
   function add(buffer,x,y,z,color,alpha) {
     const index=buffer.size++;
@@ -101,71 +134,92 @@ export function buildHarborFireworks(room, scene, harborUniforms, mobile) {
       geo.attributes.sparkShade.needsUpdate=true;
     }
   }
-  function comet(burst,age) {
-    const t=THREE.MathUtils.clamp(age/burst.duration,0,1);
-    const progress=t*(1.65-.65*t);
-    return {x:burst.x+(t-1)*.84,y:1.3+(burst.y-1.3)*progress,z:burst.z+(1-t)*2.2};
+  function trail(i,last,x,y,z,color,alpha) {
+    if (i===0) add(heads,x,y,z,color,Math.min(1,alpha*1.15));
+    const fade=alpha*samples[i].weight;
+    if (i>0) add(lines,x,y,z,color,fade);
+    if (i<last) add(lines,x,y,z,color,fade);
   }
-  function spark(burst,path,age,buffer,alpha) {
-    const drag=burst.willow ? .58 : .97;
-    const travel=(1-Math.exp(-drag*age))/drag;
-    const gravity=burst.willow ? 1.42 : 1.06;
-    const cooling=THREE.MathUtils.smoothstep(age,.57,path.life);
-    particleTint.copy(burst.color).lerp(ember,cooling*.75);
-    add(buffer,burst.x+path.x*travel+.10*age*age,burst.y+path.y*travel-gravity*age*age,
-      burst.z+path.z*travel,particleTint,alpha);
+  function comet(burst,time) {
+    // Keep the ignition point alive until the first sparks have separated.
+    const age=burst.lift/1000+time;
+    const alpha=.88*THREE.MathUtils.smoothstep(age,0,.06)*(1-THREE.MathUtils.smoothstep(time,0,.19));
+    // Retract the fuse before the third shell needs all its line vertices.
+    const spacing=.043*(1-THREE.MathUtils.smoothstep(time,0,.12));
+    const last=spacing ? Math.min(tailSteps,Math.ceil(age/spacing)) : 0;
+    for(let i=0;i<=last;i++){
+      const t=THREE.MathUtils.clamp(1+(Math.min(time,0)-i*spacing)*1000/burst.lift,0,1);
+      const progress=t*(1.65-.65*t);
+      trail(i,last,burst.x+(t-1)*.84,1.3+(burst.y-1.3)*progress,
+        burst.z+(1-t)*2.2,pearl,alpha);
+    }
   }
-  function update(elapsed, animate, darkness = 0) {
-    const clock=animate ? elapsed%loopTime : 1.90;
+  function bloom(burst,time,crown) {
+    const willow=burst.willow;
+    const drag=willow ? .72 : .97;
+    const gravity=willow ? 1.33 : burst.star ? .64 : 1.02;
+    const length=willow ? .36+.72*THREE.MathUtils.smoothstep(time,.45,2.35) : burst.star ? .18 : .29;
+    const spacing=length/tailSteps;
+    const last=Math.min(tailSteps,Math.ceil(time/spacing));
+    for(let i=0;i<=last;i++){
+      const t=Math.max(0,time-i*spacing), sample=samples[i];
+      sample.travel=(1-Math.exp(-drag*t))/drag*(crown ? 1.15 : 1);
+      sample.drop=gravity*t*t;
+      sample.drift=(willow ? .15 : .08)*t*t;
+    }
+    const opening=THREE.MathUtils.smoothstep(time,.02,.18);
+    const fadeFrom=willow ? .46 : burst.star ? .38 : .26;
+    for(const path of burst.dispersal) {
+      if(time>=path.life) continue;
+      const age=time/path.life;
+      const flicker=1-age*(.19+.19*Math.sin(time*20+path.x*9));
+      const alpha=opening*path.shine*flicker*(1-THREE.MathUtils.smoothstep(age,fadeFrom,1));
+      const color=willow ? particleTint.copy(path.shade).lerp(ember,.72*age*age) : path.shade;
+      for(let i=0;i<=last;i++){
+        const sample=samples[i];
+        trail(i,last,burst.x+path.x*sample.travel+sample.drift,
+          burst.y+path.y*sample.travel-sample.drop,burst.z+path.z*sample.travel,color,alpha);
+      }
+    }
+  }
+  function update(_elapsed, animate, darkness = 0) {
+    // Sample the wall clock once, even after a suspended tab. Reduced motion
+    // always paints the same still, with no pulsing light inside the room.
+    const offset=animate ? Date.now()-midnight : 1370;
     lines.size=heads.size=0;
     smoke.reset();
     let glow=0, lightX=0;
     let reflections=0;
     for (const flash of harborUniforms) flash.set(0,0,0,0);
     for (const burst of bursts) {
-      const age=clock-burst.at;
-      if(age<0 || age>burst.duration+4.05) continue;
-      if(age<burst.duration) {
-        const center=comet(burst,age);
-        add(heads,center.x,center.y,center.z,burst.color,.96);
-        for(let i=0;i<tailSteps;i++){
-          const a=comet(burst,age-i*.043),b=comet(burst,age-(i+1)*.043);
-          if(age>i*.043) {
-            add(lines,a.x,a.y,a.z,burst.color,.64*(1-i/tailSteps));
-            add(lines,b.x,b.y,b.z,burst.color,.58*(1-(i+1)/tailSteps));
-          }
-        }
-        continue;
+      // Wrap each flight, not the entire sky. Include negative pre-midnight
+      // offsets and let the last shell's sparks and mist run out naturally.
+      const phase=(offset-burst.at+burst.lift)%loopMs;
+      let ms=(phase<0 ? phase+loopMs : phase)-burst.lift;
+      if (burst.star && offset>=burst.chime-burst.lift && offset<=burst.chime+smokeMs) {
+        ms=offset-burst.chime;
       }
-      const time=age-burst.duration;
-      const flash=Math.exp(-time*4.3)*Math.min(1,time/.13);
+      if(ms>smokeMs) continue;
+      const time=ms/1000;
+      const crown=burst.at===0 && offset===ms;
+      if(time<.19) comet(burst,time);
+      if(time<-.08) continue;
+      const flash=(crown ? .94 : .68)*(time<0 ? THREE.MathUtils.smoothstep(time,-.08,0) : Math.exp(-time*4.3));
       glow+=flash;
       lightX+=flash*burst.x/burst.z;
-      const smokeFade=THREE.MathUtils.smoothstep(time,.16,.86)*(1-THREE.MathUtils.smoothstep(time,1.30,4.05));
+      if(time<2.25 && reflections<harborUniforms.length) {
+        const afterglow=.021*Math.max(0,1-time/2)*THREE.MathUtils.smoothstep(time,0,.13);
+        harborUniforms[reflections++].set(burst.u,flash*.16+afterglow,time,burst.color.g);
+      }
+      if(time>.02 && time<burst.maxLife) bloom(burst,time,crown);
+      if(time<=.16) continue;
+      const smokeFade=THREE.MathUtils.smoothstep(time,.16,.86)*(1-THREE.MathUtils.smoothstep(time,1.30,smokeMs/1000));
+      const spread=1-Math.exp(-time*1.14);
       for(let i=0;i<5;i++){
-        const spread=1-Math.exp(-time*1.14);
         const a=i*2.399963+burst.x;
         smoke.add(burst.x+Math.cos(a)*1.72*spread+time*.29,
           burst.y+Math.sin(a)*.78*spread+time*.12,burst.z+Math.sin(a)*1.60*spread,
           .85+time*.67+i*.22,(.078+flash*.23)*smokeFade, i*91.17+time*.61);
-      }
-      if(time<2.25 && reflections<harborUniforms.length) {
-        const u=valleyLongitude(Math.atan2(burst.x,burst.z));
-        harborUniforms[reflections++].set(u,flash*.16 + .021*Math.max(0,1-time/2),clock,burst.color.g);
-      }
-      for(const path of burst.dispersal) {
-        if(time>path.life) continue;
-        const lifespan=time/path.life;
-        const opening=THREE.MathUtils.smoothstep(time,.015,.12);
-        const flicker=1-(.23+.11*Math.sin(time*24+path.x*9))*lifespan;
-        const alpha=opening*Math.pow(1-lifespan,burst.willow ? .88 : 1.24)*flicker*path.flicker;
-        spark(burst,path,time,heads,Math.min(1,alpha*1.34));
-        const spacing=burst.willow ? .081 : .054;
-        for(let i=0; i<tailSteps && time>i*spacing; i++){
-          const a=time-i*spacing,b=Math.max(0,a-spacing);
-          spark(burst,path,a,lines,Math.min(1,alpha*1.23)*(1-i/tailSteps)**1.28);
-          spark(burst,path,b,lines,Math.min(1,alpha*1.23)*(1-(i+1)/tailSteps)**1.28);
-        }
       }
     }
     spill.intensity=animate ? Math.min(glow,.96) * (.35-.17*darkness) : 0;
