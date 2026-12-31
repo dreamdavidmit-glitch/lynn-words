@@ -2,6 +2,7 @@ import {mountSky, DURATION} from './sky.js?v=window1';
 
 const $ = id => document.getElementById(id);
 const cover=$('cover'), theatre=$('theatre'), letter=$('letter'), sharing=$('sharing');
+const invitationTitle=$('heading').textContent;
 const target=Date.parse('2027-01-01T00:00:00+08:00');
 const coastCycle=16.8, previewDuration=14;
 const fragment=location.hash.toLowerCase();
@@ -13,7 +14,7 @@ if (personal) {
   $('recipient').textContent='For Lynn';
   $('dear').textContent='Lynn，';
   $('from').textContent='David';
-  $('share-heading').textContent=host?'邀请 Lynn 一起看烟花':'分享这封邀请函';
+  $('share-heading').textContent=host?'寄给 Lynn':'分享这封邀请函';
 }
 const text=(id,value)=>{const el=$(id);if(el.textContent!==value)el.textContent=value;};
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -114,7 +115,7 @@ if(navigator.share) {
   $('native').hidden=false;
   $('native').onclick=async()=>{
     try{
-      await navigator.share({title:'一起看烟花吗？',text:relative()<0?'12 月 31 日 23:59，湖边见。':'一起重看零点的烟花吧。',url:address.href});
+      await navigator.share({title:invitationTitle,text:relative()<0?'12 月 31 日 23:59，湖边见。':'一起重看零点的烟花吧。',url:address.href});
       if(sharing.open)closePaper(sharing);
     }catch(e){if(e.name!=='AbortError')text('result','这里暂时打不开分享菜单，请复制链接。');}
   };
@@ -138,10 +139,11 @@ function update(repaint=false){
       text('heading','再看一次烟花吧');
       text('when','2027 · 那一晚的零点，留在了这里');
       text('open-label','读跨年邀请函');text('fast','重看零点的烟花');
+      $('jump').removeAttribute('aria-label');
     } else {
-      text('heading','一起看烟花吗？');
+      text('heading',invitationTitle);
       text('when',t>=-86400?'今晚 23:59 · 北京时间':'12 月 31 日 · 北京时间 23:59');
-      text('open-label','拆开邀请函');text('fast',sky?'直接看烟花':'去湖边倒数');
+      text('open-label','拆开邀请函');text('fast',sky?'直接去湖边':'去湖边倒数');
     }
   }
   const playing=sample();

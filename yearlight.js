@@ -269,12 +269,20 @@
   function lakeLink(f,letter=false) {
     const a=document.createElement('a');
     a.className='year-lake';
+    a.tabIndex=0; // Keep the invitation after the letter in keyboard navigation.
     a.href='https://two-windows-2027.pages.dev/#'+receiver;
     a.target='_blank';
     a.rel='noopener noreferrer';
-    const caption=f.turn==='eve'?(letter?'去湖畔跨年':'一起看烟花'):f.turn==='night'?'湖畔烟花':'重看烟花';
-    a.innerHTML=caption+' <span aria-hidden="true">↗</span>';
-    a.setAttribute('aria-label',caption+'，在新窗口打开跨年邀请函');
+    const eve=f.turn==='eve';
+    const caption=eve?(letter?'去湖边':'湖边见'):f.turn==='night'?'湖畔烟花':'重看烟花';
+    if(eve && !letter) {
+      a.classList.add('year-date');
+      a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.7 4.8 1.7 6 6 7-4.3.9-5.3 2.1-6 7-.8-4.9-1.8-6.1-6-7 4.2-1 5.2-2.2 6-7Z"/><path d="M3 16h5m8 0h5M6 19.5h12M10 22h4"/></svg>';
+      a.append(caption);
+    } else {
+      a.innerHTML=caption+' <span aria-hidden="true">↗</span>';
+    }
+    a.setAttribute('aria-label',caption+(eve?'，看零点烟花':'')+'，在新窗口打开跨年邀请函');
     return a;
   }
   function lakeEntry(view,f) {
