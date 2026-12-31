@@ -4,14 +4,16 @@ const stamp = () => performance.now();
 const nonce = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2,'0')).join('');
 
 export function connectLake({side, isWatching, onState, onScore, onTime}) {
-  let tab=nonce(), socket, ready=false, left=false, expired=false, timer, attempt=0;
+  const tab=nonce();
+  let serial=0,revision=-1,canInvite=false;
+  let socket, ready=false, left=false, expired=false, timer, attempt=0;
   let epoch=0, lastPacket=0, transit=Infinity, base=0, latest=-1, usingHTTP=false;
   let online=false, watching=false;
   const waiting=new Map();
   const current=()=>base+stamp();
   const visible=()=>!left && !document.hidden && !expired && navigator.onLine!==false;
-  const state=()=>({ready,online:ready&&online,watching:ready&&watching,expired});
-  const ping=(action,away=false)=>({side,tab,t:stamp(),watch:isWatching(),action,away});
+  const state=()=>({ready,online:ready&&online,watching:ready&&watching,canInvite:ready&&canInvite,expired});
+  const ping=(action,away=false)=>({side,tab,serial:++serial,verses:1,t:stamp(),watch:isWatching(),action,away});
   function next(fn,ms) { clearTimeout(timer); timer=setTimeout(fn,ms); }
   function resolve(id,value) {
     const item=waiting.get(id);
@@ -33,10 +35,11 @@ export function connectLake({side, isWatching, onState, onScore, onTime}) {
     }
     if (!base) return;
     if(data.ack)resolve(data.ack.id,data.ack.status);
-    if(data.now<latest)return;
+    if(data.now<latest || (data.now===latest && data.rev<revision))return;
+    revision=data.rev??0;
     lastPacket=t;latest=data.now;attempt=0;
-    const change=!ready || online!==data.online || watching!==data.watching;
-    ready=true;online=data.online;watching=data.watching;
+    const change=!ready || online!==data.online || watching!==data.watching || canInvite!==data.canInvite;
+    ready=true;online=data.online;watching=data.watching;canInvite=data.canInvite;
     if(change)onState(state());
     onScore(data,current());
   }
@@ -61,7 +64,7 @@ export function connectLake({side, isWatching, onState, onScore, onTime}) {
     if(usingHTTP){
       const g=epoch;
       post(ping()).then(()=>{
-        if(g===epoch && visible())next(heartbeat,watching && isWatching()?1050:2600);
+        if(g===epoch && visible())next(heartbeat,watching && isWatching()?950:2600);
       });
     }else if(socket?.readyState===WebSocket.OPEN) {
       if(stamp()-lastPacket>16300)return fallback();
@@ -132,16 +135,16 @@ export function connectLake({side, isWatching, onState, onScore, onTime}) {
     else transmit();
   }
   addEventListener('pagehide',()=>{left=true;drop(true);});
-  addEventListener('pageshow',()=>{if(left){left=false;tab=nonce();resume();}});
+  addEventListener('pageshow',()=>{if(left){left=false;resume();}});
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden)drop(true);
-    else {tab=nonce();usingHTTP=false;resume();}
+    else {usingHTTP=false;resume();}
   });
-  addEventListener('offline',()=>drop());
+  addEventListener('offline',()=>drop(true));
   addEventListener('online',resume);
   start();
   return {
-    state, current,
+    state, current, nonce,
     visit(){if(ready&&visible())transmit();},
     send(action) {
       if(!ready||!visible())return Promise.resolve('lost');

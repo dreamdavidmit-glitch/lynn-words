@@ -13,7 +13,6 @@ export class Score {
     this.play = null;
     this.cooldown = new Map();
     this.receipts = new Map();
-    this.nextWish = new Map();
   }
   prune(now) {
     this.actions = this.actions.filter(a => now < a.until);
@@ -21,7 +20,7 @@ export class Score {
     for (const [k,expires] of this.receipts) if (expires <= now) this.receipts.delete(k);
     for (const [k,expires] of this.cooldown) if (expires <= now) this.cooldown.delete(k);
   }
-  accept({id,kind,mode,text,u,v}, side, now) {
+  accept({id,kind,mode,u,v}, side, now) {
     this.prune(now);
     if (typeof id !== 'string' || !validId.test(id)) return 'invalid';
     if (this.receipts.has(id)) return 'ok';
@@ -48,19 +47,6 @@ export class Score {
       const start=now+480;
       this.actions.push({kind,id,seed:seed(),u:clamp(u,.1,.9),v:clamp(v,.23,.73),start,until:start+4740});
       this.cooldown.set(key,now+235);
-    } else if (kind === 'wish') {
-      if (typeof text!=='string' || !text.trim() || Array.from(text).length > 16 ||
-          /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(text) ||
-          !text.replace(/[\s\u200b-\u200f\ufe0f\ufeff]/gu,'')) return 'invalid';
-      const wishes=this.actions.filter(a=>a.kind==='wish');
-      // One message can be on screen and each person can reserve the next turn.
-      if(wishes.length>=3 || this.nextWish.get(side)>now) return 'busy';
-      let start=Math.max(now+800,(wishes.at(-1)?.until||0)+180);
-      // Keep the last ten seconds legible, even for two simultaneous wishes.
-      if(start+6800>before && start<midnight+1800) start=midnight+1800;
-      this.actions.push({kind,id,seed:seed(),text:text.trim(),start,until:start+6800});
-      this.nextWish.set(side,start);
-      this.cooldown.set(key,now+3400);
     } else return 'invalid';
     this.receipts.set(id,now+40000);
     return 'ok';

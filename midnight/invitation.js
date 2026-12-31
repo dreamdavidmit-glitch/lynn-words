@@ -356,7 +356,7 @@ if(personal) {
     try{
       // Fetch in parallel and give failed module loads a fresh URL on retry.
       const [{joinShores},{connectLake}]=await Promise.all([
-        import('./shore.js?v=lamps87'+suffix),import('./lantern.js?v=lamps87'+suffix)
+        import('./shore.js?v=verses88'+suffix),import('./lantern.js?v=verses88'+suffix)
       ]);
       shore=joinShores({
         host,boom,toast,announce,connectLake,

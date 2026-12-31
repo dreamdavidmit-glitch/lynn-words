@@ -1,3 +1,5 @@
+import { graphemes, splitWishes } from './verses.js?v=verses88';
+
 // Two shores, one blossom. Only the clock supplied by the page drives the score.
 const LIFE = 6800, TAU = 2 * Math.PI;
 const clamp = (x, lo=0, hi=1) => Math.max(lo, Math.min(hi, x));
@@ -64,26 +66,6 @@ function sakura(whole) {
   }
   return c;
 }
-function phrase(text) {
-  let s='', n=0;
-  for (const ch of String(text ?? '')) {
-    if (++n>16) break;
-    s+=ch;
-  }
-  return s.replace(/\s+/gu,' ').trim().replace(/\u200d+$/u,'');
-}
-function letters(text) {
-  if (typeof Intl.Segmenter==='function') {
-    return Array.from(new Intl.Segmenter('zh',{granularity:'grapheme'}).segment(text), part=>part.segment);
-  }
-  const out=[];
-  for(const ch of text) {
-    if(out.length && (/[\u200d\uFE0F\u0300-\u036f\u{1f3fb}-\u{1f3ff}]/u.test(ch) || out[out.length-1].endsWith('\u200d')))
-      out[out.length-1]+=ch;
-    else out.push(ch);
-  }
-  return out;
-}
 const font = size => '600 '+size+'px Georgia,"Songti SC","Noto Serif SC","STSong","SimSun","PingFang SC","Microsoft YaHei","Apple Color Emoji","Segoe UI Emoji",serif';
 
 // Rasterize a tightly cropped, local-font mask only at layout time. Keep
@@ -92,7 +74,7 @@ function compose(text, seed, w, h, room, small) {
   const plate=surface(1,1), g=plate.getContext('2d',{willReadFrequently:true});
   g.font=font(100);
   const icons=[];
-  const chars=letters(text).map(ch=>({ch,em:/^[，、。；：]/u.test(ch) ? .52 : g.measureText(ch).width/100}));
+  const chars=graphemes(text).map(ch=>({ch,em:/^[，、。；：]/u.test(ch) ? .52 : g.measureText(ch).width/100}));
   const track=/[\u3400-\u9fff]/u.test(text) ? .075 : .024;
   const span=row=>row.reduce((n,v)=>n+v.em+track,-track);
   const width=Math.min(w*(w<h ? .84 : .74),940);
@@ -103,9 +85,7 @@ function compose(text, seed, w, h, room, small) {
   if (size<ideal*.78 && chars.length>3) {
     for(let i=1;i<chars.length;i++){
       const a=chars.slice(0,i), b=chars.slice(i);
-      if(a[a.length-1].ch===' ')a.pop();
-      if(b[0].ch===' ')b.shift();
-      if(!a.length || !b.length || /^[，。、！：！？；,.!?;:…）】]/u.test(b[0].ch))continue;
+      if(!a.some(c=>/\S/u.test(c.ch)) || !b.some(c=>/\S/u.test(c.ch)) || /^[，。、！：！？；,.!?;:…）】]/u.test(b[0].ch))continue;
       const s=fit([a,b]);
       const cut=/[a-z0-9]/i.test(chars[i-1].ch) && /[a-z0-9]/i.test(chars[i].ch);
       const mark=s*(cut ? .58 : .82)-Math.abs(span(a)-span(b))*.35;
@@ -357,7 +337,7 @@ function painter(g, canvas, text, seed) {
 // page's performance.now() domain. clear() is reusable and detaches all hooks.
 export function mountPetals(canvas, {boom=()=>{}}={}) {
   const g=canvas.getContext('2d');
-  if(!g)return {show(){},clear(){}};
+  if(!g)return {show(){return false;},clear(){}};
   const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
   let current=null, paint=null, raf=0, timer=0, previous=-Infinity, bounds='';
   const observer=window.ResizeObserver ? new ResizeObserver(layout) : null;
@@ -416,7 +396,8 @@ export function mountPetals(canvas, {boom=()=>{}}={}) {
     stop();previous=-Infinity;tick();
   }
   function show(text,seed,startsAt=performance.now()) {
-    const value=phrase(text), key=String(seed??0);
+    // Each call paints one screen. Scheduling the remaining pages belongs to the host.
+    const value=splitWishes(text)[0], key=String(seed??0);
     if(!value || !Number.isFinite(startsAt) || performance.now()-startsAt>=LIFE)return;
     if(current && current.start===startsAt && current.seed===key && current.text===value)return;
     clear();
@@ -429,6 +410,8 @@ export function mountPetals(canvas, {boom=()=>{}}={}) {
     document.addEventListener('visibilitychange',wake);
     motion.addEventListener('change',wake);
     wake();
+    if(!paint || g.isContextLost?.()){clear();return false;}
+    return true;
   }
   return {show,clear};
 }

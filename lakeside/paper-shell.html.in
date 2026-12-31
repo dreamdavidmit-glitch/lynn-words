@@ -13,8 +13,8 @@
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://two-windows-2027.pages.dev/valley.webp">
   <link rel="icon" type="image/svg+xml" href="./seal.svg">
-  <link rel="stylesheet" href="./invite.css?v=lamps87">
-  <script type="module" src="./invitation.js?v=lamps87"></script>
+  <link rel="stylesheet" href="./invite.css?v=verses88">
+  <script type="module" src="./invitation.js?v=verses88"></script>
 </head>
 <body data-view="cover">
   <div id="lake" aria-hidden="true">
@@ -74,10 +74,23 @@
       <p id="clock" role="timer" aria-live="off"></p>
       <p id="afterword"></p>
     </section>
+    <p id="verse-fallback" hidden></p>
     <div class="cue">
       <p id="hint">轻点夜空，放一朵烟花</p>
+      <section id="verse" aria-label="文字烟花" hidden>
+        <div class="verse-head">
+          <svg aria-hidden="true"><use href="#sakura"/></svg>
+          <span id="verse-status" role="status"></span>
+          <span id="verse-index"></span>
+        </div>
+        <div class="verse-tools">
+          <button id="verse-end" type="button">收回</button>
+          <label id="verse-choice" hidden><input type="checkbox" id="verse-all">这条连续看完</label>
+          <button id="verse-go" type="button" hidden>确定</button>
+        </div>
+      </section>
       <div class="lake-actions">
-        <button id="write" class="action" type="button" aria-haspopup="dialog" hidden><svg aria-hidden="true"><use href="#sakura"/></svg>写一句烟花</button>
+        <button id="write" class="action" type="button" aria-haspopup="dialog" hidden><svg aria-hidden="true"><use href="#sakura"/></svg>写烟花</button>
         <button id="play" class="action" type="button"><svg aria-hidden="true"><use href="#spark"/></svg><span id="play-label">试放一场烟花</span></button>
       </div>
     </div>
@@ -99,11 +112,11 @@
   <dialog id="wish" aria-labelledby="wish-title">
     <form id="compose" autocomplete="off">
       <button type="button" class="exit" aria-label="收起心愿"><svg aria-hidden="true"><use href="#close"/></svg></button>
-      <div class="wish-star"><svg aria-hidden="true"><use href="#sakura"/></svg> <span id="wish-title">写给夜空的一句话</span></div>
+      <div class="wish-star"><svg aria-hidden="true"><use href="#sakura"/></svg> <span id="wish-title">把想说的话写进夜空</span></div>
       <p id="who"></p>
       <div class="ink">
-        <input id="words" type="text" autocomplete="off" autocapitalize="off" enterkeyhint="send" spellcheck="false" aria-label="烟花文字" aria-describedby="length" placeholder="想让对方看见什么？" autofocus>
-        <span id="length">0 / 16</span>
+        <textarea id="words" rows="3" autocomplete="off" autocapitalize="off" enterkeyhint="enter" spellcheck="false" aria-label="烟花文字" aria-describedby="length receipt" placeholder="慢慢写，想说多少都可以…" autofocus></textarea>
+        <span id="length">每幕 16 字</span>
       </div>
       <div class="send-line">
         <span id="receipt" role="status"></span>
