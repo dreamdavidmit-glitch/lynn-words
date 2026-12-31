@@ -39,9 +39,12 @@ async function checkClock(){
   checking=true;sampledAt=start;
   const abort=new AbortController(), cancel=setTimeout(()=>abort.abort(),2200);
   try{
-    const res=await fetch('./?time='+start,{method:'HEAD',cache:'no-store',credentials:'omit',signal:abort.signal});
+    // This 355-byte same-origin asset also works on proxies which terminate
+    // HEAD responses early. Consume it so no abandoned request is left.
+    const res=await fetch('./seal.svg?time='+start,{cache:'no-store',credentials:'omit',signal:abort.signal});
+    if(!res.ok || !(await res.arrayBuffer()).byteLength)return;
     const end=Date.now(), stamp=Date.parse(res.headers.get('Date'));
-    if(!res.ok || !Number.isFinite(stamp) || end-start>1800 || Number(res.headers.get('Age'))>0) return;
+    if(!Number.isFinite(stamp) || end-start>1800 || Number(res.headers.get('Age'))>0) return;
     if(relative()>=-14 && relative()<DURATION)return;
     const offset=stamp+500-(start+end)*.5;
     skew=Math.abs(offset)>950?offset:0;
@@ -201,22 +204,56 @@ $('tap').onclick=e=>{
 
 // One locally made lake echo, loaded only on request. A regular media element
 // also works on devices without AudioContext. Do not stack sound on rapid taps.
-let echo, audible=false, lastBoom=-2;
+let echo, audible=false, lastBoom=-2, localClip='', recovering=null, soundVersion=0;
 function soundState(enabled) {
   audible=enabled;
   $('audio').setAttribute('aria-pressed',String(enabled));
   $('audio').title=enabled?'关闭烟花声音':'打开烟花声音';
-  if(!enabled)echo?.pause();
+  if(!enabled){soundVersion++;echo?.pause();}
 }
 function quietFailure(){
   soundState(false);
   toast('这里暂时没有声音，烟花照常绽放。');
 }
+const canSound=()=>audible&&active&&!document.hidden&&!letter.open&&!sharing.open;
+async function downloadClip(){
+  // A few players require byte ranges even for a small WAV. If direct
+  // playback failed, give the same player the same bytes as a seekable blob.
+  const stop=new AbortController(), cancel=setTimeout(()=>stop.abort(),7000);
+  try{
+    const r=await fetch('./distant.wav',{credentials:'omit',signal:stop.signal});
+    if(!r.ok)throw new Error('Audio unavailable');
+    const raw=await r.blob();
+    if(!raw.size || !raw.type.startsWith('audio/'))throw new Error('Audio unavailable');
+    localClip=URL.createObjectURL(raw);
+    echo.src=localClip;
+  }finally{clearTimeout(cancel);recovering=null;}
+}
+async function playEcho(){
+  const id=soundVersion;
+  try{
+    if(recovering)await recovering;
+    if(!canSound()||id!==soundVersion)return;
+    if(echo.currentTime>0)echo.currentTime=0;
+    try{await echo.play();}
+    catch(error){
+      if(error.name==='AbortError'||!canSound()||id!==soundVersion)return;
+      if(localClip||error.name==='NotAllowedError')throw error;
+      recovering=downloadClip();
+      await recovering;
+      if(!canSound()||id!==soundVersion)return;
+      await echo.play();
+    }
+    return true;
+  }catch(error){
+    if(id===soundVersion&&canSound())quietFailure();
+    return false;
+  }
+}
 function boom() {
-  if(!audible||!active||document.hidden||letter.open||sharing.open||local()-lastBoom<.56)return;
+  if(!canSound()||recovering||local()-lastBoom<.56)return;
   lastBoom=local();
-  echo.currentTime=0;
-  echo.play().catch(e=>{if(audible&&e.name!=='AbortError')quietFailure();});
+  playEcho();
 }
 function prepareEcho(){
   if(!echo)echo=new Audio('./distant.wav');
@@ -232,12 +269,8 @@ $('audio').onclick=async()=>{
   prepareEcho();
   soundState(true);
   lastBoom=local();
-  try{
-    if(echo.error)echo.load();
-    if(echo.currentTime>0)echo.currentTime=0;
-    await echo.play();
-    if(audible)toast('已打开轻柔的烟花声');
-  }catch(e){if(audible&&e.name!=='AbortError')quietFailure();}
+  if(echo.error)echo.load();
+  if(await playEcho()&&canSound())toast('已打开轻柔的烟花声');
 };
 function wake(){
   clearTimeout(timer);
@@ -246,7 +279,10 @@ function wake(){
   if(sleep)echo?.pause();
   if(!sleep){update(true);checkClock();}
 }
-window.addEventListener('pagehide',()=>{active=false;wake();});
+window.addEventListener('pagehide',e=>{
+  active=false;wake();
+  if(!e.persisted&&localClip){URL.revokeObjectURL(localClip);localClip='';}
+});
 window.addEventListener('pageshow',()=>{active=true;wake();});
 document.addEventListener('visibilitychange',wake);
 window.addEventListener('online',checkClock);
