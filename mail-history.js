@@ -497,28 +497,32 @@ window.LynnMailbox = function createMailbox({mine, earlier}) {
       list.scrollTop=0;tail=false;
       return;
     }
-    const current=sequence, position=jumpVersion;
+    const current=sequence, position=jumpVersion, startTop=list.scrollTop, followed=tail;
     pending=id;failure=false;labelBar();
     try {
       const page=await earlier(id);
       if (current!==sequence) return;
-      // Joining a previous page may hide the first sender label. Anchor a search
-      // to the text itself, not the changing top of the bubble.
-      const node=nodes.get(id), target=finder.filtering ? node?.querySelector('p') : node;
-      const offset=target?.getBoundingClientRect().top-list.getBoundingClientRect().top;
-      const atStart=offset>=-60 && offset<=list.clientHeight;
+      // The reader may have scrolled or selected a search hit while waiting.
+      // Anchor the text, not the sender label: joining pages can hide that label.
+      const version=jumpVersion;
+      // Auto-following new mail at the bottom is not a change of reading position.
+      const moved=!(followed && tail) && Math.abs(list.scrollTop-startTop)>1;
+      const changed=version!==position || moved;
+      const node=nodes.get(id), rect=node?.getBoundingClientRect(), view=list.getBoundingClientRect();
+      const atStart=rect && rect.top<=view.bottom && (rect.top>=view.top-60 || rect.bottom>view.top);
+      const keep=atStart || finder.filtering || changed;
+      const target=keep ? node?.querySelector('p') : node;
+      const offset=target?.getBoundingClientRect().top-view.top;
       merge(page,id);
-      // A later explicit jump to the latest message or a successful send
-      // always wins over a slower history request.
-      if (position!==jumpVersion) {paint();return;}
+      // An explicit jump to latest or a successful send still wins.
+      if (changed && tail) {paint();return;}
       tail=false;paint();
-      // Prepending a page with no search hit must not move the reader.
-      // A newly selected match, like any newer explicit jump, takes priority.
-      if (position===jumpVersion && target?.isConnected && list.clientHeight) {
+      // No correction for a gap below the reader or a new match selected by paint().
+      if (version===jumpVersion && target?.isConnected && list.clientHeight && (!keep || rect.top<=view.bottom)) {
         const now=target.getBoundingClientRect().top-list.getBoundingClientRect().top;
-        list.scrollTop+=now-(finder.filtering || atStart ? offset : list.clientHeight*.62);
+        list.scrollTop+=now-(keep ? offset : list.clientHeight*.62);
       }
-      return page.messages||[];
+      if (!changed) return page.messages||[];
     } catch (_) {
       if (current===sequence) failure=true;
     } finally {

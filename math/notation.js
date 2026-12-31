@@ -122,7 +122,7 @@ function numeratorStart(text,end){
   }
   return depth?end:0;
 }
-export function templates(input,button,preview,display=v=>v){
+export function templates(input,button,preview,display=v=>v,tooLong){
   const bar=document.createElement('div');
   bar.className='fm-templates';
   // The two fields are editable; the original input remains the grading source.
@@ -187,6 +187,12 @@ export function templates(input,button,preview,display=v=>v){
       input.dispatchEvent(new Event('input',{bubbles:true}));
     }
     function leave(cancel=false){
+      // Both fields may fit the draft separately but not as a single answer.
+      if(!cancel&&input.maxLength>=0&&input.value.length>input.maxLength){
+        active.focus({preventScroll:true});
+        tooLong?.();
+        return;
+      }
       const end=before.length+expr().length;
       if(cancel)restore(input,original);
       advance=captureStack=null;

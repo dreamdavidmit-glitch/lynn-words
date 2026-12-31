@@ -360,7 +360,8 @@
       audio.playbackRate = rate;
       return;
     }
-    const replay = audio?.ended && !audio.error ? audio : null;
+    const replay = audio && !audio.error &&
+      (audio.ended || (audio.paused && audio.readyState >= audio.HAVE_FUTURE_DATA)) ? audio : null;
     stopAudio(forBilingual); const token = audioToken;
     const part = isPair(w) ? (side === 'b' ? 'b' : 'a') : null, uk = w.track === 'listening';
     const questionKey = ui.autoKey;
@@ -1297,7 +1298,7 @@
   function launch(session) {
     const start = () => { stopAudio(); if(legacyPairs(state.session)){
       try{localStorage.setItem(KEY+'.retired-pairs',JSON.stringify(state.session));}catch{notify('旧配对练习暂时无法归档，请先导出备份。');return;}
-    } state.session = session; ui.draft = ''; ui.serial++; ui.autoKey = ''; if (state.settings.track !== session.track) state.settings.track = session.track; persist(); ui.page = 'study'; render(); window.scrollTo(0, 0); };
+    } takeCopy(null); state.session = session; ui.draft = ''; ui.serial++; ui.autoKey = ''; if (state.settings.track !== session.track) state.settings.track = session.track; persist(); ui.page = 'study'; render(); window.scrollTo(0, 0); };
     const s = state.session;
     if (s && !legacyPairs(s) && s.phase !== 'done') modal('开始新的学习？', `「${sessionTitle(s)}」还没有完成。已做过的词汇记录会保留，但这一轮将重新开始。`, '开始新的学习', start);
     else start();
@@ -1381,6 +1382,24 @@
     C.spell(state, typed, check.ok, {slow, final: !w.meaning, evidence: heard ? (slow ? 'slow' : 'recall') : 'practice'}); ui.draft = '';
     persist(); render();
   }
+  function copyKey(s) {
+    return s?.track === 'listening' && s.phase === 'learn' && !s.copied && s.mode !== 'pairs' &&
+      state.settings.copyTyping && !loadError && !saveError ? JSON.stringify([KEY, s.kind, s.listId, s.group, s.round, s.index, s.ids, s.totalAnswered]) : null;
+  }
+  document.addEventListener('lynn-copy-leave', ({detail}) => {
+    const key = copyKey(state.session), value = document.getElementById('copy-input')?.value;
+    if (ui.page === 'study' && key && value && value === ui.draft) Object.assign(detail, {key, value});
+  });
+  function takeCopy(s) {
+    const detail = {doc: document, key: copyKey(s)};
+    window.frameElement?.dispatchEvent(new CustomEvent('lynn-copy-resume', {detail}));
+    if (detail.key && detail.value) ui.draft = detail.value;
+  }
+  function replaceProgress(next) {
+    takeCopy(null);
+    if (state.session?.phase === 'learn') ui.draft = '';
+    state = next;
+  }
   function updateCopy(input) {
     const s = state.session; if (!s) return;
     const w = getWord(s.ids[s.index]), ok = C.normSpelling(input.value) === C.normSpelling(w.word);
@@ -1435,7 +1454,7 @@
         startReview(el.dataset.kind, [...weak, ...all.filter(w => !weak.includes(w))], 'learn');
         return;
       }
-      case 'resume': if (s && !legacyPairs(s)) { state.settings.track = s.track; ui.serial++; go('study'); } return;
+      case 'resume': if (s && !legacyPairs(s)) { takeCopy(s); state.settings.track = s.track; ui.serial++; go('study'); } return;
       case 'pause': go('home'); return;
       case 'reveal': if (s?.phase === 'learn') { s.revealed = true; C.see(state, s.ids[s.index]); persist(); render(); } return;
       case 'learn-next': if (s?.phase === 'learn' && (s.mode === 'pairs' || (s.track === 'listening' ? (s.copied || !state.settings.copyTyping) : s.revealed))) learnNext(); return;
@@ -1534,7 +1553,7 @@
         const data = JSON.parse(await file.text());
         if (data.app !== 'lynn-listening-demo') throw new Error('请选择这个听力演示模块导出的备份。');
         const restored = C.validate(data.state, catalog);
-        modal('导入这份学习进度？', '导入会替换当前浏览器的进度和生词本。建议先导出当前进度作为备份。', '确认导入', () => { stopAudio(); loadError = ''; state = restored; applyTheme(); persist(); go('home'); notify('进度已恢复。'); });
+        modal('导入这份学习进度？', '导入会替换当前浏览器的进度和生词本。建议先导出当前进度作为备份。', '确认导入', () => { stopAudio(); loadError = ''; replaceProgress(restored); applyTheme(); persist(); go('home'); notify('进度已恢复。'); });
       } catch (err) { notify(err.message || '无法读取这份备份。'); }
     }
   });
@@ -1597,7 +1616,10 @@
     studyMark = null; lastStudyInput = 0;
     if (!closingModule) void window.ListeningClient.flush();
     void Cloud?.flush({keepalive:true});
-    if (bilingual) stopAudio();
+    // Do not let a delayed dictation start or finish unheard in the background.
+    // Cancel pending loads; pause a started clip for explicit replay from zero.
+    if (bilingual || pendingAudio) stopAudio();
+    else if (audio && !audio.paused) audio.pause();
   });
   function prepareClose(){
     if(closingModule)return;
@@ -1613,7 +1635,7 @@
   setInterval(() => { if (!document.hidden && ['home', 'review'].includes(ui.page) && !['search', 'nb-search'].includes(document.activeElement?.id) && !document.querySelector('.modal-backdrop')) render(); }, 30000);
   window.addEventListener('storage', e => {
     if (e.key !== KEY || !e.newValue) return;
-    try { state = C.validate(JSON.parse(e.newValue), catalog); cancelStudySave(); stopAudio(); applyTheme(); render(); notify('已同步同一浏览器另一个窗口的进度。'); } catch (err) { /* keep current state */ }
+    try { replaceProgress(C.validate(JSON.parse(e.newValue), catalog)); cancelStudySave(); stopAudio(); applyTheme(); render(); notify('已同步同一浏览器另一个窗口的进度。'); } catch (err) { /* keep current state */ }
   });
   Cloud?.onStatus(() => { if (ui.page === 'settings' && !document.activeElement?.classList?.contains('cloud-input')) render(); });
   applyTheme();
@@ -1632,7 +1654,7 @@
           localStorage.setItem(KEY+'.before-cloud',local);
         }
         localStorage.setItem(KEY,JSON.stringify(next));
-        state=next;loadError='';memo=null;stopAudio();applyTheme();
+        replaceProgress(next);loadError='';memo=null;stopAudio();applyTheme();
       }
     }
     cloudReady=!loadError;render();

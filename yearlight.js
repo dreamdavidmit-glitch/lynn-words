@@ -168,6 +168,7 @@
     return {update,disconnect(){
       watch.disconnect();
       document.removeEventListener('visibilitychange',update);
+      window.removeEventListener('online',update);
     }};
   }
 
@@ -196,6 +197,12 @@
         const current=()=>planet.isConnected && gate.dataset.turn===f.turn && gate.dataset.yearSheet===String(f.springDay||'');
         const load=watchLayout(()=>{
           if (!current() || !planet.getClientRects().length) return;
+          // Don't poison the module map with a failed import on a cold offline
+          // launch. The form remains usable; the ornament can wait for a signal.
+          if (navigator.onLine===false) {
+            window.addEventListener('online',load.update,{once:true});
+            return;
+          }
           load.disconnect();
           art(f).then(m=>{if (current()) dress(planet,f,m);}).catch(()=>{});
         },planet);
@@ -306,7 +313,7 @@
     let show, start=performance.now();
     // Optional decoration: keep the offline cut-paper fireworks until this
     // single, locally served module has successfully painted the sky.
-    import('./midnight/sky.js?v=iris89').then(({mountSky})=>{
+    import('./midnight/sky.js?v=tide90').then(({mountSky})=>{
       if(!dialog.open||!dialog.isConnected||dialog.classList.contains('year-plain'))return;
       const canvas=document.createElement('canvas');
       canvas.setAttribute('aria-hidden','true');

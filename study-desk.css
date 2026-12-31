@@ -628,6 +628,7 @@ html[data-valley=lynn] #toast {
   overflow-wrap:anywhere;text-wrap:pretty;font-weight:500;
 }
 #app .shell[data-route=study] .study-layout :is(.meaning-lines,.word-usage) {min-width:0;overflow-wrap:anywhere}
+#app .shell[data-route=study] .study-layout .guess-check {min-height:44px}
 
 @media (max-width:900px) {
   #app .shell[data-route=study] .study-layout .recall-card {margin-top:10px;padding:16px}
@@ -637,10 +638,43 @@ html[data-valley=lynn] #toast {
   #app .shell[data-route=study] .study-layout .choices {margin-top:10px;gap:8px}
   #app .shell[data-route=study] .study-layout .choice {padding:9px 11px;gap:9px;font-size:15px}
   #app .shell[data-route=study] .study-layout .choice .letter {width:30px;height:30px}
-  #app .shell[data-route=study] .study-layout .guess-check {margin:8px 0;min-height:44px}
+  #app .shell[data-route=study] .study-layout .guess-check {margin:8px 0}
   #app .shell[data-route=study] .study-layout .feedback {padding:13px 15px;line-height:1.5}
   #app .shell[data-route=study] .study-layout .feedback .meaning-lines {font-size:16px;gap:4px;align-content:start}
   #app .shell[data-route=study] .study-layout .feedback + .card-actions {margin-top:12px}
+}
+
+/* Short, two-column review: keep the last choice and keyboard hints in view. */
+@media (min-width:1050px) and (max-height:680px) {
+  #app .study-layout[data-phase=quiz] > section:has(.choices) {row-gap:6px}
+  #app .shell[data-route=study] .study-layout[data-phase=quiz]:has(.choices) .word-card .word-face {
+    min-height:0;padding-block:8px;
+  }
+  #app .study-layout[data-phase=quiz] .choices {gap:8px}
+  #app .study-layout[data-phase=quiz] .choices .choice {min-height:48px;padding-block:4px}
+  #app .study-layout[data-phase=quiz] .guess-check {align-items:center}
+  #app .shell[data-route=study] .main .study-layout[data-phase=quiz]:has(.choices) .word-face h2.word {
+    font-size:clamp(1.6rem,9cqi,40px);
+  }
+}
+
+/* Short portrait quizzes: let two brief answers share a row above the dock.
+   A longer phrase can take a full row; even an unbroken word can wrap. */
+@media (max-width:520px) and (max-height:830px) and (orientation:portrait) {
+  #app .shell[data-route=study] .study-layout[data-phase=quiz] .choices {
+    display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;
+  }
+  #app .shell[data-route=study] .study-layout[data-phase=quiz] .choices .choice {
+    flex:1 1 min-content;min-width:calc(50% - 4px);max-width:100%;
+    min-height:48px;padding:4px 8px;gap:6px;
+  }
+  #app .shell[data-route=study] .study-layout[data-phase=quiz] .choice .letter {
+    width:24px;height:24px;font-size:15px;
+  }
+  #app .shell[data-route=study] .study-layout[data-phase=quiz] .choice .choice-text {
+    line-height:1.4;word-break:keep-all;overflow-wrap:break-word;text-wrap:balance;
+  }
+  #app .shell[data-route=study] .study-layout[data-phase=quiz] .guess-check {margin-top:4px}
 }
 
 /* Keep both recall actions within thumb reach on a short screen. */

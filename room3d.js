@@ -4,7 +4,7 @@ import {dressWindows} from './room-weather.js';
 import {mountProjector} from './room-projector.js?v=sky21';
 import {lunarDisc} from './room-eyepiece.js?v=oneMoon1';
 import {buildTelescope} from './room-telescope.js';
-import {observatory,starLayer} from './room-observatory.js?v=oneMoon1';
+import {observatory,starLayer} from './room-observatory.js?v=swell91';
 import {moonlight} from './universe/moonlight.js';
 import { terraceMetal, railSnow } from './room-terrace-metal.js?v=sky20';
 import { furnitureFinishes, satinFinish } from './room-finishes.js?v=sky20';
@@ -2159,6 +2159,7 @@ export function mountRoom3D(stage, options = {}) {
   const scopes=[buildTelescope(room),buildTelescope(davidRoom)];
   for(const dx of [0,davidRoomX])obstacles.push([dx+.15,dx+1.53,5.5,6.82]);
   const finder=observatory(stage,moonLinks,sky.material.uniforms,options.role||'lynn',reducedMotion,snowNight,valley.photoMoon);
+  const finderDialog=stage.querySelector('dialog.sky-finder');
   if (season) obstacles.push(season.obstacle);
   if (owned.has('bed')) obstacles.push([-6.19,-2.52,-.36,1.53]);
   if (owned.has('lamp')) obstacles.push([-6.35,-5.45,1.78,3.05]);
@@ -2646,13 +2647,16 @@ export function mountRoom3D(stage, options = {}) {
       if(moonMap){moonMap.image=lunarDisc(lunar,192);moonMap.needsUpdate=true;}
       moonEntry.textContent=lunar.label+' · 心情月球';
     }
-    weather(now/1000,wet,openDoors);
+    // The opaque telescope paints its own canvas. Keep the clock, valley
+    // source and shared state live; resume the room on the first uncovered frame.
+    const drawRoom=!finderDialog?.open;
+    if(drawRoom) weather(now/1000,wet,openDoors);
     const arc=(Date.now()%42000)/6400;
     uniforms.comet.value=snowNight&&!reducedMotion&&arc<=1?arc:-1;
     projector.step(Date.now(),camera.aspect,zone==='david'?davidRoom:room,renderer,camera);
     finder.tick(now,camera);
     valley.update(camera,duskPhase.value,now);
-    renderer.render(projector.screen||scene, projector.camera||camera);
+    if(drawRoom) renderer.render(projector.screen||scene, projector.camera||camera);
     if(speech){
       let point=null;
       if(remote?.root.visible&&latestPeer?.speech){

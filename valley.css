@@ -19,7 +19,7 @@
   --v-lamplight:linear-gradient(112deg,#fff3d9,#ffda9d);
   --v-night-shadow:0 12px 26px -14px #23103861,inset 0 0 0 1px #f8e2ff2e;
   --v-edging:inset 0 0 0 1px #ffffff66,inset 0 -1px 2px #70441626;
-  --v-text:"Segoe UI Variable Text","PingFang SC","Microsoft YaHei UI","Noto Sans CJK SC",system-ui,sans-serif;
+  --v-text:system-ui,"PingFang SC","Microsoft YaHei UI","Noto Sans CJK SC",sans-serif;
   --v-book:Georgia,"Palatino Linotype","Songti SC","Noto Serif SC","STSong","Source Han Serif SC",serif;
   --nest-ink:var(--v-ink);--nest-accent:var(--v-plum);--nest-line:var(--v-line);--nest-shadow:var(--v-shadow);
   font-synthesis:weight style;

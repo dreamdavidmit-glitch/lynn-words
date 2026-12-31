@@ -3,7 +3,7 @@
 // 词典分片和识别组件体积大、基本不变，用缓存优先。
 // 读音 mp3 不经过这里，交给浏览器自己处理（iPad Safari 播放音频需要分段请求）。
 // 如果以后改了 dictionary/ 或 vendor/ 里的文件，把下面的 VERSION 改一下即可清掉旧缓存。
-const VERSION = 'lynn-orbit-86-voice-660bcbda1234';
+const VERSION = 'lynn-orbit-91-voice-660bcbda1234';
 // Static code shared by both home pages. Do not cache any Care response at runtime.
 const SHARED_WISH_SCRIPT = 'care-furniture.js?v=oneMoon1';
 // Only the lock, the everyday workspace and its small navigation assets
@@ -14,21 +14,21 @@ const CORE = [
   'assets/nest-mark.svg', 'assets/atlas-stops.svg?v=port1', 'mascot.svg',
   'gate-home.css?v=eae848bf3de8', 'gate-paper.css?v=13974d8d83f8', 'gate-sky.css?v=9ae018e8ede7',
   'app.css?v=lynn2', 'lynn.css?v=timeline73', 'nest.css?v=20261213-week1',
-  'studio.css?v=studio8', 'folio.css?v=reply77', 'valley.css?v=flow70',
+  'studio.css?v=studio8', 'folio.css?v=reply77', 'valley.css?v=swell91',
   'orbit.css?v=voyage1', 'yearlight.css?v=lake84',
   'orbit.js?v=orbit1', 'workspace.js?v=flow86', 'dataload.js?v=lynn1',
   'weekly.js?v=timeline73', 'model.js?v=flow86', 'sync.js?v=flow86', 'app.js?v=flow86',
-  'christmas.js?v=almanac1', 'festival.js?v=flow86', 'yearlight.js?v=valley86',
-  'together.css?v=letter81', 'daily.css?v=flow86', 'weekly.css?v=timeline73',
-  'universe/entry.css?v=sky15', 'noel.css?v=apple18', 'study-desk.css?v=flow70',
+  'christmas.js?v=almanac1', 'festival.js?v=flow86', 'yearlight.js?v=swell91',
+  'together.css?v=letter81', 'daily.css?v=swell91', 'weekly.css?v=timeline73',
+  'universe/entry.css?v=sky15', 'noel.css?v=apple18', 'study-desk.css?v=swell91',
   'mail-history.css?v=mail66', 'paper-post.css?v=post76',
   'together.js?v=gift78', 'curve.js?v=pair1', 'two-stars.js?v=letter82',
-  SHARED_WISH_SCRIPT, 'daily.js?v=flow86', 'letter-drafts.js?v=paper1',
-  'mail-faces.js?v=flow70', 'mail-history.js?v=flow70', 'messages.js?v=flow86',
+  SHARED_WISH_SCRIPT, 'daily.js?v=swell91', 'letter-drafts.js?v=paper1',
+  'mail-faces.js?v=flow70', 'mail-history.js?v=swell91', 'messages.js?v=flow86',
   'room-photo-dates.js?v=1', 'room-album.js?v=shared72', 'room-photo-upload.js?v=shared72',
-  'paper-post.js?v=post76', 'companion.js?v=flow86', 'word-report.js?v=reply77',
+  'paper-post.js?v=post76', 'companion.js?v=swell91', 'word-report.js?v=reply77',
   'word-forms.js?v=flow86', 'speech.js?v=days1', 'device-marks.js?v=journal63',
-  'release.js?v=journal82', 'welcome.js?v=journal63', 'listening-entry.js?v=flow70',
+  'release.js?v=journal82', 'welcome.js?v=journal63', 'listening-entry.js?v=swell91',
   'universe/entry.js?v=flow70'
 ];
 // Only exact release-pinned shell URLs, never arbitrary query strings or API paths.
@@ -54,10 +54,10 @@ function validBoot(response, type) {
 
 // Match release keys, not just filenames. Extra pins are on-demand, not install requests.
 const revisions = new Map([
-  'room3d.bundle.js?v=flow86', 'room3d.js?v=flow86', 'word-usage.js?v=flow86',
-  'david-room.js?v=flow86', 'listening/boot.js?v=flow86', 'listening/engine.js?v=flow86',
-  'math/practice.js?v=flow86', 'math/transfer.js?v=flow86', 'math/share.js?v=math64',
-  'math/coach.js?v=math69', 'math/notation.js?v=math80', 'math/check.js?v=math80', 'math/paper.js?v=math80',
+  'room3d.bundle.js?v=swell91', 'room3d.js?v=swell91', 'word-usage.js?v=flow86',
+  'david-room.js?v=swell91', 'listening/boot.js?v=swell91', 'listening/engine.js?v=swell91',
+  'math/practice.js?v=swell91', 'math/transfer.js?v=flow86', 'math/share.js?v=math64',
+  'math/coach.js?v=math69', 'math/notation.js?v=swell91', 'math/check.js?v=math80', 'math/paper.js?v=swell91',
   'listening/module.css?v=flow-1', 'listening/notebook.css?v=flow70', 'listening/core.js?v=pair1',
   'listening/importer.js?v=2', 'listening/gifts.js?v=pair1', 'universe/little-days.js?v=pair1',
   'extract.js?v=lynn3', 'importer.js?v=lynn5', 'dictionary.js?v=lynn3',
@@ -73,7 +73,7 @@ const entryHashes = new Map([
   ['app.js','kmu5XRB/1WZvC6ZHaIptT8kx2W7mDmPlImnC6DfmDzs='],
   ['workspace.js','dcF1zEhR1DkhxPsWjjzL6KJFH40mxpoUOal+YIc7DX8='],
   ['sync.js','FaoNgitDR+7WAVAElFGfl3EhLZZt+nT77evFjCPe6Ac='],
-  ['listening/boot.js','6dXx4QFLm33x1sT1Ug9NAxJwgXqvrNqMRJGDQ5muz+A='],
+  ['listening/boot.js','W7nSy0evJv1Ei3Q8v6bWgCo8IMb6ICyTGcxI3YPL8Ro='],
   ['model.js','QURsJPNQSHzdHhwJ7RWNgYR0/KWbFQZ/SgZOG93JG84='],
 ]);
 // Only active head scripts count. A preload, comment or inert template cannot
@@ -327,6 +327,13 @@ async function networkFirst(request, name) {
   } catch (error) {
     const hit = await fallback();
     if (hit) return hit;
+    // The previous release can disappear before this tab has requested
+    // the seasonal mascot again. Never persist the default under its URL.
+    if (cache && request.destination === 'image' &&
+        /^assets\/festivals\/mascot-[a-z0-9-]+\.(?:webp|png|svg)$/.test(name)) {
+      const plain = await cache.match('mascot.svg').catch(() => null);
+      if (plain?.ok && /^image\/svg\+xml(?:;|$)/i.test(plain.headers.get('content-type') || '')) return plain;
+    }
     if (navigation) return entryRetry(type);
     throw error;
   } finally {
@@ -387,7 +394,7 @@ self.addEventListener('fetch', event => {
   const name = key.split('?')[0];
   // The public mirror redirects to a different site. Never serve a saved
   // letter or the app shell. Only the homepage's sky module is reusable.
-  if (/^(?:midnight|lakeside)(?:\/|$)/i.test(name) && key !== 'midnight/sky.js?v=iris89') {
+  if (/^(?:midnight|lakeside)(?:\/|$)/i.test(name) && key !== 'midnight/sky.js?v=tide90') {
     event.respondWith(fetch(request, {cache:'no-store'}));
     return;
   }

@@ -47,10 +47,18 @@ export function observatory(stage,links,layer,role,reduced,festive=false,photoMo
     b.onclick=()=>dialog.close();return b;
   };
   const inbox=portal('星光信箱',null,'mail'),moon=portal('心情月球 ↗',null,'moon');
-  const chart=document.createElement('button');chart.textContent='回忆星图';
-  chart.onclick=()=>{drawer.hidden=!drawer.hidden;if(!drawer.hidden)find('section button').focus();};
-  find('section button').onclick=()=>{drawer.hidden=true;chart.focus();};
-  dialog.oncancel=e=>{if(!drawer.hidden){e.preventDefault();find('section button').click();}};
+  // Lynn's room can itself be inside a section. Bind the drawer's own
+  // button, not the first button matching an ancestor outside the dialog.
+  const fold=drawer.querySelector('button'),chart=document.createElement('button');
+  chart.type=fold.type='button';chart.textContent='回忆星图';
+  function showChart(open){
+    drawer.hidden=!open;
+    chart.setAttribute('aria-expanded',String(open));
+  }
+  showChart(false);
+  chart.onclick=()=>{showChart(drawer.hidden);if(!drawer.hidden)fold.focus();};
+  fold.onclick=()=>{showChart(false);chart.focus();};
+  dialog.oncancel=e=>{if(!drawer.hidden){e.preventDefault();fold.click();}};
   find('.lens-links').append(chart,portal('回忆图鉴',null,'memories'),portal('数学星座',null,'math'),inbox);
   const target=find('.lens-target'),caption=document.createElement('small');
   target.append(caption,moon);
@@ -108,10 +116,10 @@ export function observatory(stage,links,layer,role,reduced,festive=false,photoMo
   }
   const [less,more,reset]=dialog.querySelectorAll('.lens-zoom button');
   less.onclick=()=>magnify(zoom-.5);more.onclick=()=>magnify(zoom+.5);
-  reset.onclick=()=>{x=y=0;drawer.hidden=true;magnify(1);};
+  reset.onclick=()=>{x=y=0;showChart(false);magnify(1);};
   canvas.onwheel=e=>{e.preventDefault();magnify(zoom-Math.sign(e.deltaY)*.25);};
   dialog.addEventListener('close',()=>{
-    pointers.clear();drag=null;observer.disconnect();drawer.hidden=true;
+    pointers.clear();drag=null;observer.disconnect();showChart(false);
     glass=null;canvas.width=canvas.height=1;
   });
   function refreshView(){
@@ -122,7 +130,7 @@ export function observatory(stage,links,layer,role,reduced,festive=false,photoMo
       point(ctx,768+s.x*960,288+(.45-s.y)*960,color(s.color),1.91*magnitude(s.id));
       const row=document.createElement('div'),focus=document.createElement('button');
       focus.type='button';focus.textContent='定位';
-      focus.onclick=()=>{const {u,v}=project(s);x=u;y=v;drawer.hidden=true;render();};
+      focus.onclick=()=>{const {u,v}=project(s);x=u;y=v;showChart(false);render();};
       const open=portal(s.name,s.id);buttons.set(s.id,open);
       row.append(open,focus);list.append(row);
     }
@@ -159,7 +167,7 @@ export function observatory(stage,links,layer,role,reduced,festive=false,photoMo
       dialog.showModal();glass=optics(layer,photoMoon);observer.observe(canvas);x=y=0;zoom=1;render();poll();
     }
   }
-  trigger.onclick=open;find('header button').onclick=()=>dialog.close();
+  trigger.onclick=open;find(':scope > header > button').onclick=()=>dialog.close();
   dialog.onkeydown=e=>e.stopPropagation();
   slider.oninput=()=>magnify(+slider.value);
   function span(){
@@ -167,7 +175,7 @@ export function observatory(stage,links,layer,role,reduced,festive=false,photoMo
     return Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));
   }
   canvas.onpointerdown=e=>{
-    if(!drawer.hidden){drawer.hidden=true;return;}
+    if(!drawer.hidden){showChart(false);return;}
     canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e);
     if(pointers.size===1)drag={a:e.clientX,b:e.clientY,x,y,moved:false};
     else drag={pinch:span(),zoom,moved:true};

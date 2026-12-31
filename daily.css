@@ -423,6 +423,10 @@ dialog.formula{position:fixed;inset:0;margin:auto;width:min(760px,96vw);max-widt
 .formula .fm-result:has(.fm-compare) p{margin:6px 0 10px}
 .formula .fm-session .fm-pad{grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
 @media(max-width:600px){.formula .fm-session .fm-pad{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* Keep Check away from the template keys as the preview grows on a narrow, single-column phone. */
+@media(max-width:539px),(max-width:600px) and (min-height:481px){
+  .formula .fm-task .fm-writing:has(.fm-preview){flex-basis:100%}
+}
 .formula .fm-pad button{padding-inline:0}
 .formula .fm-session small[role=status]{overflow-wrap:anywhere}
 

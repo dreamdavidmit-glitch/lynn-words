@@ -123,7 +123,7 @@
     addEventListener('online',flush);
     // The engine checkpoints both local copies on pagehide. A parent-frame
     // PUT may be cancelled on unload; resume dirty data on boot or pageshow.
-    const engine=document.createElement('script');engine.src='engine.js?v=flow86';engine.onload=()=>{if(!blocked&&!retry.onclick)show();};document.head.append(engine);
+    const engine=document.createElement('script');engine.src='engine.js?v=swell91';engine.onload=()=>{if(!blocked&&!retry.onclick)show();};document.head.append(engine);
   }
   start().catch(e=>{show(e.message,()=>location.reload());retry.textContent='重新打开';});
 })();

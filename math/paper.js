@@ -1,6 +1,6 @@
 // The left side of the page is a problem, not a transcript of its pronunciation.
 // These are display instructions only; grading and saved card IDs stay separate.
-import {m,op,row,expression as expr,typeset} from './notation.js?v=math80';
+import {m,op,row,expression as expr,typeset} from './notation.js?v=swell91';
 import {question} from './coach.js?v=math69';
 
 // An untracked application of the integration-by-parts card. It has no server ID.

@@ -1,9 +1,9 @@
 import {plan,due,when} from './schedule.js';
 import {hint} from './coach.js?v=math69';
-import {byParts,partsWork,problem} from './paper.js?v=math80';
+import {byParts,partsWork,problem} from './paper.js?v=swell91';
 import {units} from './ap7.js';
 import {cards,daily,specials} from './daily-formulas.js';
-import {formula,answerFormula,templates} from './notation.js?v=math80';
+import {formula,answerFormula,templates} from './notation.js?v=swell91';
 import {matches,rightSide,readableFormula} from './check.js?v=math80';
 import {attempt,stamp} from './progress.js';
 import {defaults,prepareMath} from './transfer.js?v=flow86';
@@ -412,7 +412,8 @@ function dictate(root,entry,card,r){
   const notes=sheet(card,r);
   const p=problem(card),task=el('div',null,'fm-task'),prompt=bilingual(p,null,notes);
   const preview=el('div',null,'fm-preview'),writing=el('div',null,'fm-writing');
-  const editor=templates(input,button,preview,value=>rightSide(card,value)??value);
+  const editor=templates(input,button,preview,value=>rightSide(card,value)??value,
+    ()=>warn('分数合并后超过 '+input.maxLength+' 个字符，请先精简。'));
   function remember(){
     if(onHome!==remember||!book.auth())return;
     notes.draft=editor.capture();

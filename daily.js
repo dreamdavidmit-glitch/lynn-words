@@ -653,7 +653,7 @@
         math.type='button';
         math.onclick=async()=>{
           try{
-            const {openMath}=await import('./math/practice.js?v=flow86');
+            const {openMath}=await import('./math/practice.js?v=swell91');
             openMath(checked,mathProgress,mathDraft);
           }catch{math.textContent='重试背数学';flushMath();}
         };
