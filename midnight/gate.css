@@ -62,8 +62,9 @@ main{text-align:center;margin:clamp(14px,4vh,85px) auto 0;max-width:900px}
 .eyebrow::after{transform:rotate(180deg)}
 h1{font:bold clamp(27px,min(5.7vh,8.45vw),58px)/1.28 var(--song);letter-spacing:.09em;padding-left:.09em;margin:clamp(8px,1.5vh,17px) 0 0;text-shadow:0 3px 12px #10102c,0 0 28px #fbd39b40}
 form{width:min(100%,340px);margin:clamp(17px,3.1vh,34px) auto 0;text-shadow:0 1px 5px #100f32}
-label{font-size:clamp(14px,3.85vw,16px);line-height:1.6;letter-spacing:.035em;color:#fff5e0;cursor:text}
-#format{font:600 14px/1.6 var(--song);color:#edd7c0;letter-spacing:.17em;margin-top:4px}
+label{font-size:clamp(15px,3.85vw,16px);line-height:1.55;font-weight:550;letter-spacing:.035em;color:#fff5e0;cursor:text}
+#format{font:400 14px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:#dddbee;letter-spacing:.025em;margin-top:4px;text-wrap:balance;word-break:keep-all}
 .entry{margin-top:clamp(12px,2.35vh,23px);position:relative}
 .entry svg{width:23px;color:#f6d39a;position:absolute;left:19px;top:50%;transform:translateY(-50%);pointer-events:none}
 input,button{
@@ -83,19 +84,18 @@ input:focus{border-color:#ffe1ac;outline:3px solid #ffd58e33}
 input[aria-invalid=true]{border-color:#ffafab}
 button{
   position:relative;display:flex;justify-content:center;gap:17px;margin-top:12px;cursor:pointer;
-  border:1px solid #ffedca;color:#46253c;background:linear-gradient(114deg,#f5cd99,#ffe9bf 46%,#ffdeb4 75%,#f3c391);
-  box-shadow:0 5px 24px #d8894344,0 3px 9px #120d3259;
-  font:700 19px/1.25 var(--song);letter-spacing:.17em;
+  border:1px solid #fff1ce;color:#2d2146;background:linear-gradient(110deg,#ffe1ad,#fff0d3 55%,#f5d9da);
+  box-shadow:0 6px 20px #49285b40,0 1px 0 #fff7de inset;
+  font:600 17px/1.35 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.085em;
 }
-button::before{content:"";position:absolute;inset:4px;border:1px solid #a66d423f;border-radius:10px}
-button svg{width:30px;stroke-width:1.7}
+button svg{width:24px;stroke-width:1.8}
 button:focus-visible{outline:2px solid var(--ivory);outline-offset:4px}
 button:active:not(:disabled){transform:translateY(1px)}
 button:disabled{cursor:default;opacity:.78}
 button:disabled svg{display:none}
 #feedback,noscript{font-size:14px;line-height:1.55;color:#fff1dd;letter-spacing:.015em}
 #feedback:not(:empty),noscript{display:block;border-radius:12px;background:#100f36df;margin:10px 0 0;padding:8px 12px}
-@media(hover:hover){button:hover:not(:disabled){filter:brightness(1.06)}}
+@media(hover:hover){button:hover:not(:disabled){filter:brightness(1.04)}}
 @media(max-aspect-ratio:4/5){
   .sky::before{background-image:linear-gradient(180deg,#0a0c2d00 62%,#17133a15 73%,transparent 85%),url("./lake.webp")}
   .sky::after{background:radial-gradient(ellipse 80% 43% at 50% 26%,#30306754,transparent)}
@@ -146,11 +146,10 @@ button:disabled svg{display:none}
   .eyebrow{font-size:12px}
   h1{font-size:clamp(21px,3.5vw,36px)}
   form{width:100%;margin-top:0}
-  label{font-size:clamp(12px,2.2vw,15px)}
-  #format{font-size:13px;margin-top:0}
+  label{font-size:clamp(14px,2.2vw,15px)}
+  #format{font-size:13px;margin-top:2px;letter-spacing:0}
   input,button{height:45px;border-radius:12px}
   button{margin-top:9px;font-size:17px}
-  button::before{border-radius:8px}
   .entry{margin-top:8px}
   #feedback:not(:empty){margin-top:6px;font-size:13px;padding:5px 9px}
 }
@@ -160,6 +159,13 @@ button:disabled svg{display:none}
   h1{font-size:23px}
   form{margin-top:12px}
   input,button{height:45px}
+}
+@media(max-height:335px) and (max-width:539px){
+  body{padding-top:max(10px,env(safe-area-inset-top))}
+  .sky::after{background:#090c319e}
+  .heading{display:none}
+  form{margin-top:3px}
+  #feedback:not(:empty){padding-block:5px;margin-top:6px}
 }
 body.typing .mast,body.typing .heading{display:none}
 body.typing main{display:block;margin-top:0}

@@ -40,7 +40,9 @@ body[data-beat=show]:has(#blossom[data-lit]) #sky {opacity:.93}
   .invitation::before {background:radial-gradient(ellipse 52% 25% at 50% 27%,#090e3d94,transparent)}
 }
 #lake::after {content:"";height:100%;background:linear-gradient(#08052440,transparent 18% 81%,#05072922 88%,#040524bc)}
-header {position:absolute;top:var(--top);left:clamp(15px,4vw,62px);right:clamp(15px,4vw,62px);display:flex;justify-content:space-between;align-items:center;z-index:3}
+header {position:absolute;top:var(--top);
+  left:max(clamp(15px,4vw,62px),env(safe-area-inset-left,0px));
+  right:max(clamp(15px,4vw,62px),env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:center;z-index:3}
 .quiet,.round,.primary,.action,.exit {display:inline-flex;align-items:center;justify-content:center;gap:9px}
 .quiet {font-size:15px;font-weight:500;letter-spacing:.07em}
 #mail {font-family:var(--song);font-weight:700;letter-spacing:.2em;color:#fff1d3;text-shadow:0 1px 8px #15102c}
@@ -299,25 +301,29 @@ header .shore-light[data-state=lit] {color:#fff3cd;border-color:#ffd78b4a;backgr
 .letterhead .shore-light {color:#714366;font-size:13px;margin-left:auto}
 .letterhead .shore-light[data-state=lit]::before {background:#be6d30;box-shadow:0 0 0 3px #efa83d39}
 .lake-actions {display:flex;align-items:center;justify-content:center;gap:9px}
+/* A modal already owns the keyboard. Don't leave a sliver of a second
+   action bar under the paper when the visual viewport shrinks. */
+body:has(#wish[open]) .cue,
+body:has(#wish[data-tiny][open]) :is(header,.timing) {visibility:hidden}
 #write {background:linear-gradient(130deg,#343967e8,#242342e6);color:#f7f7ff;border-color:#bfcaff88}
 #write svg,.wish-star svg {color:#dadcff;width:21px;height:21px}
 #write:hover,#write:focus-visible {border-color:#e9e6ff;background:#3d3d6ae8}
 #wish {--vh:100dvh;--vy:0px;position:fixed;inset:auto 0 max(10px,calc(100dvh - var(--vy) - var(--vh) + env(safe-area-inset-bottom,0px) + 14px));margin:0 auto;
  width:min(410px,calc(100% - 24px));max-height:calc(var(--vh) - 20px);border:1px solid #ffdda444;border-radius:24px;color:#fff4e5;
  background:radial-gradient(ellipse at 9% 0%,#363b65,#1d2141 60%,#1d1b38);box-shadow:0 16px 64px #10072199}
-#wish::backdrop {background:#08082126;backdrop-filter:none;-webkit-backdrop-filter:none}
+#wish::backdrop {background:linear-gradient(transparent 14%,#0809231c 49%,#070a2199);backdrop-filter:none;-webkit-backdrop-filter:none}
 #compose {padding:18px 21px}
 #wish .exit {color:#eee2f7;right:8px;top:8px}
-.wish-star {display:flex;gap:10px;align-items:center;padding-right:30px;font:500 19px/1.5 var(--sky-type);letter-spacing:.055em}
+.wish-star {display:flex;gap:9px;align-items:center;padding-right:30px;font:500 18px/1.5 var(--sky-type);letter-spacing:.03em}
 #who {margin:6px 0 14px;color:#e1d7f0;font-size:14px;line-height:1.55;text-wrap:pretty}
 .ink {display:flex;align-items:center;gap:5px;background:#17142cb5;border:1px solid #edddff40;padding:0 12px;border-radius:12px}
 .ink:focus-within {border-color:#f9db96;box-shadow:0 0 0 3px #f8da9f17}
-#words {font:500 17px/1.48 system-ui,sans-serif;background:transparent;color:#fff8ec;caret-color:var(--gold);outline:none;flex:1;min-width:0;width:0;height:50px;border:0;padding:0}
+#words {font:400 17px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;background:transparent;color:#fff8ec;caret-color:var(--gold);outline:none;min-width:0;border:0;padding:0}
 #words::placeholder {color:#c1aec9}
-#length {font:12px/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#c9bfdf;white-space:nowrap}
+#length {font:13px/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#d3cdeb;white-space:nowrap}
 #words[aria-invalid=true] + #length {color:#ffb3bd}
 .send-line {display:flex;align-items:center;gap:12px;margin-top:13px}
-#receipt {font:13px/1.45 system-ui,sans-serif;flex:1;text-align:left;color:#ecdef6}
+#receipt {font:13px/1.45 system-ui,sans-serif;flex:1;text-align:left;color:#ecdef6;text-wrap:balance;overflow-wrap:anywhere}
 #light,#verse[data-prompt=true] #verse-go {color:#22203f;background:linear-gradient(112deg,#d8edff,#e4ddff 57%,#ffe0d3)}
 #light {min-height:45px;padding:10px 20px;font-size:15px;white-space:nowrap}
 #light:disabled {opacity:.58;cursor:default}
@@ -343,12 +349,11 @@ header .shore-light[data-state=lit] {color:#fff3cd;border-color:#ffd78b4a;backgr
   #compose {padding:10px 16px}
   .wish-star {font-size:16px}
   #who {margin:2px 0 8px;font-size:13px}
-  #words {height:42px}
   .send-line {margin-top:7px}
 }
 @media(max-height:320px) {
   #wish .wish-star,#wish #who {display:none}
-  #compose .ink {margin-right:42px}
+  #compose .ink {margin-right:44px}
 }
 
 /* Invitation dock. Keep the horizon clear and the controls above the safe area. */
@@ -370,18 +375,28 @@ body[data-verse] .cue #hint,body[data-verse] .lake-actions {display:none}
 #verse-go {background:#ffffff15;color:#fff1db}
 #verse[data-prompt=true] {padding:9px 13px 7px;gap:5px 18px;background:linear-gradient(115deg,#222544f7,#29253ff7)}
 #verse[data-prompt=true] #verse-go {padding-inline:21px}
-#verse-choice {min-height:44px;gap:5px;padding-right:7px;cursor:pointer;font-size:13px;color:#f0e8fd}
-#verse-all {flex:none;width:17px;height:17px;accent-color:#ffdcac;margin:0;cursor:pointer}
+#verse-choice {min-height:44px;gap:7px;padding-right:7px;cursor:pointer;font-size:13px;color:#f0e8fd}
+#verse-all {flex:none;width:18px;height:18px;accent-color:#ffdcac;margin:0;cursor:pointer}
+@media (forced-colors:none) {
+  #verse-all {appearance:none;-webkit-appearance:none;display:grid;place-items:center;
+    background:#13183091;border:1.5px solid #c6c7e8;border-radius:6px}
+  #verse-all:checked {background:#ffe1b3;border-color:#ffe1b3}
+  #verse-all:checked::after {content:"";width:4px;height:8px;border:solid #292442;
+    border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+}
 #verse button:disabled {opacity:.65;cursor:default}
 #verse-fallback {position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);width:max-content;
   max-width:88vw;white-space:pre-wrap;font:400 clamp(24px,5vw,46px)/1.5 var(--sky-type);
   text-align:center;text-shadow:0 0 12px #b1beff85,0 0 18px #130d3e;overflow-wrap:anywhere}
 body[data-verse] #toast {bottom:calc(var(--bottom) + 116px)}
 #wish .ink {display:block;padding:9px 12px 7px}
-#wish #words {display:block;width:100%;min-height:44px;height:clamp(78px,14dvh,144px);
+/* Fit complete lines, including when pasted text scrolls to its end. */
+#wish #words {display:block;width:100%;min-height:44px;height:4.5em;
   resize:none;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-color:#d6c1e761 transparent}
 #length {display:block;margin-top:4px;text-align:right}
-#compose #receipt {text-wrap:pretty;overflow-wrap:anywhere}
+@media(min-height:610px) {#wish #words {height:6em}}
+@media(min-height:770px) {#wish #words {height:7.5em}}
+@media(min-height:940px) {#wish #words {height:9em}}
 @media (max-width:630px){
   #verse[data-prompt=true] {width:min(356px,calc(100vw - 24px));border-radius:23px;padding:12px 10px 7px}
   #verse[data-prompt=true] .verse-tools {width:100%;justify-content:space-between}
@@ -410,7 +425,7 @@ body[data-verse] #toast {bottom:calc(var(--bottom) + 116px)}
 #wish[data-small] #compose {padding:9px 14px}
 #wish[data-small] .wish-star {font-size:16px}
 #wish[data-small] #who {font-size:13px;margin:3px 0 8px;padding-right:25px}
-#wish[data-small] #words {height:54px}
+#wish[data-small] #words {height:3em}
 #wish[data-small] .send-line {margin-top:6px}
 #wish[data-tiny] {bottom:calc(100dvh - var(--vy) - var(--vh) + 4px);max-height:calc(var(--vh) - 8px);border-radius:15px}
 #wish[data-tiny] .wish-star,#wish[data-tiny] #who {display:none}
@@ -418,7 +433,14 @@ body[data-verse] #toast {bottom:calc(var(--bottom) + 116px)}
   body:has(#wish[open]) .timing {visibility:hidden}
 }
 #wish[data-tiny] .ink {margin-right:42px;padding-block:3px}
-#wish[data-tiny] #words {height:44px}
+#wish[data-tiny] #words {height:44px;line-height:22px}
 #wish[data-tiny] #length {margin-top:0}
 #wish[data-tiny] #receipt {font-size:12px}
 #wish[data-tiny] #light {min-height:44px;padding:6px 14px}
+#wish[data-tiny] #compose {padding:6px 12px}
+#wish[data-tiny] .send-line {margin-top:4px}
+@media(min-width:485px) {
+  #wish[data-tiny] .ink {display:flex;gap:8px}
+  #wish[data-tiny] #words {flex:1}
+  #wish[data-tiny] #length {font-size:12px}
+}

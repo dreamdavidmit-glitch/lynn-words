@@ -8,7 +8,7 @@ export function connectLake({side, isWatching, onState, onScore, onTime}) {
   let serial=0,revision=-1,canInvite=false;
   let socket, ready=false, left=false, expired=false, timer, attempt=0;
   let epoch=0, lastPacket=0, transit=Infinity, base=0, latest=-1, usingHTTP=false;
-  let online=false, watching=false;
+  let online=false, watching=false, wallBase=0;
   const waiting=new Map();
   const current=()=>base+stamp();
   const visible=()=>!left && !document.hidden && !expired && navigator.onLine!==false;
@@ -27,7 +27,13 @@ export function connectLake({side, isWatching, onState, onScore, onTime}) {
     if (!Number.isFinite(data?.now) || data.error) return;
     if (Number.isFinite(data.t)) {
       const rtt=t-data.t;
-      if (rtt>=0 && (!ready || rtt<transit || t-lastPacket>30000)) {
+      // A transport restart need not invalidate a good clock. A delayed
+      // first reply could otherwise rewind the countdown or skip midnight.
+      // Re-sample on a long gap or when the two local clocks diverged.
+      const wall=Date.now()-t;
+      const drift=!ready ? Math.abs(wall-wallBase) : 0;
+      if (rtt>=0 && (rtt<transit+2*drift || t-lastPacket>30000)) {
+        wallBase=wall;
         transit=rtt;
         base=data.now+rtt/2-t;
         onTime(current());
@@ -97,14 +103,14 @@ export function connectLake({side, isWatching, onState, onScore, onTime}) {
   function fallback(){
     drop();
     if(!visible())return;
-    usingHTTP=true;transit=Infinity;latest=-1;
+    usingHTTP=true;latest=-1;
     heartbeat();
   }
   function start(){
     if(!visible())return;
     clearTimeout(timer);
     const g=++epoch;
-    usingHTTP=false;transit=Infinity;latest=-1;
+    usingHTTP=false;latest=-1;
     const url=new URL('/api/window',location.href);
     url.protocol=location.protocol==='https:'?'wss:':'ws:';
     let ws;

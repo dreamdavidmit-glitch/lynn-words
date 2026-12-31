@@ -23,7 +23,7 @@ export function joinShores({host,atLake,setClock,play,burst,boom,toast,announce,
     verses?.status({ready,online,watching,expired,canInvite:channel?.state().canInvite});
   }
   function loadFlowers(){
-    if(!loading)loading=import('./petals.js?v=iris89'+(fetchCount?'&retry='+fetchCount:'')).then(({mountPetals})=>{
+    if(!loading)loading=import('./petals.js?v=tide90'+(fetchCount?'&retry='+fetchCount:'')).then(({mountPetals})=>{
       const canvas=$('blossom');
       canvas.hidden=false;
       return mountPetals(canvas,{boom});

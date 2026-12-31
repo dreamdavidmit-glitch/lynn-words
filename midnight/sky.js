@@ -95,7 +95,7 @@ function trajectories(kind, seed, fine) {
       vx=x*Math.cos(plane)-y*Math.sin(plane);vy=x*Math.sin(plane)+y*Math.cos(plane);
       turn=ring?.46:-.37;
     }else{
-      const theta=a+rotation;
+      let theta=a+rotation;
       let r;
       if(flower){
         // A double dahlia: an inner whorl turns against the outer one.
@@ -107,7 +107,13 @@ function trajectories(kind, seed, fine) {
         turn=.085*Math.cos(theta);
       }else{
         r=inner?.31+rng()*.19:dust?.70+.18*rng():.94+.08*rng();
-        turn=.08*Math.sin(6*theta);
+        // Curl a pair of flanks into each petal, leaving the ivory heart free.
+        const petal=lobes*theta+rotation, flank=Math.sin(petal);
+        if(!inner){
+          theta-=.056*flank;
+          r*=.948+.077*Math.cos(petal);
+        }
+        turn=inner?-.25:.35*flank+.08*Math.cos(phase);
       }
       vx=r*Math.cos(theta);
       vy=r*Math.sin(theta)*(willow?.91:1)-(willow?.24:0);
@@ -282,6 +288,8 @@ export function mountSky(canvas, {sample, water, boom, postcard=false}) {
       b.sounded=true;boom(kind,b.u);
     }
     if(t>.25)b.sounded=false;
+    // Keep just the rocket's pearl while the shell ignites, even at exactly t=0.
+    if(t<1/18)glow(tips[ivory],x,y,14,1-smooth(0,1/18,t),1.68);
     const flash=clamp(t*18)*Math.exp(-t*5.7);
     const echo=smooth(.1,.55,t)*(1-smooth(.55,2.07,t));
     const drag=willow?1.63:heart?3.8:orbit?2.7:2.64;
@@ -356,9 +364,10 @@ export function mountSky(canvas, {sample, water, boom, postcard=false}) {
       glow(tips[shade],mx,my,px*(4.5+4*wink),alpha*(.37+.79*wink));
       if((willow||heart||i%3===0)&&back>.05)glow(tips[p.dust?ivory:tint],U,V,px*5,alpha*wink*.78);
       if(crown && !p.dust && echo>.06 && t>.53 && !postcard){
-        const d=R*.105*smooth(.53,1.65,t), k=p.phase*4;
-        glow(tips[tint],X+d*Math.cos(k),Y+d*(Math.sin(k)+.28),5.7*px,alpha*echo);
-        glow(tips[ivory],X-d*Math.cos(k),Y+d*(.28-Math.sin(k)),4.2*px,alpha*echo*.79);
+        // Split across the existing grain direction without per-frame trigonometry.
+        const d=R*.105*smooth(.53,1.65,t), dx=d*p.sy, dy=d*p.sx;
+        glow(tips[tint],X+dx,Y+d*.28-dy,5.7*px,alpha*echo);
+        glow(tips[ivory],X-dx,Y+d*.28+dy,4.2*px,alpha*echo*.79);
       }
     }
   }
@@ -415,7 +424,7 @@ export function mountSky(canvas, {sample, water, boom, postcard=false}) {
     const stillShow=time<0?-2:time<14.55?.83:time<21.68?15.92:time<27?23.64:35.98;
     const elapsed=reduced ? (kind==='show'?stillShow:(kind==='preview'?1.39:kind==='coast'?13.56:1.35)+still) : time;
     g.setTransform(ratio,0,0,ratio,0,0);
-    g.globalCompositeOperation='source-over';g.clearRect(0,0,width,height);
+    g.globalCompositeOperation='source-over';g.clearRect(0,0,width+1/ratio,height+1/ratio); // Cover rounded backing pixels on WebKit.
     g.globalCompositeOperation='lighter';
     firmament(reduced?0:kind==='show'?elapsed:now*.001);
     for(const b of scores[kind]||[]) {

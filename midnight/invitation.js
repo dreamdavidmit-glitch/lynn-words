@@ -1,4 +1,4 @@
-import {mountSky, DURATION} from './sky.js?v=iris89';
+import {mountSky, DURATION} from './sky.js?v=tide90';
 
 const $ = id => document.getElementById(id);
 const cover=$('cover'), theatre=$('theatre'), letter=$('letter'), sharing=$('sharing');
@@ -356,7 +356,7 @@ if(personal) {
     try{
       // Fetch in parallel and give failed module loads a fresh URL on retry.
       const [{joinShores},{connectLake}]=await Promise.all([
-        import('./shore.js?v=iris89'+suffix),import('./lantern.js?v=verses88'+suffix)
+        import('./shore.js?v=tide90'+suffix),import('./lantern.js?v=tide90'+suffix)
       ]);
       shore=joinShores({
         host,boom,toast,announce,connectLake,

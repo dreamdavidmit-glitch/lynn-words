@@ -158,14 +158,15 @@ function painter(g, canvas, text, seed, show) {
   const last=document.body?.dataset.beat==='last';
   const timer=last && document.querySelector('#theatre #clock');
   const top=last ? Math.max(.41*h,(timer?.getBoundingClientRect().bottom || .51*h)+6) : .39*h;
-  // A faint falling petal can reach higher than the text itself on rotation.
-  const guard=last ? g.createLinearGradient(0,top-4,0,top+12) : null;
+  // Let the clock fade finish above the first line, including tall accents.
+  const fadeEnd=top+6;
+  const guard=last ? g.createLinearGradient(0,top-5,0,fadeEnd) : null;
   if(guard){guard.addColorStop(0,'#000');guard.addColorStop(1,'#0000');}
   const bottom=last ? Math.min(horizon-.085*h,.672*h) : .58*h;
   const room=Math.max(16,bottom-top);
   const {plate,halo,dots,size,tw,th,pw,ph}=compose(text,seed,w,h,room,small);
   // Leave the upper field to the clock and the hand-drawn year during a show.
-  const cx=w/2, cy=last ? Math.max(.545*h,top+th*.50) : h*(show?.597:.48);
+  const cx=w/2, cy=last ? Math.max(.545*h,fadeEnd+th*.50+size*.08) : h*(show?.597:.48);
   const unit=clamp(Math.min(w,h)/420,.78,1.67);
   const rx=Math.min(w*.44,Math.max(w*.24,tw*.57,h*.18));
   const ry=Math.min(h*(last ? .115 : .216),rx*.76);
@@ -360,7 +361,7 @@ function painter(g, canvas, text, seed, show) {
     if(guard){
       g.globalCompositeOperation='destination-out';
       g.fillStyle=guard;
-      g.fillRect(0,0,w,top+13);
+      g.fillRect(0,0,w,fadeEnd+1);
       g.globalCompositeOperation='source-over';
     }
   };
