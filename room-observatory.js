@@ -25,7 +25,7 @@ export function starLayer(){
   map.colorSpace=T.SRGBColorSpace;
   return {memorySky:{value:map},streak:{value:-1},streakColor:{value:new T.Color()}};
 }
-export function observatory(stage,links,layer,role,reduced,festive=false,photoMoon=null){
+export function observatory(stage,links,layer,role,reduced,festive=false,photoMoon=null,closeTools){
   const dialog=document.createElement('dialog');dialog.className='sky-finder';
   dialog.setAttribute('aria-label','阳台望远镜');
   dialog.innerHTML=`<canvas aria-label="拖动观测，双指缩放，点月亮或亮星打开内容"></canvas>
@@ -57,8 +57,13 @@ export function observatory(stage,links,layer,role,reduced,festive=false,photoMo
   }
   showChart(false);
   chart.onclick=()=>{showChart(drawer.hidden);if(!drawer.hidden)fold.focus();};
-  fold.onclick=()=>{showChart(false);chart.focus();};
-  dialog.oncancel=e=>{if(!drawer.hidden){e.preventDefault();fold.click();}};
+  function foldChart(){showChart(false);chart.focus({preventScroll:true});}
+  fold.onclick=foldChart;
+  let menuKey,returnKey;
+  dialog.oncancel=e=>{
+    if(!drawer.hidden){e.preventDefault();fold.click();}
+    else if(!e.defaultPrevented)returnKey=menuKey;
+  };
   find('.lens-links').append(chart,portal('回忆图鉴',null,'memories'),portal('数学星座',null,'math'),inbox);
   const target=find('.lens-target'),caption=document.createElement('small');
   target.append(caption,moon);
@@ -118,9 +123,24 @@ export function observatory(stage,links,layer,role,reduced,festive=false,photoMo
   less.onclick=()=>magnify(zoom-.5);more.onclick=()=>magnify(zoom+.5);
   reset.onclick=()=>{x=y=0;showChart(false);magnify(1);};
   canvas.onwheel=e=>{e.preventDefault();magnify(zoom-Math.sign(e.deltaY)*.25);};
+  // A hidden menu opener can't take native dialog focus. Its replacement
+  // is only for normal exits; the final blur can arrive after close.
+  function restoreMenuFocus(){
+    if(!returnKey||dialog.open||dialog.contains(document.activeElement))return;
+    const key=returnKey;returnKey=null;
+    if(ended||paused()||!document.hasFocus()||document.activeElement!==document.body||
+       document.body.classList.contains('message-open')||document.querySelector('dialog[open],[aria-modal="true"]:not([hidden])'))return;
+    if(key.getAttribute('aria-expanded')==='false'&&key.getClientRects().length&&
+       key.checkVisibility?.({checkOpacity:true,checkVisibilityCSS:true})!==false)key.focus({preventScroll:true});
+  }
+  dialog.addEventListener('focusout',e=>{
+    if(dialog.open||!returnKey)return;
+    if(e.relatedTarget)returnKey=null;else queueMicrotask(restoreMenuFocus);
+  });
   dialog.addEventListener('close',()=>{
     pointers.clear();drag=null;observer.disconnect();showChart(false);
     glass=null;canvas.width=canvas.height=1;
+    restoreMenuFocus();
   });
   function refreshView(){
     ctx.clearRect(0,0,1536,576);
@@ -130,7 +150,7 @@ export function observatory(stage,links,layer,role,reduced,festive=false,photoMo
       point(ctx,768+s.x*960,288+(.45-s.y)*960,color(s.color),1.91*magnitude(s.id));
       const row=document.createElement('div'),focus=document.createElement('button');
       focus.type='button';focus.textContent='定位';
-      focus.onclick=()=>{const {u,v}=project(s);x=u;y=v;showChart(false);render();};
+      focus.onclick=()=>{const {u,v}=project(s);x=u;y=v;foldChart();render();};
       const open=portal(s.name,s.id);buttons.set(s.id,open);
       row.append(open,focus);list.append(row);
     }
@@ -161,13 +181,18 @@ export function observatory(stage,links,layer,role,reduced,festive=false,photoMo
       refreshView();
     }catch{if(!ended&&turn===epoch)clear();}finally{busy=false;}
   }
-  function open(){
+  function open(event){
     if(!dialog.open){
+      menuKey=returnKey=null;
       if(paused())clear();
-      dialog.showModal();glass=optics(layer,photoMoon);observer.observe(canvas);x=y=0;zoom=1;render();poll();
+      dialog.showModal();
+      // A touch tap need not focus its button, so focusout alone won't
+      // always collapse the menu that brought us here.
+      if(event?.currentTarget===trigger)menuKey=closeTools?.();
+      glass=optics(layer,photoMoon);observer.observe(canvas);x=y=0;zoom=1;render();poll();
     }
   }
-  trigger.onclick=open;find(':scope > header > button').onclick=()=>dialog.close();
+  trigger.onclick=open;find(':scope > header > button').onclick=()=>{returnKey=menuKey;dialog.close();};
   dialog.onkeydown=e=>e.stopPropagation();
   slider.oninput=()=>magnify(+slider.value);
   function span(){

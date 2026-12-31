@@ -3,7 +3,7 @@
 // 词典分片和识别组件体积大、基本不变，用缓存优先。
 // 读音 mp3 不经过这里，交给浏览器自己处理（iPad Safari 播放音频需要分段请求）。
 // 如果以后改了 dictionary/ 或 vendor/ 里的文件，把下面的 VERSION 改一下即可清掉旧缓存。
-const VERSION = 'lynn-orbit-91-voice-660bcbda1234';
+const VERSION = 'lynn-orbit-92-voice-660bcbda1234';
 // Static code shared by both home pages. Do not cache any Care response at runtime.
 const SHARED_WISH_SCRIPT = 'care-furniture.js?v=oneMoon1';
 // Only the lock, the everyday workspace and its small navigation assets
@@ -26,7 +26,7 @@ const CORE = [
   SHARED_WISH_SCRIPT, 'daily.js?v=swell91', 'letter-drafts.js?v=paper1',
   'mail-faces.js?v=flow70', 'mail-history.js?v=swell91', 'messages.js?v=flow86',
   'room-photo-dates.js?v=1', 'room-album.js?v=shared72', 'room-photo-upload.js?v=shared72',
-  'paper-post.js?v=post76', 'companion.js?v=swell91', 'word-report.js?v=reply77',
+  'paper-post.js?v=post76', 'companion.js?v=focus92', 'word-report.js?v=reply77',
   'word-forms.js?v=flow86', 'speech.js?v=days1', 'device-marks.js?v=journal63',
   'release.js?v=journal82', 'welcome.js?v=journal63', 'listening-entry.js?v=swell91',
   'universe/entry.js?v=flow70'
@@ -54,8 +54,8 @@ function validBoot(response, type) {
 
 // Match release keys, not just filenames. Extra pins are on-demand, not install requests.
 const revisions = new Map([
-  'room3d.bundle.js?v=swell91', 'room3d.js?v=swell91', 'word-usage.js?v=flow86',
-  'david-room.js?v=swell91', 'listening/boot.js?v=swell91', 'listening/engine.js?v=swell91',
+  'room3d.bundle.js?v=focus92', 'room3d.js?v=focus92', 'word-usage.js?v=flow86',
+  'david-room.js?v=focus92', 'listening/boot.js?v=swell91', 'listening/engine.js?v=swell91',
   'math/practice.js?v=swell91', 'math/transfer.js?v=flow86', 'math/share.js?v=math64',
   'math/coach.js?v=math69', 'math/notation.js?v=swell91', 'math/check.js?v=math80', 'math/paper.js?v=swell91',
   'listening/module.css?v=flow-1', 'listening/notebook.css?v=flow70', 'listening/core.js?v=pair1',

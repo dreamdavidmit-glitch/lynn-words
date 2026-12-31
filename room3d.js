@@ -4,7 +4,7 @@ import {dressWindows} from './room-weather.js';
 import {mountProjector} from './room-projector.js?v=sky21';
 import {lunarDisc} from './room-eyepiece.js?v=oneMoon1';
 import {buildTelescope} from './room-telescope.js';
-import {observatory,starLayer} from './room-observatory.js?v=swell91';
+import {observatory,starLayer} from './room-observatory.js?v=focus92';
 import {moonlight} from './universe/moonlight.js';
 import { terraceMetal, railSnow } from './room-terrace-metal.js?v=sky20';
 import { furnitureFinishes, satinFinish } from './room-finishes.js?v=sky20';
@@ -2158,7 +2158,13 @@ export function mountRoom3D(stage, options = {}) {
   const obstacles = [windowBenchBounds,lynnBed,lynnNook.obstacle,...(options.kitchenEnabled||options.kitchenApi?[deliveryBounds]:[]),...davidObstacles.map(([left,right,near,far])=>[left+davidRoomX,right+davidRoomX,near,far])];
   const scopes=[buildTelescope(room),buildTelescope(davidRoom)];
   for(const dx of [0,davidRoomX])obstacles.push([dx+.15,dx+1.53,5.5,6.82]);
-  const finder=observatory(stage,moonLinks,sky.material.uniforms,options.role||'lynn',reducedMotion,snowNight,valley.photoMoon);
+  // Festival skies without a time slider host the telescope under Lights.
+  const closeFinderMenu=()=>{
+    if(moonPanel===lightPanel){setPanel(false);return lightTrigger;}
+    dusk.close();
+    return sceneTools.querySelector('[data-room-dusk-trigger]');
+  };
+  const finder=observatory(stage,moonLinks,sky.material.uniforms,options.role||'lynn',reducedMotion,snowNight,valley.photoMoon,closeFinderMenu);
   const finderDialog=stage.querySelector('dialog.sky-finder');
   if (season) obstacles.push(season.obstacle);
   if (owned.has('bed')) obstacles.push([-6.19,-2.52,-.36,1.53]);
