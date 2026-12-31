@@ -13,8 +13,8 @@
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://two-windows-2027.pages.dev/valley.webp">
   <link rel="icon" type="image/svg+xml" href="./seal.svg">
-  <link rel="stylesheet" href="./invite.css?v=lake84">
-  <script type="module" src="./invitation.js?v=lake84"></script>
+  <link rel="stylesheet" href="./invite.css?v=letter85">
+  <script type="module" src="./invitation.js?v=letter85"></script>
 </head>
 <body data-view="cover">
   <div id="lake" aria-hidden="true">
@@ -79,22 +79,86 @@
 
   <dialog id="letter" aria-labelledby="dear">
     <article class="paper">
-      <button type="button" class="exit" aria-label="合上邀请函" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+      <button type="button" class="exit" aria-label="合上邀请函"><svg aria-hidden="true"><use href="#close"/></svg></button>
       <div class="letterhead"><svg aria-hidden="true"><use href="#envelope"/></svg> NEW YEAR’S EVE <b>✦</b> 2027</div>
-      <h2 id="dear">给你，</h2>
-      <p>想和你约好一件很小的事。</p>
-      <p>今晚十一点五十九，先别急着说新年快乐。我们一起数完最后十秒，看看第一朵烟花是什么颜色。</p>
-      <p>要是以后有人问我，<br>「你去年的最后一分钟在做什么？」</p>
-      <p>我就可以说，<em>和你一起，等烟花。</em></p>
-      <p class="signature" id="from" lang="en">Your friend</p>
-      <div class="perforation"><svg aria-hidden="true"><use href="#star"/></svg></div>
-      <div class="ticket">
-        <div><strong>12.31 &nbsp; 23:59</strong><span>北京时间 · 2026</span></div>
-        <div><strong>湖畔双人席</strong><span>两扇窗 · 同一片夜空</span></div>
+      <div id="note">
+        <h2 id="dear">给你，</h2>
+        <p>想和你约好一件很小的事。</p>
+        <p>今晚十一点五十九，先别急着说新年快乐。我们一起数完最后十秒，看看第一朵烟花是什么颜色。</p>
+        <p>要是以后有人问我，<br>「你去年的最后一分钟在做什么？」</p>
+        <p>我就可以说，<em>和你一起，等烟花。</em></p>
+        <p class="signature" id="from" lang="en">Your friend</p>
+        <div class="perforation"><svg aria-hidden="true"><use href="#star"/></svg></div>
+        <div class="ticket">
+          <div><strong>12.31 &nbsp; 23:59</strong><span>北京时间 · 2026</span></div>
+          <div><strong>湖畔双人席</strong><span>两扇窗 · 同一片夜空</span></div>
+        </div>
       </div>
-      <button id="join" class="primary" type="button"><span id="join-label">一起等零点</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      <div class="paths">
+        <button id="turn" type="button" aria-controls="reader" hidden><span>继续读</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <button id="join" class="primary" type="button"><span id="join-label">一起等零点</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
     </article>
   </dialog>
+  <template id="keepsake">
+    <div id="reader" role="region" aria-label="邀请函正文" tabindex="0" autofocus>
+      <h2 id="dear" lang="en">To Lynn</h2>
+      <p>还记得最开始做「Lynn 的小词窝」的时候，我只是想着，能不能用一种有趣一点的方式，陪你一起背单词。</p>
+      <p>后来好像一不小心，就越做越多了。</p>
+      <p>我们有了可以记录每天心情的日历，有了可以互相留言的小角落，有了属于彼此的照片和回忆，还有一些藏起来，留给未来的我们慢慢打开的信。</p>
+      <p>甚至有了两间属于自己的小房间，中间隔着一条不长的走廊。偶尔可以去对方的房间串串门，也可以什么都不做，就一起坐在沙发上，看看窗外的风景。</p>
+      <p>不知不觉间，这个小小的网站里，已经装下了好多属于我们的日常。</p>
+
+      <div class="perforation" aria-hidden="true"><svg><use href="#star"/></svg></div>
+      <p>所以，在今年的最后一天，我也想再为我们留下些什么。</p>
+      <p>这一次，我在小词窝之外，偷偷准备了一个新的地方。</p>
+      <p>那里有被白雪覆盖的山，有一片安静的湖，还有两座亮着暖黄色灯光的小木屋。</p>
+      <p>湖的这一边住着我，另一边住着你。</p>
+      <p>我还在那里准备了一场烟花，只等新年的钟声响起。</p>
+      <p>所以，想在这里稍微正式地邀请一下某人。</p>
+
+      <section class="pass" aria-labelledby="pass-title">
+        <svg class="shoreline" aria-hidden="true" viewBox="0 0 288 52" stroke-width="1.2">
+          <path d="M1 40Q36 30 59 32l30-14 19 8 22-17 16 11 12-6 30 18 24-7 22 9Q249 31 287 40M115 21l13-4 5 3 4-5M144 22l16 7 6-3 12 5" opacity=".42"/>
+          <g id="cabin">
+            <path d="M39 33V22l12-9 12 9v10M35 23l16-13 17 13M59 16v-6h3v9M42 25h18"/>
+            <path d="M46 33v-5h4v5m5-1v-4h4v4" fill="#ffd679" stroke="#ba824d"/>
+            <path d="M5 37q46-10 93-2l21 6H62l13 3M32 35V15m-6 9 6-8 5 7m-13 6 8-8 5 6m-15 6 10-8 6 7M77 33V20m-5 7 5-7 5 7m-12 4 7-7 7 8"/>
+          </g>
+          <use href="#cabin" transform="translate(288 0) scale(-1 1)"/>
+          <path d="M112 45h11m5-3h27m13 3h10m-44 1h14m-8 4h11" stroke="#bb8041"/>
+          <g color="#bf884b"><use href="#star" x="88" y="1" width="10" height="10"/><use href="#star" x="174" y="3" width="7" height="7"/><use href="#star" x="137" y="24" width="14" height="14"/></g>
+        </svg>
+        <h3 id="pass-title">跨年邀请函 <span>· 2026 → 2027</span></h3>
+        <dl>
+          <div><dt>受邀人</dt><dd>Lynn</dd></div>
+          <div><dt>邀请人</dt><dd>David</dd></div>
+          <div><dt>时间</dt><dd><time datetime="2026-12-31T23:59:00+08:00"><span>2026 年 12 月 31 日</span> <span>23:59（北京时间）</span></time></dd></div>
+          <div><dt>地点</dt><dd>属于我们的雪山湖畔</dd></div>
+          <div><dt>特别安排</dt><dd><span>一起倒数、</span><span>看烟花、</span><span>迎接新年</span></dd></div>
+          <div><dt>入场人数</dt><dd>两人限定</dd></div>
+          <div><dt>入场凭证</dt><dd>带上你自己就好啦。</dd></div>
+        </dl>
+      </section>
+
+      <p>到时候，我们一起数完 2026 年的最后十秒。</p>
+      <p>等到零点，两边的屏幕会同时亮起，我们会在同一片夜空下，看到同一场烟花。</p>
+      <p>虽然隔着屏幕，可能也听不到彼此倒数的声音，但一想到烟花绽放的那一刻，你也恰好在看着它，我就觉得这件事情很浪漫。</p>
+      <p>2026 年发生了很多很多事情。</p>
+      <p>如果以后再回头看这一年，我想，认识你、慢慢了解你，以及后来那些有你参与的平凡日子，都会是我很舍不得忘记的一部分。</p>
+      <p>还有很多话，就留到新的一年慢慢说吧。</p>
+      <p class="promise"><strong><span><span>我想和你一起度过</span> <span>2026 年的最后一分钟，</span></span><span><span>也想和你一起迎接</span> <span>2027 年的第一秒。</span></span></strong></p>
+      <p>所以，Lynn 小朋友，</p>
+      <p>不知道今年最后一分钟的时间，可不可以提前预约一下呀？</p>
+      <p>期待你的赴约。</p>
+      <footer class="signoff">
+        <span>💜</span>
+        <strong id="from" lang="en">David</strong>
+        <time datetime="2026-12-31">2026.12.31</time>
+      </footer>
+    </div>
+  </template>
+
   <dialog id="sharing" aria-labelledby="share-heading">
     <article class="paper">
       <button type="button" class="exit" aria-label="关闭分享"><svg aria-hidden="true"><use href="#close"/></svg></button>

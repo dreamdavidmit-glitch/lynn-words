@@ -12,12 +12,33 @@ if (personal) address.hash='Lynn';
 const greeting=personal?'新年快乐，'+(host?'David':'Lynn'):'新年快乐';
 if (personal) {
   $('recipient').textContent='For Lynn';
-  $('dear').textContent='Lynn，';
-  $('from').textContent='David';
+  letter.classList.add('personal');
+  $('note').replaceWith($('keepsake').content);
   $('share-heading').textContent=host?'寄给 Lynn':'分享这封邀请函';
 }
 const text=(id,value)=>{const el=$(id);if(el.textContent!==value)el.textContent=value;};
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
+// Reading is local to this page. The lake stays reachable without finishing the letter.
+if (personal) {
+  const reader=$('reader'), turn=$('turn');
+  turn.hidden=false;
+  const atEnd=()=>reader.scrollHeight-reader.scrollTop-reader.clientHeight<2;
+  function markPage(){
+    if(!letter.open)return;
+    const end=atEnd();
+    if(turn.classList.contains('back')===end)return;
+    turn.classList.toggle('back',end);
+    turn.querySelector('span').textContent=end?'回到开头':'继续读';
+  }
+  turn.onclick=()=>{
+    const overlap=parseFloat(getComputedStyle(reader).lineHeight)*1.25;
+    const top=atEnd()?0:reader.scrollTop+Math.max(1,reader.clientHeight-overlap);
+    reader.scrollTo({top,behavior:motion.matches?'auto':'smooth'});
+  };
+  reader.addEventListener('scroll',markPage,{passive:true});
+  if('ResizeObserver' in window)new ResizeObserver(markPage).observe(reader);
+  else window.addEventListener('resize',markPage);
+}
 const formatTime=seconds=>[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60]
   .map(x=>String(x).padStart(2,'0')).join(' : ');
 let skew=0, sampledAt=0, checking=false, active=true, replay=null, demo=null, chapter=-1;
