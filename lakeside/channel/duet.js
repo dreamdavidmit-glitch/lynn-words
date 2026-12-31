@@ -104,11 +104,11 @@ export class Duet {
     if(!d || a.key!==d.key)return 'stale';
     const author=same(d.author,c), reader=audience(d,c);
     if(!author && !reader)return 'invalid';
+    if(a.index!==d.index || a.turn!==d.turn)return 'stale';
     if(a.kind==='cancel') {
       if(!author && !d.reader)d.reader=seat(c);
       this.finish(d,now,author?'recalled':'declined');return 'ok';
     }
-    if(a.index!==d.index || a.turn!==d.turn)return 'stale';
     if(a.kind==='pause'){
       this.wait(d,now,true);return 'ok';
     }
