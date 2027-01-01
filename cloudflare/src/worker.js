@@ -4,6 +4,8 @@ import {writeDiary} from './diary.js';
 import {littleDays} from './little-days.js';
 import {universeRoute} from './universe.js';
 import {mathProgress} from './math.js';
+import {scholar} from './scholar.js';
+import {schoolFacts} from './scholar-facts.js';
 import {kitchenMail} from './kitchen-sharing.js';
 import {lynnListeningState,lynnListeningCatalog,listeningCareTrack,cet4CareTrack,listeningPack} from './listening-progress.js';
 const encoder = new TextEncoder();
@@ -339,6 +341,11 @@ async function adminAuthorized(request, env, maxAgeSeconds = ADMIN_TOKEN_LIFETIM
   const data = await verifyToken(env.SESSION_SECRET, bearer(request));
   const now = Math.floor(Date.now() / 1000);
   return !!data && data.role === 'admin' && Number.isSafeInteger(data.iat) && data.iat <= now && now - data.iat <= maxAgeSeconds;
+}
+
+// A planner owner is David's signed Care session, not a site admin or Words-only token.
+async function scholarOwner(request, env) {
+  return (await verifyToken(env.SESSION_SECRET, bearer(request)))?.role === 'care';
 }
 
 async function careAuthorized(request, env) {
@@ -1886,6 +1893,14 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, {status: 204, headers: headers(request, env)});
     const url = new URL(request.url);
     try {
+      if (url.pathname === '/scholar/rank') {
+        if (!await scholarOwner(request,env) && !await userAuthorized(request,env))
+          return json(request,env,{error:'请先登录。'},401);
+        return await schoolFacts(request,url,(data,status)=>json(request,env,data,status));
+      }
+      if (url.pathname.startsWith('/scholar/')) {
+        return await scholar(request,env,url,scholarOwner,userAuthorized,json);
+      }
       if (url.pathname==='/together'||url.pathname==='/word-reports'||url.pathname==='/universe/days'){
         const role=(await verifyToken(env.SESSION_SECRET,bearer(request)))?.role==='david-words'?'words':await roomPhotoOwner(request,env);
         if(url.pathname==='/together')return await together(request,env.DB,url,role,(data,status)=>json(request,env,data,status),!!env.DEEPSEEK_API_KEY);

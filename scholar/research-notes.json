@@ -1,0 +1,29 @@
+[
+  {
+    "ror": "https://ror.org/00t33hh48",
+    "name": "Chinese University of Hong Kong",
+    "rank": "33",
+    "from": 2021,
+    "to": 2022,
+    "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/admission/InfoDay_CSE2022-23.pdf#page=8",
+    "published": "2022"
+  },
+  {
+    "ror": "https://ror.org/02v51f717",
+    "name": "Peking University",
+    "rank": "7",
+    "from": 2020,
+    "to": 2024,
+    "url": "https://cs.pku.edu.cn/info/1022/6490.htm",
+    "published": "2026-09-14"
+  },
+  {
+    "ror": "https://ror.org/00mcjh785",
+    "name": "Xiamen University",
+    "rank": "68",
+    "from": 2024,
+    "to": 2024,
+    "url": "https://iai.xmu.edu.cn/info/1109/5195.htm",
+    "published": "2025-04-16"
+  }
+]

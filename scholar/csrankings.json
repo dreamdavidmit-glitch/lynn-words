@@ -1,0 +1,15 @@
+{
+  "source": "https://csrankings.org/#/fromyear/2017/toyear/2027/index?all&world",
+  "from": 2017,
+  "to": 2027,
+  "asOf": "2027-01-01",
+  "scope": "全球 · 计算机科研 · 全部领域（官方 All Areas 默认会议，非 QS）",
+  "dataMonth": "2026-12",
+  "license": "CC BY-NC-ND 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+  "attribution": "CSRankings — Emery Berger & contributors · DBLP",
+  "methodology": "https://csrankings.org/faq.html",
+  "mode": "link-only",
+  "notice": "请在原站查看名次。若定位改动了地区，请重新选择 the world，并确认 All Areas 和年份。",
+  "rows": []
+}
