@@ -261,6 +261,8 @@ export function makeUniversities(api,alive,updated) {
   }
   return {init,lookup,load,warm,search,renew,page,cards,card,explore,compare,sheet,form,cached,discover,choices,programs,
     count:()=>local.length,
+    // Share the existing public directory and optional snapshots with Q&A.
+    catalog:()=>({schools:local,world:index,cs:csr}),
     get:id=>directory.get(id),csURL:researchURL};
 }
 function rankText(r,waiting) {

@@ -100,7 +100,7 @@ namespace CarePlanner
             if (time.Length > 0 && !DateTime.TryParseExact(time, "HH:mm", CultureInfo.InvariantCulture,
                     DateTimeStyles.None, out value)) throw new Problem("时间请用 24 小时制 HH:mm，例如 08:30。");
         }
-        static bool ValidText(string value, int limit)
+        internal static bool ValidText(string value, int limit)
         {
             if (value == null || value.Length > 2 * limit) return false;
             int points = 0;
@@ -113,7 +113,7 @@ namespace CarePlanner
             }
             return true;
         }
-        static bool Sensitive(string value)
+        internal static bool Sensitive(string value)
         {
             return Regex.IsMatch(value, @"lwplan_|eyJ[\w-]{12,}\.[\w-]{32,}|\bBearer\s+\S+|[?&#](?:access_token|refresh_token|token|auth|key|api[_-]?key|password|secret|sig|signature|x-amz-signature)=",
                 RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -127,7 +127,7 @@ namespace CarePlanner
                 parsed.Host.Length == 0 || parsed.UserInfo.Length > 0 || Sensitive(Uri.UnescapeDataString(url)))
                 throw new Problem("院校链接须为完整的 HTTPS 网址，且不得包含登录凭据。");
         }
-        internal static Map Merge(Map previous, Map patch, string id)
+        internal static Map Merge(Map previous, Map patch, string id, bool readingStored = false)
         {
             CheckId(id);
             if (patch == null || patch.Count == 0) throw new Problem("至少填写一个要保存的字段。");
@@ -172,6 +172,15 @@ namespace CarePlanner
             if (Json.Text(item, "kind") == "course" &&
                 (day == "" || start == "" || end == "" || String.CompareOrdinal(start, end) >= 0))
                 throw new Problem("课程需要日期、开始和结束时间，结束须晚于开始。");
+            // Validate the merged draft, not a sparse patch. Keep legacy non-course
+            // rows readable so an incomplete time can be repaired in the editor.
+            if (!readingStored)
+            {
+                if (start != "" && day == "")
+                    throw new Problem("填写开始时间时，请同时选择日期。");
+                if (end != "" && (start == "" || String.CompareOrdinal(start, end) >= 0))
+                    throw new Problem("结束时间须晚于同一天的开始时间。");
+            }
             return item;
         }
         internal static bool Matches(Map item, string kind, string from, string to, string query)
@@ -210,7 +219,7 @@ namespace CarePlanner
                 if (!seen.Add(id)) throw new Problem("列表中出现重复 ID，已停止写入。");
                 var data = new Map();
                 foreach (string key in Planner.Fields) if (src.ContainsKey(key)) data[key] = src[key];
-                list.Add(Planner.Merge(null, data, id));
+                list.Add(Planner.Merge(null, data, id, readingStored: true));
             }
             return list;
         }

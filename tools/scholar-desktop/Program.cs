@@ -15,8 +15,8 @@ using Map = System.Collections.Generic.Dictionary<string, object>;
 [assembly: AssemblyTitle("CarePlanner")]
 [assembly: AssemblyDescription("Care · 升学规划 Windows 与 MCP 客户端")]
 [assembly: AssemblyProduct("CarePlanner")]
-[assembly: AssemblyVersion("1.0.1.0")]
-[assembly: AssemblyFileVersion("1.0.1.0")]
+[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyFileVersion("2.0.0.0")]
 
 namespace CarePlanner
 {
@@ -211,7 +211,7 @@ namespace CarePlanner
         internal Board Read()
         {
             if (provisioned) EnsureCurrent();
-            return Exchange(null);
+            return Exchange(Feed.Plans, null, ParseBoard);
         }
         internal Board Write(Board board, string action, string id, Map patch)
         {
@@ -219,7 +219,7 @@ namespace CarePlanner
             EnsureCurrent();
             var payload = Json.Obj("baseVersion", board.Version, "opId", Guid.NewGuid().ToString("D"),
                 "changes", new[] { change });
-            var result = Exchange(Json.Encode(payload));
+            var result = Exchange(Feed.Plans, Json.Encode(payload), ParseBoard);
             bool removed = action == "delete";
             if (result.Role != board.Role || result.Version <= board.Version ||
                 (result.Find(id, false) == null) != removed ||
@@ -228,8 +228,31 @@ namespace CarePlanner
             return result;
         }
 
-        Problem Status(int status)
+        enum Feed { Plans, Advice }
+        Board ParseBoard(string text)
         {
+            var board = Board.Parse(text);
+            if (Json.Encode(board.Items).Contains(secret) || Json.Encode(board.Trash).Contains(secret))
+                throw new Problem("服务响应含配对信息，已停止显示。");
+            return board;
+        }
+        internal Map Inbox()
+        {
+            EnsureCurrent();
+            return Exchange(Feed.Advice, null, text => Suggestions.Parse(text, null));
+        }
+        internal Map Suggest(Map request)
+        {
+            Suggestions.CheckRequest(request);
+            EnsureCurrent();
+            string id = Json.Text(request, "id");
+            return Exchange(Feed.Advice, Json.Encode(request), text => Suggestions.Parse(text, id));
+        }
+
+        Problem Status(int status, Feed feed, bool posting)
+        {
+            if (status == 409 && feed == Feed.Advice)
+                return new Problem("建议 ID 与已有内容冲突。请用 scholar_inbox 核对；仅全新建议使用新 ID。", status);
             if (status == 409) return Problem.Conflict();
             if (status == 401 || status == 403)
             {
@@ -243,18 +266,27 @@ namespace CarePlanner
                 return new Problem("配对失效或权限不足，请从 Care 重新配对。", status);
             }
             if (status >= 300 && status < 400) return new Problem("服务返回了重定向，已阻止跳转。", status);
+            if (status == 429 && feed == Feed.Advice && posting)
+                return new Problem("建议箱可能已满或请求过于频繁。请先在 Care 问答板处理待决定或暂存的建议，或稍后用原 ID 和原内容重试。", status);
             if (status == 429) return new Problem("请求过于频繁，请稍后刷新核实。", status);
+            if (feed == Feed.Advice && (status == 400 || status == 413 || status == 422))
+                return new Problem("建议未被接受。请核对建议字段、时间及 schoolId 是否与目录完全一致。", status);
             if (status == 400 || status == 413 || status == 422)
                 return new Problem("服务未接受这次修改，请检查字段、长度和条目数量。", status);
+            if (feed == Feed.Advice)
+                return new Problem("建议服务暂不可用（HTTP " + status + "）。请先用 scholar_inbox 核对，不要重复发送。", status);
             return new Problem("服务暂时不可用（HTTP " + status + "），请先刷新核实。", status);
         }
-        Board Exchange(string body)
+        T Exchange<T>(Feed feed, string body, Func<string, T> parse)
         {
             // No user-supplied URLs, device-management endpoints, cookies, auth challenges or redirects.
             try
             {
                 if (body != null && body.Contains(secret)) throw new Problem("规划中包含配对信息，已阻止提交。");
-                var req = (HttpWebRequest)WebRequest.Create(Origin + (body == null ? "/scholar/board" : "/scholar/changes"));
+                string path = feed == Feed.Advice
+                    ? (body == null ? "/scholar/inbox" : "/scholar/suggest")
+                    : (body == null ? "/scholar/board" : "/scholar/changes");
+                var req = (HttpWebRequest)WebRequest.Create(Origin + path);
                 req.Method = body == null ? "GET" : "POST";
                 req.Timeout = 12000;
                 req.ReadWriteTimeout = 12000;
@@ -274,7 +306,7 @@ namespace CarePlanner
                 }
                 using (var response = (HttpWebResponse)req.GetResponse())
                 {
-                    if ((int)response.StatusCode != 200) throw Status((int)response.StatusCode);
+                    if ((int)response.StatusCode != 200) throw Status((int)response.StatusCode, feed, body != null);
                     if (response.ContentLength > Limit) throw new Problem("规划列表过大，请打开完整版查看。");
                     using (var receive = response.GetResponseStream())
                     using (var result = new MemoryStream())
@@ -287,11 +319,9 @@ namespace CarePlanner
                             result.Write(chunk, 0, count);
                         }
                         string text = new UTF8Encoding(false, true).GetString(result.ToArray());
-                        var board = Board.Parse(text);
-                        if (Json.Encode(board.Items).Contains(secret) || Json.Encode(board.Trash).Contains(secret))
-                            throw new Problem("服务响应含配对信息，已停止显示。");
+                        var parsed = parse(text);
                         if (provisioned) EnsureCurrent(); // Discard an old success after unpair or re-pair.
-                        return board;
+                        return parsed;
                     }
                 }
             }
@@ -300,8 +330,10 @@ namespace CarePlanner
             {
                 using (var response = ex.Response as HttpWebResponse)
                 {
-                    if (response != null) throw Status((int)response.StatusCode);
+                    if (response != null) throw Status((int)response.StatusCode, feed, body != null);
                 }
+                if (feed == Feed.Advice)
+                    throw new Problem("未收到建议服务确认。请先用 scholar_inbox 核对，重试须使用原 ID 和原内容。");
                 throw new Problem("未收到服务确认。请检查网络，刷新核实后再操作。");
             }
             catch (Exception) { throw new Problem("未能验证服务响应，请刷新核实后再操作。"); }

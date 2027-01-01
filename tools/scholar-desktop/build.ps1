@@ -50,7 +50,7 @@ try {
         '/r:System.dll','/r:System.Core.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll',
         '/r:System.Security.dll','/r:System.Web.Extensions.dll',"/win32icon:$iconFile","/out:$exe")
     if ($Isolated) { $options += '/define:ISOLATED' }
-    $files = 'Program.cs','Planner.cs','Mcp.cs','Window.cs','Editor.cs' | ForEach-Object {
+    $files = 'Program.cs','Planner.cs','Suggestions.cs','Mcp.cs','Window.cs','Editor.cs' | ForEach-Object {
         (Get-Item -LiteralPath (Join-Path $PSScriptRoot $_)).FullName
     }
     & $compiler @options @files

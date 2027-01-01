@@ -28,7 +28,7 @@
         root.querySelector('[data-open-scholar]')?.focus({preventScroll:true});
       };
       try {
-        const {start} = await import('./board.js?v=admit1');
+        const {start} = await import('./board.js?v=admit2');
         if (active()) current = await start({owner:care, active, done});
         button.textContent = caption;
       } catch {

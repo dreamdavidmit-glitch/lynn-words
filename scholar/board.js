@@ -1,6 +1,6 @@
 import {groups,today,addDays,atMonth,percent,stateOf,envelope,sameChange,clashes} from './plan.js?v=admit1';
 import {esc,icon,btn,round,title,tab,empty,dashboard,calendar,tracking} from './ui.js?v=admit1';
-import {itemEditor,showItem,formValues,validate,importForm,previewLessons,pairView,pairing,devicesView,pairedList} from './forms.js?v=admit1';
+import {itemEditor,showItem,formValues,validate,importForm,previewLessons,pairView,pairing,devicesView,pairedList} from './forms.js?v=admit2';
 
 const endpoint='https://lynn-words-sync.lynn-words-work.workers.dev/scholar';
 const getToken=()=>sessionStorage.getItem('lynn:careAdminToken');
@@ -9,7 +9,7 @@ const dates=['date','start','end'];
 const typeError='暂时连不上规划服务，请检查网络后重试。';
 const explain=e=>e?.name==='TimeoutError'?'连接超时，请重试。':e?.name==='TypeError'?typeError:e?.message||typeError;
 const initial=()=>({day:today(),date:today(),page:'home',filter:'all'});
-const choices={home:['总览','home'],calendar:['日历','calendar'],track:['成长','chart'],schools:['选校','school'],devices:['电脑','monitor']};
+const choices={home:['总览','home'],ask:['问答','spark'],calendar:['日历','calendar'],track:['成长','chart'],schools:['选校','school'],devices:['电脑','monitor']};
 const makeID=()=>crypto.randomUUID();
 const views={home:dashboard,calendar,track:tracking};
 const staleError='记录已在另一端更新，原内容没有被覆盖。';
@@ -25,7 +25,7 @@ export async function start({owner,active,done}) {
   const root=host.attachShadow({mode:'open'});
   const css=document.createElement('link');
   css.rel='stylesheet';
-  css.href=new URL('./board.css?v=admit1',import.meta.url).href;
+  css.href=new URL('./board.css?v=admit2',import.meta.url).href;
   const ready=new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>reject(Error('请重新加载规划样式。')),11000);
     css.onload=()=>{clearTimeout(timer);resolve();};
@@ -43,14 +43,14 @@ export async function start({owner,active,done}) {
   const sheet=newDialog('计划详情','sheet');
   const overlay=newDialog('核对操作','overlay');
   root.append(board,sheet,overlay);
-  const buttons=Object.keys(choices).filter(id=>owner||id!=='devices');
+  const buttons=Object.keys(choices).filter(id=>owner||(id!=='devices'&&id!=='ask'));
   board.innerHTML=`<header class="mast"><div class="brand"><span>${icon('orbit',22)}</span><div>升学规划<small>DAVID'S JOURNAL</small></div></div>
     <nav aria-label="规划页面" style="--navs:${buttons.length}">${buttons.map(k=>tab('page',k,choices[k][0],s.page,choices[k][1])).join('')}</nav>
     <div class="actions">${owner?round('trash','回收站','trash'):'<span class="readonly">'+icon('eye',15)+'只读</span>'}
       ${round('reload','刷新规划','refresh')}${round('close','退出升学规划','close')}</div></header>
     <main tabindex="-1"><div class="message" role="status" hidden></div>
       <div class="view"><div class="loading">正在打开升学规划…</div></div>
-      <div class="footnote"><span>${icon('lock',14)}${owner?'仅你能修改 · Lynn 登录后可看':'登录后可看 · 仅 David 可修改'}</span><span data-updated></span></div>
+      <div class="footnote"><span data-visibility>${icon('lock',14)}${owner?'仅你能修改 · Lynn 登录后可看':'登录后可看 · 仅 David 可修改'}</span><span data-updated></span></div>
     </main>`;
   const main=select('main'), view=select('.view'), message=select('.message');
   const keepOverflow=document.documentElement.style.overflow;
@@ -214,7 +214,7 @@ export async function start({owner,active,done}) {
   }
   async function universities() {
     if(!universityLoad){
-      universityLoad=import('./university.js?v=admit1').then(async mod=>{
+      universityLoad=import('./university.js?v=admit2').then(async mod=>{
         subjectResult=mod.subjectResult;
         const catalog=mod.makeUniversities(api,alive,showFreshRanks);
         await catalog.init();
@@ -223,6 +223,79 @@ export async function start({owner,active,done}) {
       }).catch(()=>{universityLoad=null;throw Error('院校目录加载失败，请联网后重试。');});
     }
     return universityLoad;
+  }
+  // The owner gets a small unread count. Never preload school data for this
+  // feature, mount the question UI, or contact a model on Lynn's read-only path.
+  let guide, loadingGuide, seen, checkId=0;
+  const badge=()=>{
+    const nav=select('nav [data-value="ask"]'),line=select('[data-advisor-summary]');
+    if(!nav)return;
+    nav.classList.toggle('has-questions',!!seen?.pending);
+    nav.title=seen?.pending?'问答 · '+seen.pending+' 条待决定':'问答';
+    nav.setAttribute('aria-label',nav.title);
+    if(line)line.textContent=seen?.pending?seen.pending+' 条建议待你决定':seen?.later?
+      seen.later+' 条暂存，想好了再排':'挑一件事，确认后才排进日历';
+  };
+  function updateCount(data){
+    if(!alive()||!data||!Number.isSafeInteger(data.version)||data.version<(seen?.version||0))return;
+    if(data.items)seen={...seen,version:data.version,pending:data.items.filter(x=>x.status==='pending').length,
+      later:data.items.filter(x=>x.status==='later').length};
+    else seen=data;
+    badge();
+  }
+  function openGuide(){
+    if(!loadingGuide)loadingGuide=import('./advisor.js?v=admit2').then(({advisor})=>{
+      if(!alive())return;
+      guide=advisor({
+        s,api,alive,view,main,select,show,sheet,report,inline,explain,updateCount,universities,
+        saving:()=>busy,
+        ready:()=>alive()&&!busy&&!sheet.open&&!overlay.open,
+        editProof:id=>{
+          const item=find(id);if(!item||sheet.open)return;
+          itemView(item);sheet.querySelector('[name="result"]')?.focus();
+        },
+        chooseSchool:async id=>{
+          const u=await universities();
+          if(!alive()||s.page!=='ask'||sheet.open)return;
+          const goal=goals().find(x=>x.schoolId===id);
+          await schoolView(goal?u.lookup(goal):u.get(id),goal);
+        },
+        navigateDate:date=>{s.date=date;s.page='calendar';message.hidden=true;draw(true);focusDay();},
+        decide:async body=>{
+          ++seq;pending(true);
+          try {
+            const data=await api('/decide',body);
+            if(data.board){
+              const fresh=check(data.board);
+              if(fresh.version>=s.board.version)s.board=fresh;
+              stamp();
+            }
+            return data;
+          }finally{pending(false);}
+        },
+        clearSheet,refresh:()=>read(true)
+      });
+      return guide;
+    }).catch(err=>{loadingGuide=null;throw err;});
+    return loadingGuide;
+  }
+  const guideError=()=>{
+    if(alive()&&s.page==='ask')view.innerHTML=empty('升学问答暂时没有打开','请检查网络，原计划仍然保留。',btn('page','重试','refresh','primary','ask'));
+  };
+  async function readCount(force){
+    if(!owner||!alive()||!s.board)return;
+    const id=++checkId;
+    try{
+      const info=await api('/inbox?summary=1');
+      if(!alive()||id!==checkId)return;
+      updateCount(info);
+      if(s.page==='ask'&&(force||guide?.version()!==seen?.version))openGuide().then(x=>x?.sync()).catch(guideError);
+      if(!info.daily&&info.day===today()&&!document.hidden){
+        let enabled=false;
+        try{enabled=localStorage.getItem('care:scholar:daily-school:v2')==='on';}catch{/* optional */}
+        if(enabled)openGuide().then(x=>x?.daily(info.day)).catch(()=>{});
+      }
+    }catch{/* The V1 calendar is independent. The question tab has its own retry. */}
   }
   async function refreshDevices() {
     const node=select('[data-devices]');
@@ -235,8 +308,25 @@ export async function start({owner,active,done}) {
   function draw(reset=false) {
     if(!s.board||!alive())return;
     const which=++turn;
+    if(owner)select('[data-visibility]').innerHTML=icon('lock',14)+(s.page==='ask'?
+      '问答仅你和已配对电脑可看':'仅你能修改 · Lynn 登录后可看');
     for(const b of root.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b.dataset.value===s.page));
-    if(views[s.page])view.innerHTML=views[s.page](s);
+    if(views[s.page]) {
+      view.innerHTML=views[s.page](s);
+      if(owner&&s.page==='home'){
+        view.querySelector('.cover')?.insertAdjacentHTML('afterend',`<button type="button" class="advisor-link" data-act="page" data-value="ask">
+          <span>${icon('spark',23)}</span><span><strong>升学问答</strong><small data-advisor-summary></small></span>
+          <span>去看看 ${icon('arrow',17)}</span></button>`);
+        badge();
+      }
+    }else if(s.page==='ask'&&owner){
+      if(!guide)view.innerHTML='<div class="loading">正在打开升学问答…</div>';
+      openGuide().then(x=>{
+        if(!x||which!==turn||s.page!=='ask')return;
+        x.render();
+        if(reset||x.version()===null)x.sync();
+      }).catch(guideError);
+    }
     else if(s.page==='devices'){
       view.innerHTML=title('WINDOWS & MCP','电脑与本地 AI')+devicesView();
       refreshDevices();
@@ -268,6 +358,7 @@ export async function start({owner,active,done}) {
       const q=select('[name="query"]')?.value;
       const filter=select('[name=direction]')?.value;
       s.board=b;s.day=today();
+      if(owner)readCount(force);
       if(changed||force){
         if(force)message.hidden=true;
         draw();
@@ -537,6 +628,10 @@ export async function start({owner,active,done}) {
     if(a==='reload'){await read(true);return;}
     if(a==='clear-message'){message.hidden=true;return;}
     if(!s.board)return;
+    if(a.startsWith('qa-')){
+      if(owner&&guide&&s.page==='ask')await guide.action(a.slice(3),v,el);
+      return;
+    }
     if(a==='page')navigate(v);
     if(a==='overdue'||a==='category'){s.page='track';s.filter=a==='overdue'?'late':v;message.hidden=true;draw(true);}
     if(a==='today'){s.date=s.day;s.page='calendar';draw();focusDay();}
@@ -672,6 +767,7 @@ export async function start({owner,active,done}) {
   root.addEventListener('input',e=>{
     const field=e.target;
     if(field.name==='query'){search(field.value);return;}
+    if(owner&&guide&&field.closest('[data-qa-form]')){guide.input(field);return;}
     if(!owner||!sheet.contains(field))return;
     if(field.matches('input,textarea,select')&&field.name!=='paircode')dirty=true;
     const f=field.form;
@@ -696,6 +792,7 @@ export async function start({owner,active,done}) {
   });
   root.addEventListener('change',e=>{
     const el=e.target;
+    if(owner&&guide&&el.closest('[data-qa-form]')){guide.change(el);return;}
     if(el.name==='direction')search(select('[name=query]').value);
     if(el.matches('[data-subject]'))changeSubject(el);
     if(el.name==='kind'&&!editor.original){

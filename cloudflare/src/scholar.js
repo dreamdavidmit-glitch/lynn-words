@@ -1,6 +1,8 @@
 // One shared planning board: Care and its paired computers edit; Lynn only reads.
 // All requests use the main Worker's JSON/CORS wrapper. No client-supplied role.
+import {advice, adviceRoutes} from './scholar-advice.js';
 const routes = new Map([
+  ...adviceRoutes,
   ['/scholar/board', ['GET']],
   ['/scholar/changes', ['POST']],
   ['/scholar/devices', ['GET', 'POST']],
@@ -274,6 +276,11 @@ export async function scholar(request, env, url, scholarOwner, userAuthorized, j
     const actor = await identity(request, env, scholarOwner, userAuthorized);
     if (path === '/scholar/board') return reply((await load(env.DB, actor)).board);
     requireThat(actor.role === 'david', 'Lynn 可以查看规划，编辑需使用 David 的关心面板。', 403);
+    if (adviceRoutes.some(([route]) => path === route)) {
+      return reply(await advice(request, env, actor, path, {
+        validId, requireThat, only, checkText, checkItem, readBody, load, apply, digest, access, dbMillis
+      }));
+    }
     if (path === '/scholar/changes') {
       const data = packet(await readBody(request, 1900000));
       return reply(await save(env.DB, actor, data));

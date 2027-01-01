@@ -135,14 +135,15 @@ export function devicesView(info) {
      <span class="seal">${icon('monitor',24)}</span>
      <h2>把计划带到桌面</h2>
      <p>打开 Windows 版就能查看、修改和恢复规划。网页与电脑使用同一份记录。完整选校和课表导入在网页操作。</p>
-     <a class="primary" href="./scholar/download/CarePlanner.exe" download="CarePlanner.exe">${icon('download')} 下载 Windows 版</a>
-     <small>CarePlanner 1.0.1 · Windows 10 / 11 · 未签名</small>
-     <a class="link" href="./scholar/download/SHA256.txt" target="_blank" rel="noopener">查看文件校验值 ${icon('out',16)}</a>
+     <a class="primary" href="./scholar/download/CarePlanner.exe?v=2.0.0" download="CarePlanner.exe">${icon('download')} 下载 Windows 版</a>
+     <small>CarePlanner 2.0.0 · Windows 10 / 11 · 未签名</small>
+     <a class="link" href="./scholar/download/SHA256.txt?v=2.0.0" target="_blank" rel="noopener">查看文件校验值 ${icon('out',16)}</a>
     </section></div>
     <div><section>${titleBlock('连接设备')}<p>电脑上打开程序，用下方生成的配对码连接。仅在可信电脑上配对。</p>
     ${btn('pair','配对电脑','add','primary')}<div data-devices aria-live="polite">正在确认已配对设备…</div></section>
     <section>${titleBlock('连接本地 AI')}<p>配对完成后，从电脑程序里复制 MCP 配置到本机客户端。选用标准输入输出（stdio），无需开放端口。</p>
     <code>CarePlanner.exe --mcp</code>
-    <p class="tiny">让 AI 先读取计划和版本，再增改条目。移除的记录可以从回收站恢复。只把这项权限交给你信任的 AI。</p></section></div></div>`;
+    <p class="tiny">想先看看再决定？对 AI 说「把建议放到问答板，先别排」。用 scholar_suggest 留下问题，scholar_inbox 查看进度。只有你能在 Care 上确认排期。</p>
+    <p class="tiny">原有工具仍能按你的明确指令直接增改规划，只配对你信任的电脑和 AI。</p></section></div></div>`;
 }
 const titleBlock=t=>`<h3>${t}</h3>`;
