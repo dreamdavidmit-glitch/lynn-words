@@ -1,6 +1,6 @@
 import {findSchools,onlineSchools,onlineSchoolProfile} from './schools.js?v=admit1';
 import {esc,icon,link,btn,round,empty,title} from './ui.js?v=admit1';
-import {input,area,formEnd} from './forms.js?v=admit1';
+import {input,area,formEnd} from './forms.js?v=admit2';
 
 export const subjects={cs:'计算机科学',ai:'数据科学与人工智能',ee:'电子电气工程',chemical:'化学工程',civil:'土木工程',
   materials:'材料科学',mech:'机械工程',math:'数学',physics:'物理',biology:'生物',economics:'经济学',

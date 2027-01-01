@@ -1,5 +1,5 @@
 // Local only. The caller supplies a Beijing calendar date; never consult the device clock.
-import { finished, percent, weekday } from './plan.js';
+import { finished, percent, weekday } from './plan.js?v=admit1';
 
 const evidenceKinds = new Set(['competition', 'project', 'enrichment']);
 const datedKinds = new Set([...evidenceKinds, 'exam', 'task']);

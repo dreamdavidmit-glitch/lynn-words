@@ -184,3 +184,21 @@ test('a deferred local ranking snapshot can fill a failed web lookup without era
   assert.equal(result.world?.rank,String(read('world').rows[school.id.slice(-9)][2]));
   assert.equal(result.stale,true);
 });
+
+test('on-demand planner views reuse the same JS module URL, including after cache version bumps',()=>{
+  const base = new URL('../scholar/',import.meta.url);
+  const loaded = new Map();
+  function visit(file) {
+    const source = readFileSync(new URL(file,base),'utf8');
+    for (const [,path,query=''] of source.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*)['"]\.\/([\w-]+\.js)(\?[^'"]*)?['"]/g)) {
+      if (loaded.has(path)) {
+        assert.equal(query,loaded.get(path),file+' would download '+path+' twice');
+      } else {
+        loaded.set(path,query);
+        visit(path);
+      }
+    }
+  }
+  visit('entry.js');
+  for (const key of ['board.js','university.js','advisor.js','forms.js']) assert.ok(loaded.has(key),key);
+});
